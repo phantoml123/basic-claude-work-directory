@@ -1,0 +1,1613 @@
+{
+ "id": "h446-2-1-2-thinking-ahead",
+ "subject": "Computer Science (H446)",
+ "name": "2.1.2 Thinking ahead",
+ "description": "Inputs and outputs, preconditions, caching, reusable components",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Before designing a solution, identify the inputs (what data it needs, and from where) and the outputs (what it must produce, in what form).",
+   "title": "Inputs and outputs",
+   "image": "images/t/6dfa7cb5f10f.gif",
+   "id": "16c26f0460"
+  },
+  {
+   "type": "written",
+   "question": "A program calculates the cost of a taxi journey. Identify two inputs and one output.",
+   "points": [
+    {
+     "text": "Input: distance / miles / journey length",
+     "keywords": [
+      "distance",
+      "mile*",
+      "km",
+      "kilomet*",
+      "length"
+     ]
+    },
+    {
+     "text": "Input: time / number of passengers / time of day / waiting time / rate",
+     "keywords": [
+      "time",
+      "passenger*",
+      "day",
+      "night",
+      "rate",
+      "price per",
+      "waiting",
+      "luggage",
+      "start*",
+      "destination",
+      "location*"
+     ]
+    },
+    {
+     "text": "Output: total cost/fare",
+     "keywords": [
+      "cost",
+      "fare",
+      "price",
+      "total",
+      "charge"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Inputs: the distance travelled and the time of day (or number of passengers). Output: the total fare.",
+   "variants": [
+    {
+     "question": "A program calculates the price of a pizza order. Identify two inputs and one output.",
+     "points": [
+      {
+       "text": "Input: pizza size",
+       "keywords": [
+        "size",
+        "small",
+        "large",
+        "medium"
+       ]
+      },
+      {
+       "text": "Input: toppings / quantity / delivery option",
+       "keywords": [
+        "topping*",
+        "quantit*",
+        "number",
+        "deliver*",
+        "extra*",
+        "crust"
+       ]
+      },
+      {
+       "text": "Output: total price",
+       "keywords": [
+        "cost",
+        "price",
+        "total",
+        "charge",
+        "bill"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Inputs: the size of the pizza and the toppings chosen. Output: the total price."
+    },
+    {
+     "question": "A program works out a student's grade from their exam marks. Identify two inputs and one output.",
+     "points": [
+      {
+       "text": "Input: the marks for each paper",
+       "keywords": [
+        "mark*",
+        "score*",
+        "result*"
+       ]
+      },
+      {
+       "text": "Input: the grade boundaries",
+       "keywords": [
+        "boundar*",
+        "threshold*",
+        "pass mark*",
+        "cut*",
+        "grade limit*"
+       ]
+      },
+      {
+       "text": "Output: the grade",
+       "keywords": [
+        "grade*",
+        "result",
+        "level"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Inputs: the student's marks and the grade boundaries. Output: the grade."
+    }
+   ],
+   "id": "4ee18cda0b"
+  },
+  {
+   "type": "question",
+   "question": "Which of these is an input to a thermostat program?",
+   "choices": [
+    "The temperature reading from a sensor",
+    "Switching on the heating",
+    "The message displayed on screen",
+    "The heating bill"
+   ],
+   "answer": "The temperature reading from a sensor",
+   "explanation": "Switching on the heating and the screen message are outputs.",
+   "variants": [
+    {
+     "question": "Which of these is an output of a thermostat program?",
+     "choices": [
+      "The signal that switches the heating on",
+      "The temperature reading from the sensor",
+      "The temperature the user types in",
+      "The time from a clock"
+     ],
+     "answer": "The signal that switches the heating on",
+     "explanation": "Readings and settings are inputs; the signal to the heater is an output."
+    },
+    {
+     "question": "Which of these is an input to a program controlling an automatic door?",
+     "choices": [
+      "The signal from a motion sensor",
+      "The command that opens the door",
+      "The message \"Door open\" on a display",
+      "The sound of the door's motor"
+     ],
+     "answer": "The signal from a motion sensor",
+     "explanation": "Sensor readings are inputs; opening the door is an output."
+    }
+   ],
+   "id": "fe063085e1"
+  },
+  {
+   "type": "info",
+   "text": "Inputs can come from the user, files, sensors, the network or other subroutines. Outputs can go to the screen, files, speakers, actuators or other subroutines. State each one's data type and format before coding.",
+   "title": "Input sources and output forms",
+   "image": "images/t/668d7cf19c09.gif",
+   "id": "95bd9b9e47"
+  },
+  {
+   "type": "question",
+   "question": "Which of these is an output form?",
+   "choices": [
+    "An actuator",
+    "A keyboard",
+    "A temperature sensor",
+    "A network request received"
+   ],
+   "answer": "An actuator",
+   "explanation": "Actuators, screens, files and speakers are outputs; keyboards and sensors are inputs.",
+   "variants": [
+    {
+     "question": "Which of these could be an input source?",
+     "choices": [
+      "A sensor",
+      "A speaker",
+      "A screen",
+      "An actuator"
+     ],
+     "answer": "A sensor",
+     "explanation": "Sensors, the user, files and the network provide inputs."
+    }
+   ],
+   "id": "bde2646921"
+  },
+  {
+   "type": "written",
+   "question": "A program lets users book cinema seats. Identify two inputs and two outputs.",
+   "points": [
+    {
+     "text": "Input: film or showing chosen",
+     "keywords": [
+      "film",
+      "show*",
+      "time",
+      "date",
+      "movie"
+     ]
+    },
+    {
+     "text": "Input: seat choice",
+     "keywords": [
+      "seat*"
+     ]
+    },
+    {
+     "text": "Input: number of tickets, customer or payment details",
+     "keywords": [
+      "ticket*",
+      "number",
+      "name",
+      "payment",
+      "card",
+      "detail*"
+     ]
+    },
+    {
+     "text": "Output: booking confirmation or reference",
+     "keywords": [
+      "confirm*",
+      "reference",
+      "booking",
+      "ticket"
+     ]
+    },
+    {
+     "text": "Output: total price",
+     "keywords": [
+      "price",
+      "cost",
+      "total"
+     ]
+    },
+    {
+     "text": "Output: seating plan showing availability",
+     "keywords": [
+      "plan",
+      "availab*",
+      "display",
+      "map"
+     ]
+    }
+   ],
+   "marks": 4,
+   "model_answer": "Inputs: the film or showing chosen and the seats selected. Outputs: a booking confirmation and the total price.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A program lets customers order a takeaway online. Identify two inputs and two outputs.",
+     "points": [
+      {
+       "text": "Input: items chosen",
+       "keywords": [
+        "item*",
+        "food",
+        "meal*",
+        "menu",
+        "dish*"
+       ]
+      },
+      {
+       "text": "Input: delivery address",
+       "keywords": [
+        "address",
+        "deliver*",
+        "location*"
+       ]
+      },
+      {
+       "text": "Input: payment details or name",
+       "keywords": [
+        "payment",
+        "card",
+        "name",
+        "detail*",
+        "phone"
+       ]
+      },
+      {
+       "text": "Output: order confirmation",
+       "keywords": [
+        "confirm*",
+        "reference",
+        "receipt",
+        "order number"
+       ]
+      },
+      {
+       "text": "Output: total price",
+       "keywords": [
+        "price",
+        "cost",
+        "total"
+       ]
+      },
+      {
+       "text": "Output: estimated delivery time",
+       "keywords": [
+        "estimate*",
+        "time",
+        "arriv*"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "Inputs: the items chosen and the delivery address. Outputs: an order confirmation and the total price."
+    },
+    {
+     "question": "A program lets guests book a hotel room. Identify two inputs and two outputs.",
+     "points": [
+      {
+       "text": "Input: dates of stay",
+       "keywords": [
+        "date*",
+        "night*",
+        "arriv*",
+        "check"
+       ]
+      },
+      {
+       "text": "Input: room type",
+       "keywords": [
+        "room*",
+        "type",
+        "single",
+        "double"
+       ]
+      },
+      {
+       "text": "Input: guest name or payment details",
+       "keywords": [
+        "name",
+        "payment",
+        "card",
+        "detail*",
+        "guest*"
+       ]
+      },
+      {
+       "text": "Output: booking confirmation",
+       "keywords": [
+        "confirm*",
+        "reference",
+        "booking"
+       ]
+      },
+      {
+       "text": "Output: total cost",
+       "keywords": [
+        "price",
+        "cost",
+        "total"
+       ]
+      },
+      {
+       "text": "Output: list of available rooms",
+       "keywords": [
+        "availab*",
+        "list",
+        "display",
+        "free"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "Inputs: the dates of stay and the room type. Outputs: a booking confirmation and the total cost."
+    }
+   ],
+   "id": "c061b1bbfc"
+  },
+  {
+   "type": "info",
+   "text": "Preconditions must be true before an algorithm or subroutine runs: a binary search needs a sorted list; popping needs a non-empty stack.",
+   "title": "Preconditions",
+   "image": "images/t/04ff3e6a1fb0.gif",
+   "id": "7f463e6e56"
+  },
+  {
+   "type": "question",
+   "question": "What is a precondition of a binary search?",
+   "choices": [
+    "The list must be sorted",
+    "The list must contain only numbers",
+    "The list must be stored in a stack",
+    "The list must have an even number of items"
+   ],
+   "answer": "The list must be sorted",
+   "variants": [
+    {
+     "question": "Which must be true before a binary search is performed on an array?",
+     "choices": [
+      "Its items are in ascending or descending order",
+      "It contains only whole numbers",
+      "It has exactly 100 items",
+      "It is stored in a stack"
+     ],
+     "answer": "Its items are in ascending or descending order",
+     "explanation": "Binary search only works on sorted data."
+    },
+    {
+     "question": "A binary search will be used to find a customer ID in an array. What must be done to the array first?",
+     "choices": [
+      "It must be sorted",
+      "Its items must be reversed",
+      "It must be copied into a queue",
+      "Duplicates must be added"
+     ],
+     "answer": "It must be sorted",
+     "explanation": "Binary search needs sorted data."
+    }
+   ],
+   "id": "4171172092"
+  },
+  {
+   "type": "question",
+   "question": "Which is a precondition of a subroutine that pops an item from a stack?",
+   "choices": [
+    "The stack is not empty",
+    "The stack contains numbers",
+    "The stack is sorted",
+    "The stack has an even length"
+   ],
+   "answer": "The stack is not empty",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is a precondition of a subroutine that dequeues an item from a queue?",
+     "choices": [
+      "The queue is not empty",
+      "The queue contains numbers",
+      "The queue is sorted",
+      "The queue has an odd length"
+     ],
+     "answer": "The queue is not empty",
+     "explanation": "You cannot remove from an empty queue."
+    },
+    {
+     "question": "Which is a precondition of a subroutine that returns the top item of a stack without removing it?",
+     "choices": [
+      "The stack is not empty",
+      "The stack is full",
+      "The stack contains strings",
+      "The stack is in order"
+     ],
+     "answer": "The stack is not empty",
+     "explanation": "There must be an item to look at."
+    }
+   ],
+   "id": "5e20bf4f22"
+  },
+  {
+   "type": "info",
+   "text": "Preconditions include valid input ranges and types, a file existing, a user being logged in, enough memory, or a network being available. If one is false, behaviour is undefined, so callers must ensure it.",
+   "title": "Preconditions in practice",
+   "image": "images/t/3a58760002dd.gif",
+   "id": "ff59b7e540"
+  },
+  {
+   "type": "question",
+   "question": "A subroutine averages a list by dividing by its length. Which precondition prevents a runtime error?",
+   "choices": [
+    "The list is not empty",
+    "The list is sorted",
+    "The list contains only integers",
+    "The list is stored in a file"
+   ],
+   "answer": "The list is not empty",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A subroutine calculates 100 ÷ n. Which precondition prevents a runtime error?",
+     "choices": [
+      "n is not zero",
+      "n is a prime number",
+      "n is negative",
+      "n is less than 100"
+     ],
+     "answer": "n is not zero",
+     "explanation": "Dividing by zero causes a runtime error."
+    },
+    {
+     "question": "A subroutine returns the first item of an array. Which precondition prevents an error?",
+     "choices": [
+      "The array is not empty",
+      "The array is sorted",
+      "The array holds numbers",
+      "The array has an even length"
+     ],
+     "answer": "The array is not empty",
+     "explanation": "There must be a first item to return."
+    }
+   ],
+   "id": "9edb530135"
+  },
+  {
+   "type": "written",
+   "question": "Give two preconditions for a subroutine that reads data from a file.",
+   "points": [
+    {
+     "text": "The file exists",
+     "keywords": [
+      "exist*"
+     ]
+    },
+    {
+     "text": "The file is open or readable",
+     "keywords": [
+      "open",
+      "readable",
+      "permission*",
+      "access*"
+     ]
+    },
+    {
+     "text": "The data is in the expected format",
+     "keywords": [
+      "format",
+      "type",
+      "valid*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The file must exist, and it must be open and readable (and in the expected format).",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Give two preconditions for a subroutine that withdraws money from a bank account.",
+     "points": [
+      {
+       "text": "The account exists / the account number is valid",
+       "keywords": [
+        "exist*",
+        "valid",
+        "account"
+       ]
+      },
+      {
+       "text": "The amount is a positive number",
+       "keywords": [
+        "positive",
+        "number",
+        "valid",
+        "amount"
+       ]
+      },
+      {
+       "text": "There is enough money in the account",
+       "keywords": [
+        "enough",
+        "sufficient",
+        "balance",
+        "funds",
+        "overdraft"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The account number must be valid, and the amount to withdraw must be a positive number."
+    },
+    {
+     "question": "Give two preconditions for a subroutine that downloads a file from a server.",
+     "points": [
+      {
+       "text": "The network is available",
+       "keywords": [
+        "network*",
+        "connect*",
+        "internet",
+        "online"
+       ]
+      },
+      {
+       "text": "The address of the file is valid",
+       "keywords": [
+        "address",
+        "url",
+        "valid",
+        "exist*"
+       ]
+      },
+      {
+       "text": "The user is logged in or has permission",
+       "keywords": [
+        "logged",
+        "login",
+        "permission*",
+        "authoris*",
+        "access*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The network connection must be available, and the address of the file must be valid and the file must exist."
+    }
+   ],
+   "id": "86bd70cfcb"
+  },
+  {
+   "type": "info",
+   "text": "Stating preconditions means the subroutine doesn't need to check them itself, it's more reusable, and other programmers can see how to use it.",
+   "title": "Why state preconditions?",
+   "image": "images/t/3f963e99ed05.gif",
+   "id": "eafa2d08f7"
+  },
+  {
+   "type": "question",
+   "question": "A subroutine's precondition states that its input is positive. What does this mean for the subroutine?",
+   "choices": [
+    "It does not need to check the input itself",
+    "It must reject all positive input",
+    "It can only be used once",
+    "It cannot be reused"
+   ],
+   "answer": "It does not need to check the input itself",
+   "explanation": "Preconditions are the caller's responsibility, so the subroutine need not check them.",
+   "variants": [
+    {
+     "question": "How do preconditions help other programmers?",
+     "choices": [
+      "They show how the subroutine must be used",
+      "They make the subroutine run faster",
+      "They hide the subroutine's code",
+      "They remove the need for parameters"
+     ],
+     "answer": "They show how the subroutine must be used",
+     "explanation": "Stated preconditions make clear what inputs are valid."
+    }
+   ],
+   "id": "59228ce4f0"
+  },
+  {
+   "type": "written",
+   "question": "Explain one benefit of specifying preconditions for a subroutine.",
+   "points": [
+    {
+     "text": "The subroutine doesn't need to check them itself / shorter, simpler code",
+     "keywords": [
+      "check*",
+      "shorter",
+      "simpl*",
+      "less code"
+     ]
+    },
+    {
+     "text": "Makes it clear to other programmers how to use it / easier to reuse",
+     "keywords": [
+      "clear",
+      "reus*",
+      "other programmer*",
+      "document*",
+      "know*"
+     ]
+    }
+   ],
+   "marks": 1,
+   "model_answer": "The subroutine can assume the conditions are true, so its code is simpler, and other programmers can see exactly what must be true before they call it, making it easier to reuse.",
+   "variants": [
+    {
+     "question": "Explain one reason why a programmer documents the preconditions of a subroutine.",
+     "points": [
+      {
+       "text": "Other programmers know what must be true before calling it",
+       "keywords": [
+        "clear",
+        "other programmer*",
+        "document*",
+        "know*",
+        "see",
+        "aware"
+       ]
+      },
+      {
+       "text": "The subroutine needs no checks of its own, so it is simpler",
+       "keywords": [
+        "check*",
+        "shorter",
+        "simpl*",
+        "less code"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "Other programmers can see exactly what must be true before they call it, so they can use it correctly."
+    },
+    {
+     "question": "Explain one reason why stating the preconditions of a binary search routine makes it easier to reuse.",
+     "points": [
+      {
+       "text": "Other programmers can see what must be true (e.g. a sorted list) before using it",
+       "keywords": [
+        "clear",
+        "reus*",
+        "other programmer*",
+        "document*",
+        "know*",
+        "sorted",
+        "see"
+       ]
+      },
+      {
+       "text": "The routine need not check them itself, so it is simpler",
+       "keywords": [
+        "check*",
+        "shorter",
+        "simpl*",
+        "less code"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "Other programmers can see that the list must be sorted before they use it, so they can reuse it correctly."
+    }
+   ],
+   "id": "2563f281af"
+  },
+  {
+   "type": "info",
+   "text": "Caching keeps recently used (or likely) data in a faster store so it's quick to fetch next time: the CPU cache, a browser's cache of pages and images, DNS caches.",
+   "title": "Caching",
+   "image": "images/t/ef82e979000e.gif",
+   "id": "d9d5f19791"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a web browser uses caching to make websites load faster.",
+   "points": [
+    {
+     "text": "Stores copies of pages/images/files locally after they're first downloaded",
+     "keywords": [
+      "stor*",
+      "save*",
+      "copy",
+      "copies",
+      "local*"
+     ]
+    },
+    {
+     "text": "Next visit it loads them from the cache instead of downloading again",
+     "keywords": [
+      "instead",
+      "again",
+      "next time",
+      "not download*",
+      "without download*",
+      "reload*"
+     ]
+    },
+    {
+     "text": "Local access is faster than over the network / reduces traffic",
+     "keywords": [
+      "faster",
+      "quick*",
+      "traffic",
+      "bandwidth",
+      "network"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The browser stores copies of pages and images on the device the first time they're downloaded. On later visits it loads them from this local cache instead of downloading them again, which is faster and reduces network traffic.",
+   "variants": [
+    {
+     "question": "Explain how a DNS cache makes visiting a website faster.",
+     "points": [
+      {
+       "text": "Stores the IP addresses of sites previously looked up",
+       "keywords": [
+        "stor*",
+        "save*",
+        "keep*",
+        "remember*",
+        "previous*",
+        "recent*"
+       ]
+      },
+      {
+       "text": "Next visit it uses the stored address instead of asking a DNS server again",
+       "keywords": [
+        "instead",
+        "again",
+        "next time",
+        "not ask*",
+        "without",
+        "skip*"
+       ]
+      },
+      {
+       "text": "Local lookup is faster than a network request",
+       "keywords": [
+        "faster",
+        "quick*",
+        "traffic",
+        "bandwidth",
+        "network",
+        "less time"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The DNS cache stores the IP addresses of sites previously looked up. On the next visit it uses the stored address instead of asking a DNS server again, which is faster than a network request."
+    },
+    {
+     "question": "Explain how a CPU cache makes a program run faster.",
+     "points": [
+      {
+       "text": "Stores recently used instructions and data in fast memory close to the CPU",
+       "keywords": [
+        "stor*",
+        "recent*",
+        "keep*",
+        "copy",
+        "copies",
+        "fast*"
+       ]
+      },
+      {
+       "text": "The CPU can get them without the slower access to main memory (RAM)",
+       "keywords": [
+        "ram",
+        "main memory",
+        "slower",
+        "instead",
+        "without",
+        "quick*",
+        "faster"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The CPU cache stores recently used instructions and data in fast memory close to the CPU, so they can be fetched faster than from main memory (RAM)."
+    }
+   ],
+   "id": "91bd4bff54"
+  },
+  {
+   "type": "question",
+   "question": "Which of these is stored in a cache?",
+   "choices": [
+    "Recently used data kept for faster access",
+    "Data waiting to be deleted",
+    "The operating system itself",
+    "Unused programs"
+   ],
+   "answer": "Recently used data kept for faster access",
+   "variants": [
+    {
+     "question": "Which statement describes a cache?",
+     "choices": [
+      "A small, fast store of copies of frequently used data",
+      "A permanent archive of deleted files",
+      "A list of passwords",
+      "A backup of the whole hard drive"
+     ],
+     "answer": "A small, fast store of copies of frequently used data",
+     "explanation": "A cache keeps copies of data likely to be needed again."
+    },
+    {
+     "question": "What does a browser's cache contain?",
+     "choices": [
+      "Copies of recently visited pages and images",
+      "The browser's source code",
+      "All the pages on the web",
+      "Passwords encrypted for the server"
+     ],
+     "answer": "Copies of recently visited pages and images",
+     "explanation": "A browser caches pages and images for faster reloading."
+    }
+   ],
+   "id": "0564952935"
+  },
+  {
+   "type": "info",
+   "text": "Caches exist at many levels: CPU cache (L1, L2, L3), disk cache, browser cache, DNS cache and CDN servers (content delivery networks). Each keeps copies of frequently used data nearer to where it is needed.",
+   "title": "Types of cache",
+   "image": "images/t/356c09685c48.gif",
+   "id": "7bb69cece8"
+  },
+  {
+   "type": "question",
+   "question": "A website's images are served from a server near the user instead of the origin server. Which technique is this?",
+   "choices": [
+    "Caching on a content delivery network",
+    "Lossy compression",
+    "Concurrency",
+    "Decomposition"
+   ],
+   "answer": "Caching on a content delivery network",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A film is delivered to a viewer from a server in the same country, not from the studio's main server. Which technique is this?",
+     "choices": [
+      "Caching on a content delivery network",
+      "Lossless compression",
+      "Decomposition",
+      "Normalisation"
+     ],
+     "answer": "Caching on a content delivery network",
+     "explanation": "A CDN caches copies nearer the user."
+    },
+    {
+     "question": "Which type of cache stores the IP addresses of websites that were recently looked up?",
+     "choices": [
+      "DNS cache",
+      "CPU cache",
+      "Disk cache",
+      "Browser cache"
+     ],
+     "answer": "DNS cache",
+     "explanation": "A DNS cache stores recent name lookups."
+    }
+   ],
+   "id": "f5ab1161b9"
+  },
+  {
+   "type": "info",
+   "text": "Prefetching loads data into a cache before it is requested, by predicting what will be needed next: a video player buffers the next seconds, and a browser can preload the page a user is likely to open.",
+   "title": "Prefetching",
+   "image": "images/t/bf717e96c97a.gif",
+   "id": "624c8e568e"
+  },
+  {
+   "type": "question",
+   "question": "What is the term for loading data into a cache before it is requested?",
+   "answer": [
+    "prefetching",
+    "prefetch",
+    "pre-fetching"
+   ],
+   "variants": [
+    {
+     "question": "A browser starts loading the page a user is likely to click next. What is this technique called? (one word)",
+     "answer": [
+      "prefetching",
+      "prefetch",
+      "pre-fetching"
+     ],
+     "explanation": "This is prefetching."
+    },
+    {
+     "question": "What term describes predicting what data will be needed and loading it early? (one word)",
+     "answer": [
+      "prefetching",
+      "prefetch",
+      "pre-fetching"
+     ],
+     "explanation": "This is prefetching."
+    }
+   ],
+   "id": "6553bf203f"
+  },
+  {
+   "type": "question",
+   "question": "A video app downloads the next 30 seconds while you watch. Which technique is this?",
+   "choices": [
+    "Prefetching into a buffer",
+    "Lossy compression",
+    "Normalisation",
+    "Decomposition"
+   ],
+   "answer": "Prefetching into a buffer",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A browser loads the next page of an article in the background because the user is likely to click \"Next\". Which technique is this?",
+     "choices": [
+      "Prefetching",
+      "Memoisation",
+      "Encryption",
+      "Normalisation"
+     ],
+     "answer": "Prefetching",
+     "explanation": "Loading data before it is requested is prefetching."
+    },
+    {
+     "question": "Why does a streaming player download several seconds ahead of the point being watched?",
+     "choices": [
+      "Data is ready in a buffer, so playback does not pause",
+      "To compress the video",
+      "To delete old frames",
+      "To increase the screen resolution"
+     ],
+     "answer": "Data is ready in a buffer, so playback does not pause",
+     "explanation": "This is prefetching into a buffer."
+    }
+   ],
+   "id": "8a19c69444"
+  },
+  {
+   "type": "info",
+   "text": "A cache has limited space, so when full it must remove an entry. Least recently used (LRU) removes the item unused for the longest time. Another policy is first in, first out.",
+   "title": "Cache replacement",
+   "image": "images/t/f458e83c3f11.gif",
+   "id": "371dd3a1e7"
+  },
+  {
+   "type": "question",
+   "question": "A cache holds 3 items. Items are accessed in the order A, B, C, A, D. With LRU, which item is removed when D is added?",
+   "answer": [
+    "B"
+   ],
+   "explanation": "After A, B, C, then A again, B has gone unused longest.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A cache holds 3 items. Items are accessed in the order P, Q, R, Q, P, S. With LRU, which item is removed when S is added?",
+     "answer": [
+      "R"
+     ],
+     "explanation": "After P, Q, R, then Q and P again, R has been unused for the longest."
+    },
+    {
+     "question": "A cache holds 3 items. Items are accessed in the order X, Y, Z, Z, X, W. With LRU, which item is removed when W is added?",
+     "answer": [
+      "Y"
+     ],
+     "explanation": "Z and X were used again, so Y was unused for longest."
+    }
+   ],
+   "id": "123c7d8623"
+  },
+  {
+   "type": "info",
+   "text": "A cache hit is when the requested data is already in the cache; a miss means it is fetched and added, removing an entry if full. Under LRU, every access, hit or miss, makes that item the most recently used.",
+   "title": "Cache hits and misses",
+   "image": "images/t/bef06d175922.gif",
+   "tier": "stretch",
+   "id": "7564689264"
+  },
+  {
+   "type": "question",
+   "question": "A cache holds 3 items and uses LRU. Requests are A, B, C, B, A, D, C. How many requests are cache hits?",
+   "answer": [
+    "2"
+   ],
+   "explanation": "B and A hit. D evicts C, then C evicts B, so the last request is a miss.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A cache holds 3 items and uses LRU. Requests are A, B, A, C, B, A, C. How many requests are cache hits?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "The hits are the second A, the second B, the third A and the second C. Nothing is ever evicted."
+    },
+    {
+     "question": "A cache holds 3 items and uses LRU. Requests are A, B, C, D, A, B, C. How many requests are cache hits?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "Each new request evicts exactly the item needed next: A, B, C, D fill and evict, so every request misses."
+    }
+   ],
+   "id": "f0d036b332"
+  },
+  {
+   "type": "info",
+   "text": "Memoisation caches a function's results by its arguments, so repeated calls return the stored answer instead of recalculating. It makes recursive functions such as Fibonacci far faster.",
+   "title": "Memoisation",
+   "image": "images/t/c91c258ef6ba.gif",
+   "id": "0aaa6b03a6"
+  },
+  {
+   "type": "question",
+   "question": "Why does memoising a recursive Fibonacci function make it faster?",
+   "choices": [
+    "Each value is calculated once and then reused",
+    "It removes the recursion",
+    "It uses a faster processor",
+    "It compresses the numbers"
+   ],
+   "answer": "Each value is calculated once and then reused",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A function stores each result in a table and checks the table before calculating. What is this technique called?",
+     "choices": [
+      "Memoisation",
+      "Prefetching",
+      "Decomposition",
+      "Normalisation"
+     ],
+     "answer": "Memoisation",
+     "explanation": "Memoisation caches results by arguments."
+    },
+    {
+     "question": "What does a memoised function store?",
+     "choices": [
+      "The results of earlier calls, by their arguments",
+      "Its source code",
+      "The next page the user will visit",
+      "A copy of the operating system"
+     ],
+     "answer": "The results of earlier calls, by their arguments",
+     "explanation": "Stored results are returned instead of recalculating."
+    }
+   ],
+   "id": "b7c990a891"
+  },
+  {
+   "type": "info",
+   "text": "Caching gives faster access and less network traffic. But cached data can go out of date (stale), takes extra space, and deciding what to cache is complex.",
+   "title": "Caching: pros and cons",
+   "image": "images/t/dec010e388cd.gif",
+   "id": "2c09c9ae3d"
+  },
+  {
+   "type": "question",
+   "question": "What is a drawback of caching web pages?",
+   "choices": [
+    "The cached copy may be out of date",
+    "Pages always load more slowly",
+    "It increases network traffic",
+    "It prevents the page loading at all"
+   ],
+   "answer": "The cached copy may be out of date",
+   "variants": [
+    {
+     "question": "A shop's page is cached for an hour and a price changes. What is the problem?",
+     "choices": [
+      "Customers may see the old price",
+      "The page can never load",
+      "The price is encrypted",
+      "The cache deletes the shop"
+     ],
+     "answer": "Customers may see the old price",
+     "explanation": "Cached data can go stale."
+    },
+    {
+     "question": "Which is a disadvantage of using a cache?",
+     "choices": [
+      "It uses extra storage and decisions are needed on what to keep",
+      "It makes data always out of date",
+      "It increases network traffic",
+      "It prevents any data being found"
+     ],
+     "answer": "It uses extra storage and decisions are needed on what to keep",
+     "explanation": "Caches take space and need management."
+    }
+   ],
+   "id": "8720f69c3a"
+  },
+  {
+   "type": "written",
+   "question": "A news website serves a cached copy of its front page for five minutes. Give one benefit and one drawback.",
+   "points": [
+    {
+     "text": "Benefit: faster loading / less load on the server",
+     "keywords": [
+      "fast*",
+      "quick*",
+      "load",
+      "traffic",
+      "less",
+      "reduc*"
+     ]
+    },
+    {
+     "text": "Drawback: may show out-of-date content",
+     "keywords": [
+      "out of date",
+      "stale",
+      "old",
+      "outdated",
+      "not latest",
+      "update*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Pages load faster and the server handles less traffic, but visitors may see out-of-date content.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A weather website serves cached copies of forecasts for ten minutes. Give one benefit and one drawback.",
+     "points": [
+      {
+       "text": "Benefit: faster loading / less load on the server",
+       "keywords": [
+        "fast*",
+        "quick*",
+        "load",
+        "traffic",
+        "less",
+        "reduc*"
+       ]
+      },
+      {
+       "text": "Drawback: forecast may be out of date",
+       "keywords": [
+        "out of date",
+        "stale",
+        "old",
+        "outdated",
+        "not latest",
+        "update*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Pages load faster and the server has less load, but the forecast shown may be out of date."
+    },
+    {
+     "question": "An online shop caches its product pages for an hour. Give one benefit and one drawback.",
+     "points": [
+      {
+       "text": "Benefit: faster loading / less load on the server",
+       "keywords": [
+        "fast*",
+        "quick*",
+        "load",
+        "traffic",
+        "less",
+        "reduc*"
+       ]
+      },
+      {
+       "text": "Drawback: price or stock may be out of date",
+       "keywords": [
+        "out of date",
+        "stale",
+        "old",
+        "outdated",
+        "not latest",
+        "update*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Pages load faster with less load on the server, but a price or stock level may be out of date."
+    }
+   ],
+   "id": "c573cdc2b9"
+  },
+  {
+   "type": "question",
+   "question": "What word describes cached data that no longer matches the original?",
+   "answer": [
+    "stale",
+    "out of date",
+    "outdated"
+   ],
+   "variants": [
+    {
+     "question": "A browser shows yesterday's headlines from its cache although the site has changed. What is the cached data called?",
+     "answer": [
+      "stale",
+      "out of date",
+      "outdated"
+     ],
+     "explanation": "Cached data that no longer matches the original is stale."
+    },
+    {
+     "question": "What term describes a cached copy that has not been updated to match the source?",
+     "answer": [
+      "stale",
+      "out of date",
+      "outdated"
+     ],
+     "explanation": "This is stale data."
+    }
+   ],
+   "id": "c9d0f26b37"
+  },
+  {
+   "type": "info",
+   "text": "Reusable components (subroutines, classes, libraries) are written for use in many programs. They save time, are already tested, behave consistently, and a fix in one place fixes every program.",
+   "title": "Reusable components",
+   "image": "images/t/7f6065d889ec.gif",
+   "id": "56e994588d"
+  },
+  {
+   "type": "question",
+   "question": "A bug is fixed in a library used by five programs. What is the result?",
+   "choices": [
+    "All five programs benefit from the fix",
+    "Only the first program is fixed",
+    "All five programs must be rewritten",
+    "None are affected"
+   ],
+   "answer": "All five programs benefit from the fix",
+   "explanation": "A fix in one reusable component fixes every program that uses it.",
+   "variants": [
+    {
+     "question": "Why does using a reusable component save time?",
+     "choices": [
+      "It is already written and tested",
+      "It never needs updating",
+      "It is always faster than new code",
+      "It is the same as copying code"
+     ],
+     "answer": "It is already written and tested",
+     "explanation": "Reusing existing tested code avoids rewriting and retesting."
+    }
+   ],
+   "id": "507439670f"
+  },
+  {
+   "type": "written",
+   "question": "Give two benefits of using reusable program components.",
+   "points": [
+    {
+     "text": "Saves time — don't have to write the code again",
+     "keywords": [
+      "time",
+      "quick*",
+      "again",
+      "rewrit*"
+     ]
+    },
+    {
+     "text": "Already tested so more reliable / fewer errors",
+     "keywords": [
+      "test*",
+      "reliab*",
+      "error*",
+      "bug*"
+     ]
+    },
+    {
+     "text": "Easier maintenance — fix in one place / consistent",
+     "keywords": [
+      "maintain*",
+      "one place",
+      "update*",
+      "consisten*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "They save time because code doesn't have to be written again, and they're already tested, so they're more reliable.",
+   "variants": [
+    {
+     "question": "A company builds a library of subroutines for use in all its programs. Give two benefits.",
+     "points": [
+      {
+       "text": "Saves time: code need not be written again",
+       "keywords": [
+        "time",
+        "quick*",
+        "again",
+        "rewrit*"
+       ]
+      },
+      {
+       "text": "Already tested so more reliable / fewer errors",
+       "keywords": [
+        "test*",
+        "reliab*",
+        "error*",
+        "bug*"
+       ]
+      },
+      {
+       "text": "Easier maintenance: fix in one place / consistent",
+       "keywords": [
+        "maintain*",
+        "one place",
+        "update*",
+        "consisten*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The code saves time because it need not be written again, and it is already tested so it is more reliable."
+    },
+    {
+     "question": "Explain two reasons why programmers use existing classes and libraries in their programs.",
+     "points": [
+      {
+       "text": "Saves development time",
+       "keywords": [
+        "time",
+        "quick*",
+        "again",
+        "rewrit*",
+        "faster"
+       ]
+      },
+      {
+       "text": "Already tested so more reliable",
+       "keywords": [
+        "test*",
+        "reliab*",
+        "error*",
+        "bug*"
+       ]
+      },
+      {
+       "text": "Consistent behaviour across programs",
+       "keywords": [
+        "maintain*",
+        "one place",
+        "update*",
+        "consisten*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "It saves development time because the code does not have to be rewritten, and it has already been tested so it is more reliable."
+    }
+   ],
+   "id": "2b85e3fd89"
+  },
+  {
+   "type": "info",
+   "text": "Make components reusable with parameters instead of fixed values, clear documentation and tested edge cases. Risks: dependence on external libraries, unused code bloating programs, and vulnerabilities or licence limits in others' code.",
+   "title": "Reusable components: design and risks",
+   "image": "images/t/a6676e1af7b8.gif",
+   "id": "f38db6b9c8"
+  },
+  {
+   "type": "question",
+   "question": "A subroutine calculates VAT at a fixed 20%. Which change makes it more reusable?",
+   "choices": [
+    "Pass the rate in as a parameter",
+    "Use a global variable for the rate",
+    "Remove its comments",
+    "Copy it into every program"
+   ],
+   "answer": "Pass the rate in as a parameter",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A subroutine decides whether a score is a pass using a fixed pass mark of 40. Which change makes it more reusable?",
+     "choices": [
+      "Pass the pass mark in as a parameter",
+      "Store the pass mark in a global variable",
+      "Remove its comments",
+      "Copy it into every program"
+     ],
+     "answer": "Pass the pass mark in as a parameter",
+     "explanation": "Parameters let one subroutine work with different values."
+    },
+    {
+     "question": "Which feature makes a program component more reusable?",
+     "choices": [
+      "A clear description of what it does and what parameters it needs",
+      "Hard-coded values inside it",
+      "Reliance on global variables",
+      "Mixing in unrelated code"
+     ],
+     "answer": "A clear description of what it does and what parameters it needs",
+     "explanation": "Parameters and documentation make components reusable."
+    }
+   ],
+   "id": "c159ff25c2"
+  },
+  {
+   "type": "written",
+   "question": "Explain two disadvantages of using a third-party library.",
+   "points": [
+    {
+     "text": "May contain bugs or security vulnerabilities you cannot fix",
+     "keywords": [
+      "vulnerab*",
+      "bug*",
+      "error*",
+      "secur*"
+     ]
+    },
+    {
+     "text": "Dependence: changes or withdrawal can break your program",
+     "keywords": [
+      "depend*",
+      "withdrawn",
+      "updat*",
+      "break*"
+     ]
+    },
+    {
+     "text": "Adds unused code, making the program larger",
+     "keywords": [
+      "large*",
+      "bloat*",
+      "unused",
+      "size"
+     ]
+    },
+    {
+     "text": "Licence restrictions or costs",
+     "keywords": [
+      "licen*",
+      "cost*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The library may contain bugs or security vulnerabilities that the programmer cannot fix, and the program depends on it, so an update or withdrawal could break the program.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain two risks of using code copied from an open-source project in a commercial product.",
+     "points": [
+      {
+       "text": "May contain bugs or security vulnerabilities you cannot fix",
+       "keywords": [
+        "vulnerab*",
+        "bug*",
+        "error*",
+        "secur*"
+       ]
+      },
+      {
+       "text": "Licence restrictions or costs",
+       "keywords": [
+        "licen*",
+        "cost*",
+        "legal",
+        "terms"
+       ]
+      },
+      {
+       "text": "Dependence: changes or withdrawal can break your program",
+       "keywords": [
+        "depend*",
+        "withdrawn",
+        "updat*",
+        "break*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The code may contain bugs or security vulnerabilities, and its licence may place restrictions on how the product can be sold."
+    },
+    {
+     "question": "Describe two disadvantages of relying on components written by other people.",
+     "points": [
+      {
+       "text": "May contain bugs or security vulnerabilities you cannot fix",
+       "keywords": [
+        "vulnerab*",
+        "bug*",
+        "error*",
+        "secur*"
+       ]
+      },
+      {
+       "text": "Dependence: changes or withdrawal can break your program",
+       "keywords": [
+        "depend*",
+        "withdrawn",
+        "updat*",
+        "break*"
+       ]
+      },
+      {
+       "text": "Adds unused code, making the program larger",
+       "keywords": [
+        "large*",
+        "bloat*",
+        "unused",
+        "size"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Components may contain bugs or security vulnerabilities that cannot be fixed, and if they are updated or withdrawn the program that depends on them may break."
+    }
+   ],
+   "id": "faf3518e5e"
+  },
+  {
+   "type": "info",
+   "text": "Before coding, list the inputs, outputs and any extra information needed, such as prices or a map. Also decide what existing parts can be reused and what data can be cached, saving time later.",
+   "title": "Thinking ahead in a project",
+   "image": "images/t/472c30a297f7.gif",
+   "id": "35ff4d41d8"
+  },
+  {
+   "type": "question",
+   "question": "Before writing a taxi-fare program, a team lists distance and time as inputs and the fare as the output. What does this give them?",
+   "choices": [
+    "A clear idea of the data needed before coding starts",
+    "A faster processor",
+    "A finished program",
+    "Fewer users"
+   ],
+   "answer": "A clear idea of the data needed before coding starts",
+   "explanation": "Knowing inputs and outputs first avoids missing data later.",
+   "variants": [
+    {
+     "question": "Why might a team decide before coding that a map lookup should be cached?",
+     "choices": [
+      "Repeated lookups can then be answered quickly without fetching again",
+      "The map becomes more accurate",
+      "It removes the need for inputs",
+      "It makes the program shorter"
+     ],
+     "answer": "Repeated lookups can then be answered quickly without fetching again",
+     "explanation": "Planning what to cache saves time later."
+    }
+   ],
+   "id": "48e9a762ff"
+  }
+ ]
+}

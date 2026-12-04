@@ -1,0 +1,681 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Mechanics: Newton's laws of motion
+>> Newton's three laws, equations of motion, motion along a line and in a plane, connected particles, pulleys (Mn1–n7)
+
+i: Newton's first law :: If the resultant force on a body is zero, it stays at rest or keeps moving at a constant velocity. Its velocity only changes if there is a resultant force.
+d: vs Zero resultant force | rest or constant velocity || Resultant force | velocity changes
+mc: A car travels at constant velocity along a straight road. What can be said about the forces on it?
+* The resultant force is zero
+- The driving force exceeds the resistance
+- There is no resistance
+- The driving force is zero
+x: Constant velocity means zero acceleration, so by Newton's first law the resultant is zero. Driving force and resistance balance.
+tier: exam
+alt: A skydiver is falling at a constant (terminal) velocity. What can be said about the forces on her?
+* The resultant force is zero, so air resistance equals her weight
+- Her weight is greater than the air resistance
+- There is no air resistance
+- The resultant force acts downwards
+x: Constant velocity means zero acceleration, so by Newton's first law the resultant is zero.
+alt: A lorry cruises at a steady speed along a straight, level motorway. Which statement is correct?
+* The driving force equals the total resistance
+- The driving force is greater than the resistance
+- The driving force is zero
+- The resistance is zero
+x: Zero acceleration means a zero resultant force, so driving force and resistance are equal.
+
+i: Newton's second law :: The resultant force equals mass times acceleration, F = ma, as vectors. The acceleration is in the same direction as the resultant force.
+d: flow Resultant force F | F = ma | Acceleration, same direction
+
+s: Acceleration from force and mass
+let: m = rint(2, 9)
+let: Fo = rint(6, 60)
+let: ob = pick('mass', 'trolley', 'block', 'particle')
+q: A resultant force of {Fo} N acts on a {m} kg {ob}. Find its acceleration.
+a: a = [{Fo/m} ; 3sf] m s⁻²
+slip: {Fo*m} :: F = ma, so a = F ÷ m.
+x: a = F ÷ m = {Fo} ÷ {m}.
+
+i: Newton's third law :: If body A pushes on body B, then B pushes back on A with a force of equal size in the opposite direction.
+d: flow A pushes on B | B pushes back on A | Equal size, opposite direction
+mc: A magnet pulls a nail towards it with a force of 3 N. What force does the nail exert on the magnet?
+* 3 N, towards the nail
+- 3 N, away from the nail
+- Zero, since the nail is smaller
+- Less than 3 N, since the nail is lighter
+x: Newton's third law: equal size, opposite direction, so 3 N towards the nail.
+alt: A swimmer pushes on the pool wall with a force of 80 N. What force does the wall exert on the swimmer?
+* 80 N, away from the wall
+- 80 N, towards the wall
+- Zero, since the wall doesn't move
+- Less than 80 N, since the wall is fixed
+x: The reaction is equal in size and opposite in direction: 80 N away from the wall.
+
+i: The newton :: One newton is the force that gives a mass of 1 kg an acceleration of 1 m s⁻². So F = ma needs F in N, m in kg and a in m s⁻²; convert grams first.
+d: eq F = ma | F :: resultant force (N) | m :: mass (kg) | a :: acceleration (m s⁻²)
+
+s: Force from mass and acceleration
+let: m = rint(2, 9)
+let: a = rdec(1.5, 9.5, 1)
+q: A particle of mass {m} kg has an acceleration of {a} m s⁻². Find the resultant force on it.
+a: F = [{m*a} ; 3sf] N
+slip: {m/a} :: F = ma: multiply the mass by the acceleration.
+x: F = ma = {m} × {a}.
+
+s: Acceleration with a mass in grams
+tier: exam
+let: gm = pick(200, 250, 400, 500, 750)
+let: Fo = rint(3, 24)
+q: A resultant force of {Fo} N acts on a particle of mass {gm} g. Find the acceleration of the particle.
+step: M1 | Convert to kilograms: {gm} g = [{gm/1000}] kg
+a: a = [{Fo/(gm/1000)} ; 3sf] m s⁻²
+slip: {Fo/gm} :: The mass must be in kilograms: divide by {gm/1000}, not {gm}.
+x: F = ma with m in kg: a = {Fo} ÷ {num(gm/1000)}.
+
+i: Newton's third law pairs :: A third-law pair acts on different bodies, is the same type of force, equal in size and opposite in direction. Weight and the normal reaction on a book are not a pair: both act on the book.
+d: vs Third-law pair | on different bodies | same type of force || Not a pair | both on one body | e.g. weight and normal reaction
+mc: Which two forces form a Newton's third law pair?
+* The Earth pulls a book down; the book pulls the Earth up
+- The weight of a book and the normal reaction of the table on it
+- The tension in a string and the weight of the mass it holds
+- The friction on a box and the pull on it
+tier: exam
+alt: Which of these is a Newton's third law pair of forces?
+* A magnet pulls a nail; the nail pulls the magnet
+- The weight of a lamp and the tension in the cable holding it
+- The normal reaction on a box and the friction on it
+- The driving force and the resistance on a car at constant speed
+x: A third-law pair acts on different bodies, is the same type of force, and is equal and opposite.
+alt: A horse pulls a cart along a road. Which two forces are a third law pair?
+* The horse pulls the cart; the cart pulls the horse
+- The horse's pull on the cart and the road's friction on the cart
+- The weight of the cart and the normal reaction on it
+- The cart's weight and the horse's weight
+x: Third-law pairs act on different bodies and are equal in size and opposite in direction.
+
+s: Force of a book on a table
+let: m = rdec(1, 9, 1)
+let: ob = pick('book', 'parcel', 'box', 'bag')
+q: A {ob} of mass {m} kg rests on a horizontal table. Find the size of the force that the {ob} exerts on the table. (g = 9.8 m s⁻²)
+a: Force = [{m*9.8} ; 3sf] N
+slip: {m} :: By Newton's third law the force equals the normal reaction R = mg.
+x: The table's reaction on the {ob} is R = mg = {num(m*9.8)} N. By the third law the {ob} pushes down on the table with an equal force.
+
+i: Equations of motion :: An equation of motion is F = ma for one particle, with forces in the direction of acceleration as positive. With vectors, apply F = ma to the i and j components separately.
+d: flow Driving force − resistance | = mass × acceleration | a = (D − R) / m
+
+s: Acceleration from a resultant force vector
+let: p = nz(-9, 9)
+let: q2 = nz(-9, 9)
+let: m = rint(2, 6)
+q: A resultant force of ({c(p)}i {sc(q2)}j) N acts on a particle of mass {m} kg. Find the magnitude of its acceleration.
+a: a = [{sqrt(p*p + q2*q2)/m} ; 3sf] m s⁻²
+slip: {sqrt(p*p + q2*q2)*m} :: F = ma, so divide the magnitude of the force by the mass.
+x: |F| = √({p}² + {q2}²), and a = |F| ÷ {m}.
+
+s: Car with a driving force and a resistance
+let: m = pick(800, 900, 1000, 1200, 1500)
+let: a0 = rdec(0.5, 3, 1)
+let: R = pick(200, 300, 400, 500, 600)
+let: D = m*a0 + R
+q: A car of mass {m} kg has a driving force of {D} N and a resistance to motion of {R} N. Find its acceleration.
+a: a = [{a0} ; 3sf] m s⁻²
+slip: {D/m} :: The resultant force is the driving force minus the resistance.
+x: Resultant = {D} − {R} = {D - R} N, so a = {D - R} ÷ {m}.
+
+s: Lift cable accelerating downwards
+let: m = pick(300, 400, 500, 600, 800)
+let: a = rdec(0.4, 1.8, 1)
+let: T = m*(9.8 - a)
+q: A lift of mass {m} kg accelerates downwards at {a} m s⁻². Find the tension in the cable. (g = 9.8 m s⁻²)
+a: T = [{T} ; 3sf] N
+slip: {m*(9.8 + a)} :: The lift accelerates downwards, so mg − T = ma.
+x: Taking down as positive, mg − T = ma, so T = m(g − a).
+
+s: Car with a new driving force
+tier: exam
+let: m = pick(800, 1000, 1200, 1500, 2000)
+let: R = pick(400, 500, 600, 800, 900)
+let: a0 = rdec(0.5, 2.5, 1)
+let: D2 = m*a0 + R
+q: A car of mass {m} kg moves at constant speed with a driving force of {R} N. The resistance to motion is constant. The driving force is then increased to {D2} N. Find the acceleration of the car.
+a: a = [{a0} ; 3sf] m s⁻²
+slip: {D2/m} :: The constant resistance is {R} N: it opposes the driving force.
+x: At constant speed the resistance is {R} N. Then the resultant is {D2} − {R}, so a = {D2 - R} ÷ {m}.
+
+s: Falling with air resistance
+tier: exam
+let: m = rint(2, 8)
+let: a = rdec(5, 9, 1)
+let: R = m*(9.8 - a)
+q: A stone of mass {m} kg falls with acceleration {a} m s⁻² because of air resistance R N. Find R. (g = 9.8 m s⁻²)
+a: R = [{R} ; 3sf] N
+slip: {m*(9.8 + a)} :: The stone accelerates downwards, so mg − R = ma.
+x: mg − R = ma, so R = m(g − a).
+
+s: Stopping distance of a car
+tier: exam
+let: m = pick(800, 1000, 1200, 1500)
+let: u = pick(12, 15, 18, 20, 24)
+let: R = pick(300, 400, 500, 600)
+let: a = R/m
+let: d = u*u/(2*a)
+q: A car of mass {m} kg is moving at {u} m s⁻¹ when its driving force is removed. A constant resistance of {R} N then acts on it. Find the distance it travels before coming to rest.
+f: v² = u² + 2as
+step: M1 | F = ma: −{R} = {m}a, so a = [{-a} ; 3sf]
+step: M1 | v² = u² + 2as with v = 0: 0 = {u}² + 2 × ({sf(-a, 4)})s
+or: Work–energy not needed: use v = u + at to get t = {sf(u/a, 4)} s, then s = ½(u + v)t
+a: s = [{d} ; 3sf] m
+slip: {u*u/a} :: Remember the 2 in v² = u² + 2as.
+x: The deceleration is {sf(a, 4)} m s⁻². Then 0 = u² + 2as gives s = u² ÷ (2a).
+
+i: Forces from motion :: Combine constant acceleration formulae with F = ma. Use suvat to find a, then F = ma for the unknown force. The resultant is driving force minus resistance, not the driving force alone.
+d: flow Known motion | suvat gives a | F = ma gives the force
+
+s: Driving force from a change of speed
+tier: exam
+let: m = pick(1000, 1200, 1500, 2000)
+let: u = rint(8, 15)
+let: v = u + rint(5, 12)
+let: t = rint(4, 10)
+let: R = pick(300, 400, 500, 600)
+let: acc = (v - u)/t
+let: D = m*acc + R
+q: A car of mass {m} kg speeds up from {u} m s⁻¹ to {v} m s⁻¹ in {t} s with constant acceleration. There is a constant resistance of {R} N. Find the driving force.
+f: v = u + at
+step: M1 | v = u + at: {v} = {u} + {t}a, so a = [{acc} ; 3sf]
+step: M1 | F = ma: D − {R} = {m} × {sf(acc, 4)}
+a: D = [{D} ; 3sf] N
+slip: {m*acc} :: That is the resultant force. The driving force also has to overcome the resistance of {R} N.
+x: a = ({v} − {u}) ÷ {t}, then D − R = ma so D = ma + R.
+
+i: F = ma in vector form :: The resultant force vector equals mass times the acceleration vector, component by component. The acceleration has the same direction as the resultant force. Forces given in i and j are added as vectors.
+d: eq F = ma | F :: resultant force vector (N) | m :: mass (kg) | a :: acceleration vector
+
+s: Acceleration from two forces
+let: p1 = nz(-6, 6)
+let: q1 = nz(-6, 6)
+let: p2 = nz(-6, 6)
+let: q2 = nz(-6, 6)
+let: m = rint(2, 5)
+let: X = p1 + p2
+let: Y = q1 + q2
+where: X != 0 and Y != 0
+q: Forces of ({c(p1)}i {sc(q1)}j) N and ({c(p2)}i {sc(q2)}j) N act on a particle of mass {m} kg. Find the magnitude of its acceleration.
+step: M1 | Resultant force = ([{X}])i + ([{Y}])j N
+a: a = [{sqrt(X*X + Y*Y)/m} ; 3sf] m s⁻²
+slip: {sqrt(X*X + Y*Y)*m} :: Divide the resultant force by the mass.
+x: F = ma: the resultant is {X}i + {Y}j, so a = √({X}² + {Y}²) ÷ {m}.
+
+s: Force from a position vector
+tier: exam
+let: m = rint(2, 5)
+let: p = rint(1, 4)
+let: q1 = nz(-5, 5)
+q: A particle of mass {m} kg moves so that its position vector at time t seconds is r = ({c(p)}t² {sc(q1)}t) i metres, where i is a unit vector. Find the resultant force acting on the particle.
+a: F = [{2*m*p}]i N
+slip: {m*p} :: Differentiate twice: the acceleration is 2 × {p} = {2*p} m s⁻².
+x: a = d²r/dt² = {2*p}i, so F = ma = {2*m*p}i.
+
+s: The other force on a particle
+tier: exam
+let: m = rint(2, 6)
+let: ax = rdec(0.5, 3, 1)
+let: ay = rdec(-3, 3, 1)
+let: f1 = rint(1, 9)
+where: ay != 0
+q: A particle of mass {m} kg has acceleration ({ax}i {sc(ay)}j) m s⁻². One of the forces acting on it is {f1}i N and there is one other force. Find the other force.
+step: M1 | Resultant force = ma = ([{m*ax}])i + ([{m*ay}])j
+a: Other force = [{m*ax - f1}i {s(m*ay)}j] N
+slip: {m*ax}i :: The resultant force is the sum of the two forces: subtract the {f1}i N force.
+x: The two forces add to ma, so the other force is ma − {f1}i.
+
+s: Magnitude of force from a position vector
+tier: stretch
+let: m = rint(2, 4)
+let: p = rint(1, 3)
+let: q1 = rint(1, 4)
+let: t0 = rint(1, 3)
+let: ax = 6*p*t0
+let: ay = 2*q1
+q: A particle of mass {m} kg moves so that its position vector at time t seconds is r = ({c(p)}t³i + {c(q1)}t²j) metres. Find the magnitude of the resultant force on the particle when t = {t0}.
+step: M1 | Differentiate twice: a = {6*p}t i + {2*q1}j, so at t = {t0}: a = ([{ax}])i + ([{ay}])j
+step: M1 | F = ma, so |F| = {m} × √({ax}² + {ay}²)
+a: |F| = [{m*sqrt(ax*ax + ay*ay)} ; 3sf] N
+slip: {sqrt(ax*ax + ay*ay)} :: Multiply by the mass: F = ma.
+x: Differentiate r twice to get a, then F = ma and take the magnitude.
+
+i: Lifts :: Take upwards positive. Accelerating up: R − mg = ma, so R = m(g + a). Accelerating down: mg − R = ma. At constant velocity R = mg. Slowing while rising means acceleration downwards.
+d: vs Acceleration up | R = m(g + a) | feels heavier || Acceleration down | R = m(g − a) | feels lighter
+mc: A lift is moving upwards and slowing down to stop. How does the reaction on a passenger compare with her weight?
+* It is less than her weight
+- It is greater than her weight
+- It is equal to her weight
+- It is zero
+x: Slowing while moving up means acceleration is downwards, so mg − R = ma gives R < mg.
+tier: exam
+alt: A lift is moving downwards and slowing down to stop. How does the reaction on a passenger compare with her weight?
+* It is greater than her weight
+- It is less than her weight
+- It is equal to her weight
+- It is zero
+x: Slowing while moving down means acceleration is upwards, so R − mg = ma gives R > mg.
+alt: A lift is moving upwards at a constant speed. How does the reaction on a passenger compare with her weight?
+* It is equal to her weight
+- It is greater than her weight
+- It is less than her weight
+- It is zero
+x: Constant velocity means zero acceleration, so R = mg.
+
+s: Reaction in an accelerating lift
+let: m = rint(45, 90)
+let: a = rdec(0.4, 2.5, 1)
+let: R = m*(9.8 + a)
+q: A person of mass {m} kg stands in a lift that is accelerating upwards at {a} m s⁻². Find the reaction of the floor on the person. (g = 9.8 m s⁻²)
+a: R = [{R} ; 3sf] N
+slip: {m*(9.8 - a)} :: The lift accelerates upwards, so R − mg = ma and R is larger than the weight.
+x: R − mg = ma, so R = m(g + a) = {m} × {num(9.8 + a)}.
+
+i: Reading a lift's reaction :: When a lift accelerates upwards, the reaction R is greater than your weight and you feel heavier. When it accelerates downwards R is smaller; if R = 0 it is free fall.
+d: vs Acceleration up | R = m(g + a) | R > mg, feel heavier || Acceleration down | R = m(g − a) | R < mg, feel lighter
+mc: A lift moving upwards slows down as it stops at a floor. The reaction on a person inside is
+* less than their weight
+- greater than their weight
+- equal to their weight
+- zero
+x: Slowing while moving up means the acceleration is downwards, so R < mg.
+alt: A lift moving downwards slows down as it stops at a floor. The reaction on a person inside is
+* greater than their weight
+- less than their weight
+- equal to their weight
+- zero
+x: Slowing while moving down means the acceleration is upwards, so R > mg.
+
+i: A hanging load accelerating :: For a particle hanging from a light string: accelerating upwards, T − mg = ma so T = m(g + a); accelerating downwards, mg − T = ma. Tension exceeds the weight only if the acceleration is upwards.
+d: vs Accelerating up | T = m(g + a) | T > mg || Accelerating down | T = m(g − a) | T < mg
+mc: A load hangs from a cable and is lowered at a decreasing speed. How does the tension compare with the weight?
+* It is greater than the weight
+- It is less than the weight
+- It equals the weight
+- It is zero
+x: Moving down while slowing means acceleration is upwards, so T > mg.
+tier: stretch
+alt: A load hangs from a cable and is lowered at an increasing speed. How does the tension compare with the weight?
+* It is less than the weight
+- It is greater than the weight
+- It equals the weight
+- It is zero
+x: Moving down while speeding up means acceleration is downwards, so mg − T = ma gives T < mg.
+alt: A load hangs from a cable and is raised at a constant speed. How does the tension compare with the weight?
+* It equals the weight
+- It is greater than the weight
+- It is less than the weight
+- It is zero
+x: Constant velocity means zero acceleration, so T = mg.
+
+s: Tension in a cable raising a load
+let: m = rdec(2, 9, 1)
+let: a = rdec(1, 3.5, 1)
+q: A load of mass {m} kg is raised by a light cable with an upward acceleration of {a} m s⁻². Find the tension in the cable. (g = 9.8 m s⁻²)
+a: T = [{m*(9.8 + a)} ; 3sf] N
+slip: {m*(9.8 - a)} :: The load accelerates upwards, so T − mg = ma.
+x: T − mg = ma, so T = m(g + a) = {m} × {num(9.8 + a)}.
+
+i: Connected particles :: Write an equation of motion for each particle, with internal forces like tension in both. Or treat the whole system as one particle if nothing moves relative to anything else: internal forces cancel.
+d: vs Each particle | own equation | tension appears in both || Whole system | one equation | tension cancels out
+w: Explain why a car and trailer can be modelled as a single particle when finding their acceleration.
++ They have no relative motion — they move together with the same acceleration {same acceleration | together | no relative motion | connected}
++ The tension in the tow bar is an internal force, so it cancels for the whole system {internal | cancel*}
+marks: 2
+model: The car and trailer move together with the same acceleration, so the tension in the tow bar is an internal force that cancels out when they're considered as one particle of total mass.
+alt: Two blocks are pushed together along a smooth floor. Explain why they can be treated as one particle when finding their acceleration.
++ They move together with the same acceleration {same acceleration | together | no relative motion | in contact}
++ The contact forces between them are internal (equal and opposite) so they cancel {internal | cancel* | equal and opposite | third law}
+marks: 2
+model: The blocks stay in contact and move together with the same acceleration, and the forces they exert on each other are an equal and opposite pair, so they cancel for the whole system.
+alt: Explain why the tension in a string joining two particles does not appear in the equation of motion for the two particles taken together as one system.
++ The tension is an internal force {internal | within the system | inside the system}
++ It acts equally and oppositely on the two particles so it cancels {cancel* | equal and opposite | third law | equal in size | sum to zero}
+marks: 2
+model: The tension is an internal force of the system. It pulls equally and oppositely on the two particles, so these forces cancel when the system is treated as one.
+
+s: Tension in a tow bar
+let: M = pick(900, 1200, 1500, 2000, 2400)
+let: m = pick(300, 400, 500, 600)
+let: a0 = rdec(0.4, 2, 1)
+let: D = (M + m)*a0
+let: T = m*a0
+q: A car of mass {M} kg tows a trailer of mass {m} kg along a straight horizontal road with a driving force of {D} N. There is no resistance to motion. Find the tension in the tow bar.
+dg: space -1 9 -1.5 2.5; polygon 0 0 2.4 0 2.4 0.9 0 0.9; polygon 3.4 0 5 0 5 0.7 3.4 0.7; line 2.4 0.35 3.4 0.35 "T"; vector -0.9 0.45 0 0.45 "{D} N"; label 1.2 0.45 "{M} kg"; label 4.2 0.35 "{m} kg"
+step: M1 | The whole system: {D} = {M + m}a, so a = [{a0} ; 3sf]
+step: M1 | The trailer: T = {m} × {a0}
+or: The car: {D} − T = {M} × {a0}
+a: T = [{T} ; 3sf] N
+slip: {D - T} :: That is the force the tow bar exerts on the car. The trailer's equation is T = ma.
+x: Treat the car and trailer as one particle to find a, then apply F = ma to the trailer alone.
+
+s: Acceleration of a car and trailer
+tier: exam
+let: M = pick(1000, 1200, 1500)
+let: m = pick(300, 400, 500)
+let: R1 = pick(300, 400, 500)
+let: R2 = pick(100, 150, 200)
+let: D = pick(3000, 3500, 4000, 4500, 5000)
+let: a0 = (D - R1 - R2)/(M + m)
+q: A car of mass {M} kg tows a trailer of mass {m} kg. The driving force on the car is {D} N and the resistances are {R1} N on the car and {R2} N on the trailer. Find the acceleration of the car and trailer.
+a: a = [{a0} ; 3sf] m s⁻²
+slip: {D/(M + m)} :: Subtract the resistances from the driving force first.
+x: Whole system: {D} − {R1} − {R2} = {M + m}a.
+
+s: Tension in a tow bar with resistances
+tier: exam
+let: M = pick(1000, 1200, 1500)
+let: m = pick(300, 400, 500)
+let: R1 = pick(300, 400, 500)
+let: R2 = pick(100, 150, 200)
+let: D = pick(3000, 3500, 4000, 4500, 5000)
+let: a0 = (D - R1 - R2)/(M + m)
+let: T = m*a0 + R2
+q: A car of mass {M} kg tows a trailer of mass {m} kg. The driving force on the car is {D} N and the resistances are {R1} N on the car and {R2} N on the trailer. Find the tension in the tow bar.
+step: M1 | The whole system: {D} − {R1} − {R2} = {M + m}a, so a = [{a0} ; 3sf]
+step: M1 | The trailer: T − {R2} = {m}a
+or: The car: {D} − {R1} − T = {M}a
+a: T = [{T} ; 3sf] N
+slip: {m*a0} :: The trailer also has a resistance of {R2} N: T − {R2} = ma.
+x: Find a from the whole system, then use the trailer: T = ma + {R2}.
+
+i: Trains and couplings :: For an engine and carriages, find the acceleration of the whole train. Then each coupling's tension is the mass of everything it pulls behind it times a. When the train brakes, couplings may be in thrust (compression).
+d: flow Whole train :: find a | Coupling :: T = (mass behind) × a
+
+s: Coupling between engine and first carriage
+tier: exam
+let: M = pick(8000, 10000, 12000, 20000)
+let: c1 = pick(4000, 5000, 6000, 10000)
+let: D = pick(30000, 36000, 40000, 48000)
+let: a0 = D/(M + 2*c1)
+let: T = 2*c1*a0
+q: An engine of mass {M} kg pulls two carriages, each of mass {c1} kg, one behind the other, with a driving force of {D} N. There is no resistance to motion. Find the tension in the coupling between the engine and the first carriage.
+dg: space -1 12 -1 2; polygon 0 0 3 0 3 1 0 1; polygon 3.6 0 5.8 0 5.8 0.8 3.6 0.8; polygon 6.4 0 8.6 0 8.6 0.8 6.4 0.8; line 3 0.4 3.6 0.4 "T₁"; line 5.8 0.4 6.4 0.4 "T₂"; vector -0.9 0.5 0 0.5 "{D} N"; label 1.5 0.5 "{M} kg"; label 4.7 0.4 "{c1} kg"; label 7.5 0.4 "{c1} kg"
+step: M1 | The whole train: {D} = {M + 2*c1}a, so a = [{a0} ; 3sf]
+step: M1 | The two carriages together: T₁ = {2*c1} × {sf(a0, 4)}
+or: The engine: {D} − T₁ = {M}a
+a: T₁ = [{T} ; 3sf] N
+slip: {c1*a0} :: The first coupling pulls both carriages.
+x: The coupling next to the engine pulls both carriages: T₁ = 2{c1}a.
+
+s: Coupling between two carriages
+tier: exam
+let: M = pick(8000, 10000, 12000, 20000)
+let: c1 = pick(4000, 5000, 6000, 10000)
+let: D = pick(30000, 36000, 40000, 48000)
+let: a0 = D/(M + 2*c1)
+let: T = c1*a0
+q: An engine of mass {M} kg pulls two carriages, each of mass {c1} kg, one behind the other, with a driving force of {D} N. There is no resistance to motion. Find the tension in the coupling between the two carriages.
+a: T₂ = [{T} ; 3sf] N
+slip: {2*c1*a0} :: The second coupling only pulls the last carriage: T₂ = ma for that carriage.
+x: The coupling between the carriages pulls the last carriage only: T₂ = {c1}a.
+
+i: Pushed blocks in contact :: Two blocks pushed together on a smooth surface move with the same acceleration. The contact forces between them are an equal and opposite third-law pair, found by an equation of motion for one block alone.
+d: flow Whole system :: a = P / total mass | One block :: contact force = m a
+
+s: Contact force between pushed blocks
+let: m1 = rint(2, 7)
+let: m2 = rint(1, 6)
+let: P = rint(8, 30)
+let: a0 = P/(m1 + m2)
+q: A block of mass {m1} kg is pushed by a horizontal force of {P} N and pushes a block of mass {m2} kg in front of it along a smooth horizontal floor. Find the contact force between the two blocks.
+dg: space -1.5 7 -1 2.5; polygon 0 0 2 0 2 1 0 1; polygon 2 0 3.5 0 3.5 0.8 2 0.8; vector -1.3 0.5 0 0.5 "{P} N"; label 1 0.5 "{m1} kg"; label 2.75 0.4 "{m2} kg"
+a: Contact force = [{m2*a0} ; 3sf] N
+slip: {P - m2*a0} :: That is the force on the first block from the contact. The second block has F = ma with its own mass.
+x: Find a for the pair, then the front block alone: X = {m2}a.
+
+i: Pulleys :: Over a smooth pulley with a light inextensible string, the tension is the same on both sides and both particles have the same size of acceleration.
+img: pulley.gif
+
+s: Acceleration of two masses over a pulley
+let: m = rint(2, 6)
+let: M = m + rint(1, 5)
+q: Particles of mass {M} kg and {m} kg are attached to the ends of a light inextensible string that passes over a smooth fixed pulley. The particles hang freely and the system is released from rest. Find the acceleration of the particles. (g = 9.8 m s⁻²)
+dg: space -3 3 -3.8 2.2; circle 0 1.3 0.5; line -0.5 1.3 -0.5 -1; line 0.5 1.3 0.5 -1.6; polygon -0.95 -1 -0.05 -1 -0.05 -1.9 -0.95 -1.9; polygon 0.05 -1.6 0.95 -1.6 0.95 -2.5 0.05 -2.5; label -0.5 -1.45 "{M}"; label 0.5 -2.05 "{m}"
+a: a = [{(M - m)*9.8/(M + m)} ; 3sf] m s⁻²
+slip: {(M - m)*9.8/M} :: Both particles accelerate, so divide by the total mass M + m.
+x: Whole system: (M − m)g = (M + m)a.
+
+s: Tension in a string over a pulley
+let: m = rint(2, 6)
+let: M = m + rint(1, 5)
+let: a0 = (M - m)*9.8/(M + m)
+let: T = m*(9.8 + a0)
+q: Particles of mass {M} kg and {m} kg are attached to the ends of a light inextensible string that passes over a smooth fixed pulley. The particles hang freely and the system is released from rest. Find the tension in the string. (g = 9.8 m s⁻²)
+step: M1 | The heavier particle: {M}g − T = {M}a, and the lighter: T − {m}g = {m}a. Adding: a = [{a0} ; 3sf]
+step: M1 | The lighter particle: T − {m} × 9.8 = {m} × {sf(a0, 4)}
+or: The heavier particle: {M} × 9.8 − T = {M} × {sf(a0, 4)}
+a: T = [{T} ; 3sf] N
+slip: {M*9.8} :: The particle is accelerating, so the tension is not equal to the weight.
+x: Find a, then substitute it into one particle's equation of motion.
+
+s: Force on a pulley
+tier: exam
+let: m = rint(2, 6)
+let: M = m + rint(1, 5)
+let: a0 = (M - m)*9.8/(M + m)
+let: T = m*(9.8 + a0)
+q: Particles of mass {M} kg and {m} kg are attached to the ends of a light inextensible string that passes over a smooth fixed pulley. The particles hang freely and are released from rest. Find the downward force exerted by the string on the pulley. (g = 9.8 m s⁻²)
+step: M1 | Acceleration: a = ({M} − {m})g ÷ {M + m} = [{a0} ; 3sf]
+step: M1 | Tension: T = {m}(g + a) = [{T} ; 3sf]
+a: Force on pulley = [{2*T} ; 3sf] N
+slip: {T} :: The string pulls down on the pulley on both sides, so the force is 2T.
+x: The tension acts down on both sides of the pulley, so the force on the pulley is 2T.
+
+i: Particle on a table with a hanging mass :: A on a smooth table joins B hanging over a smooth pulley. T = m_A a and m_B g − T = m_B a, so a = m_B g / (m_A + m_B). Not g: A accelerates too.
+d: flow A: T = m_A a | B: m_B g − T = m_B a | a = m_B g / (m_A + m_B)
+
+s: Acceleration with a hanging mass
+let: mA = rint(2, 8)
+let: mB = rint(1, 5)
+q: Particle A has mass {mA} kg and lies on a smooth horizontal table. It is attached by a light inextensible string, passing over a smooth pulley at the edge of the table, to a particle B of mass {mB} kg hanging freely. The system is released from rest. Find the acceleration of the particles. (g = 9.8 m s⁻²)
+dg: space -1 7 -3.5 2.5; line 0 0 5.3 0; polygon 1.5 0 3 0 3 0.9 1.5 0.9; line 3 0.45 5.3 0.45; circle 5.3 0.2 0.25; line 5.55 0.2 5.55 -1.5; polygon 5.2 -1.5 5.9 -1.5 5.9 -2.2 5.2 -2.2; label 2.25 0.45 "{mA} kg"; label 6.4 -1.85 "{mB} kg"
+a: a = [{mB*9.8/(mA + mB)} ; 3sf] m s⁻²
+slip: {9.8} :: A is also accelerating, so the total mass is {mA + mB} kg.
+x: Whole system: {mB}g = {mA + mB}a.
+
+s: Tension with a hanging mass
+let: mA = rint(2, 8)
+let: mB = rint(1, 5)
+let: a0 = mB*9.8/(mA + mB)
+q: Particle A has mass {mA} kg and lies on a smooth horizontal table. It is attached by a light inextensible string, passing over a smooth pulley at the edge of the table, to a particle B of mass {mB} kg hanging freely. The system is released from rest. Find the tension in the string. (g = 9.8 m s⁻²)
+a: T = [{mA*a0} ; 3sf] N
+slip: {mB*9.8} :: B is accelerating downwards, so T is less than its weight.
+x: For A alone, T = {mA}a. (Or for B: {mB}g − T = {mB}a.)
+
+s: Hanging mass with a rough table
+tier: exam
+let: mA = rint(3, 8)
+let: mB = rint(3, 7)
+let: mu = pick(0.1, 0.15, 0.2, 0.25, 0.3)
+let: Fr = mu*mA*9.8
+let: a0 = (mB*9.8 - Fr)/(mA + mB)
+where: a0 > 0.3
+q: Particle A has mass {mA} kg and lies on a rough horizontal table, with coefficient of friction {mu}. It is attached by a light inextensible string, passing over a smooth pulley at the edge of the table, to a particle B of mass {mB} kg hanging freely. The system is released from rest. Find the acceleration of the particles. (g = 9.8 m s⁻²)
+step: M1 | Friction on A: F = {mu} × {mA}g = [{Fr} ; 3sf]
+step: M1 | The whole system: {mB}g − F = {mA + mB}a
+or: A: T − F = {mA}a and B: {mB}g − T = {mB}a, then add
+a: a = [{a0} ; 3sf] m s⁻²
+slip: {mB*9.8/(mA + mB)} :: Friction opposes the motion of A: include F = μR with R = mg.
+x: Friction F = μR = μ mA g acts against the motion of A.
+
+i: Changing the masses :: Increasing the hanging mass m_B increases the acceleration a, towards g. Increasing the mass m_A on the table decreases a, because there is more mass to accelerate.
+d: vs Larger m_B | a increases | but stays below g || Larger m_A | a decreases | more mass to move
+mc: A on a smooth table is joined to B hanging over a pulley. m_A is increased and m_B is unchanged. The acceleration
+* decreases, as more mass is being driven
+- increases, as the tension is larger
+- stays the same, as only m_B matters
+- becomes g, as B falls freely
+x: a = m_B g/(m_A + m_B), and a larger m_A in the denominator makes a smaller.
+alt: A on a smooth table is joined to B hanging over a pulley. m_B is increased and m_A is unchanged. The acceleration
+* increases, but stays below g
+- increases without limit
+- decreases
+- stays the same
+x: a = m_B g/(m_A + m_B) rises with m_B but is always less than g.
+
+i: String going slack :: When a hanging particle hits the floor the string goes slack and the tension is zero. The other particle then has no string force: it moves at constant velocity on a smooth table, or under gravity alone if free.
+d: flow Find v at landing :: v² = u² + 2as | Tension = 0 :: string slack | Other particle :: new a, starting at v
+tier: stretch
+
+s: Rise of the lighter mass after the string goes slack
+tier: stretch
+let: m = rint(2, 5)
+let: M = m + rint(2, 4)
+let: h = rdec(1, 3, 1)
+let: a0 = (M - m)*9.8/(M + m)
+let: sr = a0*h/9.8
+q: Particles of mass {M} kg and {m} kg are attached to the ends of a light inextensible string that passes over a smooth fixed pulley. The {M} kg particle is released from rest at a height of {h} m above the floor. It hits the floor and does not rebound, and the string goes slack. Find the further distance the {m} kg particle rises. (g = 9.8 m s⁻²)
+f: v² = u² + 2as
+step: M1 | Before landing: a = ({M} − {m})g ÷ {M + m} = [{a0} ; 3sf]
+step: M1 | v² = 0 + 2 × {sf(a0, 4)} × {h} = [{2*a0*h} ; 3sf]
+step: M1 | Then the {m} kg particle moves under gravity alone: 0 = v² − 2 × 9.8 × s
+a: s = [{sr} ; 3sf] m
+slip: {2*a0*h/9.8} :: Remember the 2 in v² = u² + 2as: the rise is v² ÷ (2g).
+x: The speed at landing is v, where v² = 2ah. The lighter particle then decelerates at g until it stops.
+
+s: Speed after a hanging mass lands
+tier: stretch
+let: mA = rint(2, 8)
+let: mB = rint(1, 5)
+let: h = rdec(0.8, 2.5, 1)
+let: a0 = mB*9.8/(mA + mB)
+let: v = sqrt(2*a0*h)
+q: Particle A has mass {mA} kg and lies on a smooth horizontal table. It is attached by a light inextensible string, passing over a smooth pulley at the edge of the table, to a particle B of mass {mB} kg hanging freely {h} m above the floor. The system is released from rest. B hits the floor and does not rebound, and the string goes slack. Find the constant speed of A afterwards. (g = 9.8 m s⁻²)
+f: v² = u² + 2as
+step: M1 | Before B lands: {mB}g = {mA + mB}a, so a = [{a0} ; 3sf]
+step: M1 | v² = 0 + 2 × {sf(a0, 4)} × {h} = [{2*a0*h} ; 3sf]
+a: v = [{v} ; 3sf] m s⁻¹
+slip: {2*a0*h} :: That is v²: take the square root.
+x: When the string goes slack nothing acts on A along the table, so it keeps the speed it had when B landed.
+
+i: Pulley with a slope :: For a particle on a slope joined to a hanging one, write F = ma along the slope for one and vertically for the other. The same tension T acts on each; both accelerations have the same magnitude.
+d: flow On slope: T − m g sinθ = m a | Hanging: M g − T = M a | add to eliminate T
+
+s: Acceleration with a particle on a slope
+tier: exam
+let: m = rint(3, 6)
+let: M = rint(3, 8)
+let: th = pick(25, 30, 35, 40, 45)
+let: a0 = (M - m*sin(radians(th)))*9.8/(M + m)
+where: a0 > 0.4
+q: A particle of mass {m} kg lies on a smooth slope inclined at {th}° to the horizontal. It is attached by a light inextensible string, passing over a smooth pulley at the top of the slope, to a particle of mass {M} kg hanging freely. The system is released from rest. Find the acceleration of the particles. (g = 9.8 m s⁻²)
+dg: space -1 7 -2.5 5.5; polygon 0 0 5 0 5 {5*tan(radians(th))}; circle 5.2 {5*tan(radians(th))} 0.25; line 5.45 {5*tan(radians(th))} 5.45 0.4; polygon 5.1 0.4 5.8 0.4 5.8 -0.3 5.1 -0.3; label 1 0.3 "{th}°"; label 2.2 {2*tan(radians(th))+0.5} "{m} kg"; label 6.4 0 "{M} kg"
+step: M1 | The hanging particle: {M}g − T = {M}a
+step: M1 | The particle on the slope: T − {m}g sin {th}° = {m}a
+or: The whole system: {M}g − {m}g sin {th}° = {m + M}a
+a: a = [{a0} ; 3sf] m s⁻²
+slip: {(M - m)*9.8/(M + m)} :: On the slope the weight component is mg sin θ, not mg.
+slip: {(M - m*cos(radians(th)))*9.8/(M + m)} :: Down the slope the component of weight is mg sin θ.
+x: Add the two equations of motion so that T cancels.
+
+s: Tension with a particle on a slope
+tier: exam
+let: m = rint(3, 6)
+let: M = rint(3, 8)
+let: th = pick(25, 30, 35, 40, 45)
+let: a0 = (M - m*sin(radians(th)))*9.8/(M + m)
+let: T = M*(9.8 - a0)
+where: a0 > 0.4
+q: A particle of mass {m} kg lies on a smooth slope inclined at {th}° to the horizontal. It is attached by a light inextensible string, passing over a smooth pulley at the top of the slope, to a particle of mass {M} kg hanging freely. The system is released from rest. Find the tension in the string. (g = 9.8 m s⁻²)
+step: M1 | The whole system: {M}g − {m}g sin {th}° = {m + M}a, so a = [{a0} ; 3sf]
+step: M1 | The hanging particle: {M}g − T = {M}a
+or: The particle on the slope: T − {m}g sin {th}° = {m}a
+a: T = [{T} ; 3sf] N
+slip: {M*9.8} :: The hanging particle is accelerating, so T is not equal to its weight.
+x: Find a, then use one of the two equations of motion to find T.
+
+i: Sliding on a rough slope :: R = mg cos θ. Sliding down: mg sin θ − μmg cos θ = ma, so a = g(sin θ − μ cos θ). Sliding up, friction acts down the slope: a = −g(sin θ + μ cos θ).
+d: eq a = g(sinθ − μ cosθ) | a :: acceleration down the slope | μ :: coefficient of friction | θ :: slope angle
+mc: A particle slides up a rough slope. In which direction does friction act?
+* Down the slope
+- Up the slope
+- Perpendicular to the slope
+- There is no friction
+tier: exam
+alt: A block slides down a rough slope. In which direction does friction act on it?
+* Up the slope
+- Down the slope
+- Perpendicular to the slope
+- There is no friction
+x: Friction opposes the sliding motion, which is down the slope, so friction acts up the slope.
+alt: A block moves east along a rough horizontal floor. In which direction does friction act on it?
+* West
+- East
+- Vertically upwards
+- Vertically downwards
+x: Friction opposes the direction of motion.
+
+s: Sliding down a rough slope
+let: m = rint(2, 8)
+let: th = pick(25, 30, 35, 40, 45)
+let: mu = pick(0.1, 0.15, 0.2, 0.25, 0.3)
+let: a0 = 9.8*(sin(radians(th)) - mu*cos(radians(th)))
+q: A particle of mass {m} kg slides down a rough slope inclined at {th}° to the horizontal. The coefficient of friction between the particle and the slope is {mu}. Find the acceleration of the particle. (g = 9.8 m s⁻²)
+dg: space -1 6 -1 4.5; polygon 0 0 5 0 5 {5*tan(radians(th))}; label 1 0.3 "{th}°"; label 2.5 {2.5*tan(radians(th))+0.5} "{m} kg"
+step: M1 | Perpendicular to the slope: R = {m}g cos {th}° = [{m*9.8*cos(radians(th))} ; 3sf]
+step: M1 | Down the slope: {m}g sin {th}° − {mu}R = {m}a
+a: a = [{a0} ; 3sf] m s⁻²
+slip: {9.8*(sin(radians(th)) + mu*cos(radians(th)))} :: The particle slides down, so friction acts up the slope: subtract μR.
+x: R = mg cos θ, F = μR, and mg sin θ − F = ma.
+
+s: Distance up a rough slope
+tier: stretch
+let: m = rint(2, 6)
+let: th = pick(25, 30, 35, 40)
+let: mu = pick(0.1, 0.15, 0.2, 0.25, 0.3)
+let: u = rint(6, 12)
+let: a0 = 9.8*(sin(radians(th)) + mu*cos(radians(th)))
+let: d = u*u/(2*a0)
+q: A particle of mass {m} kg is projected up a rough slope inclined at {th}° to the horizontal with a speed of {u} m s⁻¹. The coefficient of friction between the particle and the slope is {mu}. Find the distance the particle travels up the slope before it comes to rest. (g = 9.8 m s⁻²)
+f: v² = u² + 2as
+step: M1 | Up the slope, with friction acting down the slope: −{m}g sin {th}° − {mu} × {m}g cos {th}° = {m}a
+step: A1 | a = [{-a0} ; 3sf]
+step: M1 | v² = u² + 2as with v = 0: 0 = {u}² + 2 × ({sf(-a0, 4)})s
+a: s = [{d} ; 3sf] m
+slip: {u*u/(2*9.8*(sin(radians(th)) - mu*cos(radians(th))))} :: The particle moves up, so friction acts down the slope as well as the weight component: add μ cos θ.
+x: The deceleration is g(sin θ + μ cos θ). Then s = u² ÷ (2 × deceleration).
+
+s: Box pulled along rough ground
+tier: stretch
+let: m = rint(4, 8)
+let: Pu = rint(25, 45)
+let: th = pick(20, 25, 30, 35)
+let: mu = pick(0.2, 0.25, 0.3)
+let: R = m*9.8 - Pu*sin(radians(th))
+let: a0 = (Pu*cos(radians(th)) - mu*R)/m
+where: R > 0 and a0 > 0.5
+q: A box of mass {m} kg is pulled along rough horizontal ground by a force of {Pu} N at {th}° above the horizontal. The coefficient of friction between the box and the ground is {mu}. Find the acceleration of the box. (g = 9.8 m s⁻²)
+dg: space -3.5 4.5 -2.8 3; polygon -1 -0.5 1 -0.5 1 0.5 -1 0.5; vector 0 0 {2.6*cos(radians(th))} {2.6*sin(radians(th))} "{Pu} N"; vector 0 0 0 -2.2 "{m}g"; vector 0 0.5 0 2 "R"; vector 0 -0.5 -1.6 -0.5 "F"
+step: M1 | Vertically: R + {Pu} sin {th}° = {m}g
+step: A1 | R = [{R} ; 3sf]
+step: M1 | Horizontally: {Pu} cos {th}° − {mu}R = {m}a
+a: a = [{a0} ; 3sf] m s⁻²
+slip: {(Pu*cos(radians(th)) - mu*m*9.8)/m} :: The pull has an upward component, so R is less than mg.
+x: Find R from the vertical equation, then F = μR and F = ma horizontally.
+
+s: Tension with a particle on a rough slope
+tier: stretch
+let: m = rint(2, 4)
+let: M = rint(4, 7)
+let: th = pick(20, 25, 30, 35)
+let: mu = pick(0.1, 0.15, 0.2, 0.25)
+let: Fr = mu*m*9.8*cos(radians(th))
+let: a0 = (M*9.8 - m*9.8*sin(radians(th)) - Fr)/(M + m)
+let: T = M*(9.8 - a0)
+where: a0 > 0.5
+q: A particle of mass {m} kg lies on a rough slope inclined at {th}° to the horizontal, with coefficient of friction {mu}. It is attached by a light inextensible string, passing over a smooth pulley at the top of the slope, to a particle of mass {M} kg hanging freely. The {M} kg particle descends. Find the tension in the string. (g = 9.8 m s⁻²)
+step: M1 | Friction on the slope: F = {mu} × {m}g cos {th}° = [{Fr} ; 3sf]
+step: M1 | The whole system: {M}g − {m}g sin {th}° − F = {M + m}a, so a = [{a0} ; 3sf]
+step: M1 | The hanging particle: {M}g − T = {M}a
+or: The particle on the slope: T − {m}g sin {th}° − F = {m}a
+a: T = [{T} ; 3sf] N
+slip: {M*9.8} :: The hanging particle is accelerating, so T is less than its weight.
+x: Friction F = μR with R = mg cos θ. Find a, then T from one particle's equation.

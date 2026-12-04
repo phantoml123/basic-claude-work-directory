@@ -1,0 +1,723 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Coordinate geometry
+>> Straight lines, gradients, distance, midpoints, intersections, circles and their properties (Mg1–g11)
+
+i: Gradients :: The gradient m of a line measures how steep it is: the change in y divided by the change in x between two points. m = (y₂ − y₁)/(x₂ − x₁).
+d: eq m = (y₂ − y₁) / (x₂ − x₁) | m :: gradient | (x₁, y₁) :: one point | (x₂, y₂) :: another point
+
+s: Gradient between two points
+let: x1 = rint(-5, 5)
+let: y1 = rint(-5, 5)
+let: dx = nz(-5, 5)
+let: dy = nz(-9, 9)
+let: m = F(dy, dx)
+q: What is the gradient of the line through ({x1}, {y1}) and ({x1 + dx}, {y1 + dy})?
+a: m = [{m} ; exact]
+slip: {F(dx, dy)} :: The gradient is the change in y divided by the change in x.
+slip: {F(-dy, dx)} :: Subtract the coordinates in the same order for x and y.
+x: m = ({y1 + dy} − {br(y1)}) / ({x1 + dx} − {br(x1)}) = {dy}/{dx}.
+
+i: Equation of a line :: A line with gradient m and y-intercept c has equation y = mx + c. Through the point (x₁, y₁) with gradient m, use y − y₁ = m(x − x₁).
+d: eq y − y₁ = m(x − x₁) | m :: gradient | (x₁, y₁) :: a point on the line
+
+s: Equation of a line through a point
+let: x1 = nz(-5, 5)
+let: y1 = nz(-6, 6)
+let: m = nz(-5, 5)
+let: c0 = y1 - m*x1
+q: Find the equation of the line through ({x1}, {y1}) with gradient {m}.
+step: M1 | Use y − y₁ = m(x − x₁): y {s(-y1)} = [{poly((m, 1), (-m*x1, 0))}]
+or: y = {m}x + c through ({x1}, {y1}): {y1} = {m} × {br(x1)} + c, so c = {c0}
+a: y = [{poly((m, 1), (c0, 0))}]
+slip: {poly((m, 1), (y1, 0))} :: The line goes through ({x1}, {y1}): use y − y₁ = m(x − x₁), then rearrange.
+x: y {s(-y1)} = {m}(x {s(-x1)}), which rearranges to y = {poly((m, 1), (c0, 0))}.
+
+s: Finding c from two points
+tier: exam
+let: x1 = rint(-4, 4)
+let: m = nz(-5, 5)
+let: dx = nz(1, 4)
+let: y1 = rint(-6, 6)
+let: c0 = y1 - m*x1
+q: The line through ({x1}, {y1}) and ({x1 + dx}, {y1 + m*dx}) is y = mx + c. Find c.
+a: c = [{c0}]
+slip: {y1} :: That is y at the first point. Put the point and the gradient into y = mx + c.
+x: m = {m*dx}/{dx} = {m}. Then {y1} = {m} × {br(x1)} + c gives c = {c0}.
+
+i: Forms of a line's equation :: A line's equation can be written y = mx + c, y − y₁ = m(x − x₁) or ax + by + c = 0 (a, b, c are numbers). Rearrange to switch between forms.
+d: list y = mx + c | y − y₁ = m(x − x₁) | ax + by + c = 0
+
+s: Writing a line as ax + by + c = 0
+let: x1 = nz(-5, 5)
+let: y1 = nz(-6, 6)
+let: m = nz(-5, 5)
+let: c0 = y1 - m*x1
+where: c0 != 0
+let: a = m if m > 0 else -m
+let: b = -1 if m > 0 else 1
+let: cc = c0 if m > 0 else -c0
+q: The line through ({x1}, {y1}) with gradient {m} is written as ax + by + c = 0, where a, b and c are integers and a > 0. Find its equation in this form.
+step: M1 | y − y₁ = m(x − x₁) gives y = [{poly((m, 1), (c0, 0))}]
+or: Put ({x1}, {y1}) into y = {m}x + c and solve for c
+a: [{c(a)}x {sc(b)}y {s(cc)}] = 0
+x: y = {poly((m, 1), (c0, 0))}. Move every term to one side so that the x coefficient is positive.
+
+i: Line through two points :: The line through (x₁, y₁) and (x₂, y₂) is (y − y₁)/(y₂ − y₁) = (x − x₁)/(x₂ − x₁). Or find the gradient first, then use y − y₁ = m(x − x₁).
+d: eq (y − y₁)/(y₂ − y₁) = (x − x₁)/(x₂ − x₁) | (x₁, y₁) :: first point | (x₂, y₂) :: second point
+
+s: Using a line through two points
+tier: exam
+let: c0 = nz(-5, 5)
+let: m = nz(-4, 4)
+let: x2 = rint(2, 5)
+let: y2 = c0 + m*x2
+let: t = rint(6, 12)
+let: lo = min(0, c0, m*t + c0) - 3
+let: hi = max(0, c0, m*t + c0) + 3
+q: The diagram shows a straight line through (0, {c0}) and ({x2}, {y2}). Find the value of y on the line when x = {t}.
+dg: graph -2 {t + 1} {lo} {hi}; plot {m}*x + ({c0}); point 0 {c0}; point {x2} {y2}
+a: y = [{m*t + c0}]
+
+i: Reading ax + by + c = 0 :: For ax + by + c = 0 the gradient is −a/b, the y-intercept is −c/b (put x = 0) and the x-intercept is −c/a (put y = 0). Use the intercepts to draw the line.
+d: list Gradient = −a/b | y-intercept = −c/b (x = 0) | x-intercept = −c/a (y = 0)
+
+s: Gradient from ax + by + c = 0
+let: a = nz(-6, 6)
+let: b = nz(-6, 6)
+let: c0 = nz(-9, 9)
+q: Find the gradient of {c(a)}x {sc(b)}y {s(c0)} = 0.
+a: m = [{F(-a, b)} ; exact]
+slip: {F(a, b)} :: Rearrange to y = mx + c: the x term changes sign when it crosses the equals sign.
+x: y = {F(-a, b)}x {s(F(-c0, b))}.
+
+s: x-intercept of ax + by + c = 0
+let: a = nz(-5, 5)
+let: b = nz(-5, 5)
+let: x0 = nz(-8, 8)
+let: c0 = -a*x0
+q: Where does {c(a)}x {sc(b)}y {s(c0)} = 0 cross the x-axis? Give the x-coordinate.
+a: x = [{x0}]
+x: Put y = 0: {c(a)}x = {-c0}.
+
+s: Triangle formed by a line and the axes
+tier: exam
+let: p = rint(2, 8)
+let: q0 = rint(2, 8)
+where: (p*q0) % 2 == 0
+q: The line {q0}x + {p}y = {p*q0} and the axes enclose a triangle. Find its area.
+dg: graph -1 {p + 2} -1 {q0 + 2}; line {p} 0 0 {q0}; polygon 0 0 {p} 0 0 {q0}
+step: M1 | x-intercept (put y = 0): x = [{p}]
+step: M1 | y-intercept (put x = 0): y = [{q0}]
+a: Area = [{p*q0//2}]
+x: The triangle has base {p} and height {q0}, so the area is ½ × {p} × {q0}.
+
+i: Parallel and perpendicular lines :: Parallel lines have equal gradients. Perpendicular lines' gradients multiply to −1: m₁m₂ = −1. Find where lines meet by solving simultaneously.
+d: graph 2*x - 1 :: m = 2 ; 2*x + 2 :: parallel ; -0.5*x + 3 :: perpendicular, m = −½ @ -2 5 -2 6 equal @ x @ y
+
+s: Gradient of a perpendicular line
+let: m = nz(-6, 6)
+let: c0 = nz(-9, 9)
+q: What is the gradient of a line perpendicular to y = {poly((m, 1), (c0, 0))}?
+a: gradient = [{F(-1, m)} ; exact]
+slip: {F(1, m)} :: Perpendicular gradients multiply to −1: change the sign as well as turning it upside down.
+slip: {-m} :: Turn it upside down as well as changing the sign.
+x: m₁m₂ = −1, so the gradient is −1/{br(m)}.
+
+s: Line parallel to a given line
+tier: exam
+let: m = nz(-5, 5)
+let: k0 = nz(-9, 9)
+let: x1 = nz(-5, 5)
+let: y1 = nz(-6, 6)
+let: c0 = y1 - m*x1
+q: A line through ({x1}, {y1}) is parallel to {c(m)}x - y = {k0}. Where does it cross the y-axis? Give the y-coordinate.
+step: M1 | Put the point into y = {m}x + c: {y1} = [{m*x1}] + c
+or: y {s(-y1)} = {m}(x {s(-x1)}), then put x = 0
+a: y = [{c0}]
+x: Parallel lines have the same gradient, {m}. Then c = {y1} − {br(m*x1)} = {c0}.
+
+s: Line perpendicular to a given line
+tier: exam
+let: a = rint(2, 5)
+let: b = rint(2, 5)
+let: t = nz(-3, 3)
+let: x1 = a*t
+let: y1 = rint(-6, 6)
+let: k0 = nz(-9, 9)
+let: c0 = y1 - b*t
+q: A line perpendicular to {a}x + {b}y = {k0} passes through ({x1}, {y1}). Find its y-intercept.
+step: M1 | The gradient of the given line is [{F(-a, b)} ; exact]
+step: A1 | The gradient of the perpendicular is [{F(b, a)} ; exact]
+step: M1 | Put x = 0 in y {s(-y1)} = {F(b, a)}(x {s(-x1)}): y = {y1} − [{b*t}]
+a: y-intercept = [{c0}]
+x: The given line has gradient −{a}/{b}, so the perpendicular has gradient {b}/{a}. Then y = {F(b, a)}x + c through ({x1}, {y1}).
+
+i: Distance between two points :: The distance between two points is the length of the straight line joining them. Use Pythagoras on the x-gap and y-gap: √((x₂ − x₁)² + (y₂ − y₁)²).
+d: eq d = √((x₂ − x₁)² + (y₂ − y₁)²) | d :: distance | x₂ − x₁ :: horizontal gap | y₂ − y₁ :: vertical gap
+
+s: Distance between two points
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10), (9, 12, 15))
+let: hyp = tr[2]
+let: sw = pick(0, 1)
+let: dx = tr[sw]*pick(1, -1)
+let: dy = tr[1 - sw]*pick(1, -1)
+let: x1 = rint(-5, 5)
+let: y1 = rint(-5, 5)
+q: What is the distance between ({x1}, {y1}) and ({x1 + dx}, {y1 + dy})?
+a: distance = [{hyp}]
+x: √({dx}² + {dy}²) = √{hyp**2} = {hyp}.
+
+s: Finding an unknown coordinate from a distance
+tier: exam
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29), (10, 24, 26), (12, 35, 37))
+let: hyp = tr[2]
+let: dx = tr[0]*pick(1, -1)
+let: b = tr[1]
+let: L = tr[2]
+let: y2 = rint(-(b - 1), b - 1)
+let: x1 = rint(-5, 5)
+q: A is ({x1}, k) and B is ({x1 + dx}, {y2}). AB = {L} and k > 0. Find k.
+step: M1 | AB^2 = {dx*dx} + ({y2} - k)^2 = {L*L}, so ({y2} - k)^2 = [{b*b}]
+a: k = [{y2 + b}]
+x: ({y2} − k)² = {b*b} gives k = {y2 + b} or {y2 - b}; only {y2 + b} is positive.
+
+i: Midpoint :: The midpoint is halfway between two points: average the x-coordinates and average the y-coordinates. Midpoint = ((x₁ + x₂)/2, (y₁ + y₂)/2).
+d: eq M = ((x₁ + x₂)/2, (y₁ + y₂)/2) | M :: midpoint | x₁, x₂ :: the two x-coordinates | y₁, y₂ :: the two y-coordinates
+
+s: Midpoint of two points
+let: x1 = rint(-8, 8)
+let: y1 = rint(-8, 8)
+let: hx = rint(-6, 6)
+let: hy = rint(-6, 6)
+q: Find the midpoint of ({x1}, {y1}) and ({x1 + 2*hx}, {y1 + 2*hy}).
+a: M = ( [{x1 + hx}] , [{y1 + hy}] )
+
+s: Finding an endpoint from the midpoint
+tier: exam
+let: xa = rint(-6, 6)
+let: ya = rint(-6, 6)
+let: xm = rint(-6, 6)
+let: ym = rint(-6, 6)
+q: The midpoint of AB is ({xm}, {ym}) and A is ({xa}, {ya}). Find the coordinates of B.
+a: B = ( [{2*xm - xa}] , [{2*ym - ya}] )
+x: The midpoint's coordinates are the averages, so x = 2 × {br(xm)} − {br(xa)} and y = 2 × {br(ym)} − {br(ya)}.
+
+i: Perpendicular bisector :: The perpendicular bisector of AB cuts it in half at right angles: it passes through the midpoint of AB with gradient −1/(gradient of AB). Every point on it is equidistant from A and B.
+d: flow Midpoint of AB | Gradient of AB | Perpendicular gradient −1/m | y − y₁ = m(x − x₁)
+
+mc: Which point is equidistant from A(0, 0) and B(4, 0)?
+* (2, 7)
+- (4, 2)
+- (0, 2)
+- (7, 2)
+alt: Which point is equidistant from A(0, 0) and B(0, 6)?
+* (7, 3)
+- (3, 7)
+- (7, 6)
+- (6, 7)
+x: The perpendicular bisector of AB is y = 3, and (7, 3) lies on it.
+alt: Which point is equidistant from A(2, 0) and B(2, 8)?
+* (9, 4)
+- (4, 9)
+- (9, 8)
+- (2, 4.5)
+x: The perpendicular bisector of AB is y = 4, and (9, 4) lies on it.
+
+s: Perpendicular bisector meeting the x-axis
+tier: exam
+let: p = pick(1, 2)
+let: q = nz(-3, 3)
+let: Mx = nz(-4, 4)
+let: My = p*rint(1, 4)
+let: mp = F(-p, q)
+let: k = Mx + (My // p)*q
+q: A is ({Mx - p}, {My - q}) and B is ({Mx + p}, {My + q}). The perpendicular bisector of AB meets the x-axis at x = k. Find k.
+step: B1 | The midpoint of AB is ( [{Mx}] , [{My}] )
+step: M1 | The gradient of AB is {F(q, p)}, so the perpendicular gradient is [{mp} ; exact]
+step: M1 | Put y = 0 in y {s(-My)} = {mp}(x {s(-Mx)}): x {s(-Mx)} = [{(My // p)*q}]
+a: k = [{k}]
+x: The bisector passes through the midpoint ({Mx}, {My}) with gradient {mp}. Put y = 0.
+
+i: Parallelogram diagonals :: In a parallelogram the diagonals bisect each other (cut each other in half), so their midpoints coincide. For ABCD this gives D = A + C − B.
+d: list Diagonals share a midpoint | D = A + C − B for ABCD
+
+s: Fourth vertex of a parallelogram
+tier: exam
+let: ax = rint(-3, 3)
+let: ay = rint(-3, 3)
+let: e1 = nz(-4, 4)
+let: e2 = nz(-4, 4)
+let: f1 = nz(-4, 4)
+let: f2 = nz(-4, 4)
+where: e1*f2 - e2*f1 != 0
+let: xs = [ax, ax + e1, ax + e1 + f1, ax + f1]
+let: ys = [ay, ay + e2, ay + e2 + f2, ay + f2]
+q: ABCD is a parallelogram with A({ax}, {ay}), B({ax + e1}, {ay + e2}) and C({ax + e1 + f1}, {ay + e2 + f2}). Find the coordinates of D.
+dg: graph {min(xs) - 2} {max(xs) + 2} {min(ys) - 2} {max(ys) + 2}; point {ax} {ay} "A"; point {ax + e1} {ay + e2} "B"; point {ax + e1 + f1} {ay + e2 + f2} "C"; line {ax} {ay} {ax + e1} {ay + e2}; line {ax + e1} {ay + e2} {ax + e1 + f1} {ay + e2 + f2}
+a: D = ( [{ax + f1}] , [{ay + f2}] )
+x: The diagonals bisect each other, so D = A + C − B.
+
+i: Right angles from gradients :: Two lines are at right angles if their gradients multiply to −1. To test for a right angle in a triangle, check the gradients of its sides.
+d: eq m₁ × m₂ = −1 | m₁, m₂ :: gradients of the two lines | −1 :: means they are perpendicular
+
+s: Right angle in a triangle
+tier: exam
+let: rx = rint(-4, 4)
+let: ry = rint(-4, 4)
+let: a = nz(-3, 3)
+let: b = nz(-3, 3)
+let: k = nz(-2, 2)
+let: R = (rx, ry)
+let: P = (rx + a, ry + b)
+let: Q = (rx - k*b, ry + k*a)
+let: ri = rint(0, 2)
+let: nmv = 'ABC'[ri]
+let: pts = [R if i == ri else (P if i == (ri + 1) % 3 else Q) for i in range(3)]
+q: Triangle ABC has vertices A({pts[0][0]}, {pts[0][1]}), B({pts[1][0]}, {pts[1][1]}) and C({pts[2][0]}, {pts[2][1]}). At which vertex is the right angle?
+a: The right angle is at [{nmv} ; choose A|B|C]
+x: Find the gradients of the two sides at the right angle: they multiply to −1.
+
+i: Intersection of lines and curves :: To find where two graphs meet, solve their equations simultaneously, by substitution. The x-values solve f(x) = g(x); substitute back to find each y.
+d: flow y = x + 2 and y = x² | x² = x + 2 | (x − 2)(x + 1) = 0 | (2, 4) and (−1, 1)
+
+s: Intersection of a line and x + y = k
+let: x0 = rint(-5, 5)
+let: y0 = rint(-5, 6)
+let: m = nz(-4, 4)
+where: m != -1
+let: c0 = y0 - m*x0
+q: y = {poly((m, 1), (c0, 0))} and x + y = {x0 + y0} meet at a point. Find its y-coordinate.
+step: M1 | Substitute: x + ({poly((m, 1), (c0, 0))}) = {x0 + y0}, so [{m + 1}]x = [{x0 + y0 - c0}]
+or: y = {x0 + y0} - x, so {x0 + y0} - x = {poly((m, 1), (c0, 0))}
+a: y = [{y0}]
+slip: {x0} :: That is the x-coordinate. Put it back to find y.
+x: x = {x0}, so y = {y0}.
+
+s: Intersection of two lines
+tier: exam
+let: x0 = rint(-4, 5)
+let: y0 = rint(-4, 5)
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+where: a + b != 0
+let: d = x0 - y0
+where: d != 0
+let: s1 = a*x0 + b*y0
+q: {c(a)}x {sc(b)}y = {s1} and x - y = {d} meet at a point. Find its x-coordinate.
+step: M1 | Substitute x = y {s(d)}: {c(a)}(y {s(d)}) {sc(b)}y = {s1}
+or: Multiply x − y = {d} by {b} and add the equations to eliminate y
+a: x = [{x0}]
+x: Solve for y = {y0}, then x = y {s(d)} = {x0}.
+
+s: Line meeting a parabola
+tier: exam
+let: r1 = rint(-4, 3)
+let: r2 = rint(r1 + 1, 5)
+let: m = nz(-4, 4)
+let: c0 = rint(-6, 6)
+let: b = m - (r1 + r2)
+let: k = c0 + r1*r2
+q: The line y = {poly((m, 1), (c0, 0))} meets the curve y = {poly((1, 2), (b, 1), (k, 0))} at two points. Find the y-coordinate of the point with the larger x-coordinate.
+step: M1 | Equate the y-values: [{poly((1, 2), (b - m, 1), (k - c0, 0))}] = 0
+step: M1 | Solve: x = [{r1}] or x = [{r2}]
+step: A1 | The larger x-coordinate is [{r2}]
+a: y = [{m*r2 + c0}]
+slip: {m*r1 + c0} :: That is the other point: use the larger x-coordinate.
+x: Equate and solve the quadratic, then substitute the larger root into the line.
+
+i: Tangent condition for a curve :: Substituting a line into a curve gives an equation. If it's a quadratic, a positive discriminant means two intersections, zero means the line is a tangent (it just touches), and negative means none.
+d: grid b² − 4ac ; Intersections | > 0 ; two points | = 0 ; one point (tangent) | < 0 ; none
+
+s: Line tangent to a parabola
+tier: exam
+let: t = nz(-4, 4)
+let: m = 2*t
+let: c0 = rint(-5, 8)
+q: y = {c(m)}x + k is a tangent to y = {poly((1, 2), (c0, 0))}. Find k.
+step: M1 | The equation x^2 {s(-m)}x + ({c0} - k) = 0 has discriminant [{m*m}] - 4({c0} - k)
+or: dy/dx = 2x = {m} gives x = {t}, and the point is on both the curve and the line
+step: M1 | Tangent: the discriminant is 0, so {c0} - k = [{t*t}]
+a: k = [{c0 - t*t}]
+slip: {c0 + t*t} :: From {c0} − k = {t*t}, k = {c0} − {t*t}.
+x: Substitute the line into the curve, then make the discriminant 0.
+
+i: Straight-line models :: In a model y = mx + c, m is the rate of change per unit of x and c is the starting value. The model assumes the rate is constant, which may fail outside a limited range.
+d: eq y = mx + c | m :: rate of change | c :: value when x = 0
+
+mc: A taxi's cost is C = 3 + 2d (£, d km). What does 2 represent?
+* The cost per km
+- The fixed charge
+- The cost of a 3 km journey
+- The total cost
+alt: A phone bill is P = 12 + 0.05m (£, m minutes). What does 12 represent?
+* The fixed charge
+- The cost per minute
+- The cost of 12 minutes
+- The total bill
+x: 12 is the value of P when m = 0, the fixed charge.
+alt: The depth of water in a tank is h = 80 − 4t cm after t minutes. What does 4 represent?
+* The rate the depth falls, in cm per minute
+- The starting depth
+- The depth after 1 minute
+- The time taken to empty the tank
+x: The gradient is −4, so the depth falls by 4 cm every minute.
+
+s: Solving a linear model
+let: a0 = rint(2, 9)
+let: b = rint(2, 6)
+let: t0 = rint(2, 10)
+let: H = a0 + b*t0
+q: A plant's height is h = {a0} + {b}t cm after t days. After how many days is it {H} cm tall?
+a: t = [{t0}]
+x: {a0} + {b}t = {H} gives t = {t0}.
+
+w: A straight-line model C = 3 + 2d is used for taxi fares. Give two assumptions behind it.
++ A constant charge for each km {constant rate | same rate | fixed rate | per km}
++ A fixed starting charge, and no extra charges such as waiting or traffic {fixed charge | no extra* | no waiting | no traffic | starting charge}
+marks: 2
+model: The cost rises at a constant rate per km, and there is a fixed starting charge with no extras such as waiting time or traffic.
+tier: exam
+alt: A straight-line model P = 12 + 0.05m is used for a phone bill (£, m minutes). Give two assumptions behind it.
++ A constant price for each minute {constant rate | same rate | fixed rate | per minute}
++ A fixed starting charge, and no extra charges {fixed charge | no extra* | starting charge | standing charge}
+marks: 2
+model: The price rises at a constant rate per minute, and there is a fixed starting charge with no extra charges.
+alt: A straight-line model h = 5 + 2.5t is used for a plant's height in cm after t days. Give two assumptions behind it.
++ The plant grows at a constant rate each day {constant rate | same rate | steady | same amount}
++ The growth continues with no limit, for example it does not stop at a maximum height {no limit | indefinitely | does not stop | keeps growing}
+marks: 2
+model: The plant grows by the same amount each day (a constant rate), and this continues indefinitely, with no limit such as a maximum height.
+
+i: Equation of a circle :: A circle is all the points a fixed distance r (the radius) from its centre (a, b). Its equation is (x − a)² + (y − b)² = r².
+d: eq (x − a)² + (y − b)² = r² | (a, b) :: centre | r :: radius
+
+s: Centre and radius from the equation
+let: a = nz(-6, 6)
+let: b = nz(-6, 6)
+let: r = rint(2, 9)
+q: Write down the centre and the radius of the circle (x {s(-a)})^2 + (y {s(-b)})^2 = {r*r}.
+a: centre ( [{a}] , [{b}] ), radius [{r}]
+
+s: Radius from the general equation
+let: a = nz(-5, 5)
+let: b = nz(-5, 5)
+let: r = rint(2, 8)
+let: k0 = a*a + b*b - r*r
+where: k0 != 0
+q: Find the radius of the circle x^2 + y^2 {s(-2*a)}x {s(-2*b)}y {s(k0)} = 0.
+step: M1 | Complete the square: (x {s(-a)})^2 + (y {s(-b)})^2 = [{r*r}]
+or: r^2 = g^2 + f^2 - c with g = {-a}, f = {-b} and c = {k0}
+a: radius = [{r}]
+slip: {r*r} :: That is r². Take the square root.
+x: (x {s(-a)})² + (y {s(-b)})² = {r*r}, so r = {r}.
+
+i: Completing the square for circles :: Complete the square in x and y; r² is the constant on the right. For x² + y² + 2gx + 2fy + c = 0 (g, f, c numbers): centre (−g, −f), r² = g² + f² − c.
+d: flow x² + y² − 4x + 6y − 3 = 0 | (x − 2)² + (y + 3)² = 16 | centre (2, −3), r = 4
+
+s: Centre of a circle
+let: a = nz(-6, 6)
+let: b = nz(-6, 6)
+let: r = rint(2, 8)
+let: k0 = a*a + b*b - r*r
+where: k0 != 0
+let: which = pick(0, 1)
+let: nm = 'x' if which == 0 else 'y'
+q: Find the {nm}-coordinate of the centre of the circle x^2 + y^2 {s(-2*a)}x {s(-2*b)}y {s(k0)} = 0.
+a: {nm} = [{a if which == 0 else b}]
+x: Complete the square: (x {s(-a)})² + (y {s(-b)})² = {r*r}, so the centre is ({a}, {b}).
+
+s: Radius of a circle through the origin
+tier: exam
+let: tr = pick((3, 4, 5), (5, 12, 13), (6, 8, 10), (8, 15, 17), (9, 12, 15))
+let: hyp = tr[2]
+let: sw = pick(0, 1)
+let: a = tr[sw]*pick(1, -1)
+let: b = tr[1 - sw]*pick(1, -1)
+q: Find the radius of the circle x^2 + y^2 {s(-2*a)}x {s(-2*b)}y = 0.
+step: B1 | Complete the square: the centre is ( [{a}] , [{b}] )
+step: M1 | r^2 = {a*a} + {b*b} = [{a*a + b*b}]
+a: radius = [{hyp}]
+x: (x {s(-a)})² + (y {s(-b)})² = {a*a + b*b}, so r = {hyp}.
+
+i: Is it a circle? :: For x² + y² + 2gx + 2fy + c = 0, a circle needs r² = g² + f² − c > 0. If r² = 0 it is one point; if r² < 0 there are none.
+d: grid r² ; The equation represents | > 0 ; a circle | = 0 ; a single point | < 0 ; no points
+tier: stretch
+
+s: Values of k for a circle
+tier: stretch
+let: a = nz(-5, 5)
+let: b = nz(-5, 5)
+q: For what values of k does x^2 + y^2 {s(-2*a)}x {s(-2*b)}y + k = 0 represent a circle?
+step: M1 | Complete the square: (x {s(-a)})^2 + (y {s(-b)})^2 = [{a*a + b*b}] - k
+a: [k < {a*a + b*b} ; inequality]
+x: A circle needs r² = {a*a + b*b} − k > 0.
+
+i: Points and circles :: A point is inside a circle if its distance from the centre is less than r, on it if equal to r, and outside if greater. Check by substituting into (x − a)² + (y − b)².
+d: grid Distance from centre ; Position | < r ; inside | = r ; on the circle | > r ; outside
+
+s: Position of a point relative to a circle
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+let: u = rint(-4, 4)
+let: v = rint(-4, 4)
+let: D = u*u + v*v
+where: D >= 2
+let: typ = pick(0, 1, 2)
+let: R2 = D + rint(1, 12) if typ == 0 else (D if typ == 1 else D - rint(1, min(8, D - 1)))
+let: pos = 'Inside' if D < R2 else ('On' if D == R2 else 'Outside')
+q: Where is the point ({a + u}, {b + v}) relative to the circle (x {s(-a)})^2 + (y {s(-b)})^2 = {R2}?
+step: M1 | ({a + u} {s(-a)})^2 + ({b + v} {s(-b)})^2 = [{D}]
+a: The point is [{pos} ; choose Inside|On|Outside] the circle
+x: The point is inside if this is less than {R2}, on the circle if equal, outside if more.
+
+s: Radius from the centre and a point
+tier: exam
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29), (10, 24, 26), (12, 35, 37))
+let: hyp = tr[2]
+let: sw = pick(0, 1)
+let: dx = tr[sw]*pick(1, -1)
+let: dy = tr[1 - sw]*pick(1, -1)
+let: cx = rint(-5, 5)
+let: cy = rint(-5, 5)
+q: A circle has centre ({cx}, {cy}) and passes through ({cx + dx}, {cy + dy}). Find its radius.
+a: radius = [{hyp}]
+
+mc: x² + y² − 4x + 2y + 5 = 0 represents…
+* A single point, (2, −1)
+- A circle of radius 5
+- A circle of radius √5
+- An empty set (no points)
+tier: stretch
+x: (x − 2)² + (y + 1)² = 0.
+alt: x² + y² + 2x − 6y + 1 = 0 represents…
+* A circle of radius 3
+- A single point, (−1, 3)
+- A circle of radius 9
+- An empty set (no points)
+x: (x + 1)² + (y − 3)² = 9.
+alt: x² + y² − 2x + 4y + 10 = 0 represents…
+* An empty set (no points)
+- A single point, (1, −2)
+- A circle of radius √5
+- A circle of radius 5
+x: (x − 1)² + (y + 2)² = −5, which has no solutions.
+
+i: Finding a circle's centre :: The centre is the midpoint of any diameter. It also lies on the perpendicular bisector of any chord. A right angle at a point on the circle means the opposite side is a diameter.
+d: list Midpoint of a diameter | On the perpendicular bisector of every chord | Right angle at the circle: hypotenuse is a diameter
+
+s: Radius from the ends of a diameter
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29), (10, 24, 26), (12, 35, 37))
+let: hyp = tr[2]
+let: sw = pick(0, 1)
+let: dx = tr[sw]*pick(1, -1)
+let: dy = tr[1 - sw]*pick(1, -1)
+let: x1 = rint(-5, 5)
+let: y1 = rint(-5, 5)
+q: A diameter has endpoints ({x1}, {y1}) and ({x1 + dx}, {y1 + dy}). Find the radius.
+a: radius = [{hyp/2}]
+slip: {hyp} :: That is the diameter. The radius is half of it.
+x: The diameter is √({dx}² + {dy}²) = {hyp}, so the radius is {hyp/2}.
+
+s: Circle through the origin and the axes
+tier: exam
+let: u = nz(-5, 5)
+let: v = nz(-5, 5)
+let: rr = sqrt(u*u + v*v)
+let: x0 = int(min(0, u - rr)) - 2
+let: x1 = int(max(2*u, u + rr)) + 2
+let: y0 = int(min(0, v - rr)) - 2
+let: y1 = int(max(2*v, v + rr)) + 2
+q: A circle passes through O(0, 0), A({2*u}, 0) and B(0, {2*v}). Find r^2.
+dg: space {x0} {x1} {y0} {y1}; circle {u} {v} {rr}; point 0 0 "O"; point {2*u} 0 "A"; point 0 {2*v} "B"; line {2*u} 0 0 {2*v} dash
+step: B1 | Angle AOB = 90°, so AB is a diameter and AB^2 = [{4*u*u + 4*v*v}]
+or: The centre is the midpoint of AB, ({u}, {v}), and r^2 is its distance squared from O
+a: r^2 = [{u*u + v*v}]
+slip: {4*u*u + 4*v*v} :: That is the diameter squared. r = AB/2, so r² = AB² ÷ 4.
+x: AB is a diameter, so r² = AB²/4 = {u*u + v*v}.
+
+s: Circle with its centre on a line
+tier: stretch
+let: m = nz(-5, 5)
+let: w = rint(1, 5)
+let: k0 = rint(-6, 6)
+let: sg = pick(1, -1)
+q: A chord joins ({m - w}, {k0}) and ({m + w}, {k0}). The circle's centre is on the line y = {'x' if sg == 1 else '-x'}. Find r^2.
+step: M1 | The centre is on the perpendicular bisector of the chord: x = [{m}]
+step: M1 | The centre is ( [{m}] , [{sg*m}] )
+a: r^2 = [{w*w + (sg*m - k0)**2}]
+x: r² = {w}² + ({sg*m} {s(-k0)})² = {w*w + (sg*m - k0)**2}.
+
+i: Circle properties :: The angle in a semicircle is a right angle. The perpendicular from the centre to a chord bisects it. A tangent is perpendicular to the radius where it touches.
+d: list Angle in a semicircle = 90° | Perpendicular from centre bisects a chord | Tangent is perpendicular to the radius
+
+w: The point (5, 4) lies on a circle with centre (2, 0). Find the gradient of the tangent at (5, 4).
+marks: 2
++ Gradient of the radius = (4 − 0)/(5 − 2) = 4/3 {4/3}
++ The tangent is perpendicular, so its gradient is −3/4 {-3/4 | −3/4 | -0.75 | −0.75}
+model: The radius from (2, 0) to (5, 4) has gradient 4/3. The tangent is perpendicular to the radius, so its gradient is −3/4.
+alt: The point (6, 5) lies on a circle with centre (2, 2). Find the gradient of the tangent at (6, 5).
++ Gradient of the radius = (5 − 2)/(6 − 2) = 3/4 {3/4 | 0.75}
++ The tangent is perpendicular, so its gradient is −4/3 {-4/3 | −4/3 | -1.33 | −1.33}
+marks: 2
+model: The radius from (2, 2) to (6, 5) has gradient 3/4. The tangent is perpendicular to the radius, so its gradient is −4/3.
+alt: The point (1, 7) lies on a circle with centre (−1, 2). Find the gradient of the tangent at (1, 7).
++ Gradient of the radius = (7 − 2)/(1 + 1) = 5/2 {5/2 | 2.5}
++ The tangent is perpendicular, so its gradient is −2/5 {-2/5 | −2/5 | -0.4 | −0.4}
+marks: 2
+model: The radius from (−1, 2) to (1, 7) has gradient 5/2. The tangent is perpendicular to the radius, so its gradient is −2/5.
+
+mc: AB is a diameter of a circle and C is another point on the circle. Angle ACB is…
+* 90°
+- 180°
+- 45°
+- 60°
+alt: Triangle ABC is drawn inside a circle with all three vertices on the circle, and angle ACB = 90°. What can you say about AB?
+* AB is a diameter
+- AB is a radius
+- AB is a tangent
+- AB is shorter than the radius
+x: A right angle at the circumference means the opposite side is a diameter.
+alt: A tangent touches a circle at T, and O is the centre. The angle between the tangent and OT is…
+* 90°
+- 180°
+- 45°
+- 60°
+x: A tangent is perpendicular to the radius at the point of contact.
+
+s: Distance from the centre to a chord
+tier: exam
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29), (10, 24, 26), (12, 35, 37))
+let: hyp = tr[2]
+let: sw = pick(0, 1)
+let: h = tr[sw]
+let: d = tr[1 - sw]
+let: R = tr[2]
+q: A chord of length {2*h} is in a circle of radius {R}. How far is the chord from the centre?
+dg: space {-R - 1} {R + 1} {-R - 1} {R + 1}; circle 0 0 {R}; line {-h} {d} {h} {d}; line 0 0 0 {d} dash; point 0 0 "O"
+a: distance = [{d}]
+x: The perpendicular from the centre bisects the chord: {R}² = {h}² + d².
+
+i: Tangents and normals to circles :: A tangent touches a curve at one point; the normal is the line at right angles to it there. For a circle, the normal passes through the centre, and the tangent's gradient is −1/(gradient of the radius).
+d: flow Radius gradient | Tangent gradient −1/m | y − y₁ = m(x − x₁)
+
+s: Tangent to a circle
+tier: exam
+let: u = nz(-4, 4)
+let: v = nz(-4, 4)
+let: t = nz(-3, 3)
+let: Px = v*t
+let: Py = rint(-5, 5)
+let: ox = Px - u
+let: oy = Py - v
+let: m = F(-u, v)
+let: c0 = Py + u*t
+let: rr = sqrt(u*u + v*v)
+let: Rw = int(rr) + 3
+q: A circle has centre ({ox}, {oy}). The tangent at ({Px}, {Py}) crosses the y-axis at y = c. Find c.
+dg: space {ox - Rw} {ox + Rw} {oy - Rw} {oy + Rw}; circle {ox} {oy} {rr}; point {ox} {oy} "O"; point {Px} {Py} "P"; line {Px - 2*v} {Py + 2*u} {Px + 2*v} {Py - 2*u}
+step: M1 | The gradient of the radius is [{F(v, u)} ; exact]
+step: A1 | The tangent is perpendicular: its gradient is [{m} ; exact]
+step: M1 | Put x = 0 in y {s(-Py)} = {m}(x {s(-Px)}): y = {Py} + [{u*t}]
+a: c = [{c0}]
+x: Radius gradient {F(v, u)}, tangent gradient {m}. Then y {s(-Py)} = {m}(x {s(-Px)}) at x = 0.
+
+i: Length of a tangent :: The tangent from an external point P to a circle (centre O, radius r) meets the radius at a right angle, so Pythagoras gives its length: √(OP² − r²).
+d: eq t = √(OP² − r²) | t :: tangent length | OP :: distance from P to the centre | r :: radius
+
+s: Length of a tangent
+tier: exam
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29), (10, 24, 26), (12, 35, 37))
+let: hyp = tr[2]
+let: sw = pick(0, 1)
+let: r = tr[sw]
+let: t = tr[1 - sw]
+let: d = tr[2]
+q: Find the length of the tangent from ({d}, 0) to the circle x^2 + y^2 = {r*r}.
+a: length = [{t}]
+x: The tangent is perpendicular to the radius, so length² = {d}² − {r}² = {t*t}.
+
+i: Lines meeting circles :: A line meets a circle in 2, 1 (a tangent) or 0 points. Substitute the line into the circle's equation and use the discriminant.
+d: graph sqrt(4 - x^2) :: circle ; -sqrt(4 - x^2) :: circle ; 2 :: tangent ; 0.5*x + 0.5 :: meets twice @ -3.5 3.5 -2.5 2.8 equal @ x @ y
+
+s: Line meeting a circle
+let: u = nz(-4, 4)
+let: k0 = nz(-4, 4)
+let: w = -k0 - u
+where: u != w
+let: R = u*u + (u + k0)**2
+q: The line y = x {s(k0)} meets the circle x^2 + y^2 = {R} at two points. Find the larger x-coordinate.
+step: M1 | Substitute: 2x^2 + [{2*k0}]x + [{k0*k0 - R}] = 0
+step: M1 | Solve: x = [{u}] or x = [{w}]
+a: larger x = [{max(u, w)}]
+slip: {min(u, w)} :: That is the smaller root.
+x: x² + (x {s(k0)})² = {R} gives 2x² {s(2*k0)}x {s(k0*k0 - R)} = 0, so x = {u} or {w}.
+
+s: Distance between intersection points
+tier: exam
+let: u = nz(-4, 4)
+let: k0 = nz(-4, 4)
+let: w = -k0 - u
+where: u != w
+let: R = u*u + (u + k0)**2
+q: The line y = x {s(k0)} meets the circle x^2 + y^2 = {R} at two points, A and B. Find the length AB (3 s.f.).
+step: M1 | AB^2 = 2 × {abs(u - w)}^2 = [{2*(u - w)**2}]
+a: AB = [{sqrt(2*(u - w)**2)} ; 3sf]
+x: Both coordinates differ by {abs(u - w)}, so AB = √{2*(u - w)**2}.
+
+s: Line tangent to a circle
+tier: exam
+let: t = rint(1, 12)
+let: k = 2*t
+let: R = 2*t*t
+let: form = pick(0, 1)
+let: sg = '+' if form == 0 else '-'
+q: {'y = x + k' if form == 0 else 'y = k - x'} is a tangent to x^2 + y^2 = {R}, with k > 0. Find k.
+step: M1 | The discriminant of 2x^2 {sg} 2kx + (k^2 - {R}) is [-4k^2 + {8*R}]
+or: The distance from the centre (0, 0) to the line is the radius √{R}
+step: M1 | Tangent: the discriminant is 0, so k^2 = [{2*R}]
+a: k = [{k}]
+x: Substitute y = x + k, then set the discriminant to 0: k² = {2*R}.
+
+s: Number of intersections of a line and a circle
+tier: exam
+let: t = rint(1, 5)
+let: R = 2*t*t
+let: c1 = rint(1, 3*t)
+let: n = 2 if c1 < 2*t else (1 if c1 == 2*t else 0)
+q: How many times does y = x + {c1} meet x^2 + y^2 = {R}?
+a: Number of points = [{n}]
+x: 2x² {s(2*c1)}x {s(c1*c1 - R)} = 0 has discriminant {4*c1*c1 - 8*(c1*c1 - R)}.
+
+s: Tangent to a circle with centre not at the origin
+tier: stretch
+let: m = pick(1, 2, 3)
+let: base = 1 + m*m
+let: s0 = rint(1, 3)
+let: a = nz(-3, 3)
+where: abs(m*a) < base*s0
+let: R = base*s0*s0
+let: k = base*s0 - m*a
+q: y = {c(m)}x + k is a tangent to (x {s(-a)})^2 + y^2 = {R}. Find the positive value of k.
+step: M1 | Substitute y = {c(m)}x + k: [{base}]x^2 + ({2*m}k {s(-2*a)})x + (k^2 {s(a*a - R)}) = 0
+step: M1 | The discriminant is 0 when (k {s(m*a)})^2 = [{base*R}]
+or: The distance from the centre ({a}, 0) to the line equals the radius √{R}
+step: A1 | k {s(m*a)} = ±[{base*s0}]
+a: k = [{k}]
+slip: {-base*s0 - m*a} :: That is the negative value of k.
+x: (k {s(m*a)})² = {base*R} gives k {s(m*a)} = ±{base*s0}.
+
+s: Chord cut by a line
+tier: stretch
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10), (9, 12, 15), (12, 16, 20), (15, 20, 25), (20, 21, 29), (10, 24, 26), (12, 35, 37))
+let: hyp = tr[2]
+let: sw = pick(0, 1)
+let: h = tr[sw]
+let: w = tr[1 - sw]
+let: R = tr[2]
+q: Find the length of the chord cut from x^2 + y^2 = {R*R} by the line y = {h}.
+step: M1 | x^2 = {R*R} - {h*h} = [{w*w}]
+a: length = [{2*w}]
+slip: {w} :: That is half the chord: x = ±{w}.
+x: x = ±{w}, so the chord from −{w} to {w} has length {2*w}.

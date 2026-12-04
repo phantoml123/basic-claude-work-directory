@@ -1,0 +1,985 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Sequences and series
+>> Sequences, recurrence relations, sigma notation, increasing/decreasing/periodic, convergence, arithmetic and geometric series, sum to infinity, modelling (Ms6–s17)
+
+i: Sequences :: A sequence is an ordered list of numbers called terms, finite or infinite. A formula for the kth term, like uₖ = 3k + 2, gives u₁ = 5, u₂ = 8, u₃ = 11, …
+d: grid k ; uₖ = 3k + 2 | 1 ; 5 | 2 ; 8 | 3 ; 11 | 4 ; 14
+mc: Which of these is a finite sequence?
+* The multiples of 5 up to 100
+- The multiples of 5
+- The square numbers
+- The reciprocals 1, ½, ⅓, …
+x: A finite sequence has a last term.
+alt: Which of these is an infinite sequence?
+* The prime numbers
+- The prime numbers below 50
+- The factors of 48
+- The two-digit square numbers
+x: An infinite sequence has no last term, and there is no largest prime.
+alt: Which one of these sequences is finite?
+* The positive factors of 24, in order
+- The positive multiples of 24
+- The powers of 2
+- The terms 1/2, 1/4, 1/8, …
+x: 24 has only eight factors, so the sequence has a last term (24).
+s: Terms from a formula
+let: sb = lambda v: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(ch)] for ch in str(v))
+let: b = nz(-6, 6)
+let: n = rint(4, 9)
+q: A sequence has kth term aₖ = k² {s(-b)}k. Find a{sb(n)}.
+a: a{sb(n)} = [{n*n - b*n}]
+slip: {n*n - b} :: Multiply by n: the term is n² {s(-b)}n with n = {n}.
+x: Put k = {n} into the formula: {n}² {s(-b)} × {n} = {n*n - b*n}.
+
+i: Recurrence relations :: A recurrence relation aₖ₊₁ = f(aₖ) gives each term from the one before, so it needs a starting term. For example aₖ₊₁ = aₖ + 3 with a₁ = 5 gives 5, 8, 11, 14, ….
+d: flow a₁ = 5 | a₂ = a₁ + 3 = 8 | a₃ = a₂ + 3 = 11 | a₄ = 14
+mc: A sequence is defined by aₖ₊₁ = aₖ + 3. What else is needed to define it fully?
+* The first term
+- The last term
+- The common ratio
+- The 10th term
+tier: exam
+alt: Which of these fully defines a sequence?
+* uₙ₊₁ = uₙ + 4 with u₁ = 7
+- uₙ₊₁ = uₙ + 4
+- u₁ = 7
+- uₙ₊₁ = uₙ + 4 and the last term
+x: A recurrence relation needs a starting term as well as the rule.
+alt: To define the sequence uₙ₊₁ = 3uₙ − 2, you must also give…
+* The first term, u₁
+- The common difference
+- The number of terms
+- The sum of the terms
+x: A recurrence relation needs a starting term.
+s: Terms from a recurrence relation
+let: m = pick(2, 3, 4, -2)
+let: k = nz(-5, 5)
+let: u1 = nz(-3, 4)
+let: u2 = m*u1 + k
+let: u3 = m*u2 + k
+let: u4 = m*u3 + k
+q: u₁ = {u1} and uₙ₊₁ = {c(m)}uₙ {s(k)}. Find u₄.
+step: M1 | u₂ = {br(m)} × {br(u1)} {s(k)} = [{u2}]
+step: A1 | u₃ = [{u3}]
+a: u₄ = [{u4}]
+slip: {u3} :: That's u₃. One more step gives u₄.
+x: Work out one term at a time: u₂ = {u2}, u₃ = {u3}, u₄ = {u4}.
+
+s: Terms of an arithmetic recurrence
+tier: exam
+let: sb = lambda v: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(ch)] for ch in str(v))
+let: a1 = nz(-6, 9)
+let: d = nz(-4, 7)
+let: n = rint(8, 15)
+q: a₁ = {a1} and aₖ₊₁ = aₖ {s(d)}. Find a{sb(n)}.
+a: a{sb(n)} = [{a1 + (n - 1)*d}]
+slip: {a1 + n*d} :: You add d a total of {n - 1} times, not {n}.
+x: Each step adds {d}, and there are {n - 1} steps from a₁ to a{sb(n)}: {a1} + {n - 1} × {br(d)} = {a1 + (n - 1)*d}.
+
+i: Types of sequence :: Increasing: each term bigger than the last. Decreasing: each smaller. Periodic: the terms repeat in a cycle. A convergent sequence tends to a limit; a divergent one doesn't.
+d: grid Type ; Example | Increasing ; 2, 5, 8, 11, … | Decreasing ; 10, 7, 4, 1, … | Periodic ; 1, 0, 1, 0, … | Convergent ; 1, ½, ⅓, ¼, … → 0
+mc: The sequence uₙ₊₁ = −uₙ, u₁ = 4 is…
+* Periodic (4, −4, 4, −4, …)
+- Increasing
+- Decreasing
+- Convergent to 0
+alt: The sequence uₙ₊₁ = 1/uₙ, u₁ = 2 is…
+* Periodic (2, ½, 2, ½, …)
+- Increasing
+- Decreasing
+- Convergent to 1
+x: 2, ½, 2, ½, … repeats with period 2.
+alt: The sequence uₙ₊₁ = uₙ − 3, u₁ = 20 is…
+* Decreasing
+- Increasing
+- Periodic
+- Convergent
+x: Each term is 3 less than the one before, so 20, 17, 14, … falls without limit.
+mc: Which sequence converges?
+* uₙ = 1/n
+- uₙ = 2ⁿ
+- uₙ = (−1)ⁿ
+- uₙ = n²
+alt: Which of these sequences tends to a limit?
+* uₙ = 3 + 1/n
+- uₙ = 3n
+- uₙ = (−2)ⁿ
+- uₙ = n/2
+x: 1/n → 0, so uₙ → 3.
+alt: One of these sequences is convergent. Which?
+* uₙ = (½)ⁿ
+- uₙ = 2ⁿ
+- uₙ = (−1)ⁿ
+- uₙ = n²
+x: (½)ⁿ → 0 as n → ∞.
+
+i: Increasing and decreasing :: A sequence is increasing if aₖ₊₁ > aₖ for all k and decreasing if aₖ₊₁ < aₖ for all k. Show it by checking the sign of aₖ₊₁ − aₖ. Some sequences are neither.
+d: eq aₖ₊₁ − aₖ > 0 | aₖ₊₁ − aₖ :: difference between terms | > 0 :: increasing
+mc: aₖ = 5 − 2k is…
+* Decreasing
+- Increasing
+- Periodic
+- Neither increasing nor decreasing
+alt: aₖ = 4k − 1 is…
+* Increasing
+- Decreasing
+- Periodic
+- Neither increasing nor decreasing
+x: aₖ₊₁ − aₖ = 4 > 0.
+alt: aₖ = (k − 3)² is…
+* Neither increasing nor decreasing
+- Increasing
+- Decreasing
+- Periodic
+x: 4, 1, 0, 1, 4, … falls and then rises.
+mc: uₙ = (−1)ⁿ/n is…
+* Neither increasing nor decreasing
+- Increasing
+- Decreasing
+- Periodic
+tier: stretch
+x: −1, ½, −⅓, ¼, … goes up and down. It does converge to 0.
+alt: uₙ = 5 + (−1)ⁿ/n is…
+* Neither increasing nor decreasing
+- Increasing
+- Decreasing
+- Periodic
+x: 4, 5.5, 4.67, 5.25, … goes up and down. It does converge to 5.
+alt: uₙ = 1 − 1/n is…
+* Increasing
+- Decreasing
+- Neither increasing nor decreasing
+- Periodic
+x: 0, ½, ⅔, ¾, … each term is bigger than the last. It converges to 1.
+s: Smallest term of a quadratic sequence
+tier: exam
+let: b = rint(1, 7)
+q: A sequence has kth term aₖ = k² − {2*b}k. What is the smallest value taken by any term?
+a: Smallest value = [{-b*b}]
+slip: {-2*b*b} :: Complete the square: k² − {2*b}k = (k − {b})² − {b*b}.
+x: aₖ = (k − {b})² − {b*b}, which is smallest, {-b*b}, when k = {b}.
+
+i: Periodic sequences :: A sequence has period p if aₖ₊ₚ = aₖ for all k, with p the smallest such number. To find a distant term, divide the position by p and use the remainder.
+d: grid k ; 1 ; 2 ; 3 ; 4 ; 5 ; 6 | aₖ ; 3 ; −1 ; 2 ; 3 ; −1 ; 2
+s: Period of a sequence
+let: p = rint(2, 5)
+let: vals = [rint(-6, 9) for i in range(p)]
+where: all(vals[i] != vals[j] for i in range(p) for j in range(i))
+let: shown = ', '.join(str(vals[i % p]) for i in range(2*p + 1))
+q: What is the period of the sequence {shown}, …?
+a: Period = [{p}]
+x: The terms repeat after {p} terms, and {p} is the smallest such number.
+
+s: Periodic trig sequence
+tier: exam
+let: sb = lambda v: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(ch)] for ch in str(v))
+let: fn = pick('sin', 'cos')
+let: n = rint(5, 60)
+let: v = [0, 1, 0, -1][n % 4] if fn == 'sin' else [1, 0, -1, 0][n % 4]
+q: aₖ = {fn}(90k°). Find a{sb(n)}.
+a: a{sb(n)} = [{v}]
+x: The sequence repeats every 4 terms, and {n} leaves remainder {n % 4} when divided by 4.
+
+s: Periodic recurrence
+tier: stretch
+let: sb = lambda v: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(ch)] for ch in str(v))
+let: a1 = F(pick(2, 3, 4, 5, -2, -3, -4))
+let: t2 = 1 / (1 - a1)
+let: t3 = 1 / (1 - t2)
+let: m = rint(6, 40)
+let: r = pick(0, 1, 2)
+let: n = 3*m + r
+let: idx = r if r > 0 else 3
+let: ans = [a1, t2, t3][idx - 1]
+q: a₁ = {num(a1)} and aₖ₊₁ = 1/(1 − aₖ). Find a{sb(n)}.
+step: M1 | a₂ = [{num(t2)} ; exact] and a₃ = [{num(t3)} ; exact]
+step: B1 | a₄ = [{num(a1)} ; exact], so the sequence repeats every [3] terms
+step: M1 | {n} = 3 × {m} + {r}, so a{sb(n)} = a[{idx}]
+a: a{sb(n)} = [{num(ans)} ; exact]
+x: The terms repeat every 3: {num(a1)}, {num(t2)}, {num(t3)}, … Remainder {r} when {n} is divided by 3 means a{sb(n)} = a{sb(idx)}.
+
+i: Convergent and divergent :: A sequence converges if its terms get closer to a limit L. It diverges if they grow without bound or oscillate without settling. A periodic sequence with more than one value is divergent.
+d: grid Sequence ; Behaviour | 1/n ; converges to 0 | 2ⁿ ; diverges to ∞ | (−1)ⁿ ; oscillates: diverges | 5 + (½)ⁿ ; converges to 5
+mc: Which sequence is divergent but does not tend to infinity?
+* uₙ = (−1)ⁿ
+- uₙ = n²
+- uₙ = 1/n
+- uₙ = 2 + 1/n
+tier: exam
+alt: Which sequence neither converges nor tends to infinity?
+* uₙ = sin(90n°)
+- uₙ = n³
+- uₙ = 3/n
+- uₙ = 4 + 2⁻ⁿ
+x: It repeats 1, 0, −1, 0, …, so it oscillates without settling.
+alt: The sequence 2, 5, 2, 5, 2, 5, … is…
+* Divergent, oscillating
+- Convergent to 2
+- Convergent to 3.5
+- Divergent, tending to infinity
+x: A periodic sequence with more than one value never settles on a limit.
+s: Limit of a convergent sequence
+let: c0 = nz(-9, 9)
+let: k = pick(2, 3, 4, 5)
+q: What is the limit of {c0} + (1/{k})ⁿ as n → ∞?
+a: Limit = [{c0}]
+slip: {c0 + 1} :: (1/{k})ⁿ gets smaller and smaller, tending to 0.
+x: (1/{k})ⁿ → 0 as n → ∞, so the terms tend to {c0}.
+
+i: Limits of ratios in n :: For a ratio of expressions in n, divide top and bottom by the highest power of n, then use 1/n → 0. For example (3n − 1)/(n + 4) = (3 − 1/n)/(1 + 4/n) → 3.
+d: flow (3n − 1) / (n + 4) | Divide by n | (3 − 1/n) / (1 + 4/n) | 1/n → 0, so limit 3
+tier: stretch
+s: Limit of a ratio in n
+tier: stretch
+let: a = nz(1, 7)
+let: c = nz(1, 7)
+let: b = nz(-6, 6)
+let: d = nz(-6, 6)
+where: a != c
+q: What is the limit of ({poly((a, 1), (b, 0), var='n')})/({poly((c, 1), (d, 0), var='n')}) as n → ∞?
+a: Limit = [{num(F(a, c))} ; exact]
+slip: {num(F(b, d))} :: Divide top and bottom by n: the constants over n tend to 0, so they don't matter.
+x: Divide top and bottom by n: ({a} + {b}/n)/({c} + {d}/n) → {a}/{c} as 1/n → 0.
+
+i: Limits of recurrence relations :: If aₖ₊₁ = f(aₖ) converges to L, then L = f(L). Solve this for the limit. Not every recurrence converges, so check the behaviour first.
+d: flow aₖ₊₁ = 0.5aₖ + 3 | L = 0.5L + 3 | L = 6
+s: Limit of a recurrence relation
+let: r = pick(0.2, 0.4, 0.5, 0.6, 0.8)
+let: L = 10 * rint(1, 8)
+let: c0 = int(round(L * (1 - r)))
+let: a1 = rint(1, 20)
+let: q1 = round(1 - r, 2)
+q: aₖ₊₁ = {r}aₖ + {c0} with a₁ = {a1} converges. Find its limit.
+step: M1 | At the limit aₖ₊₁ = aₖ = L, so L = {r}L + {c0}, which gives [{q1}]L = [{c0}]
+or: The limit is L = {c0}/(1 − {r}) = {c0}/{q1}
+a: L = [{L}]
+slip: {c0} :: That's the constant in the recurrence. Solve L = {r}L + {c0}.
+x: Put aₖ₊₁ = aₖ = L: L = {r}L + {c0}, so {q1}L = {c0} and L = {L}.
+
+s: Long-term value of a population
+tier: exam
+let: r = pick(0.5, 0.6, 0.8, 0.9)
+let: L = 10 * rint(5, 40)
+let: c0 = int(round(L * (1 - r)))
+q: A population follows Pₖ₊₁ = {r}Pₖ + {c0}. What value does it settle at?
+a: P = [{L}]
+x: It settles where Pₖ₊₁ = Pₖ = P: P = {r}P + {c0}, so {round(1 - r, 2)}P = {c0} and P = {L}.
+
+i: Choosing the limit :: Solving L = f(L) can give several roots. Reject any the sequence cannot reach: for a square-root recurrence the terms are positive, so reject a negative root, and check that squaring has added no false root.
+d: flow L = f(L) | Solve: perhaps several roots | Reject roots the terms cannot approach | Keep the valid limit
+tier: stretch
+s: Limit of a square-root recurrence
+tier: stretch
+let: m = rint(2, 7)
+let: c0 = m*m - m
+let: a1 = rint(1, 5)
+q: aₖ₊₁ = √(aₖ + {c0}) with a₁ = {a1} converges. Find the limit.
+step: M1 | At the limit L = √(L + {c0}). Square both sides: L² = [{poly((1, 1), (c0, 0), var='L')}]
+step: A1 | Factorise: (L − {m})(L + {m - 1}) = 0, so L = [{m}] or L = [{1 - m}]
+step: B1 | The terms are positive, so reject L = [{1 - m}]
+a: L = [{m}]
+x: L² = L + {c0} gives (L − {m})(L + {m - 1}) = 0. The terms are square roots, so they can't approach the negative root.
+
+i: Series :: A series is a sequence's terms added up. The sequence 5, 8, 11 gives the series 5 + 8 + 11 = 24.
+d: eq 5 + 8 + 11 = 24 | 5, 8, 11 :: terms of the sequence | 5 + 8 + 11 :: the series | 24 :: its sum
+s: Sum of a series
+let: a = rint(1, 9)
+let: d = rint(2, 6)
+let: k = rint(3, 5)
+let: shown = ', '.join(str(a + i*d) for i in range(k))
+q: The sequence is {shown}. What is the sum of the corresponding series?
+a: Sum = [{k*a + d*k*(k - 1)//2}]
+x: Add the terms: {' + '.join(str(a + i*d) for i in range(k))} = {k*a + d*k*(k - 1)//2}.
+
+i: Sigma notation :: Σ (sigma) means “add up”. Σ from r = 1 to n of uᵣ means u₁ + u₂ + … + uₙ: r counts from 1 to n. Example: 1² + 2² + 3² + 4² = 30.
+d: grid r ; r² ; Running total | 1 ; 1 ; 1 | 2 ; 4 ; 5 | 3 ; 9 ; 14 | 4 ; 16 ; 30 = Σ r²
+s: Evaluating a sum in sigma notation
+let: a = nz(-4, 6)
+let: b = nz(-5, 8)
+let: n = rint(4, 7)
+q: Evaluate Σ from r = 1 to {n} of ({poly((a, 1), (b, 0), var='r')}).
+a: Sum = [{a*n*(n + 1)//2 + b*n}]
+x: Work out the term for each r from 1 to {n} and add them up.
+
+i: Counting terms in a sum :: In Σ from r = m to n, r runs from m up to n, so there are n − m + 1 terms. A sum need not start at r = 1.
+d: eq n − m + 1 terms | n :: last value of r | m :: first value of r
+s: Number of terms in a sum
+let: m = rint(2, 9)
+let: n = m + rint(5, 14)
+q: How many terms are in the sum from r = {m} to {n}?
+a: [{n - m + 1}] terms
+slip: {n - m} :: r runs from {m} to {n} inclusive, so there are n − m + 1 terms.
+x: There are {n} − {m} + 1 = {n - m + 1} terms.
+
+s: Sum of squares over a range
+tier: exam
+let: m = rint(2, 6)
+q: Evaluate Σ from r = {m} to {m + 3} of r².
+a: Sum = [{m**2 + (m + 1)**2 + (m + 2)**2 + (m + 3)**2}]
+slip: {m**2 + (m + 1)**2 + (m + 2)**2} :: r runs from {m} to {m + 3} inclusive: that's four terms.
+x: {m}² + {m + 1}² + {m + 2}² + {m + 3}² = {m**2 + (m + 1)**2 + (m + 2)**2 + (m + 3)**2}.
+
+i: Summing a constant :: If every term is the same number c, the sum over N terms is N × c. For example, Σ from r = 1 to 20 of 3 is 20 × 3 = 60.
+d: eq Σ of c over N terms = N × c | c :: the constant term | N :: number of terms
+s: Summing a constant
+tier: exam
+let: m = rint(1, 5)
+let: n = rint(12, 30)
+let: c0 = nz(-9, 9)
+q: Evaluate Σ from r = {m} to {n} of {c0}.
+a: Sum = [{(n - m + 1)*c0}]
+slip: {(n - m)*c0} :: Count the terms carefully: from r = {m} to r = {n} there are {n - m + 1}.
+x: There are {n - m + 1} terms, each equal to {c0}, so the sum is {n - m + 1} × {br(c0)} = {(n - m + 1)*c0}.
+
+i: Rules for sigma :: Σ(uᵣ + vᵣ) = Σuᵣ + Σvᵣ, and Σ(c uᵣ) = cΣuᵣ. But Σ(uᵣvᵣ) is not (Σuᵣ)(Σvᵣ), and Σr² is not (Σr)².
+d: list Σ(u + v) = Σu + Σv | Σ(cu) = cΣu | Σr² ≠ (Σr)²
+mc: Which statement is true for sums from r = 1 to 4?
+* Σr² = 30 but (Σr)² = 100
+- Σr² = (Σr)²
+- Σr² = 100
+- Σr² = 10
+tier: exam
+alt: Which statement is true for sums from r = 1 to 3?
+* Σr² = 14 but (Σr)² = 36
+- Σr² = (Σr)²
+- Σr² = 36
+- Σr² = 6
+x: Σr² = 1 + 4 + 9 = 14 and Σr = 6, so (Σr)² = 36.
+alt: Which statement is true for sums from r = 1 to 5?
+* Σr² = 55 but (Σr)² = 225
+- Σr² = (Σr)²
+- Σr² = 225
+- Σr² = 15
+x: Σr² = 1 + 4 + 9 + 16 + 25 = 55 and Σr = 15, so (Σr)² = 225.
+mc: 2 + 4 + 6 + … + 20 can be written as…
+* Σ from r = 1 to 10 of 2r
+- Σ from r = 1 to 20 of 2r
+- Σ from r = 2 to 20 of r
+- Σ from r = 1 to 10 of r + 2
+alt: 3 + 6 + 9 + … + 30 can be written as…
+* Σ from r = 1 to 10 of 3r
+- Σ from r = 1 to 30 of 3r
+- Σ from r = 3 to 30 of r
+- Σ from r = 1 to 10 of (r + 3)
+x: The rth term is 3r, and 3 × 10 = 30 gives 10 terms.
+alt: 1 + 3 + 5 + … + 19 can be written as…
+* Σ from r = 1 to 10 of (2r − 1)
+- Σ from r = 1 to 19 of (2r − 1)
+- Σ from r = 1 to 10 of (2r + 1)
+- Σ from r = 1 to 20 of (2r − 1)
+x: The rth term is 2r − 1, and 2r − 1 = 19 gives r = 10.
+
+i: Arithmetic sequences :: An arithmetic sequence adds the same amount each time: the common difference d. With first term a, the nth term is uₙ = a + (n − 1)d. E.g. 4, 9, 14, … has a = 4, d = 5.
+d: grid n ; uₙ = 4 + (n − 1) × 5 | 1 ; 4 | 2 ; 9 | 3 ; 14 | 10 ; 49
+mc: Is 150 a term of 7, 12, 17, …?
+* No, because 7 + 5(n − 1) = 150 gives n = 29.6
+- Yes, it is the 30th term
+- Yes, it is the 29th term
+- No, because 150 is too large
+tier: exam
+alt: Is 101 a term of 5, 9, 13, …?
+* Yes, it is the 25th term
+- Yes, it is the 26th term
+- No, because 101 is odd
+- No, because 5 + 4(n − 1) = 101 gives n = 24.5
+x: 5 + 4(n − 1) = 101 gives n = 25, a whole number.
+alt: Is 200 a term of 3, 8, 13, …?
+* No, because 3 + 5(n − 1) = 200 gives n = 40.4
+- Yes, it is the 40th term
+- Yes, it is the 41st term
+- No, because 200 is too large
+x: n = 40.4 is not a whole number, so 200 is not a term.
+s: Nth term of an arithmetic sequence
+let: a = nz(-8, 12)
+let: d = nz(-6, 9)
+let: n = rint(12, 40)
+let: ordn = lambda v: str(v) + ('th' if 10 <= v % 100 <= 20 else ['th', 'st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th'][v % 10])
+q: An arithmetic sequence has first term {a} and common difference {d}. Find the {ordn(n)} term.
+a: {ordn(n)} term = [{a + (n - 1)*d}]
+slip: {a + n*d} :: The nth term is a + (n − 1)d: use {n - 1}, not {n}.
+x: uₙ = a + (n − 1)d = {a} + {n - 1} × {br(d)} = {a + (n - 1)*d}.
+
+s: Which term of an arithmetic sequence
+tier: exam
+let: a = rint(-5, 9)
+let: d = rint(2, 9)
+let: n0 = rint(8, 40)
+let: T = a + (n0 - 1)*d
+q: The sequence {a}, {a + d}, {a + 2*d}, … has a term equal to {T}. Which term is it?
+step: M1 | {a} + (n − 1) × {d} = {T}, so (n − 1) × {d} = [{T - a}]
+or: n = (T − a)/d + 1 = ({T} − {br(a)})/{d} + 1
+a: It is term number [{n0}]
+slip: {n0 - 1} :: That's n − 1. Add 1 to get n.
+x: (n − 1) × {d} = {T - a}, so n − 1 = {n0 - 1} and n = {n0}.
+
+s: Terms of an arithmetic sequence from two terms
+tier: exam
+let: sb = lambda v: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(ch)] for ch in str(v))
+let: p = rint(2, 5)
+let: q2 = p + rint(3, 6)
+let: r = q2 + rint(1, 4)
+let: d = nz(-5, 6)
+let: a = rint(-6, 12)
+let: up = a + (p - 1)*d
+let: uq = a + (q2 - 1)*d
+let: ur = a + (r - 1)*d
+q: An arithmetic sequence has a{sb(p)} = {up} and a{sb(q2)} = {uq}. Find a{sb(r)}.
+step: M1 | Subtracting: {q2 - p}d = {uq} − {br(up)} = [{uq - up}]
+step: A1 | d = [{d}]
+step: M1 | a = {up} − {p - 1} × {br(d)} = [{a}]
+or: a{sb(r)} = a{sb(q2)} + {r - q2}d = {uq} + {r - q2} × {br(d)}
+a: a{sb(r)} = [{ur}]
+slip: {uq + d} :: You need {r - q2} more steps of d after a{sb(q2)}.
+x: The difference of the two terms is {q2 - p}d, so d = {d}. Then a = {a} and a{sb(r)} = {a} + {r - 1} × {br(d)} = {ur}.
+
+i: Consecutive terms of an arithmetic sequence :: If a, b, c are consecutive terms of an arithmetic sequence, b − a = c − b, so 2b = a + c.
+d: eq 2b = a + c | b :: middle term | a, c :: neighbouring terms
+s: Consecutive terms of an arithmetic sequence
+tier: exam
+let: x0 = rint(-5, 6)
+let: k = pick(4, 5, 6)
+let: p = nz(-5, 6)
+let: q2 = nz(-5, 6)
+let: r = 2*q2 - p + (3 - k)*x0
+let: ta = poly((1, 1), (p, 0))
+let: tb = poly((2, 1), (q2, 0))
+let: tc = poly((k, 1), (r, 0))
+q: {ta}, {tb} and {tc} are consecutive terms of an arithmetic sequence. Find x.
+step: M1 | 2b = a + c: 2({tb}) = ({ta}) + ({tc}), so [{k - 3}]x = [{2*q2 - p - r}]
+a: x = [{x0}]
+slip: {-x0} :: Check the signs when you collect the x terms.
+x: The middle term is the mean of its neighbours: 2b = a + c. Collecting terms gives {k - 3}x = {2*q2 - p - r}.
+
+i: Arithmetic series :: The sum of the first n terms is Sₙ = n/2 (2a + (n − 1)d), or n/2 (a + l) where l is the last term.
+d: eq Sₙ = n/2 (a + l) | n :: number of terms | a :: first term | l :: last term
+s: Sum of an arithmetic series
+let: a = nz(-6, 9)
+let: d = nz(-4, 7)
+let: n = rint(12, 30)
+q: Find the sum of the first {n} terms of the arithmetic sequence with first term a = {a} and common difference d = {d}.
+f: Sₙ = ½n{2a + (n − 1)d}
+step: M1 | Sₙ = ½ × {n} × (2 × {br(a)} + {n - 1} × {br(d)}) = ½ × {n} × [{2*a + (n - 1)*d}]
+or: l = a + (n − 1)d = [{a + (n - 1)*d}], so Sₙ = ½ × {n} × ({br(a)} + {br(a + (n - 1)*d)})
+a: Sₙ = [{n*(2*a + (n - 1)*d)//2}]
+slip: {n*(2*a + (n - 1)*d)} :: Don't forget the ½ in the formula.
+x: Sₙ = ½ × {n} × {2*a + (n - 1)*d} = {n*(2*a + (n - 1)*d)//2}.
+
+s: Sum from the first and last terms
+let: a = rint(1, 9)
+let: d = rint(2, 6)
+let: n = rint(10, 30)
+let: l = a + (n - 1)*d
+q: An arithmetic series has first term {a}, last term {l} and {n} terms. Find its sum.
+f: Sₙ = ½n(a + l)
+a: Sₙ = [{n*(a + l)//2}]
+x: Sₙ = ½ × {n} × ({a} + {l}) = {n*(a + l)//2}.
+
+i: Proof of the arithmetic sum formula :: Write Sₙ forwards and backwards and add. Each pair of terms sums to 2a + (n − 1)d, and there are n pairs, so 2Sₙ = n(2a + (n − 1)d).
+d: flow Sₙ = a + … + l | Sₙ = l + … + a | Add: 2Sₙ = n(a + l) | Sₙ = n/2 (a + l)
+mc: In the proof of Sₙ, what do you do with the two lists of terms, one forwards and one backwards?
+* Add them, so every pair has the same sum 2a + (n − 1)d
+- Subtract them, so every pair is 0
+- Multiply them term by term
+- Divide them to get the common difference
+x: Adding term by term gives n equal pairs, so 2Sₙ = n(2a + (n − 1)d).
+alt: Why does adding Sₙ to its reversed copy give n × (a + l)?
+* Each of the n pairs of terms adds to a + l
+- Each term is equal to a + l
+- There are 2n pairs, each adding to a + l
+- Each pair adds to the common difference d
+x: First plus last, second plus second-last and so on all give a + l, and there are n pairs.
+w: Prove the formula Sₙ = n/2 (2a + (n − 1)d) for an arithmetic series.
+marks: 4
++ Write the series forwards: Sₙ = a + (a + d) + … + (a + (n − 1)d) {forwards | a + (a + d) | list terms | write*}
++ Write it in reverse order {reverse* | backwards | opposite order | other way}
++ Add the two: each pair gives 2a + (n − 1)d {2a + (n − 1)d | each pair | pairs | same sum}
++ There are n pairs, so 2Sₙ = n(2a + (n − 1)d) and divide by 2 {n pairs | n lots | n times | divide* | halve}
+model: Write Sₙ = a + (a + d) + … + (a + (n − 1)d) and also in reverse. Adding gives n pairs, each 2a + (n − 1)d, so 2Sₙ = n(2a + (n − 1)d). Divide by 2.
+tier: stretch
+alt: Show that the sum of the first n terms of an arithmetic series is Sₙ = n/2 (a + l), where l is the last term.
++ Write the series forwards: Sₙ = a + … + l {forwards | write* | list | a + (a + d)}
++ Write it in reverse order {reverse* | backwards | opposite | other way}
++ Add the two: each pair of terms sums to a + l {a + l | each pair | pairs | same sum}
++ There are n pairs, so 2Sₙ = n(a + l); divide by 2 {n pairs | n lots | n times | divide* | halve}
+marks: 4
+model: Write Sₙ = a + (a + d) + … + l and also in reverse, Sₙ = l + … + a. Adding, each pair of terms sums to a + l and there are n pairs, so 2Sₙ = n(a + l). Divide by 2.
+alt: Use the method of reversing the series to show that 1 + 2 + 3 + … + n = n(n + 1)/2.
++ Write the sum forwards: S = 1 + 2 + … + n {forwards | write* | list | S = 1}
++ Write it in reverse order {reverse* | backwards | opposite | other way}
++ Add the two: each pair of terms sums to n + 1 {n + 1 | each pair | pairs | same sum}
++ There are n pairs, so 2S = n(n + 1); divide by 2 {n pairs | n lots | n times | divide* | halve}
+marks: 4
+model: Write S = 1 + 2 + … + n and also in reverse, S = n + … + 2 + 1. Adding, each pair of terms sums to n + 1 and there are n pairs, so 2S = n(n + 1). Divide by 2.
+
+i: Sum of the first n natural numbers :: 1 + 2 + … + n = n(n + 1)/2. This is the arithmetic series with a = 1 and d = 1. (Natural numbers are 1, 2, 3, …)
+d: eq Σr = n(n + 1)/2 | n :: number of terms | r :: 1, 2, … n
+s: Sum of the first n natural numbers
+let: n = rint(20, 120)
+q: Find the sum of the first {n} natural numbers.
+f: Sₙ = ½n(a + l)
+a: Sum = [{n*(n + 1)//2}]
+x: 1 + 2 + … + {n} = ½ × {n} × (1 + {n}) = {n*(n + 1)//2}.
+
+s: Sigma of a linear expression
+tier: exam
+let: a = rint(2, 6)
+let: b = nz(-5, 7)
+let: n = rint(12, 30)
+q: Find Σ from r = 1 to {n} of ({poly((a, 1), (b, 0), var='r')}).
+f: Sₙ = ½n(a + l)
+step: M1 | The first term is [{a + b}] and the last term is [{a*n + b}]
+or: Σ({poly((a, 1), (b, 0), var='r')}) = {a} × Σr + {b} × {n} = {a} × {n*(n + 1)//2} {s(b*n)}
+a: Sum = [{n*(a + b + a*n + b)//2}]
+x: It is an arithmetic series with {n} terms: ½ × {n} × ({a + b} + {a*n + b}) = {n*(a + b + a*n + b)//2}.
+
+s: Sigma over a range
+tier: exam
+let: a = rint(2, 5)
+let: b = nz(-4, 6)
+let: m = rint(3, 8)
+let: n = m + rint(8, 15)
+q: Find Σ from r = {m} to {n} of ({poly((a, 1), (b, 0), var='r')}).
+f: Sₙ = ½n(a + l)
+step: B1 | Number of terms = [{n - m + 1}]
+step: M1 | The first term is [{a*m + b}] and the last term is [{a*n + b}]
+a: Sum = [{(n - m + 1)*(a*m + b + a*n + b)//2}]
+x: There are {n - m + 1} terms, so the sum is ½ × {n - m + 1} × ({a*m + b} + {a*n + b}).
+
+i: Sum of the first n odd numbers :: The sum of the first n odd numbers is n²: 1 + 3 + 5 + 7 = 16 = 4². It is the arithmetic series with a = 1 and d = 2.
+d: eq 1 + 3 + … + (2n − 1) = n² | n :: how many odd numbers | n² :: their sum
+s: Sum of the first n odd numbers
+tier: exam
+let: n = rint(8, 30)
+q: Find the sum of the first {n} odd numbers.
+f: Sₙ = ½n{2a + (n − 1)d}
+a: Sum = [{n*n}]
+x: The sum of the first n odd numbers is n² = {n}² = {n*n} (a = 1, d = 2).
+
+i: Using Sₙ in problems :: Many problems need solving Sₙ = value for n or d. Use a calculator or trial values, checking the integer on either side of any solution.
+d: flow Sₙ = n/2 (2a + (n − 1)d) | Substitute known values | Solve for n or d | Check n is a positive integer
+s: Number of terms for a sum to exceed a target
+tier: exam
+let: sb = lambda v: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(ch)] for ch in str(v))
+let: a = rint(1, 6)
+let: d = rint(2, 5)
+let: T = pick(500, 800, 1000, 1500, 2000)
+let: n0 = min(n for n in range(1, 200) if n*(2*a + (n - 1)*d)//2 > T)
+let: S1 = (n0 - 1)*(2*a + (n0 - 2)*d)//2
+let: S2 = n0*(2*a + (n0 - 1)*d)//2
+q: How many terms of {a}, {a + d}, {a + 2*d}, … are needed for the sum to exceed {T}?
+f: Sₙ = ½n{2a + (n − 1)d}
+step: B1 | Sₙ > {T}: ½n(2 × {a} + (n − 1) × {d}) > {T}, so [{d}]n² + [{2*a - d}]n > [{2*T}]
+step: M1 | Using Sₙ = ½n(2a + (n − 1)d): S{sb(n0 - 1)} = [{S1}], which does not exceed {T}
+or: Solve {d}n² + {2*a - d}n − {2*T} = 0 to get n = {round((-(2*a - d) + sqrt((2*a - d)**2 + 8*d*T))/(2*d), 2)}
+step: A1 | S{sb(n0)} = [{S2}], which exceeds {T}
+a: n = [{n0}]
+x: Try values of n in Sₙ = ½n(2a + (n − 1)d): S{sb(n0 - 1)} = {S1} is not enough but S{sb(n0)} = {S2} is.
+
+s: Sum of the multiples of k
+tier: exam
+let: k = rint(3, 9)
+let: m = rint(12, 30)
+let: N = k*m + rint(1, k - 1)
+q: Find the sum of the multiples of {k} between 1 and {N}.
+f: Sₙ = ½n(a + l)
+step: B1 | The last multiple is {k} × {m} = [{k*m}]
+step: B1 | The number of terms is [{m}]
+step: M1 | Sₙ = ½ × {m} × ({k} + {k*m}) = ½ × {m} × [{k + k*m}]
+a: Sum = [{m*(k + k*m)//2}]
+x: The multiples {k}, {2*k}, …, {k*m} form an arithmetic series with {m} terms, so the sum is ½ × {m} × {k + k*m} = {m*(k + k*m)//2}.
+
+s: Common difference from a sum
+tier: exam
+let: sb = lambda v: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(ch)] for ch in str(v))
+let: a = rint(1, 9)
+let: d = nz(-3, 6)
+let: n = pick(6, 8, 10, 12)
+let: S = n*(2*a + (n - 1)*d)//2
+q: An arithmetic sequence has a = {a} and S{sb(n)} = {S}. Find d.
+f: Sₙ = ½n{2a + (n − 1)d}
+step: M1 | ½ × {n} × (2 × {a} + {n - 1}d) = {S}, so {2*a} + {n - 1}d = [{2*S//n}]
+a: d = [{d}]
+x: {S} = ½ × {n} × ({2*a} + {n - 1}d) gives {n - 1}d = {2*S//n - 2*a}, so d = {d}.
+
+i: Finding terms from Sₙ :: If you are given a formula for Sₙ, the nth term is uₙ = Sₙ − Sₙ₋₁ (the sum to n minus the sum to n − 1).
+d: eq uₙ = Sₙ − Sₙ₋₁ | Sₙ :: sum of the first n terms | Sₙ₋₁ :: sum of the first n − 1 terms
+s: A term from the sum formula
+tier: stretch
+let: p = rint(1, 4)
+let: q2 = nz(-5, 6)
+let: n = rint(4, 9)
+let: sb = lambda v: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(ch)] for ch in str(v))
+q: Sₙ = {c(p)}n² {s(q2)}n. Find the {n}th term.
+step: M1 | S{sb(n)} = [{p*n*n + q2*n}] and S{sb(n - 1)} = [{p*(n - 1)**2 + q2*(n - 1)}]
+a: u{sb(n)} = [{p*n*n + q2*n - p*(n - 1)**2 - q2*(n - 1)}]
+slip: {p*n*n + q2*n} :: That's the sum of the first {n} terms. Subtract S{sb(n - 1)}.
+x: uₙ = Sₙ − Sₙ₋₁.
+
+s: Common difference from the sum formula
+tier: stretch
+let: p = rint(1, 5)
+let: q2 = nz(-5, 6)
+q: An arithmetic series has Sₙ = {c(p)}n² {s(q2)}n. Find its common difference.
+step: M1 | u₁ = S₁ = [{p + q2}] and u₂ = S₂ − S₁ = [{3*p + q2}]
+a: d = [{2*p}]
+x: u₁ = {p + q2}, u₂ = {3*p + q2}, so d = u₂ − u₁ = {2*p}.
+
+i: Arithmetic modelling :: Quantities growing by a fixed amount each step are modelled by arithmetic sequences. State what a, d and n stand for. The model assumes a constant increase and a limited range.
+d: list a = starting value | d = fixed increase | n = number of steps
+s: Total in an arithmetic model
+tier: exam
+let: a = rint(12, 30)
+let: d = rint(2, 5)
+let: n = rint(10, 20)
+q: A theatre has {a} seats in row 1 and each row has {d} more than the one before. How many seats are there in {n} rows altogether?
+f: Sₙ = ½n{2a + (n − 1)d}
+step: M1 | Sₙ = ½ × {n} × (2 × {a} + {n - 1} × {d}) = ½ × {n} × [{2*a + (n - 1)*d}]
+a: Total = [{n*(2*a + (n - 1)*d)//2}] seats
+x: Sₙ = ½ × {n} × {2*a + (n - 1)*d} = {n*(2*a + (n - 1)*d)//2}.
+
+s: Total salary in an arithmetic model
+tier: exam
+let: a = rint(20, 30)*1000
+let: d = rint(5, 20)*100
+let: n = rint(8, 15)
+let: l = a + (n - 1)*d
+q: A salary starts at £{a} and rises by £{d} each year. What is the total earned in {n} years, in £?
+f: Sₙ = ½n{2a + (n − 1)d}
+step: B1 | The salary in year {n} is {a} + {n - 1} × {d} = [{l}]
+step: M1 | Sₙ = ½ × {n} × ({a} + {l}) = ½ × {n} × [{a + l}]
+or: Sₙ = ½ × {n} × (2 × {a} + {n - 1} × {d}) = ½ × {n} × {2*a + (n - 1)*d}
+a: Total = £[{n*(a + l)//2}]
+x: The last year's salary is £{l}, so Sₙ = ½ × {n} × ({a} + {l}) = {n*(a + l)//2}.
+
+i: Geometric sequences :: A geometric sequence multiplies by the same number each time: the common ratio r. With first term a, uₙ = arⁿ⁻¹. Example: 3, 6, 12, … has a = 3, r = 2. They model compound interest.
+d: grid n ; uₙ = 5 × 2ⁿ⁻¹ | 1 ; 5 | 2 ; 10 | 3 ; 20 | 4 ; 40
+s: Nth term of a geometric sequence
+let: a = rint(1, 5)
+let: r = pick(2, 3, 4)
+let: n = rint(5, 7)
+q: Find the {n}th term of the geometric sequence {a}, {a*r}, {a*r*r}, …
+a: {n}th term = [{a*r**(n - 1)}]
+slip: {a*r**n} :: The nth term is arⁿ⁻¹: the power is {n - 1}.
+x: uₙ = arⁿ⁻¹ = {a} × {r}^{n - 1} = {a*r**(n - 1)}.
+
+s: Compound interest
+let: P = pick(500, 800, 1000, 1500, 2000, 5000)
+let: p = pick(2, 3, 4, 5)
+let: n = rint(6, 12)
+let: v = round(P * (1 + p/100)**n, 2)
+q: £{P} is invested at {p}% compound interest per year. What is it worth after {n} years (in £, nearest penny)?
+step: M1 | The yearly multiplier is [{round(1 + p/100, 2)}]
+a: Value = £[{v} ; 2dp]
+slip: {round(P*(1 + p*n/100), 2)} :: That's simple interest. Multiply by {round(1 + p/100, 2)} each year: {P} × {round(1 + p/100, 2)}^{n}.
+x: Value = {P} × {round(1 + p/100, 2)}^{n} = {v}.
+
+s: Geometric sequence with a negative ratio
+tier: exam
+let: pr = pick((F(-1, 2), 4*rint(1, 3)), (F(-1, 3), 9*rint(1, 2)), (F(-2), rint(1, 4)), (F(-3), rint(1, 3)))
+let: r = pr[0]
+let: a = pr[1]
+let: n = rint(5, 7)
+q: Find the {n}th term of {a}, {num(a*r)}, {num(a*r*r)}, …
+a: {n}th term = [{num(a*r**(n - 1))} ; exact]
+x: r = {num(r)}, so uₙ = {a} × ({num(r)})^{n - 1} = {num(a*r**(n - 1))}.
+
+s: Geometric sequence from two terms
+tier: exam
+let: r = pick(2, 3, -2)
+let: p = rint(2, 7)
+let: u2 = p
+let: u5 = p*r**3
+let: a = F(p, r)
+q: A geometric sequence has u₂ = {u2} and u₅ = {u5}. Find u₁₀.
+step: M1 | u₅ ÷ u₂ = r³ = [{r**3}]
+step: A1 | r = [{r}]
+step: B1 | The first term is a = {u2} ÷ {br(r)} = [{num(a)} ; exact]
+a: u₁₀ = [{num(a*r**9)} ; exact]
+or: u₁₀ = u₂ × r⁸ = {u2} × {br(r)}⁸
+x: r³ = {r**3} so r = {r}. Then u₁₀ = u₂ × r⁸ = {u2} × {br(r)}⁸ = {u2*r**8}.
+
+s: First term to exceed a value
+tier: exam
+let: sb = lambda v: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(ch)] for ch in str(v))
+let: a = rint(1, 4)
+let: r = pick(2, 3, 4)
+let: T = pick(500, 1000, 2000, 5000)
+let: n0 = min(n for n in range(1, 60) if a*r**(n - 1) > T)
+q: A geometric sequence has first term {a} and common ratio {r}. Which term is the first to exceed {T}?
+step: B1 | uₙ = [{a}] × [{r}]^(n − 1)
+step: M1 | u{sb(n0 - 1)} = {a} × {r}^{n0 - 2} = [{a*r**(n0 - 2)}], which does not exceed {T}
+or: Use logs: n − 1 > ln({T/a})/ln({r}) = {round(math.log(T/a)/math.log(r), 2)}
+step: A1 | The next term is {a} × {r}^{n0 - 1} = [{a*r**(n0 - 1)}], which exceeds {T}
+a: It is term number [{n0}]
+x: Work out terms until one exceeds {T}: term {n0 - 1} is {a*r**(n0 - 2)} and term {n0} is {a*r**(n0 - 1)}.
+
+i: Geometric mean :: If a, b, c are consecutive terms of a geometric sequence, b/a = c/b, so b² = ac.
+d: eq b² = ac | b :: middle term | a, c :: neighbouring terms
+s: Geometric mean
+tier: exam
+let: m = pick(2, 3, 4, 5)
+let: k0 = rint(1, 6)
+let: d0 = (m - 1)*k0
+q: k, k + {d0} and {m*m}k are consecutive terms of a geometric sequence with k > 0. Find k.
+step: M1 | b² = ac: (k + {d0})² = k × {m*m}k
+step: A1 | (k + {d0})² = [{m*m}k^2]
+step: B1 | Take the positive root (k > 0): k + {d0} = [{m}k]
+a: k = [{k0}]
+x: (k + {d0})² = {m*m}k², so k + {d0} = {m}k and {m - 1}k = {d0}, giving k = {k0}.
+
+i: Geometric series sum :: Sₙ = a(1 − rⁿ)/(1 − r), or a(rⁿ − 1)/(r − 1), which is easier when r > 1. Proof: Sₙ − rSₙ = a − arⁿ, as the middle terms cancel.
+d: flow Sₙ = a + ar + … + arⁿ⁻¹ | rSₙ = ar + … + arⁿ | Sₙ − rSₙ = a − arⁿ | Sₙ = a(1 − rⁿ)/(1 − r)
+s: Sum of a geometric series
+let: a = rint(1, 5)
+let: r = pick(2, 3, -2)
+let: n = rint(5, 8)
+q: Find the sum of the first {n} terms of {a}, {a*r}, {a*r*r}, …
+f: Sₙ = a(1 − rⁿ)/(1 − r)
+step: M1 | Sₙ = {a}(1 − {br(r)}^{n})/(1 − {br(r)}) = {a} × [{1 - r**n}]/[{1 - r}]
+or: Sₙ = a(rⁿ − 1)/(r − 1) = {a} × {r**n - 1}/{r - 1}
+a: Sₙ = [{a*(1 - r**n)//(1 - r)}]
+x: Sₙ = {a} × {1 - r**n}/{1 - r} = {a*(1 - r**n)//(1 - r)}.
+
+s: Sum of a geometric series with ratio a half
+let: sb = lambda v: ''.join('₀₁₂₃₄₅₆₇₈₉'[int(ch)] for ch in str(v))
+let: n = rint(4, 6)
+let: m = rint(1, 3)
+let: a = m * 2**(n - 1)
+q: A geometric series has first term {a} and common ratio ½. Find S{sb(n)}.
+f: Sₙ = a(1 − rⁿ)/(1 − r)
+a: S{sb(n)} = [{m*(2**n - 1)}]
+x: Sₙ = {a}(1 − (½)^{n})/(1 − ½) = {m*(2**n - 1)}.
+
+i: Sum to infinity :: Adding a geometric series forever (the sum to infinity) gives a finite total only if r is between −1 and 1 (the series converges). Then S∞ = a/(1 − r).
+d: eq S∞ = a / (1 − r) | a :: first term | r :: common ratio, between −1 and 1
+w: Explain why the geometric series 2 + 6 + 18 + … has no sum to infinity.
++ The common ratio is 3 {ratio | r = 3 | 3}
++ A sum to infinity only exists if |r| < 1; here |r| > 1 so it diverges / terms keep growing {|r| < 1 | less than 1 | diverge* | grow* | increase* | not converge}
+marks: 2
+model: The common ratio is r = 3. A geometric series only has a sum to infinity when |r| < 1; here the terms keep getting bigger, so the series diverges.
+alt: Explain why the geometric series 1 + 1.5 + 2.25 + … has no sum to infinity.
++ The common ratio is 1.5 {ratio | r = 1.5 | 1.5 | 3/2}
++ A sum to infinity only exists if |r| < 1; here |r| > 1 so it diverges / terms keep growing {|r| < 1 | less than 1 | diverge* | grow* | increase* | not converge}
+marks: 2
+model: The common ratio is r = 1.5. A geometric series only has a sum to infinity when |r| < 1; here the terms keep getting bigger, so the series diverges.
+alt: Explain why the geometric series 4 − 8 + 16 − … has no sum to infinity.
++ The common ratio is −2 {ratio | r = −2 | −2 | -2}
++ A sum to infinity only exists if |r| < 1; here |r| > 1 so the terms keep growing in size and it diverges {|r| < 1 | less than 1 | diverge* | grow* | bigger | not converge}
+marks: 2
+model: The common ratio is r = −2. A geometric series only has a sum to infinity when |r| < 1; here the terms keep getting larger in size, so the series diverges.
+s: Sum to infinity
+let: k = pick(2, 3, 4)
+let: m = rint(1, 2)
+let: a = (k - 1)*k**3*m
+q: Find the sum to infinity of {a} + {a//k} + {a//k**2} + {a//k**3} + …
+f: S∞ = a/(1 − r) for |r| < 1
+a: S∞ = [{k**4*m}]
+x: a = {a} and r = 1/{k}, so S∞ = {a}/(1 − 1/{k}) = {k**4*m}.
+
+s: Sum to infinity with a negative ratio
+tier: exam
+let: k = rint(2, 4)
+let: m = rint(1, 2)
+let: a = k*(k + 1)*m
+q: Find the sum to infinity of {a} − {a//k} + {num(F(a, k*k))} − …
+f: S∞ = a/(1 − r) for |r| < 1
+step: B1 | The common ratio is r = [{num(F(-1, k))} ; exact]
+step: M1 | S∞ = a/(1 − r) = {a}/(1 − ({num(F(-1, k))})) = {a}/[{num(F(k + 1, k))} ; exact]
+a: S∞ = [{k*k*m}]
+x: r = −1/{k}, so S∞ = {a}/(1 + 1/{k}) = {k*k*m}.
+
+s: Finding the common ratio from the sum to infinity
+tier: exam
+let: S = rint(8, 40)
+let: a = rint(3, 2*S - 1)
+where: a != S
+let: r = 1 - F(a, S)
+q: A geometric series has first term {a} and sum to infinity {S}. Find r.
+f: S∞ = a/(1 − r) for |r| < 1
+step: M1 | {a}/(1 − r) = {S}, so 1 − r = [{num(F(a, S))} ; exact]
+a: r = [{num(r)} ; exact]
+x: {S}(1 − r) = {a}, so 1 − r = {num(F(a, S))} and r = {num(r)}.
+
+s: Sum to infinity from a series in x
+tier: exam
+let: k = pick(2, 3, 4)
+let: q2 = rint(k + 1, 12)
+q: 1 + {k}x + {k*k}x² + … converges for |x| < 1/{k}. Find its sum to infinity when x = 1/{q2}.
+f: S∞ = a/(1 − r) for |r| < 1
+step: M1 | r = {k}x = [{num(F(k, q2))} ; exact]
+a: S∞ = [{num(F(q2, q2 - k))} ; exact]
+x: r = {k}/{q2}, so S∞ = 1/(1 − {k}/{q2}) = {num(F(q2, q2 - k))}.
+
+i: Why S∞ = a/(1 − r) :: Sₙ = a(1 − rⁿ)/(1 − r). If |r| < 1, rⁿ → 0 as n → ∞, so Sₙ → a/(1 − r). If |r| ≥ 1, rⁿ does not tend to 0, so S∞ does not exist.
+d: flow Sₙ = a(1 − rⁿ)/(1 − r) | |r| < 1: rⁿ → 0 | S∞ = a/(1 − r)
+mc: Σ from r = 0 to ∞ of (⅓)ʳ equals…
+* 3/2
+- 1/2
+- 3
+- 2/3
+tier: stretch
+x: First term (r = 0) is 1, so 1/(1 − ⅓). Starting at r = 1 would give ½.
+f: S∞ = a/(1 − r) for |r| < 1
+alt: Σ from r = 0 to ∞ of (¼)ʳ equals…
+* 4/3
+- 1/3
+- 4
+- 3/4
+x: First term (r = 0) is 1, so 1/(1 − ¼). Starting at r = 1 would give ⅓.
+alt: Σ from r = 0 to ∞ of (⅔)ʳ equals…
+* 3
+- 2
+- 3/2
+- 5
+x: First term (r = 0) is 1, so 1/(1 − ⅔). Starting at r = 1 would give 2.
+s: Sum of a series in sigma notation to infinity
+tier: exam
+let: k = pick(2, 3, 4, 5)
+let: st = pick(0, 1, 2)
+let: a1 = F(1, k)**st
+q: Find the sum of the series Σ from r = {st} to ∞ of (1/{k})ʳ.
+f: S∞ = a/(1 − r) for |r| < 1
+step: B1 | The first term (r = {st}) is [{num(a1)} ; exact]
+step: B1 | The common ratio is [{num(F(1, k))} ; exact]
+step: M1 | S∞ = a/(1 − r) = {num(a1)}/[{num(F(k - 1, k))} ; exact]
+a: S∞ = [{num(a1*F(k, k - 1))} ; exact]
+x: a = {num(a1)} and r = 1/{k}, so S∞ = {num(a1)} ÷ {num(F(k - 1, k))} = {num(a1*F(k, k - 1))}.
+
+i: Geometric series with r = 1 :: When r = 1 the formula a(1 − rⁿ)/(1 − r) cannot be used, as it divides by zero. The series is a + a + … + a, so Sₙ = na, which grows without limit: it diverges.
+d: flow r = 1 | Terms a, a, a, … | Sₙ = na | Grows without limit: diverges
+tier: stretch
+mc: A geometric series has r = 1. Which is true?
+* It diverges, as Sₙ = na grows without limit
+- Its sum to infinity is a/(1 − 1)
+- Its sum to infinity is a
+- It converges to 0
+tier: stretch
+alt: Why can't Sₙ = a(1 − rⁿ)/(1 − r) be used when r = 1?
+* It divides by zero
+- r must be negative
+- rⁿ is always 0
+- The series converges
+x: When r = 1 the denominator 1 − r is 0. The series is a + a + … + a, so Sₙ = na.
+alt: The geometric series 4 + 4 + 4 + … has…
+* Sₙ = 4n, which grows without limit
+- A sum to infinity of 4/(1 − 1)
+- A sum to infinity of 4
+- Sₙ = 4 for every n
+x: r = 1, so every term is 4 and Sₙ = 4n diverges.
+
+i: Bouncing ball distance :: A ball dropped from height h, rebounding to a fraction of its previous height each time, travels h down, then each rebound height up and down. Total distance = h + 2 × (sum to infinity of the rebound heights).
+d: flow Drop h | Rebound heights form a geometric series | Each rebound: up and down, × 2 | Total = h + 2 × S∞
+tier: stretch
+s: Total distance of a bouncing ball
+tier: stretch
+let: h = pick(5, 10, 20, 40)
+let: r = pick(0.5, 0.6, 0.75, 0.8)
+let: S = h*r/(1 - r)
+q: A ball is dropped from {h} m and rebounds to {r} of its previous height each time. Find the total distance it travels, in m.
+f: S∞ = a/(1 − r) for |r| < 1
+step: M1 | The rebound heights have first term [{round(h*r, 2)}] and ratio [{r}]
+step: M1 | S∞ = {round(h*r, 2)}/(1 − {r}) = [{round(S, 2)}]
+a: Distance = [{round(h + 2*S, 2)}] m
+slip: {round(h + S, 2)} :: Each rebound is up and down, so count the rebound heights twice.
+x: Total = {h} + 2 × {round(S, 2)} = {round(h + 2*S, 2)}.
+
+i: Recurring decimals :: A recurring decimal is a geometric series with |r| < 1. For 0.272727…, write 0.27 + 0.0027 + … with a = 0.27, r = 0.01, so S∞ = 0.27/0.99 = 3/11.
+d: flow 0.2727… = 0.27 + 0.0027 + … | a = 0.27, r = 0.01 | 0.27/0.99 = 3/11
+s: Single-digit recurring decimal
+tier: exam
+let: d = rint(1, 8)
+let: f = F(d, 9)
+q: Write 0.{d}{d}{d}… as a fraction in its lowest terms.
+f: S∞ = a/(1 − r) for |r| < 1
+a: [{f.numerator}]/[{f.denominator}]
+x: a = 0.{d}, r = 0.1, so S∞ = 0.{d}/0.9 = {d}/9 = {num(f)}.
+
+s: Recurring decimal as a fraction
+tier: stretch
+let: ab = rint(10, 98)
+where: ab % 11 != 0
+let: f = F(ab, 99)
+let: dd = str(ab)
+q: Write 0.{dd}{dd}{dd}… as a fraction in its lowest terms.
+f: S∞ = a/(1 − r) for |r| < 1
+step: B1 | 0.{dd}{dd}… = 0.{dd} + 0.00{dd} + …, so a = [{ab/100}] and r = [0.01]
+step: M1 | S∞ = a/(1 − r) = {ab/100}/0.99 = [{ab}]/[99]
+or: x = 0.{dd}{dd}…, so 100x = {ab}.{dd}{dd}… and 99x = {ab}
+a: [{f.numerator}]/[{f.denominator}]
+x: The decimal is a geometric series with a = {ab/100}, r = 0.01, so S∞ = {ab}/99 = {num(f)}.
+
+i: Sigma with geometric series :: A sum like Σ from k = 1 to n of 2ᵏ is geometric. Find the first term (use the lowest k), the ratio (what each term is multiplied by) and the number of terms, n − m + 1.
+d: list First term: put in the lowest r | Ratio: the base | Number of terms: n − m + 1
+s: Sigma notation with a geometric series
+tier: exam
+let: k = pick(2, 3)
+let: m = rint(1, 3)
+let: N = rint(5, 8)
+let: n = m + N - 1
+let: v = k**m * (k**N - 1)//(k - 1)
+q: Evaluate Σ from r = {m} to {n} of {k}ʳ.
+f: Sₙ = a(1 − rⁿ)/(1 − r)
+step: B1 | The first term is {k}^{m} = [{k**m}]
+step: B1 | The number of terms is [{N}]
+step: M1 | Sₙ = {k**m}({k}^{N} − 1)/({k} − 1) = {k**m} × [{k**N - 1}]/[{k - 1}]
+or: Sₙ = {k**m}(1 − {k}^{N})/(1 − {k}) = {k**m} × {br(1 - k**N)}/{br(1 - k)}
+a: Sum = [{v}]
+x: The terms {k}^{m}, {k}^{m + 1}, … form a geometric series with ratio {k} and {N} terms.
+
+i: Geometric modelling :: Growth or decay by a fixed percentage each period gives a geometric sequence with ratio 1 + p/100 (growth) or 1 − p/100 (decay). The model assumes a constant rate, which may fail in the long term.
+d: grid Change ; Ratio r | Growth 3% ; 1.03 | Decay 15% ; 0.85 | Halves ; 0.5
+w: A population is modelled as a geometric sequence growing 5% a year. Give two limitations.
++ Real populations are limited by resources {resource* | food | space | limit*}
++ The growth rate won't stay constant {constant | change* | vary | fixed}
+marks: 2
+model: Growth is limited by resources such as food and space, and the 5% rate would not stay constant over many years.
+tier: exam
+alt: A savings balance is modelled as a geometric sequence growing 3% a year. Give two limitations.
++ Interest rates change over time, so 3% won't stay constant {rate* | change* | vary | fluctuat* | constant}
++ The model ignores deposits, withdrawals, fees or tax {withdraw* | deposit* | fee* | tax | extra* | charges}
+marks: 2
+model: Interest rates change over time, so 3% would not stay constant, and the model ignores deposits, withdrawals, fees and tax.
+alt: The value of a car is modelled as a geometric sequence falling 15% a year. Give two limitations.
++ The rate would not stay constant: it depends on age, mileage and condition {constant | change* | vary | mileage | condition}
++ The value cannot keep falling forever: a car has a minimum scrap value {scrap | minimum | never zero | floor | forever}
+marks: 2
+model: The 15% rate would not stay constant, as depreciation depends on age, mileage and condition, and the value would not keep falling forever because the car has a minimum scrap value.
+s: Value after a percentage fall
+tier: exam
+let: P = pick(15, 20, 25, 30)*1000
+let: p = pick(10, 12, 15, 20)
+let: n = rint(3, 6)
+let: v = P*(1 - p/100)**n
+q: A car worth £{P//1000} 000 loses {p}% of its value each year. What is its value after {n} years, to the nearest £?
+a: Value = £[{round(v, 2)} ; tol 0.01%]
+x: Value = {P} × {round(1 - p/100, 2)}^{n} = {round(v, 2)}.
+
+s: Years until a value falls below a target
+tier: exam
+let: P = pick(15, 20, 25, 30)*1000
+let: p = pick(10, 12, 15, 20)
+let: T = int(P * pick(0.5, 0.4, 0.3, 0.25))
+let: n0 = min(n for n in range(1, 80) if P*(1 - p/100)**n < T)
+where: 3 <= n0 <= 20
+q: A car worth £{P//1000} 000 loses {p}% of its value each year. After how many whole years is it worth less than £{T}?
+step: M1 | After {n0 - 1} years: {P} × {round(1 - p/100, 2)}^{n0 - 1} = [{round(P*(1 - p/100)**(n0 - 1))}], not yet below {T}
+or: Solve {round(1 - p/100, 2)}ⁿ < {num(T/P)}: n > {round(math.log(T/P)/math.log(1 - p/100), 2)}
+step: A1 | After {n0} years: {P} × {round(1 - p/100, 2)}^{n0} = [{round(P*(1 - p/100)**n0)}], below {T}
+a: [{n0}] years
+x: Keep multiplying by {round(1 - p/100, 2)} until the value drops below {T}: {n0} years.
+
+i: Recurrence models :: A balance that earns interest and receives a fixed deposit follows Sₖ₊₁ = rSₖ + d. Compute terms one at a time. In the long term it may converge, grow or fall.
+d: flow S₀ = 1000 | S₁ = 1.02 × 1000 + 100 | S₂ = 1.02 × S₁ + 100
+s: Balance with interest and a deposit
+tier: exam
+let: r = pick(1.02, 1.03, 1.04, 1.05)
+let: S0 = rint(5, 20)*100
+let: d = rint(1, 5)*50
+let: S1 = round(r*S0 + d, 2)
+let: S2 = round(r*S1 + d, 2)
+q: Sₖ₊₁ = {r}Sₖ + {d} with S₀ = {S0}. Find S₂.
+step: M1 | S₁ = {r} × {S0} + {d} = [{S1}]
+a: S₂ = [{S2} ; 2dp]
+x: S₁ = {S1} and S₂ = {r} × {S1} + {d} = {S2}.

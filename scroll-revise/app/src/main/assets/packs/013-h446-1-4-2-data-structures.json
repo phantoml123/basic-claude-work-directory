@@ -1,0 +1,4051 @@
+{
+ "id": "h446-1-4-2-data-structures",
+ "subject": "Computer Science (H446)",
+ "name": "1.4.2 Data structures",
+ "description": "Arrays, records, lists, tuples, linked lists, graphs, stacks, queues, trees, BSTs, hash tables",
+ "cards": [
+  {
+   "type": "info",
+   "text": "A data structure is a way of organising data in a program so it can be stored, found and changed easily. Different structures suit different jobs, like a shelf, a queue and a filing cabinet.",
+   "title": "What a data structure is",
+   "image": "images/t/3c35cff3ffef.gif",
+   "id": "4ebb5c21be"
+  },
+  {
+   "type": "question",
+   "question": "Which of these is a data structure?",
+   "choices": [
+    "A stack",
+    "A bus",
+    "A router",
+    "A pixel"
+   ],
+   "answer": "A stack",
+   "explanation": "A stack is a way of organising data in a program; the others are hardware or image terms.",
+   "variants": [
+    {
+     "question": "Which of these is an example of a data structure?",
+     "choices": [
+      "A linked list",
+      "A compiler",
+      "A register",
+      "A firewall"
+     ],
+     "answer": "A linked list",
+     "explanation": "A linked list organises data in a program, so it is a data structure."
+    }
+   ],
+   "id": "60ccd56973"
+  },
+  {
+   "type": "info",
+   "text": "An array is a fixed-size collection of items of the same type, accessed by index (from 0 in OCR pseudocode). Arrays can be 1D, 2D (board[x,y]) or 3D.",
+   "title": "Arrays",
+   "image": "images/t/866127e265a8.gif",
+   "id": "e866cfeb16"
+  },
+  {
+   "type": "question",
+   "question": "Which is best for storing a 9×9 sudoku grid?",
+   "choices": [
+    "A 2D array",
+    "A tuple of tuples that can be changed",
+    "A queue",
+    "A stack"
+   ],
+   "answer": "A 2D array",
+   "variants": [
+    {
+     "question": "Which structure is best for storing a seating plan with rows and columns of seats?",
+     "choices": [
+      "A 2D array",
+      "A queue",
+      "A stack",
+      "A tuple of tuples that can be changed"
+     ],
+     "answer": "A 2D array",
+     "explanation": "A grid with two dimensions (row and column) suits a 2D array."
+    },
+    {
+     "question": "A 2D array is best suited to storing which of these?",
+     "choices": [
+      "The squares of a chess board",
+      "Items processed last in, first out",
+      "A list that grows as items are added",
+      "A single true or false value"
+     ],
+     "answer": "The squares of a chess board",
+     "explanation": "A grid with two indexes (row and column) is a 2D array."
+    }
+   ],
+   "id": "bab127aa14"
+  },
+  {
+   "type": "question",
+   "question": "In OCR pseudocode, array names[5] is declared. What is the index of the last element?",
+   "answer": [
+    "4"
+   ],
+   "variants": [
+    {
+     "question": "In OCR pseudocode, array days[7] is declared. What is the index of the last element?",
+     "answer": [
+      "6"
+     ],
+     "explanation": "Indexes start at 0, so 7 elements run from 0 to 6."
+    },
+    {
+     "question": "In OCR pseudocode, array marks[10] is declared. What is the index of the last element?",
+     "answer": [
+      "9"
+     ],
+     "explanation": "Indexes start at 0, so 10 elements run from 0 to 9."
+    }
+   ],
+   "id": "e379171925"
+  },
+  {
+   "type": "info",
+   "text": "An array holds items of one data type in contiguous memory, with a fixed size set when it is declared. Any item is reached directly by its index, so access is quick whatever the position.",
+   "title": "Array properties",
+   "image": "images/t/ef3db5765a8d.gif",
+   "id": "25bc199c42"
+  },
+  {
+   "type": "question",
+   "question": "In OCR pseudocode, names = [\"Ali\", \"Bo\", \"Cy\"] is an array with indexes from 0. What is names[1]?",
+   "answer": [
+    "Bo",
+    "\"Bo\""
+   ],
+   "variants": [
+    {
+     "question": "In OCR pseudocode, colours = [\"red\", \"green\", \"blue\", \"pink\"] is an array with indexes from 0. What is colours[2]?",
+     "answer": [
+      "blue",
+      "\"blue\""
+     ],
+     "explanation": "Index 0 is red, 1 is green and 2 is blue."
+    },
+    {
+     "question": "In OCR pseudocode, pets = [\"cat\", \"dog\", \"eel\", \"fox\"] is an array with indexes from 0. What is pets[3]?",
+     "answer": [
+      "fox",
+      "\"fox\""
+     ],
+     "explanation": "Index 0 is cat, 1 is dog, 2 is eel and 3 is fox."
+    }
+   ],
+   "id": "a7ec726f3f"
+  },
+  {
+   "type": "question",
+   "question": "An array is declared as array scores[6]. What is the index of its last element?",
+   "answer": [
+    "5"
+   ],
+   "variants": [
+    {
+     "question": "An array is declared as array temps[12]. What is the index of its last element?",
+     "answer": [
+      "11"
+     ],
+     "explanation": "Indexes start at 0, so the last is 12 − 1 = 11."
+    },
+    {
+     "question": "An array is declared as array lives[3]. What is the index of its last element?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "Indexes start at 0, so the last is 3 − 1 = 2."
+    }
+   ],
+   "id": "1f31cab25c"
+  },
+  {
+   "type": "question",
+   "question": "Why is reading the 500th item of an array as fast as reading the 1st?",
+   "choices": [
+    "Its position is calculated directly from the index",
+    "The array is sorted",
+    "The items are linked by pointers",
+    "Items are read in parallel"
+   ],
+   "answer": "Its position is calculated directly from the index",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "How does a computer find the address of item number i in an array?",
+     "choices": [
+      "It adds i × the size of one item to the start address",
+      "It follows pointers from the first item",
+      "It compares i with every earlier item",
+      "It looks the item up using a hash function"
+     ],
+     "answer": "It adds i × the size of one item to the start address",
+     "explanation": "Items are stored in contiguous memory, so the position is calculated directly from the index."
+    },
+    {
+     "question": "Which feature of an array makes direct access by index possible?",
+     "choices": [
+      "Its items are the same size and stored in contiguous memory",
+      "Its items are stored in sorted order",
+      "Each item holds a pointer to the next",
+      "Its size can change at any time"
+     ],
+     "answer": "Its items are the same size and stored in contiguous memory",
+     "explanation": "Same-sized items in a block of memory let the address be calculated directly."
+    }
+   ],
+   "id": "3e4bbc7b5e"
+  },
+  {
+   "type": "info",
+   "text": "Inserting into or deleting from the middle of an array means shifting every later item along. The fixed size also wastes space if too big, and runs out if too small.",
+   "title": "Array drawbacks",
+   "image": "images/t/ae469f16b927.gif",
+   "id": "b35dac53e1"
+  },
+  {
+   "type": "question",
+   "question": "A new item is inserted at the start of an array that has spare room. What must happen to the existing items?",
+   "choices": [
+    "Every item moves along one place to make a gap",
+    "Nothing: the new item just takes the first free space",
+    "Only the last item moves",
+    "The array is sorted again"
+   ],
+   "answer": "Every item moves along one place to make a gap",
+   "explanation": "Arrays are in fixed order, so items after the gap must all shift.",
+   "variants": [
+    {
+     "question": "An item is deleted from the middle of an array and the gap is to be closed. What must happen?",
+     "choices": [
+      "Every item after it moves back one place",
+      "Nothing needs to move",
+      "The first item moves to the gap",
+      "The array doubles in size"
+     ],
+     "answer": "Every item after it moves back one place",
+     "explanation": "To keep the items together, all later items shift along."
+    }
+   ],
+   "id": "5c09db9ef8"
+  },
+  {
+   "type": "info",
+   "text": "A 2D array has two indexes (board[row, column]); a 3D array has three (temp[day, hour, sensor]). The element count is the product of the dimension sizes.",
+   "title": "Two- and three-dimensional arrays",
+   "image": "images/t/fcf73d726c4c.gif",
+   "id": "56ec11c620"
+  },
+  {
+   "type": "question",
+   "question": "How many elements are in the array declared as array board[8,8]?",
+   "answer": [
+    "64"
+   ],
+   "variants": [
+    {
+     "question": "How many elements are in the array declared as array board[6,6]?",
+     "answer": [
+      "36"
+     ],
+     "explanation": "6 × 6 = 36."
+    },
+    {
+     "question": "How many elements are in the array declared as array table[10,10]?",
+     "answer": [
+      "100"
+     ],
+     "explanation": "10 × 10 = 100."
+    }
+   ],
+   "id": "fc26fb427b"
+  },
+  {
+   "type": "question",
+   "question": "How many elements are in a 3D array declared with dimensions 3, 4 and 5?",
+   "answer": [
+    "60"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "How many elements are in a 3D array declared with dimensions 2, 5 and 9?",
+     "answer": [
+      "90"
+     ],
+     "explanation": "2 × 5 × 9 = 90."
+    },
+    {
+     "question": "How many elements are in a 3D array declared with dimensions 6, 6 and 3?",
+     "answer": [
+      "108"
+     ],
+     "explanation": "6 × 6 × 3 = 108."
+    }
+   ],
+   "id": "2982a13ad2"
+  },
+  {
+   "type": "question",
+   "question": "A 2D array grid[3,4] is processed with a pair of nested loops, one for each dimension, visiting every element once. How many times does the inner loop body run in total?",
+   "answer": [
+    "12"
+   ],
+   "tier": "exam",
+   "explanation": "3 × 4 = 12.",
+   "variants": [
+    {
+     "question": "A 2D array grid[4,7] is processed with a pair of nested loops, one for each dimension, visiting every element once. How many times does the inner loop body run in total?",
+     "answer": [
+      "28"
+     ],
+     "explanation": "4 × 7 = 28."
+    },
+    {
+     "question": "A 2D array grid[9,5] is processed with a pair of nested loops, one for each dimension, visiting every element once. How many times does the inner loop body run in total?",
+     "answer": [
+      "45"
+     ],
+     "explanation": "9 × 5 = 45."
+    }
+   ],
+   "id": "766c7b1d4a"
+  },
+  {
+   "type": "question",
+   "question": "A game stores the height of terrain at each (x, y, z) position. Which structure suits it best?",
+   "choices": [
+    "A 3D array",
+    "A stack",
+    "A tuple",
+    "A 1D array"
+   ],
+   "answer": "A 3D array",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A weather model stores the temperature at each (latitude, longitude, altitude) point. Which structure suits it best?",
+     "choices": [
+      "A 3D array",
+      "A 1D array",
+      "A stack",
+      "A tuple"
+     ],
+     "answer": "A 3D array",
+     "explanation": "Three indexes are needed, so a 3D array."
+    },
+    {
+     "question": "A video is stored as a sequence of frames, each a grid of pixels, so each value is found by (frame, row, column). Which structure suits it best?",
+     "choices": [
+      "A 3D array",
+      "A queue",
+      "A 2D array",
+      "A record"
+     ],
+     "answer": "A 3D array",
+     "explanation": "Three indexes are needed, so a 3D array."
+    }
+   ],
+   "id": "91917c8d77"
+  },
+  {
+   "type": "info",
+   "text": "A record groups related fields of different types (a student's name, age, form). A list is ordered and can grow, shrink and mix types. A tuple is ordered but immutable: it can't be changed.",
+   "title": "Records, lists and tuples",
+   "image": "images/t/2b681047c824.gif",
+   "id": "592339afb9"
+  },
+  {
+   "type": "question",
+   "question": "Which data structure is immutable?",
+   "choices": [
+    "Tuple",
+    "List",
+    "Array",
+    "Record"
+   ],
+   "answer": "Tuple",
+   "variants": [
+    {
+     "question": "Which statement about a tuple is true?",
+     "choices": [
+      "Its contents cannot be changed once it is created",
+      "It can only hold numbers",
+      "It grows as items are appended",
+      "It must be kept in sorted order"
+     ],
+     "answer": "Its contents cannot be changed once it is created",
+     "explanation": "A tuple is ordered but immutable."
+    },
+    {
+     "question": "A programmer wants a collection whose contents cannot be changed by accident. Which should she use?",
+     "choices": [
+      "A tuple",
+      "A list",
+      "A record",
+      "An array"
+     ],
+     "answer": "A tuple",
+     "explanation": "A tuple is immutable; lists, records and arrays can have their items changed."
+    }
+   ],
+   "id": "8b2a754de8"
+  },
+  {
+   "type": "info",
+   "text": "A static structure has a fixed size set when created (array, tuple). A dynamic structure changes size as the program runs (list, linked list, stack, queue, tree). Static structures can waste memory or run out.",
+   "title": "Static and dynamic structures",
+   "image": "images/t/16a9ef21e9cd.gif",
+   "id": "ae4034128f"
+  },
+  {
+   "type": "question",
+   "question": "Which of these is a static data structure?",
+   "choices": [
+    "An array",
+    "A linked list",
+    "A binary search tree",
+    "A dynamic list"
+   ],
+   "answer": "An array",
+   "variants": [
+    {
+     "question": "Which of these is a dynamic data structure?",
+     "choices": [
+      "A linked list",
+      "A tuple",
+      "An array",
+      "A 2D array"
+     ],
+     "answer": "A linked list",
+     "explanation": "A linked list changes size as the program runs; arrays and tuples are fixed."
+    },
+    {
+     "question": "Which of these has a size that is fixed when it is created?",
+     "choices": [
+      "A tuple",
+      "A stack",
+      "A queue",
+      "A binary search tree"
+     ],
+     "answer": "A tuple",
+     "explanation": "Static structures such as arrays and tuples have a fixed size; stacks, queues and trees are dynamic."
+    }
+   ],
+   "id": "fcd25a1187"
+  },
+  {
+   "type": "question",
+   "question": "Is a linked list a static or dynamic structure?",
+   "answer": [
+    "dynamic"
+   ],
+   "variants": [
+    {
+     "question": "Is an array a static or dynamic structure?",
+     "answer": [
+      "static"
+     ],
+     "explanation": "An array's size is fixed when it is declared."
+    },
+    {
+     "question": "Is a tuple a static or dynamic structure?",
+     "answer": [
+      "static"
+     ],
+     "explanation": "A tuple is fixed once created."
+    }
+   ],
+   "id": "8c080f8f14"
+  },
+  {
+   "type": "question",
+   "question": "What is a disadvantage of a static data structure such as an array?",
+   "choices": [
+    "Its size is fixed, so space can be wasted or run out",
+    "It cannot store numbers",
+    "It cannot be accessed by index",
+    "It has to be sorted"
+   ],
+   "answer": "Its size is fixed, so space can be wasted or run out",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is an advantage of a dynamic data structure over a static one?",
+     "choices": [
+      "It can grow and shrink as needed, so memory is not wasted",
+      "It can be accessed by index faster",
+      "It always stores items in sorted order",
+      "It never needs pointers"
+     ],
+     "answer": "It can grow and shrink as needed, so memory is not wasted",
+     "explanation": "Dynamic structures use only the memory they need."
+    },
+    {
+     "question": "A program stores items in an array declared with 50 elements. What happens when it needs to store a 51st item?",
+     "choices": [
+      "The array cannot grow, so it runs out of space",
+      "The array grows automatically",
+      "The first item is overwritten",
+      "The array is sorted"
+     ],
+     "answer": "The array cannot grow, so it runs out of space",
+     "explanation": "An array's size is fixed, so it cannot hold more than it was declared with."
+    }
+   ],
+   "id": "c5f0b491e5"
+  },
+  {
+   "type": "info",
+   "text": "Choose a static structure when the size is known in advance: it is simple and quick. Choose a dynamic one when the amount of data varies: it grows as needed, but uses extra memory for pointers.",
+   "title": "Static or dynamic?",
+   "image": "images/t/43b743f4baa6.gif",
+   "id": "3e5942e3ac"
+  },
+  {
+   "type": "question",
+   "question": "A program stores the 12 month names. Which structure type suits it best?",
+   "choices": [
+    "Static, because the size never changes",
+    "Dynamic, because 12 is too many for a static structure",
+    "Dynamic, because static structures can't hold text",
+    "Static, because it can grow later"
+   ],
+   "answer": "Static, because the size never changes",
+   "explanation": "The size is fixed and known, so a static structure is simple and quick.",
+   "variants": [
+    {
+     "question": "A chat app keeps a list of messages that grows and shrinks all day. Which structure type suits it best?",
+     "choices": [
+      "Dynamic, because the amount of data varies",
+      "Static, because it never needs to change size",
+      "Static, because it uses extra memory for pointers",
+      "Dynamic, because it must never change size"
+     ],
+     "answer": "Dynamic, because the amount of data varies",
+     "explanation": "The amount of data varies, so a dynamic structure that can grow and shrink is better."
+    }
+   ],
+   "id": "c83d41a1cf"
+  },
+  {
+   "type": "info",
+   "text": "A list is ordered and can grow and shrink; its items can be added, inserted, removed or changed. A tuple is ordered but fixed once created, so a coordinate (3, 4) can't be altered.",
+   "title": "Lists and tuples",
+   "image": "images/t/2ff8fd1fc88c.gif",
+   "id": "2e04de5887"
+  },
+  {
+   "type": "question",
+   "question": "A list [3, 5, 8] has 9 appended and then 5 removed. How many items does it now hold?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "explanation": "[3, 5, 8, 9] then [3, 8, 9].",
+   "variants": [
+    {
+     "question": "A list [1, 2, 3, 4] has 5 appended and then 2 removed. How many items does it now hold?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "[1, 2, 3, 4, 5] then [1, 3, 4, 5]."
+    },
+    {
+     "question": "A list [10, 20, 30] has 40 appended and then 10 and 20 removed. How many items does it now hold?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "[10, 20, 30, 40] then [30, 40]."
+    }
+   ],
+   "id": "aaf8dae398"
+  },
+  {
+   "type": "question",
+   "question": "Why might a programmer store a latitude and longitude as a tuple rather than a list?",
+   "choices": [
+    "The pair shouldn't change after it is created",
+    "Tuples are faster to search",
+    "Tuples can store more items",
+    "Lists can't hold numbers"
+   ],
+   "answer": "The pair shouldn't change after it is created",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Why is a tuple a sensible choice for storing an RGB colour such as (255, 128, 0)?",
+     "choices": [
+      "The values shouldn't be changed once they are set",
+      "Tuples can be sorted faster",
+      "Tuples hold any number of items",
+      "Lists can't hold numbers"
+     ],
+     "answer": "The values shouldn't be changed once they are set",
+     "explanation": "A tuple is ordered but immutable."
+    },
+    {
+     "question": "Which data is most suitable for a tuple?",
+     "choices": [
+      "A date of birth stored as (day, month, year)",
+      "A growing list of player scores",
+      "A queue of print jobs",
+      "The items in a shopping basket"
+     ],
+     "answer": "A date of birth stored as (day, month, year)",
+     "explanation": "A fixed group of values that shouldn't change suits a tuple."
+    }
+   ],
+   "id": "482ea2a402"
+  },
+  {
+   "type": "info",
+   "text": "A record stores related fields, possibly of different types, under one name, accessed by field name, e.g. student.name and student.age. An array stores one type, accessed by position. An array of records can hold a table.",
+   "title": "Records",
+   "image": "images/t/6b31e248ce19.gif",
+   "id": "76e2c72d1c"
+  },
+  {
+   "type": "question",
+   "question": "How is a record different from an array?",
+   "choices": [
+    "A record's fields can be different data types and are accessed by name",
+    "A record's size is always bigger",
+    "A record must be sorted",
+    "A record is accessed only by position"
+   ],
+   "answer": "A record's fields can be different data types and are accessed by name",
+   "variants": [
+    {
+     "question": "A program stores a student's name (string), age (integer) and whether they have paid (Boolean) under one name. Which structure is most suitable?",
+     "choices": [
+      "A record",
+      "An array",
+      "A stack",
+      "A queue"
+     ],
+     "answer": "A record",
+     "explanation": "A record groups related fields of different types."
+    },
+    {
+     "question": "How are the items of an array accessed, compared with those of a record?",
+     "choices": [
+      "An array is accessed by position (index); a record by field name",
+      "An array is accessed by field name; a record by position",
+      "Both are accessed only by searching",
+      "Both are accessed by field name"
+     ],
+     "answer": "An array is accessed by position (index); a record by field name",
+     "explanation": "Arrays use an index; records use named fields such as student.age."
+    }
+   ],
+   "id": "6aebd6b48a"
+  },
+  {
+   "type": "info",
+   "text": "A pointer is a value that says where another item is, such as its position in an array. Like a page number in a contents list, it points to the data rather than holding it.",
+   "title": "Pointers",
+   "image": "images/t/6907803da8ed.gif",
+   "id": "0022b6cac4"
+  },
+  {
+   "type": "question",
+   "question": "A pointer holds the value 2 and points into the array [\"A\", \"B\", \"C\", \"D\"], which starts at index 0. Which item does it point to?",
+   "answer": [
+    "C",
+    "\"C\""
+   ],
+   "explanation": "Index 0 is A, 1 is B and 2 is C.",
+   "variants": [
+    {
+     "question": "A pointer holds the value 3 and points into the array [10, 20, 30, 40], which starts at index 0. Which item does it point to?",
+     "answer": [
+      "40"
+     ],
+     "explanation": "Index 0 is 10, 1 is 20, 2 is 30 and 3 is 40."
+    }
+   ],
+   "id": "4c1467438c"
+  },
+  {
+   "type": "info",
+   "text": "A linked list is a dynamic structure of nodes, each holding data and a pointer to the next node. A start pointer shows the first node; the last points to null. A free list tracks unused nodes.",
+   "title": "Linked lists",
+   "image": "images/t/8d31c4bfda1a.gif",
+   "id": "f8a18a3723"
+  },
+  {
+   "type": "question",
+   "question": "What does each node of a linked list hold?",
+   "choices": [
+    "Its data and a pointer to the next node",
+    "Only its data",
+    "Its data and its index in an array",
+    "A pointer to the first node only"
+   ],
+   "answer": "Its data and a pointer to the next node",
+   "explanation": "Each node holds an item and a pointer to the next node, so the nodes link into a chain.",
+   "variants": [
+    {
+     "question": "In a linked list, how does one node lead to the next?",
+     "choices": [
+      "It holds a pointer to the next node",
+      "The next node is stored at the next index",
+      "It holds a copy of the next node's data",
+      "A pointer to the start is searched each time"
+     ],
+     "answer": "It holds a pointer to the next node",
+     "explanation": "The pointer to the next node is what links the list together."
+    }
+   ],
+   "id": "1e86885be6"
+  },
+  {
+   "type": "info",
+   "text": "A linked list can be held in two parallel arrays: data and pointer (the index of the next node, −1 for null). A start pointer gives the first node. The pointers give the order, not the positions.",
+   "title": "Linked lists in arrays",
+   "image": "images/t/6becdec25ca0.gif",
+   "id": "a5a880c691"
+  },
+  {
+   "type": "question",
+   "question": "Using the table (0 Eve −1, 1 Bob 4, 2 Dan 0, 3 Ann 1, 4 Cat 2) and a start pointer of 3, which name is third in the list?",
+   "answer": [
+    "Cat"
+   ],
+   "tier": "exam",
+   "explanation": "Start 3 Ann, pointer 1 Bob, pointer 4 Cat.",
+   "variants": [
+    {
+     "question": "Using the table (0 Zed −1, 1 Kim 3, 2 Lee 1, 3 Ona 0, 4 Pat 2) and a start pointer of 4, which name is third in the list?",
+     "answer": [
+      "Kim"
+     ],
+     "explanation": "Start 4 Pat, pointer 2 Lee, pointer 1 Kim."
+    },
+    {
+     "question": "Using the table (0 Sam 2, 1 Tia −1, 2 Uma 4, 3 Val 0, 4 Wes 1) and a start pointer of 3, which name is fourth in the list?",
+     "answer": [
+      "Wes"
+     ],
+     "explanation": "Start 3 Val, pointer 0 Sam, pointer 2 Uma, pointer 4 Wes."
+    }
+   ],
+   "id": "8c6e7421df"
+  },
+  {
+   "type": "question",
+   "question": "A linked list is held in arrays (index, data, pointer): 0 Eve −1, 1 Bob 4, 2 Dan 0, 3 Ann 1, 4 Cat 2. The start pointer is 3. What is the last item?",
+   "answer": [
+    "Eve"
+   ],
+   "tier": "exam",
+   "explanation": "Ann, Bob, Cat, Dan, Eve: Eve's pointer −1 is null.",
+   "variants": [
+    {
+     "question": "A linked list is held in arrays (index, data, pointer): 0 Zed −1, 1 Kim 3, 2 Lee 1, 3 Ona 0, 4 Pat 2. The start pointer is 4. What is the last item?",
+     "answer": [
+      "Zed"
+     ],
+     "explanation": "Pat, Lee, Kim, Ona, Zed: Zed's pointer −1 is null."
+    },
+    {
+     "question": "A linked list is held in arrays (index, data, pointer): 0 Sam 2, 1 Tia −1, 2 Uma 4, 3 Val 0, 4 Wes 1. The start pointer is 3. What is the last item?",
+     "answer": [
+      "Tia"
+     ],
+     "explanation": "Val, Sam, Uma, Wes, Tia: Tia's pointer −1 is null."
+    }
+   ],
+   "id": "ab5b694f6a"
+  },
+  {
+   "type": "question",
+   "question": "What does a pointer of −1 (or null) mean in an array-based linked list?",
+   "choices": [
+    "There is no next node: this is the last item",
+    "The node is deleted",
+    "The node is the first item",
+    "The list is empty"
+   ],
+   "answer": "There is no next node: this is the last item",
+   "variants": [
+    {
+     "question": "In an array-based linked list the start pointer is −1. What does this show?",
+     "choices": [
+      "The list is empty",
+      "The list is full",
+      "The first item has been deleted",
+      "The list is sorted"
+     ],
+     "answer": "The list is empty",
+     "explanation": "The start pointer gives the first node; null means there isn't one."
+    },
+    {
+     "question": "Which node of an array-based linked list has a pointer of −1?",
+     "choices": [
+      "The last node",
+      "The first node",
+      "A node on the free list",
+      "Any deleted node"
+     ],
+     "answer": "The last node",
+     "explanation": "A null pointer marks the end of the list."
+    }
+   ],
+   "id": "972bc88708"
+  },
+  {
+   "type": "info",
+   "text": "To traverse, start at the start pointer, process the node's data, then move to the node its pointer gives, repeating until the pointer is null. There is no jumping to the middle.",
+   "title": "Traversing a linked list",
+   "image": "images/t/0a5eecb7f4ee.gif",
+   "id": "a9450cdf93"
+  },
+  {
+   "type": "question",
+   "question": "This code traverses a linked list held in arrays:\np = start\nwhile p != -1\n  print(data[p])\n  p = pointer[p]\nendwhile\nWhat ends the loop?",
+   "choices": [
+    "The pointer reaches null (−1)",
+    "The index reaches the array length",
+    "The data is an empty string",
+    "The start pointer changes"
+   ],
+   "answer": "The pointer reaches null (−1)",
+   "variants": [
+    {
+     "question": "A linked list held in arrays is traversed using p = start, then repeatedly printing data[p] and setting p = pointer[p] until p = −1. What does p = pointer[p] do?",
+     "choices": [
+      "Moves to the next node in the list",
+      "Moves back to the previous node",
+      "Deletes the current node",
+      "Jumps to the middle of the list"
+     ],
+     "answer": "Moves to the next node in the list",
+     "explanation": "The pointer array gives the index of the next node."
+    },
+    {
+     "question": "A linked list held in arrays is traversed using p = start, then repeatedly printing data[p] and setting p = pointer[p] until p = −1. Where does the traversal begin?",
+     "choices": [
+      "At the node the start pointer gives",
+      "At index 0 of the array",
+      "At the node with the smallest data",
+      "At the node with pointer −1"
+     ],
+     "answer": "At the node the start pointer gives",
+     "explanation": "Traversal starts at the start pointer; the first array index is not necessarily the first item."
+    }
+   ],
+   "id": "7a6a730a41"
+  },
+  {
+   "type": "info",
+   "text": "Adding or removing items just changes pointers, with no data shifted. But you can't jump to an item by index: you follow the pointers from the start.",
+   "title": "Using linked lists",
+   "image": "images/t/0a3c5c45e2dc.gif",
+   "id": "fd013e10f2"
+  },
+  {
+   "type": "written",
+   "question": "Describe how an item is removed from a linked list.",
+   "points": [
+    {
+     "text": "Traverse/follow pointers from the start to find the item",
+     "keywords": [
+      "traverse",
+      "follow*",
+      "start*",
+      "search*",
+      "find*"
+     ]
+    },
+    {
+     "text": "Change the pointer of the previous node to point to the node after the removed one",
+     "keywords": [
+      "previous",
+      "pointer",
+      "point* to the next",
+      "bypass",
+      "skip*"
+     ]
+    },
+    {
+     "text": "The removed node is added to the free list / memory freed",
+     "keywords": [
+      "free"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Follow the pointers from the start to find the node. Change the previous node's pointer so it points to the node after the one being removed, and add the removed node to the free list.",
+   "variants": [
+    {
+     "question": "Describe how the first item of a linked list is deleted.",
+     "points": [
+      {
+       "text": "Change the start pointer to point to the second node",
+       "keywords": [
+        "start pointer",
+        "first pointer",
+        "head",
+        "second"
+       ]
+      },
+      {
+       "text": "Add the deleted node to the free list",
+       "keywords": [
+        "free list",
+        "free"
+       ]
+      },
+      {
+       "text": "The deleted node's pointer is used as the new start",
+       "keywords": [
+        "pointer",
+        "next node",
+        "next"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Change the start pointer so it points to the second node (the node the deleted node pointed to), and add the deleted node's slot to the free list."
+    },
+    {
+     "question": "Explain why removing an item from a linked list is quicker than removing an item from an array.",
+     "points": [
+      {
+       "text": "Only a pointer needs changing",
+       "keywords": [
+        "pointer*",
+        "change*",
+        "bypass",
+        "skip*"
+       ]
+      },
+      {
+       "text": "No items need to be shifted along to fill the gap",
+       "keywords": [
+        "shift*",
+        "move*",
+        "no gap",
+        "fill*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "In a linked list only the previous node's pointer needs to be changed to skip the removed node, whereas in an array the following items must all be shifted along to fill the gap."
+    }
+   ],
+   "id": "f17f9cc798"
+  },
+  {
+   "type": "question",
+   "question": "What is a disadvantage of a linked list compared with an array?",
+   "choices": [
+    "Items can't be accessed directly by index; you must follow pointers",
+    "Its size is fixed",
+    "Adding an item means shifting all the others",
+    "It can only store numbers"
+   ],
+   "answer": "Items can't be accessed directly by index; you must follow pointers",
+   "variants": [
+    {
+     "question": "Which is an advantage of a linked list over an array?",
+     "choices": [
+      "Items can be inserted or removed by changing pointers, with no shifting",
+      "Any item can be accessed directly by index",
+      "It uses less memory per item",
+      "Its size is fixed"
+     ],
+     "answer": "Items can be inserted or removed by changing pointers, with no shifting",
+     "explanation": "Pointers mean no items have to be shifted, and the list can grow."
+    },
+    {
+     "question": "Why is finding the 100th item of a linked list slower than finding the 100th item of an array?",
+     "choices": [
+      "The 99 pointers before it must be followed from the start",
+      "The list must be sorted first",
+      "The array is stored in a hash table",
+      "Linked lists cannot store 100 items"
+     ],
+     "answer": "The 99 pointers before it must be followed from the start",
+     "explanation": "A linked list has no index: every node before the item must be followed."
+    }
+   ],
+   "id": "afc58ca782"
+  },
+  {
+   "type": "info",
+   "text": "Choose an array when the size is known and items are read by position. Choose a linked list when items are often inserted or removed and the size varies, accepting slower searching and pointer memory.",
+   "title": "Array or linked list?",
+   "image": "images/t/b9ed647b03a6.gif",
+   "id": "53835ed885"
+  },
+  {
+   "type": "question",
+   "question": "A program often inserts items into the middle of a long list and rarely reads one by its position. Which structure suits it?",
+   "choices": [
+    "A linked list",
+    "An array",
+    "A tuple",
+    "A 2D array"
+   ],
+   "answer": "A linked list",
+   "explanation": "Inserting into a linked list only changes pointers, while an array would have to shift items.",
+   "variants": [
+    {
+     "question": "A program stores 365 daily temperatures and often reads day 200 directly. Which structure suits it?",
+     "choices": [
+      "An array",
+      "A linked list",
+      "A tree",
+      "A queue"
+     ],
+     "answer": "An array",
+     "explanation": "An array gives direct access by index, so reading any day is quick."
+    }
+   ],
+   "id": "e1c981898c"
+  },
+  {
+   "type": "info",
+   "text": "Take a node from the free list and store the data in it. Set its pointer to the node that follows, then set the previous node's pointer to it, in that order, or the rest is lost.",
+   "title": "Adding to a linked list",
+   "image": "images/t/9db703e2d13a.gif",
+   "id": "2efaceb530"
+  },
+  {
+   "type": "question",
+   "question": "A list is Ann(0) → Bob(1) → Dan(2) in slots 0 to 2, and the free list is slot 3 → 4 → 5. \"Cat\" goes between Bob and Dan. Cat is stored in slot 3. What is Cat's pointer?",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "explanation": "Cat points to Dan, which is in slot 2.",
+   "variants": [
+    {
+     "question": "A list is Ann(0) → Bob(1) → Dan(2) in slots 0 to 2, and the free list is slot 3 → 4 → 5. \"Eve\" goes between Ann and Bob. Eve is stored in slot 3. What is Eve's pointer?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "Eve must point to Bob, which is in slot 1."
+    },
+    {
+     "question": "A list is Ann(0) → Bob(1) → Dan(2) in slots 0 to 2, and the free list is slot 3 → 4 → 5. \"Zoe\" is added at the end of the list and stored in slot 3. What is Zoe's pointer?",
+     "answer": [
+      "null",
+      "-1"
+     ],
+     "explanation": "Zoe is now the last node, so its pointer is null (−1)."
+    }
+   ],
+   "id": "90b9ca21b6"
+  },
+  {
+   "type": "question",
+   "question": "A list is Ann(0) → Bob(1) → Dan(2) in slots 0 to 2, and the free list is slot 3 → 4 → 5. \"Cat\" is inserted between Bob and Dan and stored in slot 3. What is Bob's pointer after the insertion?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A list is Ann(0) → Bob(1) → Dan(2) in slots 0 to 2, and the free list is slot 4 → 5 → 6. \"Cat\" is inserted between Ann and Bob and stored in slot 4. What is Ann's pointer after the insertion?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "Ann now points to the new node, in slot 4."
+    },
+    {
+     "question": "A list is Ann(0) → Bob(1) → Dan(2) in slots 0 to 2, and the free list is slot 5 → 6 → 7. \"Eve\" is inserted at the end, after Dan, and stored in slot 5. What is Dan's pointer after the insertion?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "Dan was last (null) and now points to the new node, in slot 5."
+    }
+   ],
+   "id": "b64c2c865b"
+  },
+  {
+   "type": "question",
+   "question": "A linked list's free list is slot 3 → 4 → 5, with the free pointer at 3. Slot 3 is taken for a new node. What is the free pointer now?",
+   "answer": [
+    "4"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A linked list's free list is slot 6 → 7 → 8, with the free pointer at 6. Slot 6 is taken for a new node. What is the free pointer now?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "The free pointer moves to the next node on the free list."
+    },
+    {
+     "question": "A linked list's free list is slot 2 → 5 → 9, with the free pointer at 2. Slot 2 is taken for a new node. What is the free pointer now?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "The free pointer moves to the next node on the free list, slot 5."
+    }
+   ],
+   "id": "5ebcb60bff"
+  },
+  {
+   "type": "question",
+   "question": "When inserting a node into the middle of a linked list, why is the new node's pointer set before the previous node's pointer changes?",
+   "choices": [
+    "Otherwise the rest of the list is lost",
+    "The new node is smaller",
+    "Pointers must be set in numerical order",
+    "It is faster"
+   ],
+   "answer": "Otherwise the rest of the list is lost",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which order is safe when inserting a new node into the middle of a linked list?",
+     "choices": [
+      "Set the new node's pointer to the next node, then change the previous node's pointer to the new node",
+      "Change the previous node's pointer to the new node, then set the new node's pointer",
+      "Update the free pointer, then delete the next node",
+      "Set both pointers at the same time to 0"
+     ],
+     "answer": "Set the new node's pointer to the next node, then change the previous node's pointer to the new node",
+     "explanation": "The new node must keep the address of the following node before the previous pointer is overwritten."
+    },
+    {
+     "question": "Why is the previous node's pointer changed last when inserting a node into a linked list?",
+     "choices": [
+      "Changing it earlier would lose the address of the rest of the list",
+      "The previous node is smaller",
+      "Pointers must be changed from right to left",
+      "The free list needs to be empty first"
+     ],
+     "answer": "Changing it earlier would lose the address of the rest of the list",
+     "explanation": "Changing the previous pointer first would overwrite the only link to the following nodes."
+    }
+   ],
+   "id": "6b279521e7"
+  },
+  {
+   "type": "info",
+   "text": "The free list is a linked list of unused nodes, with a free pointer to its first. Adding takes a node from its front; deleting returns a node to it. A null free pointer means the list is full.",
+   "title": "The free list",
+   "image": "images/t/8486c78b6f87.gif",
+   "id": "b95dd40623"
+  },
+  {
+   "type": "question",
+   "question": "In an array-based linked list, what is the free pointer's value if there is no space left?",
+   "answer": [
+    "null",
+    "-1"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In an array-based linked list, what does a free pointer of null (−1) tell you about the list?",
+     "answer": [
+      "full",
+      "it is full",
+      "the list is full",
+      "no space",
+      "no free space"
+     ],
+     "explanation": "A null free pointer means there are no unused nodes left."
+    },
+    {
+     "question": "When a node is needed for a new item, is it taken from the front or the back of the free list?",
+     "answer": [
+      "front",
+      "the front",
+      "start"
+     ],
+     "explanation": "The free pointer points at the first free node, which is taken."
+    }
+   ],
+   "id": "38b71900ac"
+  },
+  {
+   "type": "question",
+   "question": "What does the free list store?",
+   "choices": [
+    "The nodes that are not currently being used",
+    "The nodes in order",
+    "The deleted data's old values",
+    "The pointers of the nodes in use"
+   ],
+   "answer": "The nodes that are not currently being used",
+   "variants": [
+    {
+     "question": "What happens to a node's slot when an item is deleted from a linked list?",
+     "choices": [
+      "It is added to the free list so it can be reused",
+      "It is filled with zeros and left in place",
+      "It is moved to the start of the list",
+      "It is deleted from the array"
+     ],
+     "answer": "It is added to the free list so it can be reused",
+     "explanation": "Deleted nodes are returned to the free list."
+    },
+    {
+     "question": "Where does a linked list get a node from when a new item is added?",
+     "choices": [
+      "The free list",
+      "The start pointer",
+      "The end of the list",
+      "A hash table"
+     ],
+     "answer": "The free list",
+     "explanation": "A node is taken from the front of the free list."
+    }
+   ],
+   "id": "ef7950214d"
+  },
+  {
+   "type": "question",
+   "question": "In the table (0 Eve −1, 1 Bob 4, 2 Dan 0, 3 Ann 1, 4 Cat 2), start 3, Cat is deleted. What is Bob's new pointer?",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "explanation": "Bob should point to what Cat pointed to: Dan in slot 2.",
+   "variants": [
+    {
+     "question": "In the table (0 Eve −1, 1 Bob 4, 2 Dan 0, 3 Ann 1, 4 Cat 2), start 3, Dan is deleted. What is Cat's new pointer?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "Cat should point to what Dan pointed to: Eve in slot 0."
+    },
+    {
+     "question": "In the table (0 Eve −1, 1 Bob 4, 2 Dan 0, 3 Ann 1, 4 Cat 2), start 3, Bob is deleted. What is Ann's new pointer?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "Ann should point to what Bob pointed to: Cat in slot 4."
+    }
+   ],
+   "id": "90831a4726"
+  },
+  {
+   "type": "info",
+   "text": "A graph is nodes (vertices) joined by edges (arcs). Directed graphs' edges have a direction; weighted graphs have values such as distances on their edges. Graphs model networks like roads.",
+   "title": "Graphs",
+   "image": "images/t/c26654a52974.gif",
+   "id": "4c45c7c25e"
+  },
+  {
+   "type": "question",
+   "question": "A graph in which edges only go one way is…",
+   "choices": [
+    "Directed",
+    "Undirected",
+    "Weighted",
+    "Complete"
+   ],
+   "answer": "Directed",
+   "variants": [
+    {
+     "question": "A graph in which each edge has a value such as a distance is…",
+     "choices": [
+      "Weighted",
+      "Directed",
+      "Undirected",
+      "Complete"
+     ],
+     "answer": "Weighted",
+     "explanation": "Weighted graphs have values on their edges."
+    },
+    {
+     "question": "A graph in which every edge can be followed in both directions is…",
+     "choices": [
+      "Undirected",
+      "Directed",
+      "Weighted",
+      "Cyclic"
+     ],
+     "answer": "Undirected",
+     "explanation": "Undirected graph edges have no direction."
+    }
+   ],
+   "id": "35d3dd838c"
+  },
+  {
+   "type": "info",
+   "text": "A path is a sequence of connected edges. Adjacent nodes are neighbours. A cycle returns to its start. A connected graph has a path between every pair of nodes. In a complete graph every pair of nodes has an edge.",
+   "title": "Graph terms",
+   "image": "images/t/428ec86ae4d0.gif",
+   "id": "b96342e491"
+  },
+  {
+   "type": "question",
+   "question": "How many edges does a complete undirected graph with 5 nodes have?",
+   "answer": [
+    "10"
+   ],
+   "tier": "exam",
+   "explanation": "5 × 4 ÷ 2 = 10.",
+   "variants": [
+    {
+     "question": "How many edges does a complete undirected graph with 4 nodes have?",
+     "answer": [
+      "6"
+     ],
+     "explanation": "4 × 3 ÷ 2 = 6."
+    },
+    {
+     "question": "How many edges does a complete undirected graph with 7 nodes have?",
+     "answer": [
+      "21"
+     ],
+     "explanation": "7 × 6 ÷ 2 = 21."
+    }
+   ],
+   "id": "84c3e1fc73"
+  },
+  {
+   "type": "question",
+   "question": "A weighted graph of towns has the distance on each edge. What can it be used to find?",
+   "choices": [
+    "The shortest route between two towns",
+    "The alphabetical order of towns",
+    "How many towns there are",
+    "The largest town"
+   ],
+   "answer": "The shortest route between two towns",
+   "variants": [
+    {
+     "question": "What could the weights on a graph of a railway network represent?",
+     "choices": [
+      "The journey time between stations",
+      "The number of stations",
+      "The names of the stations",
+      "The alphabetical order of stations"
+     ],
+     "answer": "The journey time between stations",
+     "explanation": "Weights are values on edges, such as time or distance."
+    },
+    {
+     "question": "Which problem is a weighted graph useful for?",
+     "choices": [
+      "Finding the cheapest route between two airports",
+      "Sorting names alphabetically",
+      "Storing data last in, first out",
+      "Counting the vowels in a word"
+     ],
+     "answer": "Finding the cheapest route between two airports",
+     "explanation": "Edge weights such as cost let you compare routes."
+    }
+   ],
+   "id": "18c8bdd55b"
+  },
+  {
+   "type": "info",
+   "text": "A complete undirected graph with n nodes has n(n − 1) ÷ 2 edges: each node joins n − 1 others and each edge is counted twice. A complete directed graph has n(n − 1) edges.",
+   "title": "Edges in a complete graph",
+   "image": "images/t/4cd85865eac6.gif",
+   "tier": "stretch",
+   "id": "5f2ab28b39"
+  },
+  {
+   "type": "question",
+   "question": "How many edges does a complete undirected graph with 6 nodes have?",
+   "answer": [
+    "15"
+   ],
+   "tier": "stretch",
+   "explanation": "n(n − 1) ÷ 2 = 6 × 5 ÷ 2.",
+   "variants": [
+    {
+     "question": "How many edges does a complete undirected graph with 8 nodes have?",
+     "answer": [
+      "28"
+     ],
+     "explanation": "n(n − 1) ÷ 2 = 8 × 7 ÷ 2."
+    },
+    {
+     "question": "How many edges does a complete undirected graph with 10 nodes have?",
+     "answer": [
+      "45"
+     ],
+     "explanation": "n(n − 1) ÷ 2 = 10 × 9 ÷ 2."
+    }
+   ],
+   "id": "499dbc70d1"
+  },
+  {
+   "type": "info",
+   "text": "A sparse graph has few edges compared with the most it could have. A dense graph has many. A road map is sparse: each town joins only a few others.",
+   "title": "Sparse and dense graphs",
+   "image": "images/t/641bcb1720ce.gif",
+   "id": "10dcdc766d"
+  },
+  {
+   "type": "question",
+   "question": "A graph of 1000 users where each is friends with only 5 others is…",
+   "choices": [
+    "Sparse",
+    "Dense",
+    "Complete",
+    "Directed"
+   ],
+   "answer": "Sparse",
+   "explanation": "Each node has few edges compared with the 999 it could have, so the graph is sparse.",
+   "variants": [
+    {
+     "question": "A graph has 10 nodes and every node is joined to every other. It is…",
+     "choices": [
+      "Dense",
+      "Sparse",
+      "A tree",
+      "Weighted"
+     ],
+     "answer": "Dense",
+     "explanation": "It has as many edges as it possibly could, so it is dense."
+    }
+   ],
+   "id": "2c59b327fa"
+  },
+  {
+   "type": "info",
+   "text": "An adjacency matrix is a 2D grid: quick to check for an edge but wastes space if there are few edges. An adjacency list gives each node its neighbours: efficient for sparse graphs.",
+   "title": "Storing graphs",
+   "image": "images/t/5fe4bbbe0609.gif",
+   "id": "bed108b7d3"
+  },
+  {
+   "type": "question",
+   "question": "Which storage method is better for a graph with many nodes but few edges?",
+   "choices": [
+    "Adjacency list",
+    "Adjacency matrix",
+    "A stack",
+    "A tuple"
+   ],
+   "answer": "Adjacency list",
+   "variants": [
+    {
+     "question": "Which storage method lets you check most quickly whether an edge exists between two given nodes?",
+     "choices": [
+      "Adjacency matrix",
+      "Adjacency list",
+      "A stack",
+      "A tuple"
+     ],
+     "answer": "Adjacency matrix",
+     "explanation": "A matrix gives direct access to cell [row, column]."
+    },
+    {
+     "question": "A graph has 5 nodes and almost every pair of nodes is joined. Which storage method wastes less space?",
+     "choices": [
+      "Adjacency matrix",
+      "Adjacency list",
+      "A queue",
+      "A tuple"
+     ],
+     "answer": "Adjacency matrix",
+     "explanation": "When almost every cell would be used, the matrix wastes little space; lists suit sparse graphs."
+    }
+   ],
+   "id": "dacaf57fac"
+  },
+  {
+   "type": "info",
+   "text": "In an adjacency matrix, cell [row, column] shows an edge from the row node to the column node (1 or the weight; 0 or blank for none). An undirected graph gives a symmetric matrix; a directed graph need not.",
+   "title": "Matrix details",
+   "image": "images/t/4281fe7d46aa.gif",
+   "id": "f2e140b817"
+  },
+  {
+   "type": "question",
+   "question": "A graph's adjacency matrix has 100 nodes. How many cells does the matrix have?",
+   "answer": [
+    "10000"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A graph's adjacency matrix has 50 nodes. How many cells does the matrix have?",
+     "answer": [
+      "2500"
+     ],
+     "explanation": "50 × 50 = 2500."
+    },
+    {
+     "question": "A graph's adjacency matrix has 12 nodes. How many cells does the matrix have?",
+     "answer": [
+      "144"
+     ],
+     "explanation": "12 × 12 = 144."
+    }
+   ],
+   "id": "bfee65b627"
+  },
+  {
+   "type": "question",
+   "question": "An adjacency matrix is symmetric about its main diagonal. What does this show?",
+   "choices": [
+    "The graph is undirected",
+    "The graph is weighted",
+    "The graph is complete",
+    "The graph has a cycle"
+   ],
+   "answer": "The graph is undirected",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In an adjacency matrix, cell [A, B] is 1 but cell [B, A] is 0. What does this show?",
+     "choices": [
+      "The graph is directed",
+      "The graph is undirected",
+      "The graph is complete",
+      "The graph has no cycles"
+     ],
+     "answer": "The graph is directed",
+     "explanation": "An edge from A to B with none back means edges have a direction."
+    },
+    {
+     "question": "Which type of graph always has a symmetric adjacency matrix?",
+     "choices": [
+      "Undirected",
+      "Directed",
+      "Weighted only",
+      "Cyclic only"
+     ],
+     "answer": "Undirected",
+     "explanation": "Each undirected edge appears on both sides of the diagonal."
+    }
+   ],
+   "id": "ddc8b291f9"
+  },
+  {
+   "type": "info",
+   "text": "In an undirected graph's matrix every edge appears as two 1s, one each side of the main diagonal, so edges = number of 1s ÷ 2. In a directed graph each 1 is one edge.",
+   "title": "Counting edges from a matrix",
+   "image": "images/t/e91f6b81c9ad.gif",
+   "tier": "stretch",
+   "id": "599e438d0a"
+  },
+  {
+   "type": "question",
+   "question": "The matrix rows are A: 0 1 1, B: 1 0 0, C: 1 0 0 and the graph is undirected. How many edges does the graph have?",
+   "answer": [
+    "2"
+   ],
+   "tier": "stretch",
+   "explanation": "A–B and A–C. The 1s are counted twice (once for each direction).",
+   "variants": [
+    {
+     "question": "The matrix rows are A: 0 1 1 0, B: 1 0 0 1, C: 1 0 0 1, D: 0 1 1 0 and the graph is undirected. How many edges does the graph have?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "There are eight 1s, each edge counted twice: 8 ÷ 2 = 4."
+    },
+    {
+     "question": "The matrix rows are A: 0 1 1, B: 1 0 1, C: 1 1 0 and the graph is undirected. How many edges does the graph have?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "There are six 1s, each edge counted twice: 6 ÷ 2 = 3."
+    }
+   ],
+   "id": "d2d52a0980"
+  },
+  {
+   "type": "info",
+   "text": "An adjacency list stores, for each node, a list of its neighbours (with weights if weighted). It uses space only for edges that exist. In an undirected graph each edge appears twice, once per end.",
+   "title": "Adjacency lists",
+   "image": "images/t/29d9af58fc21.gif",
+   "id": "8460b1ee53"
+  },
+  {
+   "type": "question",
+   "question": "An undirected graph has 6 edges. How many entries are in its adjacency list altogether?",
+   "answer": [
+    "12"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "An undirected graph has 9 edges. How many entries are in its adjacency list altogether?",
+     "answer": [
+      "18"
+     ],
+     "explanation": "Each edge appears twice, once per end: 9 × 2 = 18."
+    },
+    {
+     "question": "An undirected graph has 4 edges. How many entries are in its adjacency list altogether?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "Each edge appears twice, once per end: 4 × 2 = 8."
+    }
+   ],
+   "id": "b0f1b51a55"
+  },
+  {
+   "type": "question",
+   "question": "A directed graph has 6 edges. How many entries are in its adjacency list altogether?",
+   "answer": [
+    "6"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A directed graph has 11 edges. How many entries are in its adjacency list altogether?",
+     "answer": [
+      "11"
+     ],
+     "explanation": "Each directed edge appears once."
+    },
+    {
+     "question": "A directed graph has 8 edges. How many entries are in its adjacency list altogether?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "Each directed edge appears once."
+    }
+   ],
+   "id": "0d5e8c1673"
+  },
+  {
+   "type": "info",
+   "text": "Use an adjacency matrix for a dense graph, or to check one edge quickly (a single lookup). Use an adjacency list for a sparse graph: it saves memory, but finding one edge means scanning a list.",
+   "title": "Matrix or list?",
+   "image": "images/t/98efe863b672.gif",
+   "id": "3a0d8f235a"
+  },
+  {
+   "type": "question",
+   "question": "A program repeatedly checks whether a direct edge exists between two given nodes in a small dense graph. Which storage is quickest?",
+   "choices": [
+    "An adjacency matrix",
+    "An adjacency list",
+    "A queue",
+    "A linked list"
+   ],
+   "answer": "An adjacency matrix",
+   "explanation": "In a matrix, one cell shows at once whether the edge exists.",
+   "variants": [
+    {
+     "question": "A map has 50 000 junctions, each joined to only 3 or 4 others. Which storage uses less memory?",
+     "choices": [
+      "An adjacency list",
+      "An adjacency matrix",
+      "A 2D array of every pair",
+      "A stack"
+     ],
+     "answer": "An adjacency list",
+     "explanation": "A matrix would need 2.5 billion cells, nearly all empty; a list stores only the real edges."
+    }
+   ],
+   "id": "b8b8de69c4"
+  },
+  {
+   "type": "info",
+   "text": "A stack is LIFO: last in, first out. push adds to the top, pop removes the top, and peek looks at the top without removing it. A pointer tracks the top.",
+   "title": "Stacks",
+   "image": "images/stack_queue.gif",
+   "id": "17d25eade8"
+  },
+  {
+   "type": "question",
+   "question": "Push 3, push 7, push 2, pop, push 9, pop, pop. What value is now on top of the stack?",
+   "answer": [
+    "3"
+   ],
+   "variants": [
+    {
+     "question": "Push 5, push 8, pop, push 1, push 6, pop. What value is now on top of the stack?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "After the operations the stack holds 5, 1, with 1 on top."
+    },
+    {
+     "question": "Push 4, push 6, push 9, pop, pop, push 2. What value is now on top of the stack?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "After the operations the stack holds 4, 2, with 2 on top."
+    }
+   ],
+   "id": "06bb2031be"
+  },
+  {
+   "type": "info",
+   "text": "A stack in an array uses a top pointer: −1 when empty. push adds 1 to top then stores the item; pop returns the item at top then subtracts 1. It is full when top = size − 1.",
+   "title": "Stack with an array",
+   "image": "images/t/c4e4ddd53d07.gif",
+   "id": "b56f223055"
+  },
+  {
+   "type": "question",
+   "question": "A stack is stored in an array with 6 spaces and the top pointer starts at −1. What is the top pointer value when it is full?",
+   "answer": [
+    "5"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A stack is stored in an array with 10 spaces and the top pointer starts at −1. What is the top pointer value when it is full?",
+     "answer": [
+      "9"
+     ],
+     "explanation": "Full when top = size − 1 = 9."
+    },
+    {
+     "question": "A stack is stored in an array with 4 spaces and the top pointer starts at −1. What is the top pointer value when it is full?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "Full when top = size − 1 = 3."
+    }
+   ],
+   "id": "bf79395ecf"
+  },
+  {
+   "type": "question",
+   "question": "A stack's top pointer starts at −1. After 4 pushes and 1 pop, what is the top pointer?",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "explanation": "−1 + 4 − 1 = 2: three items.",
+   "variants": [
+    {
+     "question": "A stack's top pointer starts at −1. After 7 pushes and 2 pops, what is the top pointer?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "−1 + 7 − 2 = 4: five items."
+    },
+    {
+     "question": "A stack's top pointer starts at −1. After 6 pushes and 3 pops, what is the top pointer?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "−1 + 6 − 3 = 2: three items."
+    }
+   ],
+   "id": "4bb208bda4"
+  },
+  {
+   "type": "question",
+   "question": "Push A, push B, push C, pop, push D, pop. What is on top of the stack?",
+   "answer": [
+    "B"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Push P, push Q, push R, push S, pop, pop, push T. What is on top of the stack?",
+     "answer": [
+      "T"
+     ],
+     "explanation": "The stack is P, Q, then T on top."
+    },
+    {
+     "question": "Push X, push Y, pop, push Z, push W, pop, pop. What is on top of the stack?",
+     "answer": [
+      "X"
+     ],
+     "explanation": "The stack ends holding just X."
+    }
+   ],
+   "id": "d8680bafc8"
+  },
+  {
+   "type": "question",
+   "question": "Push the letters H, E, L, L, O in order, then pop all of them. Give the letters in the order they are popped.",
+   "answer": [
+    "OLLEH"
+   ],
+   "tier": "exam",
+   "explanation": "A stack reverses the order.",
+   "variants": [
+    {
+     "question": "Push the letters P, L, A, T, E in order, then pop all of them. Give the letters in the order they are popped.",
+     "answer": [
+      "ETALP"
+     ],
+     "explanation": "A stack reverses the order."
+    },
+    {
+     "question": "Push the letters W, O, R, L, D in order, then pop all of them. Give the letters in the order they are popped.",
+     "answer": [
+      "DLROW"
+     ],
+     "explanation": "A stack reverses the order."
+    }
+   ],
+   "id": "33957041e9"
+  },
+  {
+   "type": "info",
+   "text": "Popping an empty stack is underflow; pushing onto a full stack is overflow. Stacks are used for undo, return addresses for subroutines and interrupts, backtracking and reversing.",
+   "title": "Stack errors and uses",
+   "image": "images/t/1ea50c01948c.gif",
+   "id": "b124748d4a"
+  },
+  {
+   "type": "question",
+   "question": "Which data structure is used to store return addresses when subroutines are called?",
+   "choices": [
+    "Stack",
+    "Queue",
+    "Tree",
+    "Hash table"
+   ],
+   "answer": "Stack",
+   "variants": [
+    {
+     "question": "Which data structure is used to implement an undo feature in a text editor?",
+     "choices": [
+      "Stack",
+      "Queue",
+      "Tree",
+      "Hash table"
+     ],
+     "answer": "Stack",
+     "explanation": "The most recent action is undone first (last in, first out)."
+    },
+    {
+     "question": "Which of these tasks is best done with a stack?",
+     "choices": [
+      "Keeping track of nested subroutine calls",
+      "Handling print jobs in the order they arrive",
+      "Looking up a record by its key",
+      "Storing the seats in a cinema"
+     ],
+     "answer": "Keeping track of nested subroutine calls",
+     "explanation": "Subroutines return in the reverse order they were called: last in, first out."
+    }
+   ],
+   "id": "8d599df243"
+  },
+  {
+   "type": "written",
+   "question": "Describe the steps to push an item onto a stack implemented with an array.",
+   "points": [
+    {
+     "text": "Check whether the stack is full (overflow)",
+     "keywords": [
+      "full",
+      "overflow"
+     ]
+    },
+    {
+     "text": "Increment the top pointer",
+     "keywords": [
+      "increment*",
+      "add 1",
+      "top pointer",
+      "pointer +"
+     ]
+    },
+    {
+     "text": "Insert the item at the position given by the top pointer",
+     "keywords": [
+      "insert*",
+      "put",
+      "store*",
+      "place*",
+      "add the item"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Check if the stack is full and report an error if it is. Otherwise increment the top pointer and store the new item at the position it points to.",
+   "variants": [
+    {
+     "question": "A stack is held in an array of size 10 and the top pointer is 3. Describe the steps to push a new item.",
+     "points": [
+      {
+       "text": "Check that the stack is not full (top is not 9)",
+       "keywords": [
+        "full",
+        "overflow",
+        "9"
+       ]
+      },
+      {
+       "text": "Increment the top pointer to 4",
+       "keywords": [
+        "4",
+        "increment*",
+        "add 1",
+        "top pointer",
+        "pointer +"
+       ]
+      },
+      {
+       "text": "Store the item at index 4",
+       "keywords": [
+        "4",
+        "store*",
+        "insert*",
+        "put*",
+        "place*",
+        "add the item"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Check the stack is not full (top is not 9). Add 1 to the top pointer so it becomes 4, then store the new item at index 4."
+    },
+    {
+     "question": "Describe the steps to pop an item from a stack implemented with an array.",
+     "points": [
+      {
+       "text": "Check whether the stack is empty (underflow)",
+       "keywords": [
+        "empty",
+        "underflow"
+       ]
+      },
+      {
+       "text": "Return/read the item at the top pointer",
+       "keywords": [
+        "return*",
+        "read*",
+        "get*",
+        "take*",
+        "retrieve*",
+        "remove*",
+        "top pointer"
+       ]
+      },
+      {
+       "text": "Decrement the top pointer",
+       "keywords": [
+        "decrement*",
+        "subtract 1",
+        "minus 1",
+        "reduce*",
+        "pointer -"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Check if the stack is empty and report an error if it is. Otherwise return the item at the position the top pointer holds, then decrement the top pointer."
+    }
+   ],
+   "id": "19dd348099"
+  },
+  {
+   "type": "info",
+   "text": "When a subroutine is called, its return address, parameters and local variables are pushed on the call stack as a stack frame. On return, the frame is popped. Too many nested or runaway recursive calls cause stack overflow.",
+   "title": "The call stack",
+   "image": "images/t/6a891fe5b394.gif",
+   "id": "a8b8bb11e5"
+  },
+  {
+   "type": "question",
+   "question": "What is the most likely cause of a stack overflow error in a recursive function?",
+   "choices": [
+    "No base case, so calls never stop",
+    "Too few variables",
+    "The stack was empty",
+    "Popping an empty stack"
+   ],
+   "answer": "No base case, so calls never stop",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A recursive function calls itself again and again until the program crashes with an error. Which error is this?",
+     "choices": [
+      "Stack overflow",
+      "Queue underflow",
+      "Hash collision",
+      "Array index out of range"
+     ],
+     "answer": "Stack overflow",
+     "explanation": "Each call pushes a frame, and too many frames fill the call stack."
+    },
+    {
+     "question": "Which of these will cause a stack overflow?",
+     "choices": [
+      "A recursive function whose base case can never be reached",
+      "A loop that runs a million times",
+      "A function that calls another function once",
+      "Reading the last item of an array"
+     ],
+     "answer": "A recursive function whose base case can never be reached",
+     "explanation": "Without a reachable base case, calls never stop and the call stack fills up."
+    }
+   ],
+   "id": "0e59c0deed"
+  },
+  {
+   "type": "question",
+   "question": "When a subroutine finishes, is its stack frame pushed or popped?",
+   "answer": [
+    "popped",
+    "pop"
+   ],
+   "variants": [
+    {
+     "question": "When a subroutine is called, is its stack frame pushed or popped?",
+     "answer": [
+      "pushed",
+      "push"
+     ],
+     "explanation": "A new frame is pushed on the call stack for each call."
+    },
+    {
+     "question": "Subroutine A calls B, which calls C. Which finishes (and has its frame popped) first?",
+     "answer": [
+      "C"
+     ],
+     "explanation": "The last frame pushed is the first popped."
+    }
+   ],
+   "id": "a77e042015"
+  },
+  {
+   "type": "info",
+   "text": "A queue is FIFO: first in, first out. enqueue adds to the rear; dequeue removes from the front. Front and rear pointers track the ends. Uses: print queues, keyboard buffers, breadth-first search.",
+   "title": "Queues",
+   "image": "images/t/ab0ebfc7ed4e.gif",
+   "id": "d2e4b92abe"
+  },
+  {
+   "type": "question",
+   "question": "Enqueue A, enqueue B, enqueue C, dequeue, enqueue D, dequeue. Which item is now at the front?",
+   "answer": [
+    "C"
+   ],
+   "variants": [
+    {
+     "question": "Enqueue P, enqueue Q, enqueue R, enqueue S, dequeue, dequeue. Which item is now at the front?",
+     "answer": [
+      "R"
+     ],
+     "explanation": "P and Q have been removed from the front; R is next."
+    },
+    {
+     "question": "Enqueue 5, enqueue 8, dequeue, enqueue 2, enqueue 9, dequeue. Which item is now at the front?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "5 and 8 left the front in order; the queue is 2, 9."
+    }
+   ],
+   "id": "10d9f61edd"
+  },
+  {
+   "type": "info",
+   "text": "A linear queue uses front and rear pointers. enqueue adds 1 to rear and stores the item; dequeue returns the item at front and adds 1 to front. Space before front is never reused.",
+   "title": "Queue with an array",
+   "image": "images/t/b17808031ebc.gif",
+   "id": "933b22f022"
+  },
+  {
+   "type": "question",
+   "question": "A linear queue in an array has rear at the last space but front at 2. What is the problem?",
+   "choices": [
+    "The queue looks full although spaces at the start are free",
+    "The queue is empty",
+    "The queue must be sorted",
+    "The queue is a stack"
+   ],
+   "answer": "The queue looks full although spaces at the start are free",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Why is the space before the front pointer wasted in a linear queue held in an array?",
+     "choices": [
+      "The rear pointer only moves forward, so freed spaces are never reused",
+      "Dequeued items stay in the queue",
+      "The front pointer moves backwards",
+      "The array must be emptied after every dequeue"
+     ],
+     "answer": "The rear pointer only moves forward, so freed spaces are never reused",
+     "explanation": "Items leave from the front but new ones only go in at the rear."
+    },
+    {
+     "question": "Which is a problem with a linear queue implemented in an array?",
+     "choices": [
+      "Spaces freed at the front are not reused, so it can appear full",
+      "Items cannot be added at the rear",
+      "It can only hold one item",
+      "Items are removed from the rear"
+     ],
+     "answer": "Spaces freed at the front are not reused, so it can appear full",
+     "explanation": "Space before the front pointer is never reused."
+    }
+   ],
+   "id": "d756ac5f75"
+  },
+  {
+   "type": "info",
+   "text": "MOD gives the remainder after division. 7 MOD 3 = 1 because 7 = 2 × 3 + 1. Counting with MOD wraps back to 0, like a clock going from 12 round to the start.",
+   "title": "MOD",
+   "image": "images/t/dae9b94f582d.gif",
+   "id": "84c66b72b1"
+  },
+  {
+   "type": "question",
+   "question": "What is 17 MOD 5?",
+   "answer": [
+    "2",
+    "two"
+   ],
+   "explanation": "17 = 3 × 5 + 2, so the remainder is 2.",
+   "variants": [
+    {
+     "question": "What is 23 MOD 4?",
+     "answer": [
+      "3",
+      "three"
+     ],
+     "explanation": "23 = 5 × 4 + 3, so the remainder is 3."
+    }
+   ],
+   "id": "0c088f930c"
+  },
+  {
+   "type": "info",
+   "text": "In a linear queue array, space at the front is wasted as items leave. A circular queue wraps the rear pointer back to the start (using MOD), so the space is reused.",
+   "title": "Circular queues",
+   "image": "images/t/7d731ff4e7ea.gif",
+   "id": "297a26d2e8"
+  },
+  {
+   "type": "question",
+   "question": "Why is a circular queue used instead of a linear queue in an array?",
+   "choices": [
+    "It reuses the spaces freed at the front",
+    "It allows items to be removed from both ends",
+    "It makes the queue LIFO",
+    "It doesn't need pointers"
+   ],
+   "answer": "It reuses the spaces freed at the front",
+   "variants": [
+    {
+     "question": "How does a circular queue avoid wasting the spaces freed at the front?",
+     "choices": [
+      "The rear pointer wraps round to the start of the array",
+      "It sorts the items",
+      "It removes items from both ends",
+      "It uses a stack to store spare items"
+     ],
+     "answer": "The rear pointer wraps round to the start of the array",
+     "explanation": "Pointers wrap using MOD, so freed space is reused."
+    },
+    {
+     "question": "In a circular queue the rear pointer is at the last space of the array and the queue is not full. What happens when an item is enqueued?",
+     "choices": [
+      "The rear wraps round to index 0",
+      "The item is rejected",
+      "The queue is sorted",
+      "The front moves to the last space"
+     ],
+     "answer": "The rear wraps round to index 0",
+     "explanation": "rear = (rear + 1) MOD size, which is 0 after the last index."
+    }
+   ],
+   "id": "2a3a5d76c0"
+  },
+  {
+   "type": "info",
+   "text": "Pointers wrap round: rear = (rear + 1) MOD size when enqueueing, front = (front + 1) MOD size when dequeueing. A count of items makes full (count = size) and empty (count = 0) easy to test.",
+   "title": "Circular queue pointers",
+   "image": "images/t/fc142789e388.gif",
+   "id": "ce1bc2cb8e"
+  },
+  {
+   "type": "question",
+   "question": "A circular queue has 5 spaces and rear is at index 4. An item is enqueued. What is the new rear?",
+   "answer": [
+    "0"
+   ],
+   "variants": [
+    {
+     "question": "A circular queue has 6 spaces and rear is at index 5. An item is enqueued. What is the new rear?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "(5 + 1) MOD 6 = 0."
+    },
+    {
+     "question": "A circular queue has 12 spaces and rear is at index 11. An item is enqueued. What is the new rear?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "(11 + 1) MOD 12 = 0."
+    }
+   ],
+   "id": "f059a83dbe"
+  },
+  {
+   "type": "question",
+   "question": "A circular queue has 8 spaces. The front pointer is 7 and an item is dequeued. What is the new front pointer?",
+   "answer": [
+    "0"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A circular queue has 6 spaces. The front pointer is 5 and two items are dequeued. What is the new front pointer?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "(5 + 1) MOD 6 = 0, then (0 + 1) MOD 6 = 1."
+    },
+    {
+     "question": "A circular queue has 10 spaces. The front pointer is 8 and three items are dequeued. What is the new front pointer?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "8 → 9 → 0 → 1, so (8 + 3) MOD 10 = 1."
+    }
+   ],
+   "id": "97e9ed9bce"
+  },
+  {
+   "type": "question",
+   "question": "A circular queue has 8 spaces. Front is 6 and it holds 5 items (rear points to the last item). What is the rear pointer?",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "explanation": "Items are in 6, 7, 0, 1, 2: rear = (6 + 5 − 1) MOD 8 = 2.",
+   "variants": [
+    {
+     "question": "A circular queue has 10 spaces. Front is 8 and it holds 4 items (rear points to the last item). What is the rear pointer?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "Items are in 8, 9, 0, 1: rear = (8 + 4 − 1) MOD 10 = 1."
+    },
+    {
+     "question": "A circular queue has 7 spaces. Front is 5 and it holds 6 items (rear points to the last item). What is the rear pointer?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "Items are in 5, 6, 0, 1, 2, 3: rear = (5 + 6 − 1) MOD 7 = 3."
+    }
+   ],
+   "id": "812b04bef5"
+  },
+  {
+   "type": "question",
+   "question": "A circular queue of size 6 holds 6 items. What is the result of one more enqueue?",
+   "answer": [
+    "overflow",
+    "full",
+    "error"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A circular queue of size 4 holds 4 items. What is the result of one more enqueue?",
+     "answer": [
+      "overflow",
+      "full",
+      "error"
+     ],
+     "explanation": "The queue is full, so enqueuing causes an overflow error."
+    },
+    {
+     "question": "A circular queue holds 0 items. What is the result of one dequeue?",
+     "answer": [
+      "underflow",
+      "empty",
+      "error"
+     ],
+     "explanation": "The queue is empty, so dequeuing causes an underflow error."
+    }
+   ],
+   "id": "9762835508"
+  },
+  {
+   "type": "question",
+   "question": "What is the test for an empty circular queue that keeps a count?",
+   "choices": [
+    "count = 0",
+    "front = 0",
+    "rear = size − 1",
+    "count = size"
+   ],
+   "answer": "count = 0",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What is the test for a full circular queue that keeps a count?",
+     "choices": [
+      "count = size",
+      "count = 0",
+      "front = 0",
+      "rear = size − 1"
+     ],
+     "answer": "count = size",
+     "explanation": "The queue is full when the count of items equals the number of spaces."
+    },
+    {
+     "question": "A circular queue keeps a count of its items. Which condition means an item can be dequeued?",
+     "choices": [
+      "count > 0",
+      "count = size",
+      "front = rear",
+      "rear = 0"
+     ],
+     "answer": "count > 0",
+     "explanation": "There must be at least one item in the queue."
+    }
+   ],
+   "id": "dd3fa75dfe"
+  },
+  {
+   "type": "question",
+   "question": "A circular queue of 10 spaces has front 3 and rear 8. How many items does it hold?",
+   "answer": [
+    "6"
+   ],
+   "tier": "exam",
+   "explanation": "Slots 3 to 8 inclusive.",
+   "variants": [
+    {
+     "question": "A circular queue of 10 spaces has front 1 and rear 9. How many items does it hold?",
+     "answer": [
+      "9"
+     ],
+     "explanation": "Slots 1 to 9 inclusive: 9 − 1 + 1 = 9."
+    },
+    {
+     "question": "A circular queue of 10 spaces has front 4 and rear 5. How many items does it hold?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "Slots 4 and 5."
+    }
+   ],
+   "id": "421e944d28"
+  },
+  {
+   "type": "info",
+   "text": "With rear at the last item, items = rear − front + 1 if rear ≥ front. If rear < front it has wrapped: items = rear − front + 1 + size. Pointers can't tell full from empty.",
+   "title": "Items in a circular queue",
+   "image": "images/t/d81b80f4003e.gif",
+   "tier": "stretch",
+   "id": "342e9db1a3"
+  },
+  {
+   "type": "question",
+   "question": "A circular queue of 10 spaces has front 8 and rear 1 (pointing to the last item). How many items does it hold?",
+   "answer": [
+    "4"
+   ],
+   "tier": "stretch",
+   "explanation": "Slots 8, 9, 0, 1 hold the items.",
+   "variants": [
+    {
+     "question": "A circular queue of 10 spaces has front 6 and rear 3 (pointing to the last item). How many items does it hold?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "Slots 6, 7, 8, 9, 0, 1, 2, 3 hold the items: 3 − 6 + 1 + 10 = 8."
+    },
+    {
+     "question": "A circular queue of 12 spaces has front 9 and rear 2 (pointing to the last item). How many items does it hold?",
+     "answer": [
+      "6"
+     ],
+     "explanation": "Slots 9, 10, 11, 0, 1, 2 hold the items: 2 − 9 + 1 + 12 = 6."
+    }
+   ],
+   "id": "2a7a04f4c9"
+  },
+  {
+   "type": "info",
+   "text": "Dequeuing from an empty queue is underflow; enqueuing to a full queue is overflow. Check for these before changing any pointer.",
+   "title": "Queue errors",
+   "image": "images/t/7a84b7d827d6.gif",
+   "id": "3c26e9919c"
+  },
+  {
+   "type": "question",
+   "question": "What is it called when an item is dequeued from an empty queue?",
+   "choices": [
+    "Underflow",
+    "Overflow",
+    "Collision",
+    "Wrap-around"
+   ],
+   "answer": "Underflow",
+   "variants": [
+    {
+     "question": "What is it called when an item is enqueued to a full queue?",
+     "choices": [
+      "Overflow",
+      "Underflow",
+      "Collision",
+      "Wrap-around"
+     ],
+     "answer": "Overflow",
+     "explanation": "Enqueuing to a full queue is overflow."
+    },
+    {
+     "question": "A programmer checks that count = size before enqueueing. Which error is being prevented?",
+     "choices": [
+      "Overflow",
+      "Underflow",
+      "Collision",
+      "Clustering"
+     ],
+     "answer": "Overflow",
+     "explanation": "Enqueuing to a full queue would cause overflow."
+    }
+   ],
+   "id": "8be3178132"
+  },
+  {
+   "type": "info",
+   "text": "Use a stack when the most recent item must be handled first, such as undo or return addresses. Use a queue when items must be handled in the order they arrived, such as print jobs.",
+   "title": "Stack or queue?",
+   "image": "images/t/845a732991e9.gif",
+   "id": "283e3bc267"
+  },
+  {
+   "type": "question",
+   "question": "Documents sent to a printer must be printed in the order they were sent. Which structure suits it?",
+   "choices": [
+    "A queue",
+    "A stack",
+    "A tuple",
+    "A record"
+   ],
+   "answer": "A queue",
+   "explanation": "First in, first out keeps the order of arrival.",
+   "variants": [
+    {
+     "question": "A text editor's undo must reverse the most recent action first. Which structure suits it?",
+     "choices": [
+      "A stack",
+      "A queue",
+      "A tuple",
+      "A record"
+     ],
+     "answer": "A stack",
+     "explanation": "Last in, first out gives the latest action back first."
+    }
+   ],
+   "id": "6883622033"
+  },
+  {
+   "type": "info",
+   "text": "A tree is a connected graph with no cycles: a root node, branches, and leaf nodes with no children. A binary tree has at most two children per node.",
+   "title": "Trees",
+   "image": "images/t/ee2293d77606.gif",
+   "id": "eb5af4dd41"
+  },
+  {
+   "type": "question",
+   "question": "How many parents does the root of a tree have?",
+   "answer": [
+    "0",
+    "none",
+    "zero"
+   ],
+   "explanation": "The root is the top node, so it has no parent.",
+   "variants": [
+    {
+     "question": "How many children does a leaf node have?",
+     "answer": [
+      "0",
+      "none",
+      "zero"
+     ],
+     "explanation": "A leaf is a node with no children."
+    }
+   ],
+   "id": "792edadb2a"
+  },
+  {
+   "type": "info",
+   "text": "The root has no parent. A node's children are the nodes directly below it; a leaf has none. A subtree is a node with all its descendants. The edges join parents to children. Height is the number of levels.",
+   "title": "Tree terms",
+   "image": "images/t/5896f13e0fb1.gif",
+   "id": "7b354eadc2"
+  },
+  {
+   "type": "question",
+   "question": "How many leaf nodes does a binary tree with root 40, children 20 and 60, and 20's children 10 and 30 have?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "explanation": "The leaves are 10, 30 and 60.",
+   "variants": [
+    {
+     "question": "How many leaf nodes does a binary tree with root 8, children 4 and 12, 4's children 2 and 6, and 12's children 10 and 14 have?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "The leaves are 2, 6, 10 and 14."
+    },
+    {
+     "question": "How many leaf nodes does a binary tree with root 5, which has only one child 3, and 3's children 1 and 4 have?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "The leaves are 1 and 4."
+    }
+   ],
+   "id": "2d0bae8189"
+  },
+  {
+   "type": "question",
+   "question": "A binary tree has 4 levels and every level is full. How many nodes does it have?",
+   "answer": [
+    "15"
+   ],
+   "tier": "exam",
+   "explanation": "1 + 2 + 4 + 8 = 15 (2ⁿ − 1).",
+   "variants": [
+    {
+     "question": "A binary tree has 5 levels and every level is full. How many nodes does it have?",
+     "answer": [
+      "31"
+     ],
+     "explanation": "1 + 2 + 4 + 8 + 16 = 31 (2⁵ − 1)."
+    },
+    {
+     "question": "A binary tree has 3 levels and every level is full. How many nodes does it have?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "1 + 2 + 4 = 7 (2³ − 1)."
+    }
+   ],
+   "id": "f0856ca40b"
+  },
+  {
+   "type": "question",
+   "question": "Which structure always has exactly one root and no cycles?",
+   "choices": [
+    "A tree",
+    "A directed graph",
+    "A queue",
+    "A hash table"
+   ],
+   "answer": "A tree",
+   "variants": [
+    {
+     "question": "Which describes a tree?",
+     "choices": [
+      "A connected graph with no cycles",
+      "A first in, first out structure",
+      "A table of keys and hash values",
+      "A fixed-size list of items of one type"
+     ],
+     "answer": "A connected graph with no cycles",
+     "explanation": "A tree is a connected graph with no cycles and one root."
+    },
+    {
+     "question": "How many parents does the root node of a tree have?",
+     "choices": [
+      "None",
+      "One",
+      "Two",
+      "It depends on the tree"
+     ],
+     "answer": "None",
+     "explanation": "The root is the top node and has no parent."
+    }
+   ],
+   "id": "826460e593"
+  },
+  {
+   "type": "info",
+   "text": "In a binary search tree, each node's left subtree holds smaller values and the right subtree larger ones. To add an item, start at the root and go left if smaller, right if larger, until there's a space.",
+   "title": "Binary search trees",
+   "image": "images/t/abdcd2b74bc4.gif",
+   "id": "a16eef185d"
+  },
+  {
+   "type": "question",
+   "question": "In a binary search tree, where are values smaller than a node stored?",
+   "choices": [
+    "In its left subtree",
+    "In its right subtree",
+    "In the parent node",
+    "Anywhere in the tree"
+   ],
+   "answer": "In its left subtree",
+   "variants": [
+    {
+     "question": "In a binary search tree, where are values larger than a node stored?",
+     "choices": [
+      "In its right subtree",
+      "In its left subtree",
+      "In the parent node",
+      "Anywhere in the tree"
+     ],
+     "answer": "In its right subtree",
+     "explanation": "Larger values go right."
+    },
+    {
+     "question": "In a binary search tree, the node 50 is in the tree. Where would the value 35 be found relative to it?",
+     "choices": [
+      "In its left subtree",
+      "In its right subtree",
+      "In a different tree",
+      "In the root only"
+     ],
+     "answer": "In its left subtree",
+     "explanation": "35 < 50, so it is in the left subtree of 50."
+    }
+   ],
+   "id": "7b9a36ea8a"
+  },
+  {
+   "type": "written",
+   "question": "Describe how to add the value 15 to a binary search tree.",
+   "points": [
+    {
+     "text": "Start at the root and compare 15 with the node",
+     "keywords": [
+      "root",
+      "start* at the top",
+      "compare*"
+     ]
+    },
+    {
+     "text": "Go left if 15 is smaller, right if it is larger",
+     "keywords": [
+      "left",
+      "right"
+     ]
+    },
+    {
+     "text": "Repeat until an empty position is reached, and add it as a new leaf node there",
+     "keywords": [
+      "empty",
+      "null",
+      "leaf",
+      "no child*",
+      "free space",
+      "repeat*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Start at the root and compare 15 with it: go left if 15 is smaller and right if larger. Repeat at each node until you reach an empty position, and insert 15 there as a new leaf.",
+   "variants": [
+    {
+     "question": "Describe how to add the value 62 to a binary search tree.",
+     "points": [
+      {
+       "text": "Start at the root and compare 62 with the node",
+       "keywords": [
+        "root",
+        "start* at the top",
+        "compare*"
+       ]
+      },
+      {
+       "text": "Go left if 62 is smaller, right if it is larger",
+       "keywords": [
+        "left",
+        "right"
+       ]
+      },
+      {
+       "text": "Repeat until an empty position is reached, and add it as a new leaf node there",
+       "keywords": [
+        "empty",
+        "null",
+        "leaf",
+        "no child*",
+        "free space",
+        "repeat*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Start at the root and compare 62 with it: go left if 62 is smaller and right if larger. Repeat at each node until you reach an empty position, and insert 62 there as a new leaf."
+    },
+    {
+     "question": "A new value is added to a binary search tree. Describe how its position is found and where it ends up.",
+     "points": [
+      {
+       "text": "Compare it with the root first",
+       "keywords": [
+        "root",
+        "start*",
+        "top"
+       ]
+      },
+      {
+       "text": "Move left if it is smaller than the current node and right if larger",
+       "keywords": [
+        "left",
+        "right",
+        "smaller",
+        "larger"
+       ]
+      },
+      {
+       "text": "It is added as a new leaf where there is no child in that direction",
+       "keywords": [
+        "leaf",
+        "empty",
+        "null",
+        "no child*",
+        "free"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Compare the value with the root, then at each node move left if it is smaller and right if it is larger. When there is no child in the required direction, the value is added there as a new leaf."
+    }
+   ],
+   "id": "ea13d74e63"
+  },
+  {
+   "type": "info",
+   "text": "Start at the root. If the target equals the node, it is found. If it is smaller go left, if larger go right. If you reach a null pointer, it is not in the tree. Each step discards a subtree.",
+   "title": "Searching a binary search tree",
+   "image": "images/t/eb484cd4d1e5.gif",
+   "id": "bfcaa0e18d"
+  },
+  {
+   "type": "question",
+   "question": "A BST is built by adding 40, 20, 60, 10, 30, 50, 70, 25. Which node is the left child of 60?",
+   "answer": [
+    "50"
+   ],
+   "tier": "exam",
+   "explanation": "50 < 60 so it goes left of 60.",
+   "variants": [
+    {
+     "question": "A BST is built by adding 50, 30, 70, 20, 40, 60, 80, 35. Which node is the left child of 70?",
+     "answer": [
+      "60"
+     ],
+     "explanation": "60 < 70 so it goes left of 70."
+    },
+    {
+     "question": "A BST is built by adding 8, 4, 12, 2, 6, 10, 14, 5. Which node is the left child of 12?",
+     "answer": [
+      "10"
+     ],
+     "explanation": "10 < 12 so it goes left of 12."
+    }
+   ],
+   "id": "79821b6898"
+  },
+  {
+   "type": "question",
+   "question": "In a BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order, how many nodes are compared to find 25, including 25 itself?",
+   "answer": [
+    "4"
+   ],
+   "tier": "exam",
+   "explanation": "40, 20, 30, 25.",
+   "variants": [
+    {
+     "question": "In a BST built by adding 30, 10, 50, 5, 20, 40, 60, 15, 18 in that order, how many nodes are compared to find 18, including 18 itself?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "30, 10, 20, 15, 18."
+    },
+    {
+     "question": "In a BST built by adding 50, 30, 70, 20, 40, 60, 80, 35 in that order, how many nodes are compared to find 60, including 60 itself?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "50, 70, 60."
+    }
+   ],
+   "id": "9a7fea5384"
+  },
+  {
+   "type": "question",
+   "question": "In a BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order, what is the right child of 20?",
+   "answer": [
+    "30"
+   ],
+   "variants": [
+    {
+     "question": "In a BST built by adding 50, 30, 70, 20, 40, 60, 80, 35 in that order, what is the right child of 30?",
+     "answer": [
+      "40"
+     ],
+     "explanation": "40 > 30, so it goes to the right of 30."
+    },
+    {
+     "question": "In a BST built by adding 8, 4, 12, 2, 6, 10, 14, 5 in that order, what is the right child of 4?",
+     "answer": [
+      "6"
+     ],
+     "explanation": "6 > 4, so it goes to the right of 4."
+    }
+   ],
+   "id": "0e1a19ece5"
+  },
+  {
+   "type": "info",
+   "text": "Big O says how the time for a task grows as the amount of data, n, grows. O(1): the same time however big n is. O(n): time grows in step with n. O(log n): grows very slowly.",
+   "title": "Reading O(n)",
+   "image": "images/t/cc25f55bc045.gif",
+   "id": "b6f10d141e"
+  },
+  {
+   "type": "question",
+   "question": "A task is O(n). The amount of data doubles. What happens to the time?",
+   "choices": [
+    "It roughly doubles",
+    "It stays the same",
+    "It roughly halves",
+    "It goes up by 1"
+   ],
+   "answer": "It roughly doubles",
+   "explanation": "O(n) means the time grows in step with the amount of data.",
+   "variants": [
+    {
+     "question": "A task is O(1). The amount of data doubles. What happens to the time?",
+     "choices": [
+      "It stays the same",
+      "It roughly doubles",
+      "It roughly halves",
+      "It goes up by 1"
+     ],
+     "answer": "It stays the same",
+     "explanation": "O(1) means the time does not depend on how much data there is."
+    }
+   ],
+   "id": "06d35e3d2b"
+  },
+  {
+   "type": "info",
+   "text": "A binary search tree's shape depends on the order items are added. Already-sorted data makes a line: one child per node, so a search takes O(n), like a linear search. Evenly spread data gives a balanced tree: O(log n).",
+   "title": "BST shape and efficiency",
+   "image": "images/t/22c08c2b4c1b.gif",
+   "tier": "stretch",
+   "id": "516ef4fd0e"
+  },
+  {
+   "type": "question",
+   "question": "A BST is built by adding 10, 20, 30, 40, 50 in order. What shape is it?",
+   "choices": [
+    "A line: each node only has a right child",
+    "Perfectly balanced",
+    "A full binary tree",
+    "Only left children"
+   ],
+   "answer": "A line: each node only has a right child",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A BST is built by adding 50, 40, 30, 20, 10 in order. What shape is it?",
+     "choices": [
+      "A line: each node only has a left child",
+      "A line: each node only has a right child",
+      "Perfectly balanced",
+      "A full binary tree"
+     ],
+     "answer": "A line: each node only has a left child",
+     "explanation": "Each value is smaller than the last, so it always goes left."
+    },
+    {
+     "question": "A BST is built by adding 4, 2, 6, 1, 3, 5, 7 in order. What shape is it?",
+     "choices": [
+      "Balanced: 3 full levels",
+      "A line of right children",
+      "A line of left children",
+      "Only a root and one branch"
+     ],
+     "answer": "Balanced: 3 full levels",
+     "explanation": "The middle value first gives an evenly spread tree."
+    }
+   ],
+   "id": "b49a090e1e"
+  },
+  {
+   "type": "question",
+   "question": "Searching a very unbalanced BST (like a line) is as slow as…",
+   "choices": [
+    "A linear search",
+    "A binary search",
+    "A hash table lookup",
+    "A stack pop"
+   ],
+   "answer": "A linear search",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "What is the time complexity of searching a BST that has become a line of n nodes?",
+     "choices": [
+      "O(n)",
+      "O(log n)",
+      "O(1)",
+      "O(n²)"
+     ],
+     "answer": "O(n)",
+     "explanation": "Each node has one child so every node may be checked, like a linear search."
+    },
+    {
+     "question": "What is the time complexity of searching a balanced BST of n nodes?",
+     "choices": [
+      "O(log n)",
+      "O(n)",
+      "O(1)",
+      "O(n²)"
+     ],
+     "answer": "O(log n)",
+     "explanation": "Each comparison discards about half of the remaining nodes."
+    }
+   ],
+   "id": "8c5602a5ba"
+  },
+  {
+   "type": "info",
+   "text": "In a balanced binary search tree, each comparison rules out about half of what is left, so search, add and delete take about O(log n). An in-order traversal gives sorted data.",
+   "title": "Benefits of binary search trees",
+   "image": "images/t/10b8bb49efa2.gif",
+   "id": "b1e489e0d6"
+  },
+  {
+   "type": "question",
+   "question": "In a balanced binary search tree, what happens to the remaining items at each comparison?",
+   "choices": [
+    "About half of them are ruled out",
+    "Only one item is ruled out",
+    "Nothing is ruled out until the leaf",
+    "All the left side is always searched"
+   ],
+   "answer": "About half of them are ruled out",
+   "explanation": "Going left or right discards a whole subtree, so the search is fast.",
+   "variants": [
+    {
+     "question": "A balanced binary search tree holds 1 000 items. Roughly how many comparisons does a search need?",
+     "choices": [
+      "About 10",
+      "About 500",
+      "About 1000",
+      "Exactly 1"
+     ],
+     "answer": "About 10",
+     "explanation": "Halving 1 000 items about 10 times leaves one item, so about 10 comparisons."
+    }
+   ],
+   "id": "6d375788ee"
+  },
+  {
+   "type": "info",
+   "text": "In-order: left, root, right (gives a BST in ascending order). Pre-order: root, left, right (copies a tree; prefix form). Post-order: left, right, root (deletes a tree; postfix form).",
+   "title": "Tree traversals",
+   "image": "images/t/22adff955395.gif",
+   "id": "792c702eb5"
+  },
+  {
+   "type": "question",
+   "question": "The BST built from 40, 20, 60, 10, 30, 50, 70, 25 is traversed in-order. What is the sixth value?",
+   "answer": [
+    "50"
+   ],
+   "tier": "exam",
+   "explanation": "In-order: 10, 20, 25, 30, 40, 50, 60, 70.",
+   "variants": [
+    {
+     "question": "The BST built from 50, 30, 70, 20, 40, 60, 80, 35 is traversed in-order. What is the sixth value?",
+     "answer": [
+      "60"
+     ],
+     "explanation": "In-order: 20, 30, 35, 40, 50, 60, 70, 80."
+    },
+    {
+     "question": "The BST built from 8, 4, 12, 2, 6, 10, 14, 5 is traversed in-order. What is the third value?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "In-order: 2, 4, 5, 6, 8, 10, 12, 14."
+    }
+   ],
+   "id": "972e90a456"
+  },
+  {
+   "type": "question",
+   "question": "A BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order is traversed pre-order. What is the third value?",
+   "answer": [
+    "10"
+   ],
+   "tier": "exam",
+   "explanation": "Pre-order: 40, 20, 10, 30, 25, 60, 50, 70.",
+   "variants": [
+    {
+     "question": "A BST built by adding 50, 30, 70, 20, 40, 60, 80, 35 in that order is traversed pre-order. What is the third value?",
+     "answer": [
+      "20"
+     ],
+     "explanation": "Pre-order: 50, 30, 20, 40, 35, 70, 60, 80."
+    },
+    {
+     "question": "A BST built by adding 8, 4, 12, 2, 6, 10, 14, 5 in that order is traversed pre-order. What is the fifth value?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "Pre-order: 8, 4, 2, 6, 5, 12, 10, 14."
+    }
+   ],
+   "id": "0dec4ae274"
+  },
+  {
+   "type": "question",
+   "question": "A BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order is traversed post-order. What is the last value?",
+   "answer": [
+    "40"
+   ],
+   "tier": "exam",
+   "explanation": "The root is always last in post-order. The order is 10, 25, 30, 20, 50, 70, 60, 40.",
+   "variants": [
+    {
+     "question": "A BST built by adding 50, 30, 70, 20, 40, 60, 80, 35 in that order is traversed post-order. What is the last value?",
+     "answer": [
+      "50"
+     ],
+     "explanation": "The root is always last in post-order. The order is 20, 35, 40, 30, 60, 80, 70, 50."
+    },
+    {
+     "question": "A BST built by adding 8, 4, 12, 2, 6, 10, 14, 5 in that order is traversed post-order. What is the last value?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "The root is always last in post-order. The order is 2, 5, 6, 4, 10, 14, 12, 8."
+    }
+   ],
+   "id": "83a28fbf96"
+  },
+  {
+   "type": "question",
+   "question": "Which traversal of a binary search tree outputs the values in ascending order?",
+   "choices": [
+    "In-order",
+    "Pre-order",
+    "Post-order",
+    "Level-order"
+   ],
+   "answer": "In-order",
+   "variants": [
+    {
+     "question": "Which traversal of a binary tree visits the root first?",
+     "choices": [
+      "Pre-order",
+      "In-order",
+      "Post-order",
+      "Level-order"
+     ],
+     "answer": "Pre-order",
+     "explanation": "Pre-order is root, left, right."
+    },
+    {
+     "question": "Which traversal of a binary tree visits the root last?",
+     "choices": [
+      "Post-order",
+      "Pre-order",
+      "In-order",
+      "Level-order"
+     ],
+     "answer": "Post-order",
+     "explanation": "Post-order is left, right, root."
+    }
+   ],
+   "id": "c3831d5d07"
+  },
+  {
+   "type": "question",
+   "question": "Give the in-order traversal of the BST made by adding 50, 30, 70, 20, 40, 60, 80. What is the fourth value?",
+   "answer": [
+    "50"
+   ],
+   "tier": "exam",
+   "explanation": "20, 30, 40, 50, 60, 70, 80.",
+   "variants": [
+    {
+     "question": "Give the in-order traversal of the BST made by adding 25, 15, 35, 10, 20, 30, 40. What is the third value?",
+     "answer": [
+      "20"
+     ],
+     "explanation": "10, 15, 20, 25, 30, 35, 40."
+    },
+    {
+     "question": "Give the in-order traversal of the BST made by adding 8, 4, 12, 2, 6, 10, 14. What is the sixth value?",
+     "answer": [
+      "12"
+     ],
+     "explanation": "2, 4, 6, 8, 10, 12, 14."
+    }
+   ],
+   "id": "dcf626497c"
+  },
+  {
+   "type": "info",
+   "text": "Deleting a leaf: remove it. A node with one child: replace it with that child. A node with two children: replace its value with its in-order successor (smallest in the right subtree) or predecessor, then delete that node.",
+   "title": "Deleting from a BST",
+   "image": "images/t/84486602a8f2.gif",
+   "id": "3475ae8749"
+  },
+  {
+   "type": "question",
+   "question": "In the BST built from 40, 20, 60, 10, 30, 50, 70, 25, the node 20 is deleted using its in-order successor. Which value replaces it?",
+   "answer": [
+    "25"
+   ],
+   "tier": "exam",
+   "explanation": "The right subtree of 20 is 30 with left child 25; its smallest value is 25.",
+   "variants": [
+    {
+     "question": "In the BST built from 50, 30, 70, 20, 40, 60, 80, 35, the node 30 is deleted using its in-order successor. Which value replaces it?",
+     "answer": [
+      "35"
+     ],
+     "explanation": "The right subtree of 30 is 40 with left child 35; its smallest value is 35."
+    },
+    {
+     "question": "In the BST built from 8, 4, 12, 2, 6, 10, 14, 5, the node 4 is deleted using its in-order successor. Which value replaces it?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "The right subtree of 4 is 6 with left child 5; its smallest value is 5."
+    }
+   ],
+   "id": "576ed7a028"
+  },
+  {
+   "type": "question",
+   "question": "In a BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order, 30 (which has the single child 25) is deleted. What is now the right child of 20?",
+   "answer": [
+    "25"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In a BST built by adding 50, 30, 70, 20, 40, 60, 80, 35 in that order, 40 (which has the single child 35) is deleted. What is now the right child of 30?",
+     "answer": [
+      "35"
+     ],
+     "explanation": "A node with one child is replaced by that child."
+    },
+    {
+     "question": "In a BST built by adding 8, 4, 12, 2, 6, 10, 14, 5 in that order, 6 (which has the single child 5) is deleted. What is now the right child of 4?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "A node with one child is replaced by that child."
+    }
+   ],
+   "id": "cf6beeb177"
+  },
+  {
+   "type": "question",
+   "question": "In a BST built by adding 40, 20, 60, 10, 30, 50, 70, 25 in that order, 60 is deleted and replaced by its in-order successor. Which value is used?",
+   "answer": [
+    "70"
+   ],
+   "tier": "stretch",
+   "explanation": "The right subtree of 60 is just 70, so its smallest value is 70.",
+   "variants": [
+    {
+     "question": "In a BST built by adding 50, 30, 70, 20, 40, 60, 80, 35 in that order, 70 is deleted and replaced by its in-order successor. Which value is used?",
+     "answer": [
+      "80"
+     ],
+     "explanation": "The right subtree of 70 is just 80, so its smallest value is 80."
+    },
+    {
+     "question": "In a BST built by adding 8, 4, 12, 2, 6, 10, 14, 5 in that order, the root 8 is deleted and replaced by its in-order successor. Which value is used?",
+     "answer": [
+      "10"
+     ],
+     "explanation": "The right subtree of 8 is 12 with children 10 and 14; its smallest value is 10."
+    }
+   ],
+   "id": "c43346c374"
+  },
+  {
+   "type": "written",
+   "question": "Describe how to delete a node with two children from a binary search tree.",
+   "points": [
+    {
+     "text": "Find the in-order successor: the smallest value in the right subtree",
+     "keywords": [
+      "successor",
+      "smallest",
+      "right subtree",
+      "leftmost"
+     ]
+    },
+    {
+     "text": "(Or predecessor: the largest in the left subtree)",
+     "keywords": [
+      "predecessor",
+      "largest",
+      "left subtree"
+     ]
+    },
+    {
+     "text": "Replace the node's value with it",
+     "keywords": [
+      "replace*",
+      "copy*",
+      "overwrite*"
+     ]
+    },
+    {
+     "text": "Delete the successor node from its old place",
+     "keywords": [
+      "delete*",
+      "remov*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Find the in-order successor (the smallest value in the right subtree), copy its value into the node being deleted, then delete the successor from its old position, which is a leaf or has one child.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe how the root of a binary search tree with two subtrees is deleted.",
+     "points": [
+      {
+       "text": "Find the in-order successor: the smallest value in the right subtree",
+       "keywords": [
+        "successor",
+        "smallest",
+        "right subtree",
+        "leftmost"
+       ]
+      },
+      {
+       "text": "(Or predecessor: the largest in the left subtree)",
+       "keywords": [
+        "predecessor",
+        "largest",
+        "left subtree"
+       ]
+      },
+      {
+       "text": "Replace the root's value with it",
+       "keywords": [
+        "replace*",
+        "copy*",
+        "overwrite*"
+       ]
+      },
+      {
+       "text": "Delete the successor node from its old place",
+       "keywords": [
+        "delete*",
+        "remov*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Find the in-order successor (the smallest value in the right subtree), copy its value into the root, then delete the successor from its old position, which is a leaf or has one child."
+    },
+    {
+     "question": "Describe how a node with two children is deleted from a binary search tree using its in-order predecessor.",
+     "points": [
+      {
+       "text": "Find the in-order predecessor: the largest value in the left subtree",
+       "keywords": [
+        "predecessor",
+        "largest",
+        "left subtree",
+        "rightmost"
+       ]
+      },
+      {
+       "text": "Replace the node's value with it",
+       "keywords": [
+        "replace*",
+        "copy*",
+        "overwrite*"
+       ]
+      },
+      {
+       "text": "Delete the predecessor node from its old place",
+       "keywords": [
+        "delete*",
+        "remov*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Find the in-order predecessor (the largest value in the left subtree), copy its value into the node being deleted, then delete the predecessor from its old position, which is a leaf or has one child."
+    }
+   ],
+   "id": "6ba23bdd9e"
+  },
+  {
+   "type": "info",
+   "text": "A tree can be stored in arrays: each node has data, a left pointer and a right pointer (index of its children, null if none), with a root pointer. New nodes take any free slot.",
+   "title": "Trees in arrays",
+   "image": "images/t/aabdc2902d4c.gif",
+   "id": "1265ca17af"
+  },
+  {
+   "type": "question",
+   "question": "A tree stored in arrays has node 0 with left pointer 1, data 40 and right pointer 2. Node 1 has data 20 and node 2 has data 60. Which index holds the right child of the root?",
+   "answer": [
+    "2"
+   ],
+   "variants": [
+    {
+     "question": "A tree stored in arrays has node 0 with left pointer 3, data 50 and right pointer 1. Node 1 has data 70 and node 3 has data 30. Which index holds the left child of the root?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "The left pointer of the root is 3."
+    },
+    {
+     "question": "A tree stored in arrays has node 0 with left pointer 4, data 20 and right pointer 5. Node 4 has data 15 and node 5 has data 25. What data does the right child of the root hold?",
+     "answer": [
+      "25"
+     ],
+     "explanation": "The right pointer is 5, and node 5 holds 25."
+    }
+   ],
+   "id": "d38ee09099"
+  },
+  {
+   "type": "info",
+   "text": "A hash table stores data at a position worked out by a hash function from its key (e.g. key MOD table size), so items are found almost instantly. A good hash function is quick and spreads items evenly.",
+   "title": "Hash tables",
+   "image": "images/t/81c13b56b511.gif",
+   "id": "ecf63ec34d"
+  },
+  {
+   "type": "question",
+   "question": "A hash function is key MOD 10. Which position does key 4357 go to?",
+   "answer": [
+    "7"
+   ],
+   "variants": [
+    {
+     "question": "A hash function is key MOD 10. Which position does key 6042 go to?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "The remainder when 6042 is divided by 10 is 2."
+    },
+    {
+     "question": "A hash function is key MOD 9. Which position does key 1000 go to?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "1000 = 9 × 111 + 1."
+    }
+   ],
+   "id": "6941556389"
+  },
+  {
+   "type": "info",
+   "text": "To hash a string, convert it to a number, e.g. add the ASCII codes of its characters, then apply MOD the table size. Anagrams like CAT and ACT give the same sum, so they always collide.",
+   "title": "String keys",
+   "image": "images/t/f604a8f16cda.gif",
+   "id": "6b7d012f53"
+  },
+  {
+   "type": "question",
+   "question": "A hash function adds the ASCII codes of the letters and takes MOD 7. 'C' is 67, 'A' is 65 and 'T' is 84. Which position does \"CAT\" go to?",
+   "answer": [
+    "6"
+   ],
+   "tier": "exam",
+   "explanation": "216 MOD 7 = 6 (7 × 30 = 210).",
+   "variants": [
+    {
+     "question": "A hash function adds the ASCII codes of the letters and takes MOD 7. 'B' is 66, 'A' is 65 and 'D' is 68. Which position does \"BAD\" go to?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "66 + 65 + 68 = 199, and 199 MOD 7 = 3 (7 × 28 = 196)."
+    },
+    {
+     "question": "A hash function adds the ASCII codes of the letters and takes MOD 7. 'Z' is 90, 'I' is 73 and 'P' is 80. Which position does \"ZIP\" go to?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "90 + 73 + 80 = 243, and 243 MOD 7 = 5 (7 × 34 = 238)."
+    }
+   ],
+   "id": "f690d69c4c"
+  },
+  {
+   "type": "question",
+   "question": "A hash function adds the ASCII codes of the letters and takes MOD 7. 'D' is 68, 'O' is 79 and 'G' is 71. Which position does \"DOG\" go to?",
+   "answer": [
+    "1"
+   ],
+   "tier": "exam",
+   "explanation": "68 + 79 + 71 = 218, and 218 MOD 7 = 1.",
+   "variants": [
+    {
+     "question": "A hash function adds the ASCII codes of the letters and takes MOD 7. 'H' is 72, 'A' is 65 and 'T' is 84. Which position does \"HAT\" go to?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "72 + 65 + 84 = 221, and 221 MOD 7 = 4 (7 × 31 = 217)."
+    },
+    {
+     "question": "A hash function adds the ASCII codes of the letters and takes MOD 9. 'S' is 83, 'U' is 85 and 'N' is 78. Which position does \"SUN\" go to?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "83 + 85 + 78 = 246, and 246 MOD 9 = 3 (9 × 27 = 243)."
+    }
+   ],
+   "id": "cf33f30cdf"
+  },
+  {
+   "type": "question",
+   "question": "Why do \"CAT\" and \"ACT\" always collide with a sum-of-ASCII-codes hash?",
+   "choices": [
+    "They contain the same letters, so the sum is the same",
+    "They have different lengths",
+    "Their first letters are the same",
+    "Table sizes are always prime"
+   ],
+   "answer": "They contain the same letters, so the sum is the same",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which pair of strings will always collide with a hash that adds the ASCII codes of the letters?",
+     "choices": [
+      "\"TON\" and \"NOT\"",
+      "\"TON\" and \"TOP\"",
+      "\"TON\" and \"TO\"",
+      "\"TON\" and \"ton\""
+     ],
+     "answer": "\"TON\" and \"NOT\"",
+     "explanation": "The same letters in a different order give the same sum."
+    },
+    {
+     "question": "A hash function adds the ASCII codes of the letters. What weakness does this have?",
+     "choices": [
+      "Strings made of the same letters in a different order always give the same hash",
+      "It can only hash strings of 3 letters",
+      "It gives a different hash each time for the same string",
+      "It can only be used with a table of size 10"
+     ],
+     "answer": "Strings made of the same letters in a different order always give the same hash",
+     "explanation": "Anagrams have the same sum, so they collide."
+    }
+   ],
+   "id": "3ccc1fd74e"
+  },
+  {
+   "type": "info",
+   "text": "A collision is when two keys hash to the same position. Fix it by putting the item in the next free slot (linear probing), or by chaining items in a linked list at that position.",
+   "title": "Collisions",
+   "image": "images/t/0a16b941188e.gif",
+   "id": "c731826e6c"
+  },
+  {
+   "type": "question",
+   "question": "What is a collision in a hash table?",
+   "choices": [
+    "Two keys produce the same hash value",
+    "The table is full",
+    "A key has no hash value",
+    "Two tables share a key"
+   ],
+   "answer": "Two keys produce the same hash value",
+   "variants": [
+    {
+     "question": "Which situation is a collision?",
+     "choices": [
+      "Keys 15 and 25 both hash to position 5 using key MOD 10",
+      "Key 15 is stored in position 5",
+      "The table has 10 slots",
+      "Key 15 is looked up and found"
+     ],
+     "answer": "Keys 15 and 25 both hash to position 5 using key MOD 10",
+     "explanation": "A collision is when two keys give the same hash value."
+    },
+    {
+     "question": "Two different keys are hashed and both give position 4. What is this called?",
+     "choices": [
+      "A collision",
+      "An overflow",
+      "A rotation",
+      "A traversal"
+     ],
+     "answer": "A collision",
+     "explanation": "Two keys producing the same position is a collision."
+    }
+   ],
+   "id": "2a7c86cd33"
+  },
+  {
+   "type": "written",
+   "question": "Describe one way of dealing with a collision in a hash table.",
+   "points": [
+    {
+     "text": "Linear probing: put the item in the next free position",
+     "keywords": [
+      "next free",
+      "next available",
+      "next empty",
+      "next position",
+      "linear prob*",
+      "next slot"
+     ]
+    },
+    {
+     "text": "Chaining: store a linked list/overflow list at that position",
+     "keywords": [
+      "chain*",
+      "linked list",
+      "list at",
+      "overflow"
+     ]
+    }
+   ],
+   "marks": 1,
+   "model_answer": "Linear probing: move on to the next free position in the table and store the item there. (Or chaining: keep a linked list of all items that hash to the same position.)",
+   "variants": [
+    {
+     "question": "Explain what linear probing does when the position given by the hash function is already occupied.",
+     "points": [
+      {
+       "text": "It puts the item in the next free position",
+       "keywords": [
+        "next free",
+        "next available",
+        "next empty",
+        "next position",
+        "next slot",
+        "next space"
+       ]
+      },
+      {
+       "text": "If it reaches the end it wraps round to the start",
+       "keywords": [
+        "wrap*",
+        "start",
+        "beginning"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "It moves on to the next free position in the table (wrapping round to the start if it reaches the end) and stores the item there."
+    },
+    {
+     "question": "Explain how chaining stores two items that hash to the same position.",
+     "points": [
+      {
+       "text": "Each position holds a linked list of the items",
+       "keywords": [
+        "linked list",
+        "list",
+        "chain*"
+       ]
+      },
+      {
+       "text": "The new item is added to the list at that position",
+       "keywords": [
+        "added",
+        "append*",
+        "joins",
+        "end",
+        "adds"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "Each position in the table holds a linked list, and the new item is added to the list at that position alongside the others."
+    }
+   ],
+   "id": "7810a87b9f"
+  },
+  {
+   "type": "info",
+   "text": "With linear probing, a collision sends the item to the next free slot, wrapping from the end to the start. To search, start at the hash position and move on until the key or an empty slot is found.",
+   "title": "Linear probing",
+   "image": "images/t/67b3085ca008.gif",
+   "id": "5254fbe81d"
+  },
+  {
+   "type": "question",
+   "question": "A hash table has 10 slots and the hash is key MOD 10. Keys 15, 25 and 35 are inserted in order using linear probing. Which slot does 35 go in?",
+   "answer": [
+    "7"
+   ],
+   "tier": "exam",
+   "explanation": "15 → 5, 25 → 5 taken → 6, 35 → 5, 6 taken → 7.",
+   "variants": [
+    {
+     "question": "A hash table has 10 slots and the hash is key MOD 10. Keys 5, 15, 25 and 35 are inserted in order using linear probing. Which slot does 35 go in?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "5 → 5, 15 → 5 taken → 6, 25 → 7, 35 → 8."
+    },
+    {
+     "question": "A hash table has 10 slots and the hash is key MOD 10. Keys 12, 22, 32 and 42 are inserted in order using linear probing. Which slot does 42 go in?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "12 → 2, 22 → 3, 32 → 4, 42 → 5."
+    }
+   ],
+   "id": "67fc769a5e"
+  },
+  {
+   "type": "question",
+   "question": "Table size 10, hash is key MOD 10, linear probing with wrap-around. Keys 27, 18, 37 and 47 are inserted in order. Which slot does 47 go in?",
+   "answer": [
+    "0"
+   ],
+   "tier": "exam",
+   "explanation": "27 → 7, 18 → 8, 37 → 7, 8 taken → 9, 47 → 7, 8, 9 taken → wraps to 0.",
+   "variants": [
+    {
+     "question": "Table size 10, hash is key MOD 10, linear probing with wrap-around. Keys 18, 28, 8 and 38 are inserted in order. Which slot does 38 go in?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "18 → 8, 28 → 9, 8 → 8 and 9 taken, wraps to 0, 38 → 8, 9, 0 taken → 1."
+    },
+    {
+     "question": "Table size 10, hash is key MOD 10, linear probing with wrap-around. Keys 9, 29, 19 and 39 are inserted in order. Which slot does 39 go in?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "9 → 9, 29 → 9 taken, wraps to 0, 19 → 1, 39 → 2."
+    }
+   ],
+   "id": "e05b8a2216"
+  },
+  {
+   "type": "question",
+   "question": "A table of size 7 uses key MOD 7 with linear probing. Keys 14, 21, 28 and 7 are inserted in order. Which slot does 7 go in?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "explanation": "All hash to 0, so they take slots 0, 1, 2, 3.",
+   "variants": [
+    {
+     "question": "A table of size 5 uses key MOD 5 with linear probing. Keys 10, 15, 20, 25 and 30 are inserted in order. Which slot does 30 go in?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "All hash to 0, so they take slots 0, 1, 2, 3, 4."
+    },
+    {
+     "question": "A table of size 9 uses key MOD 9 with linear probing. Keys 18, 27 and 9 are inserted in order. Which slot does 9 go in?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "All hash to 0, so they take slots 0, 1, 2."
+    }
+   ],
+   "id": "1f70d4b24b"
+  },
+  {
+   "type": "info",
+   "text": "With linear probing, a search for a missing key stops at the first empty slot. A full table has none, so the search must stop after checking every slot or it loops forever.",
+   "title": "Searching a full hash table",
+   "image": "images/t/7e91e76ba174.gif",
+   "tier": "stretch",
+   "id": "eee691c9c2"
+  },
+  {
+   "type": "question",
+   "question": "A hash table with linear probing is full. What happens when searching for a key that isn't there?",
+   "choices": [
+    "The search could loop forever unless it stops after checking every slot",
+    "The search returns instantly",
+    "The table resizes automatically",
+    "The key is added"
+   ],
+   "answer": "The search could loop forever unless it stops after checking every slot",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Why does searching for a missing key in a full hash table using linear probing need a special stopping rule?",
+     "choices": [
+      "There is no empty slot to show that the key is absent",
+      "The table must be sorted first",
+      "The hash function stops working",
+      "The key would be added automatically"
+     ],
+     "answer": "There is no empty slot to show that the key is absent",
+     "explanation": "Normally a search stops at an empty slot; a full table has none."
+    },
+    {
+     "question": "A search for a key in a full table using linear probing never finds an empty slot. How can an endless loop be avoided?",
+     "choices": [
+      "Stop after every slot has been checked",
+      "Hash the key again",
+      "Empty the table",
+      "Double the table size and restart"
+     ],
+     "answer": "Stop after every slot has been checked",
+     "explanation": "With no empty slot, the search must stop once it has checked every slot."
+    }
+   ],
+   "id": "3b7ad9e4eb"
+  },
+  {
+   "type": "info",
+   "text": "Linear probing makes runs of filled slots (clustering), so searches slow down. Deleting by simply emptying a slot breaks the search for keys that were placed after it, so the slot is marked \"deleted\" instead.",
+   "title": "Clustering and deletion",
+   "image": "images/t/24a523f1e0cc.gif",
+   "id": "b09d721df4"
+  },
+  {
+   "type": "question",
+   "question": "In a table using linear probing, why is it a mistake to just empty a slot when its item is deleted?",
+   "choices": [
+    "A later search might stop at the empty slot and miss items placed beyond it",
+    "Empty slots can't be stored",
+    "The hash function would change",
+    "The table would shrink"
+   ],
+   "answer": "A later search might stop at the empty slot and miss items placed beyond it",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "How should a deleted item be handled in a linear probing table so that searches still work?",
+     "choices": [
+      "Mark the slot as deleted rather than empty",
+      "Leave the slot empty",
+      "Move every later item back to the start",
+      "Rehash the whole table"
+     ],
+     "answer": "Mark the slot as deleted rather than empty",
+     "explanation": "A \"deleted\" marker lets searches continue past it."
+    },
+    {
+     "question": "A table using linear probing has 27 in slot 7 and 37 in slot 8 (both hash to 7). 27 is deleted by emptying slot 7. What goes wrong when 37 is searched for?",
+     "choices": [
+      "The search stops at the empty slot 7 and wrongly reports that 37 is missing",
+      "The search finds 37 in slot 7",
+      "The hash of 37 changes",
+      "37 is deleted too"
+     ],
+     "answer": "The search stops at the empty slot 7 and wrongly reports that 37 is missing",
+     "explanation": "Searches stop at the first empty slot, so items beyond it are missed."
+    }
+   ],
+   "id": "65e904366f"
+  },
+  {
+   "type": "info",
+   "text": "With chaining (separate chaining), each position holds a linked list of every item with that hash. Colliding items are added to the list. A table never fills up, but long chains slow searches.",
+   "title": "Chaining",
+   "image": "images/t/f6fc29b3e26b.gif",
+   "id": "c9c39af8c1"
+  },
+  {
+   "type": "question",
+   "question": "Hash is key MOD 10 and chaining is used. Keys 15, 25, 35 and 6 are inserted. How many items are in the chain at slot 5?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Hash is key MOD 10 and chaining is used. Keys 12, 22, 3, 32 and 42 are inserted. How many items are in the chain at slot 2?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "12, 22, 32 and 42 all hash to 2."
+    },
+    {
+     "question": "Hash is key MOD 10 and chaining is used. Keys 7, 17, 4, 27, 37 and 47 are inserted. How many items are in the chain at slot 7?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "7, 17, 27, 37 and 47 all hash to 7."
+    }
+   ],
+   "id": "31cfb77fdd"
+  },
+  {
+   "type": "question",
+   "question": "What is a disadvantage of chaining compared with linear probing?",
+   "choices": [
+    "Extra memory for pointers and slower searches in long chains",
+    "Collisions cannot be handled",
+    "It needs a larger table",
+    "It loses items on collision"
+   ],
+   "answer": "Extra memory for pointers and slower searches in long chains",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Why can searches in a chained hash table become slow?",
+     "choices": [
+      "Some chains grow long and must be searched item by item",
+      "The hash function stops working",
+      "The table fills up and rejects items",
+      "Items are stored in the wrong slot"
+     ],
+     "answer": "Some chains grow long and must be searched item by item",
+     "explanation": "Many keys on one slot make a long chain to follow."
+    },
+    {
+     "question": "What happens in a chained hash table when more items are added than there are slots?",
+     "choices": [
+      "The chains simply get longer, so the table never fills up",
+      "The new items are lost",
+      "The table reports overflow",
+      "The hash function changes"
+     ],
+     "answer": "The chains simply get longer, so the table never fills up",
+     "explanation": "Each slot holds a linked list that can keep growing."
+    }
+   ],
+   "id": "6c4ea4e9fe"
+  },
+  {
+   "type": "info",
+   "text": "Linear probing needs no extra memory, but it forms clusters and the table can fill up. Chaining never fills and deleting is easy, but each item needs a list pointer and long chains slow searches.",
+   "title": "Probing or chaining?",
+   "image": "images/t/fabb3d5bcd59.gif",
+   "id": "2416950145"
+  },
+  {
+   "type": "question",
+   "question": "Which is an advantage of chaining over linear probing?",
+   "choices": [
+    "The table can never become full",
+    "It needs no extra memory for pointers",
+    "It never has any collisions",
+    "Searches always take the same time"
+   ],
+   "answer": "The table can never become full",
+   "explanation": "Colliding items just join a list, so there is always room.",
+   "variants": [
+    {
+     "question": "Which is an advantage of linear probing over chaining?",
+     "choices": [
+      "It needs no extra memory for linked-list pointers",
+      "The table can never become full",
+      "It never forms clusters",
+      "Items never collide"
+     ],
+     "answer": "It needs no extra memory for linked-list pointers",
+     "explanation": "Items are stored in the table itself, so no extra pointers are needed."
+    }
+   ],
+   "id": "eaf6ea4b58"
+  },
+  {
+   "type": "info",
+   "text": "A hash table gives an average lookup time of about O(1), however many items it holds. A good hash function spreads keys evenly, and a table that is too full gets more collisions, so it may be resized.",
+   "title": "Choosing hash tables",
+   "image": "images/t/9915a32d301a.gif",
+   "id": "8d31359bd5"
+  },
+  {
+   "type": "question",
+   "question": "A hash table with a good hash function has what average lookup time?",
+   "choices": [
+    "O(1)",
+    "O(n)",
+    "O(log n)",
+    "O(n²)"
+   ],
+   "answer": "O(1)",
+   "explanation": "A good hash function spreads keys so a lookup takes about constant time.",
+   "variants": [
+    {
+     "question": "What happens to a hash table when it becomes too full?",
+     "choices": [
+      "More collisions occur, so it may need to be resized",
+      "Lookups become faster",
+      "Items are sorted automatically",
+      "The hash function is no longer needed"
+     ],
+     "answer": "More collisions occur, so it may need to be resized",
+     "explanation": "A fuller table has more collisions, which slows lookups, so it may be resized."
+    }
+   ],
+   "id": "b0f091ff54"
+  },
+  {
+   "type": "written",
+   "question": "Explain why a good hash function should spread keys evenly.",
+   "points": [
+    {
+     "text": "Fewer collisions",
+     "keywords": [
+      "fewer collision*",
+      "less collision*",
+      "avoid collision*"
+     ]
+    },
+    {
+     "text": "So lookups/inserts stay quick (close to one step)",
+     "keywords": [
+      "quick*",
+      "fast*",
+      "efficient",
+      "one step",
+      "O(1)",
+      "few steps"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "An even spread means fewer collisions, so fewer slots are probed or chain items searched, keeping lookups and inserts quick.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain why a hash function that gives the same position for most keys is poor.",
+     "points": [
+      {
+       "text": "Many collisions",
+       "keywords": [
+        "collision*"
+       ]
+      },
+      {
+       "text": "So lookups become slow, as many items must be searched or probed",
+       "keywords": [
+        "slow*",
+        "search*",
+        "probe*",
+        "O(n)",
+        "linear",
+        "long chain*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Most keys would cause collisions, so many slots must be probed or a long chain searched, making lookups slow."
+    },
+    {
+     "question": "Describe two properties of a good hash function.",
+     "points": [
+      {
+       "text": "It is quick to calculate",
+       "keywords": [
+        "quick*",
+        "fast*",
+        "efficient",
+        "simple"
+       ]
+      },
+      {
+       "text": "It spreads keys evenly, giving few collisions",
+       "keywords": [
+        "even*",
+        "spread*",
+        "uniform*",
+        "few collision*",
+        "fewer collision*",
+        "less collision*"
+       ]
+      },
+      {
+       "text": "It always gives the same hash for the same key",
+       "keywords": [
+        "same",
+        "consistent",
+        "deterministic"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A good hash function is quick to calculate and spreads keys evenly so there are few collisions."
+    }
+   ],
+   "id": "9683a34223"
+  },
+  {
+   "type": "info",
+   "text": "A hash table stores items by hash value, not key order, so it cannot list them in sorted order. A binary search tree read in-order gives sorted output. Many collisions slow lookups towards O(n).",
+   "title": "Hash table limits",
+   "image": "images/t/da5b1eeed27e.gif",
+   "tier": "stretch",
+   "id": "ba0ee4771b"
+  },
+  {
+   "type": "question",
+   "question": "What is a downside of a hash table compared with a binary search tree?",
+   "choices": [
+    "The items are not stored in order",
+    "Lookups are slower",
+    "It can't handle collisions",
+    "It uses a stack"
+   ],
+   "answer": "The items are not stored in order",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which is an advantage of a hash table over a binary search tree?",
+     "choices": [
+      "Average lookup time of about O(1)",
+      "Items are stored in sorted order",
+      "It can output items in order",
+      "It never has collisions"
+     ],
+     "answer": "Average lookup time of about O(1)",
+     "explanation": "A hash table finds items in about one step on average."
+    },
+    {
+     "question": "Why can't a hash table output its items in ascending key order directly?",
+     "choices": [
+      "Items are placed by hash value, not by key order",
+      "Hash tables cannot store numbers",
+      "The items are stored in a stack",
+      "Collisions delete items"
+     ],
+     "answer": "Items are placed by hash value, not by key order",
+     "explanation": "The hash function scatters keys, so the order is lost."
+    }
+   ],
+   "id": "bf95011088"
+  },
+  {
+   "type": "info",
+   "text": "Choose a hash table to look items up by an exact key, such as a username, when order does not matter. Choose a binary search tree when you also need the items in sorted order.",
+   "title": "Hash table or BST?",
+   "image": "images/t/2154022e93a6.gif",
+   "id": "fce84455da"
+  },
+  {
+   "type": "question",
+   "question": "A program only ever looks up product records by exact product code, never in order. Which structure suits it best?",
+   "choices": [
+    "A hash table",
+    "A binary search tree",
+    "A stack",
+    "A queue"
+   ],
+   "answer": "A hash table",
+   "explanation": "A hash table finds an exact key in about O(1) time, and order is not needed.",
+   "variants": [
+    {
+     "question": "A program must search for customers and also print them in alphabetical order. Which structure suits it best?",
+     "choices": [
+      "A binary search tree",
+      "A hash table",
+      "A stack",
+      "A queue"
+     ],
+     "answer": "A binary search tree",
+     "explanation": "An in-order traversal of the tree gives sorted output, which a hash table cannot."
+    }
+   ],
+   "id": "437967bb59"
+  }
+ ]
+}

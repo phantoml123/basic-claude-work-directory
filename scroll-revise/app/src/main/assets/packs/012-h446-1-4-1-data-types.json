@@ -1,0 +1,5585 @@
+{
+ "id": "h446-1-4-1-data-types",
+ "subject": "Computer Science (H446)",
+ "name": "1.4.1 Data types",
+ "description": "Primitive types, binary, sign and magnitude, two's complement, hex, floating point, bitwise operations, character sets",
+ "cards": [
+  {
+   "type": "info",
+   "text": "A data type tells the computer what kind of value is stored, so it knows how to treat it. Numbers can be added; text can only be joined together.",
+   "title": "What a data type is",
+   "image": "images/t/8fe99e864622.gif",
+   "id": "d80ab343da"
+  },
+  {
+   "type": "question",
+   "question": "In a program, the value \"7\" is written inside quotes. Which data type is it?",
+   "choices": [
+    "String",
+    "Integer",
+    "Real",
+    "Boolean"
+   ],
+   "answer": "String",
+   "explanation": "Anything in quotes is text, so it is a string, not a number.",
+   "variants": [
+    {
+     "question": "In a program, the value 7 is written with no quotes and no decimal point. Which data type is it?",
+     "choices": [
+      "Integer",
+      "String",
+      "Real",
+      "Boolean"
+     ],
+     "answer": "Integer",
+     "explanation": "A whole number written without quotes is an integer."
+    }
+   ],
+   "id": "3d69f5f9ea"
+  },
+  {
+   "type": "info",
+   "text": "Integer: whole numbers (42, −7). Real/float: numbers with a fractional part (3.14). Character: one letter, digit or symbol ('A'). String: a sequence of characters. Boolean: True or False.",
+   "title": "Primitive data types",
+   "image": "images/t/07a9ba8f4446.gif",
+   "id": "83b53747b5"
+  },
+  {
+   "type": "question",
+   "question": "Which data type is best for storing whether a user is logged in?",
+   "choices": [
+    "Boolean",
+    "String",
+    "Integer",
+    "Real"
+   ],
+   "answer": "Boolean",
+   "variants": [
+    {
+     "question": "Which of these values is a Boolean?",
+     "choices": [
+      "True",
+      "'T'",
+      "1.0",
+      "\"Yes\""
+     ],
+     "answer": "True",
+     "explanation": "A Boolean can only be True or False. 'T' is a character, 1.0 a real and \"Yes\" a string."
+    },
+    {
+     "question": "Which data type is best for recording whether a seat on a coach is booked (yes or no)?",
+     "choices": [
+      "Boolean",
+      "Character",
+      "Integer",
+      "String"
+     ],
+     "answer": "Boolean",
+     "explanation": "There are only two possible states, so a Boolean is the best fit."
+    }
+   ],
+   "id": "5321b87aa4"
+  },
+  {
+   "type": "info",
+   "text": "Choosing the right type saves memory and stops invalid operations. Data that is never calculated with, like a phone number with a leading 0, should be a string.",
+   "title": "Choosing a data type",
+   "image": "images/t/4a45ad14e38b.gif",
+   "id": "9c5c74be77"
+  },
+  {
+   "type": "question",
+   "question": "Which data type should store a phone number like 07700900123?",
+   "choices": [
+    "String",
+    "Integer",
+    "Real",
+    "Boolean"
+   ],
+   "answer": "String",
+   "explanation": "It's not used in calculations and the leading 0 would be lost as an integer.",
+   "variants": [
+    {
+     "question": "Which data type should store a postcode such as SW1A 1AA?",
+     "choices": [
+      "String",
+      "Integer",
+      "Real",
+      "Boolean"
+     ],
+     "answer": "String",
+     "explanation": "It contains letters and spaces and is not used in calculations, so it is a string."
+    },
+    {
+     "question": "Which data type should store a bank sort code such as 04-00-04, or an account number with leading zeros like 00123456?",
+     "choices": [
+      "String",
+      "Integer",
+      "Real",
+      "Boolean"
+     ],
+     "answer": "String",
+     "explanation": "It is an identifier that is never calculated with, and an integer would lose the leading zeros."
+    }
+   ],
+   "id": "7ce3854d86"
+  },
+  {
+   "type": "question",
+   "question": "Which data type is best for the number of students in a class?",
+   "choices": [
+    "Integer",
+    "Real",
+    "String",
+    "Boolean"
+   ],
+   "answer": "Integer",
+   "variants": [
+    {
+     "question": "Which data type is best for the number of goals scored in a match?",
+     "choices": [
+      "Integer",
+      "Real",
+      "String",
+      "Boolean"
+     ],
+     "answer": "Integer",
+     "explanation": "Goals are whole numbers."
+    },
+    {
+     "question": "Which data type is best for the number of items in a shopping basket?",
+     "choices": [
+      "Integer",
+      "Real",
+      "Character",
+      "Boolean"
+     ],
+     "answer": "Integer",
+     "explanation": "A count of items is always a whole number."
+    }
+   ],
+   "id": "854864a572"
+  },
+  {
+   "type": "question",
+   "question": "Which data type is best for a price such as 3.99?",
+   "choices": [
+    "Real",
+    "Integer",
+    "Character",
+    "Boolean"
+   ],
+   "answer": "Real",
+   "variants": [
+    {
+     "question": "Which data type is best for the height of a person in metres, such as 1.75?",
+     "choices": [
+      "Real",
+      "Integer",
+      "String",
+      "Boolean"
+     ],
+     "answer": "Real",
+     "explanation": "A height has a fractional part, so a real (float) is used."
+    },
+    {
+     "question": "Which data type is best for the average mark of a class, such as 64.5?",
+     "choices": [
+      "Real",
+      "Integer",
+      "Character",
+      "Boolean"
+     ],
+     "answer": "Real",
+     "explanation": "An average can have a fractional part, so it is a real."
+    }
+   ],
+   "id": "a5824c87ee"
+  },
+  {
+   "type": "question",
+   "question": "Which data type stores a single initial such as 'M'?",
+   "choices": [
+    "Character",
+    "String",
+    "Boolean",
+    "Integer"
+   ],
+   "answer": "Character",
+   "variants": [
+    {
+     "question": "Which data type stores a single grade letter such as 'B'?",
+     "choices": [
+      "Character",
+      "String",
+      "Boolean",
+      "Real"
+     ],
+     "answer": "Character",
+     "explanation": "One letter is a character."
+    },
+    {
+     "question": "Which data type stores a whole name such as \"Maya\"?",
+     "choices": [
+      "String",
+      "Character",
+      "Integer",
+      "Boolean"
+     ],
+     "answer": "String",
+     "explanation": "A sequence of characters is a string."
+    }
+   ],
+   "id": "9be7a392f5"
+  },
+  {
+   "type": "info",
+   "text": "Casting converts a value from one data type to another. In OCR pseudocode: str(3) returns \"3\", int(\"3\") returns 3 and float(\"3.14\") returns 3.14. Joining two strings with + concatenates them.",
+   "title": "Casting",
+   "image": "images/t/cae2e5c7de96.gif",
+   "id": "c9ab0b1701"
+  },
+  {
+   "type": "question",
+   "question": "In OCR pseudocode, what does str(12) return?",
+   "answer": [
+    "\"12\"",
+    "12"
+   ],
+   "variants": [
+    {
+     "question": "In OCR pseudocode, what does str(305) return?",
+     "answer": [
+      "\"305\"",
+      "305"
+     ],
+     "explanation": "str converts the number to a string of its digits."
+    },
+    {
+     "question": "In OCR pseudocode, what does str(7.5) return?",
+     "answer": [
+      "\"7.5\"",
+      "7.5"
+     ],
+     "explanation": "str converts a real number into a string."
+    }
+   ],
+   "id": "3f8474e57e"
+  },
+  {
+   "type": "question",
+   "question": "What does float(\"3.14\") do in OCR pseudocode?",
+   "choices": [
+    "Converts the string \"3.14\" to a real number",
+    "Rounds 3.14 to an integer",
+    "Converts 3.14 to a string",
+    "Stores 3.14 as a Boolean"
+   ],
+   "answer": "Converts the string \"3.14\" to a real number",
+   "variants": [
+    {
+     "question": "What does int(\"42\") do in OCR pseudocode?",
+     "choices": [
+      "Converts the string \"42\" to an integer",
+      "Rounds 42 to the nearest ten",
+      "Converts 42 to a string",
+      "Stores 42 as a Boolean"
+     ],
+     "answer": "Converts the string \"42\" to an integer",
+     "explanation": "int() casts a string of digits to an integer."
+    },
+    {
+     "question": "What does str(2.5) do in OCR pseudocode?",
+     "choices": [
+      "Converts the real number 2.5 to the string \"2.5\"",
+      "Rounds 2.5 to the integer 2",
+      "Converts the string \"2.5\" to a real number",
+      "Stores 2.5 as a single character"
+     ],
+     "answer": "Converts the real number 2.5 to the string \"2.5\"",
+     "explanation": "str() casts a value to a string."
+    }
+   ],
+   "id": "8ba14c24b2"
+  },
+  {
+   "type": "question",
+   "question": "What does int(\"21\") + int(\"4\") return?",
+   "answer": [
+    "25"
+   ],
+   "tier": "exam",
+   "explanation": "Each string is converted to an integer first, so + is arithmetic: 21 + 4 = 25.",
+   "variants": [
+    {
+     "question": "What does int(\"30\") + int(\"12\") return?",
+     "answer": [
+      "42"
+     ],
+     "explanation": "Both strings are converted to integers, so + is arithmetic: 30 + 12 = 42."
+    },
+    {
+     "question": "What does int(\"8\") + int(\"15\") return?",
+     "answer": [
+      "23"
+     ],
+     "explanation": "Both strings become integers, so + adds: 8 + 15 = 23."
+    }
+   ],
+   "id": "d945f76f23"
+  },
+  {
+   "type": "question",
+   "question": "In OCR pseudocode, what does \"5\" + \"7\" give?",
+   "answer": [
+    "\"57\"",
+    "57"
+   ],
+   "tier": "exam",
+   "explanation": "Both are strings, so + joins them (concatenation).",
+   "variants": [
+    {
+     "question": "In OCR pseudocode, what does \"3\" + \"9\" give?",
+     "answer": [
+      "\"39\"",
+      "39"
+     ],
+     "explanation": "Both are strings, so + joins them (concatenation)."
+    },
+    {
+     "question": "In OCR pseudocode, what does \"12\" + \"8\" give?",
+     "answer": [
+      "\"128\"",
+      "128"
+     ],
+     "explanation": "Both are strings, so + concatenates them rather than adding."
+    }
+   ],
+   "id": "818aee59ad"
+  },
+  {
+   "type": "info",
+   "text": "Computers store everything in binary, using only the digits 0 and 1, because a circuit is either off or on. Each 0 or 1 is a bit. Eight bits make one byte.",
+   "title": "Bits and binary",
+   "image": "images/t/383f3b8f3233.gif",
+   "id": "73b273db2a"
+  },
+  {
+   "type": "question",
+   "question": "How many bits are there in 3 bytes?",
+   "answer": [
+    "24",
+    "twenty four",
+    "twenty-four"
+   ],
+   "explanation": "Each byte is 8 bits, and 3 × 8 = 24.",
+   "variants": [
+    {
+     "question": "How many bits are there in 5 bytes?",
+     "answer": [
+      "40",
+      "forty"
+     ],
+     "explanation": "Each byte is 8 bits, and 5 × 8 = 40."
+    }
+   ],
+   "id": "8758ddced1"
+  },
+  {
+   "type": "info",
+   "text": "In an ordinary (denary) number each column is worth ten times the one to its right. In 305 the 3 means 3 hundreds, the 0 means no tens and the 5 means 5 ones.",
+   "title": "Place value in denary",
+   "image": "images/t/9cad87ce5ebf.gif",
+   "id": "92b0d9545b"
+  },
+  {
+   "type": "question",
+   "question": "In the denary number 4072, what is the value of the digit 7?",
+   "answer": [
+    "70",
+    "seventy"
+   ],
+   "explanation": "The 7 is in the tens column, so it is worth 7 × 10 = 70.",
+   "variants": [
+    {
+     "question": "In the denary number 6513, what is the value of the digit 5?",
+     "answer": [
+      "500",
+      "five hundred"
+     ],
+     "explanation": "The 5 is in the hundreds column, so it is worth 5 × 100 = 500."
+    }
+   ],
+   "id": "abcd26942a"
+  },
+  {
+   "type": "info",
+   "text": "Binary place values double each time: 128, 64, 32, 16, 8, 4, 2, 1 for 8 bits. To convert binary to denary, add the place values that have a 1.",
+   "title": "Binary place values",
+   "image": "images/t/e6482d26f254.gif",
+   "id": "0228e20209"
+  },
+  {
+   "type": "question",
+   "question": "Convert 01101011 from binary to denary.",
+   "answer": [
+    "107"
+   ],
+   "variants": [
+    {
+     "question": "Convert 10010101 from binary to denary.",
+     "answer": [
+      "149"
+     ],
+     "explanation": "128 + 16 + 4 + 1 = 149."
+    },
+    {
+     "question": "Convert 00110110 from binary to denary.",
+     "answer": [
+      "54"
+     ],
+     "explanation": "32 + 16 + 4 + 2 = 54."
+    }
+   ],
+   "id": "9eb0bd1fac"
+  },
+  {
+   "type": "question",
+   "question": "What is the denary value of 10000001 in 8-bit unsigned binary?",
+   "answer": [
+    "129"
+   ],
+   "variants": [
+    {
+     "question": "What is the denary value of 11000001 in 8-bit unsigned binary?",
+     "answer": [
+      "193"
+     ],
+     "explanation": "128 + 64 + 1 = 193."
+    },
+    {
+     "question": "What is the denary value of 01000011 in 8-bit unsigned binary?",
+     "answer": [
+      "67"
+     ],
+     "explanation": "64 + 2 + 1 = 67."
+    }
+   ],
+   "id": "3355b68e8f"
+  },
+  {
+   "type": "question",
+   "question": "In an 8-bit unsigned number, what is the place value of the most significant bit?",
+   "answer": [
+    "128"
+   ],
+   "variants": [
+    {
+     "question": "In an 8-bit unsigned number, what is the place value of the least significant bit?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "The right-hand bit is worth 1."
+    },
+    {
+     "question": "In an 8-bit unsigned number, what is the place value of the second bit from the left?",
+     "answer": [
+      "64"
+     ],
+     "explanation": "The place values from the left are 128, 64, 32, 16, 8, 4, 2, 1."
+    }
+   ],
+   "id": "5806361ced"
+  },
+  {
+   "type": "info",
+   "text": "To convert denary to binary, subtract the largest place values that fit, writing 1 for each one used. 8 bits (a byte) hold 0–255; n bits hold 0 to 2ⁿ − 1.",
+   "title": "Denary to binary",
+   "image": "images/t/ef65eaf4a539.gif",
+   "id": "4767f84589"
+  },
+  {
+   "type": "question",
+   "question": "Convert 200 from denary to 8-bit binary.",
+   "answer": [
+    "11001000"
+   ],
+   "variants": [
+    {
+     "question": "Convert 150 from denary to 8-bit binary.",
+     "answer": [
+      "10010110"
+     ],
+     "explanation": "128 + 16 + 4 + 2 = 150."
+    },
+    {
+     "question": "Convert 99 from denary to 8-bit binary.",
+     "answer": [
+      "01100011"
+     ],
+     "explanation": "64 + 32 + 2 + 1 = 99."
+    }
+   ],
+   "id": "690b5205d9"
+  },
+  {
+   "type": "question",
+   "question": "What is the largest number that can be stored in 10 bits (unsigned)?",
+   "answer": [
+    "1023"
+   ],
+   "explanation": "2^10 − 1 = 1023.",
+   "variants": [
+    {
+     "question": "What is the largest number that can be stored in 6 bits (unsigned)?",
+     "answer": [
+      "63"
+     ],
+     "explanation": "2^6 − 1 = 63."
+    },
+    {
+     "question": "What is the largest number that can be stored in 14 bits (unsigned)?",
+     "answer": [
+      "16383"
+     ],
+     "explanation": "2^14 − 1 = 16 383."
+    }
+   ],
+   "id": "e8e08e9246"
+  },
+  {
+   "type": "info",
+   "text": "n bits give 2ⁿ different patterns, so the largest unsigned value is 2ⁿ − 1. Each extra bit doubles how many values can be stored. To store x unsigned you need the smallest n where 2ⁿ > x.",
+   "title": "Number of values with n bits",
+   "image": "images/t/4462a4ef48a7.gif",
+   "id": "51b2aaf19d"
+  },
+  {
+   "type": "question",
+   "question": "How many different values can a 12-bit unsigned binary number represent?",
+   "answer": [
+    "4096"
+   ],
+   "variants": [
+    {
+     "question": "How many different values can an 11-bit unsigned binary number represent?",
+     "answer": [
+      "2048"
+     ],
+     "explanation": "2^11 = 2048."
+    },
+    {
+     "question": "How many different values can a 14-bit unsigned binary number represent?",
+     "answer": [
+      "16384"
+     ],
+     "explanation": "2^14 = 16 384."
+    }
+   ],
+   "id": "56c5279acc"
+  },
+  {
+   "type": "question",
+   "question": "What is the smallest number of bits needed to store the unsigned number 300?",
+   "answer": [
+    "9"
+   ],
+   "tier": "exam",
+   "explanation": "8 bits stop at 255, 9 bits reach 511.",
+   "variants": [
+    {
+     "question": "What is the smallest number of bits needed to store the unsigned number 70?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "6 bits stop at 63, 7 bits reach 127."
+    },
+    {
+     "question": "What is the smallest number of bits needed to store the unsigned number 5000?",
+     "answer": [
+      "13"
+     ],
+     "explanation": "12 bits stop at 4095, 13 bits reach 8191."
+    }
+   ],
+   "id": "c43eef5708"
+  },
+  {
+   "type": "question",
+   "question": "What is the smallest number of bits that can store every unsigned value from 0 to 1 000 000?",
+   "answer": [
+    "20"
+   ],
+   "tier": "stretch",
+   "explanation": "2^19 = 524 288 is too small; 2^20 = 1 048 576 is enough.",
+   "variants": [
+    {
+     "question": "What is the smallest number of bits that can store every unsigned value from 0 to 100 000?",
+     "answer": [
+      "17"
+     ],
+     "explanation": "2^16 = 65 536 is too small; 2^17 = 131 072 is enough."
+    },
+    {
+     "question": "What is the smallest number of bits that can store every unsigned value from 0 to 5 000 000?",
+     "answer": [
+      "23"
+     ],
+     "explanation": "2^22 = 4 194 304 is too small; 2^23 = 8 388 608 is enough."
+    }
+   ],
+   "id": "857df75c7c"
+  },
+  {
+   "type": "info",
+   "text": "Repeatedly divide by 2, recording each remainder. The binary number is the remainders read from the last one to the first (bottom to top). This works for any size of number.",
+   "title": "Denary to binary by division",
+   "image": "images/t/4e3224063ce7.gif",
+   "id": "e166262d25"
+  },
+  {
+   "type": "question",
+   "question": "Convert 183 to 8-bit binary.",
+   "answer": [
+    "10110111"
+   ],
+   "explanation": "128 + 32 + 16 + 4 + 2 + 1 = 183.",
+   "variants": [
+    {
+     "question": "Convert 217 to 8-bit binary.",
+     "answer": [
+      "11011001"
+     ],
+     "explanation": "128 + 64 + 16 + 8 + 1 = 217."
+    },
+    {
+     "question": "Convert 94 to 8-bit binary.",
+     "answer": [
+      "01011110"
+     ],
+     "explanation": "64 + 16 + 8 + 4 + 2 = 94."
+    }
+   ],
+   "id": "09fe7c183e"
+  },
+  {
+   "type": "question",
+   "question": "Convert 1000 to binary (10 bits).",
+   "answer": [
+    "1111101000"
+   ],
+   "tier": "exam",
+   "explanation": "512 + 256 + 128 + 64 + 32 + 8 = 1000.",
+   "variants": [
+    {
+     "question": "Convert 700 to binary (10 bits).",
+     "answer": [
+      "1010111100"
+     ],
+     "explanation": "512 + 128 + 32 + 16 + 8 + 4 = 700."
+    },
+    {
+     "question": "Convert 900 to binary (10 bits).",
+     "answer": [
+      "1110000100"
+     ],
+     "explanation": "512 + 256 + 128 + 4 = 900."
+    }
+   ],
+   "id": "2ca846d43e"
+  },
+  {
+   "type": "info",
+   "text": "Unsigned binary has no sign, so all its bits add range: use it for values that are never negative, like counts and sizes. Use a signed format for values that can be negative, like temperatures.",
+   "title": "Unsigned or signed?",
+   "image": "images/t/0db4a4cf04c5.gif",
+   "id": "c1b643b0cc"
+  },
+  {
+   "type": "question",
+   "question": "Which value should be stored in a signed format?",
+   "choices": [
+    "A temperature that can fall below zero",
+    "The number of people in a room",
+    "The size of a file in bytes",
+    "A person's age in years"
+   ],
+   "answer": "A temperature that can fall below zero",
+   "explanation": "Only the temperature can be negative, so it needs a format that stores negative numbers.",
+   "variants": [
+    {
+     "question": "A program stores one of these values. Which one needs a signed format?",
+     "choices": [
+      "A bank balance that can be overdrawn",
+      "The number of items in stock",
+      "A score out of 100",
+      "The number of pages in a book"
+     ],
+     "answer": "A bank balance that can be overdrawn",
+     "explanation": "An overdrawn balance is negative, so it needs a signed format."
+    }
+   ],
+   "id": "23e831ed43"
+  },
+  {
+   "type": "info",
+   "text": "The most significant bit is the sign (0 positive, 1 negative); the rest give the size. In 8 bits: +5 = 00000101 and −5 = 10000101. Range −127 to +127.",
+   "title": "Sign and magnitude",
+   "image": "images/t/01252aa922f9.gif",
+   "id": "aa35771682"
+  },
+  {
+   "type": "question",
+   "question": "Write −12 in 8-bit sign and magnitude.",
+   "answer": [
+    "10001100"
+   ],
+   "variants": [
+    {
+     "question": "Write −37 in 8-bit sign and magnitude.",
+     "answer": [
+      "10100101"
+     ],
+     "explanation": "37 = 0100101 in 7 bits, with the sign bit 1 in front."
+    },
+    {
+     "question": "Write −100 in 8-bit sign and magnitude.",
+     "answer": [
+      "11100100"
+     ],
+     "explanation": "100 = 1100100 in 7 bits, with the sign bit 1 in front."
+    }
+   ],
+   "id": "60a2ca95c9"
+  },
+  {
+   "type": "question",
+   "question": "What denary value is 10010110 in 8-bit sign and magnitude?",
+   "answer": [
+    "-22"
+   ],
+   "explanation": "The sign bit 1 means negative; 0010110 = 22.",
+   "variants": [
+    {
+     "question": "What denary value is 11001001 in 8-bit sign and magnitude?",
+     "answer": [
+      "-73"
+     ],
+     "explanation": "The sign bit 1 means negative; 1001001 = 73."
+    },
+    {
+     "question": "What denary value is 10101010 in 8-bit sign and magnitude?",
+     "answer": [
+      "-42"
+     ],
+     "explanation": "The sign bit 1 means negative; 0101010 = 42."
+    }
+   ],
+   "id": "8b8050b0f8"
+  },
+  {
+   "type": "question",
+   "question": "Write +45 in 8-bit sign and magnitude.",
+   "answer": [
+    "00101101"
+   ],
+   "variants": [
+    {
+     "question": "Write +83 in 8-bit sign and magnitude.",
+     "answer": [
+      "01010011"
+     ],
+     "explanation": "83 = 64 + 16 + 2 + 1, and the sign bit is 0."
+    },
+    {
+     "question": "Write +100 in 8-bit sign and magnitude.",
+     "answer": [
+      "01100100"
+     ],
+     "explanation": "100 = 64 + 32 + 4, and the sign bit is 0."
+    }
+   ],
+   "id": "970039d5c7"
+  },
+  {
+   "type": "question",
+   "question": "What is the most negative number in 8-bit sign and magnitude?",
+   "answer": [
+    "-127"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What is the most negative number in 6-bit sign and magnitude?",
+     "answer": [
+      "-31"
+     ],
+     "explanation": "5 magnitude bits give a largest magnitude of 2^5 − 1 = 31."
+    },
+    {
+     "question": "What is the largest positive number in 8-bit sign and magnitude?",
+     "answer": [
+      "127"
+     ],
+     "explanation": "7 magnitude bits give 2^7 − 1 = 127."
+    }
+   ],
+   "id": "45f59351ca"
+  },
+  {
+   "type": "question",
+   "question": "How many distinct numbers can 8-bit sign and magnitude represent?",
+   "answer": [
+    "255"
+   ],
+   "tier": "stretch",
+   "explanation": "There are 256 bit patterns, but 00000000 and 10000000 both mean 0, so only 255 different numbers.",
+   "variants": [
+    {
+     "question": "How many distinct numbers can 4-bit sign and magnitude represent?",
+     "answer": [
+      "15"
+     ],
+     "explanation": "There are 16 patterns, but 0000 and 1000 both mean 0, so only 15 different numbers."
+    },
+    {
+     "question": "How many distinct numbers can 6-bit sign and magnitude represent?",
+     "answer": [
+      "63"
+     ],
+     "explanation": "There are 64 patterns, but 000000 and 100000 both mean 0, so only 63 different numbers."
+    }
+   ],
+   "id": "223118396a"
+  },
+  {
+   "type": "info",
+   "text": "Sign and magnitude is easy for a person to read: one sign bit, then the normal size. It also has the same number of positive and negative values (−127 to +127 in 8 bits).",
+   "title": "Benefits of sign and magnitude",
+   "image": "images/t/2e069ee2ee2b.gif",
+   "id": "8953a317dc"
+  },
+  {
+   "type": "question",
+   "question": "Which is an advantage of sign and magnitude?",
+   "choices": [
+    "It is easy to read: a sign bit followed by the ordinary size",
+    "It has only one representation of zero",
+    "Ordinary binary addition always works",
+    "It stores one more negative number than positive"
+   ],
+   "answer": "It is easy to read: a sign bit followed by the ordinary size",
+   "explanation": "The sign bit and the size are separate, so people can read it easily. The other options are false.",
+   "variants": [
+    {
+     "question": "Which is true of the 8-bit range of sign and magnitude?",
+     "choices": [
+      "It is symmetrical, from −127 to +127",
+      "It runs from −128 to +127",
+      "It runs from 0 to 255",
+      "It has one more positive value than negative"
+     ],
+     "answer": "It is symmetrical, from −127 to +127",
+     "explanation": "One sign bit and 7 size bits give equal numbers of positive and negative values."
+    }
+   ],
+   "id": "98afc7f569"
+  },
+  {
+   "type": "info",
+   "text": "Sign and magnitude has two zeros (00000000 and 10000000), and normal binary addition doesn't work with it.",
+   "title": "Problems with sign and magnitude",
+   "image": "images/t/ca266d676447.gif",
+   "id": "071b7d81f0"
+  },
+  {
+   "type": "question",
+   "question": "Which is a drawback of sign and magnitude?",
+   "choices": [
+    "It has two representations of zero, and binary addition doesn't work directly",
+    "It can't represent negative numbers",
+    "It needs 16 bits for any negative number",
+    "The most significant bit has a value of −128"
+   ],
+   "answer": "It has two representations of zero, and binary addition doesn't work directly",
+   "variants": [
+    {
+     "question": "Which statement about sign and magnitude is true?",
+     "choices": [
+      "00000000 and 10000000 both represent zero",
+      "It has a single representation of zero",
+      "Ordinary binary addition always gives the right answer",
+      "Its 8-bit range is −128 to +127"
+     ],
+     "answer": "00000000 and 10000000 both represent zero",
+     "explanation": "Sign and magnitude has two zeros (+0 and −0), and plain binary addition fails with negatives."
+    },
+    {
+     "question": "Which pair of 8-bit patterns both represent zero in sign and magnitude?",
+     "choices": [
+      "00000000 and 10000000",
+      "00000000 and 11111111",
+      "01111111 and 10000001",
+      "10000000 and 11111111"
+     ],
+     "answer": "00000000 and 10000000",
+     "explanation": "Zero with sign bit 0 and zero with sign bit 1 are two separate patterns."
+    }
+   ],
+   "id": "01e3d9d491"
+  },
+  {
+   "type": "info",
+   "text": "In two's complement the most significant bit has a negative place value: −128 in 8 bits. The 8-bit range is −128 to +127, with only one zero.",
+   "title": "Two's complement",
+   "image": "images/t/415962ae815a.gif",
+   "id": "f4c68d1e6e"
+  },
+  {
+   "type": "question",
+   "question": "What denary value is 10110100 in 8-bit two's complement?",
+   "answer": [
+    "-76"
+   ],
+   "explanation": "−128 + 32 + 16 + 4 = −76.",
+   "variants": [
+    {
+     "question": "What denary value is 10101100 in 8-bit two's complement?",
+     "answer": [
+      "-84"
+     ],
+     "explanation": "−128 + 32 + 8 + 4 = −84."
+    },
+    {
+     "question": "What denary value is 11001000 in 8-bit two's complement?",
+     "answer": [
+      "-56"
+     ],
+     "explanation": "−128 + 64 + 8 = −56."
+    }
+   ],
+   "id": "197cd63cf5"
+  },
+  {
+   "type": "question",
+   "question": "What is the range of an 8-bit two's complement number?",
+   "choices": [
+    "−128 to +127",
+    "−127 to +127",
+    "0 to 255",
+    "−255 to +255"
+   ],
+   "answer": "−128 to +127",
+   "variants": [
+    {
+     "question": "What is the range of a 4-bit two's complement number?",
+     "choices": [
+      "−8 to +7",
+      "−7 to +7",
+      "0 to 15",
+      "−8 to +8"
+     ],
+     "answer": "−8 to +7",
+     "explanation": "n bits give −2^(n−1) to 2^(n−1) − 1: −8 to +7 for 4 bits."
+    },
+    {
+     "question": "What is the range of a 6-bit two's complement number?",
+     "choices": [
+      "−32 to +31",
+      "−31 to +31",
+      "0 to 63",
+      "−32 to +32"
+     ],
+     "answer": "−32 to +31",
+     "explanation": "n bits give −2^(n−1) to 2^(n−1) − 1: −32 to +31 for 6 bits."
+    }
+   ],
+   "id": "f02e583118"
+  },
+  {
+   "type": "question",
+   "question": "What denary value is 11100110 in 8-bit two's complement?",
+   "answer": [
+    "-26"
+   ],
+   "explanation": "−128 + 64 + 32 + 4 + 2 = −26.",
+   "variants": [
+    {
+     "question": "What denary value is 11010101 in 8-bit two's complement?",
+     "answer": [
+      "-43"
+     ],
+     "explanation": "−128 + 64 + 16 + 4 + 1 = −43."
+    },
+    {
+     "question": "What denary value is 11110001 in 8-bit two's complement?",
+     "answer": [
+      "-15"
+     ],
+     "explanation": "−128 + 64 + 32 + 16 + 1 = −15."
+    }
+   ],
+   "id": "db69557bcd"
+  },
+  {
+   "type": "question",
+   "question": "What denary value is 10011100 in 8-bit two's complement?",
+   "answer": [
+    "-100"
+   ],
+   "tier": "exam",
+   "explanation": "−128 + 16 + 8 + 4 = −100.",
+   "variants": [
+    {
+     "question": "What denary value is 10001110 in 8-bit two's complement?",
+     "answer": [
+      "-114"
+     ],
+     "explanation": "−128 + 8 + 4 + 2 = −114."
+    },
+    {
+     "question": "What denary value is 10100111 in 8-bit two's complement?",
+     "answer": [
+      "-89"
+     ],
+     "explanation": "−128 + 32 + 4 + 2 + 1 = −89."
+    }
+   ],
+   "id": "0901ac6db8"
+  },
+  {
+   "type": "question",
+   "question": "What denary value is 11111111 in 8-bit two's complement?",
+   "answer": [
+    "-1"
+   ],
+   "variants": [
+    {
+     "question": "What denary value is 11111110 in 8-bit two's complement?",
+     "answer": [
+      "-2"
+     ],
+     "explanation": "−128 + 64 + 32 + 16 + 8 + 4 + 2 = −2."
+    },
+    {
+     "question": "What denary value is 11111101 in 8-bit two's complement?",
+     "answer": [
+      "-3"
+     ],
+     "explanation": "−128 + 64 + 32 + 16 + 8 + 4 + 1 = −3."
+    }
+   ],
+   "id": "fbacbb6cfd"
+  },
+  {
+   "type": "info",
+   "text": "With n bits, two's complement stores −2ⁿ⁻¹ to 2ⁿ⁻¹ − 1. The range is not symmetrical: there is one more negative number than positive, because zero takes one of the patterns that start with 0.",
+   "title": "Two's complement range",
+   "image": "images/t/750ef481fcf3.gif",
+   "id": "7d564de1ce"
+  },
+  {
+   "type": "question",
+   "question": "What is the smallest number a 16-bit two's complement integer can store?",
+   "answer": [
+    "-32768"
+   ],
+   "variants": [
+    {
+     "question": "What is the smallest number a 12-bit two's complement integer can store?",
+     "answer": [
+      "-2048"
+     ],
+     "explanation": "−2^11 = −2048."
+    },
+    {
+     "question": "What is the smallest number a 10-bit two's complement integer can store?",
+     "answer": [
+      "-512"
+     ],
+     "explanation": "−2^9 = −512."
+    }
+   ],
+   "id": "a15c5a22a1"
+  },
+  {
+   "type": "question",
+   "question": "What is the largest number a 12-bit two's complement integer can store?",
+   "answer": [
+    "2047"
+   ],
+   "tier": "exam",
+   "explanation": "2^11 − 1 = 2047.",
+   "variants": [
+    {
+     "question": "What is the largest number a 10-bit two's complement integer can store?",
+     "answer": [
+      "511"
+     ],
+     "explanation": "2^9 − 1 = 511."
+    },
+    {
+     "question": "What is the largest number a 16-bit two's complement integer can store?",
+     "answer": [
+      "32767"
+     ],
+     "explanation": "2^15 − 1 = 32 767."
+    }
+   ],
+   "id": "63d3d5ffa6"
+  },
+  {
+   "type": "question",
+   "question": "Why can 8-bit two's complement store −128 but not +128?",
+   "choices": [
+    "Half the patterns start with 0 and one of those is zero, so positives stop at +127",
+    "The sign bit is not counted",
+    "Two's complement has two zeros",
+    "The largest number is always 2ⁿ"
+   ],
+   "answer": "Half the patterns start with 0 and one of those is zero, so positives stop at +127",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Why can 4-bit two's complement store −8 but not +8?",
+     "choices": [
+      "Half the patterns start with 0 and one of those is zero, so positives stop at +7",
+      "The sign bit is not counted",
+      "Two's complement has two zeros",
+      "The largest number is always 2ⁿ"
+     ],
+     "answer": "Half the patterns start with 0 and one of those is zero, so positives stop at +7",
+     "explanation": "There are 8 patterns starting 1 (−8 to −1) and 8 starting 0 (0 to +7)."
+    },
+    {
+     "question": "In n-bit two's complement, how do the numbers of negative and positive values compare?",
+     "choices": [
+      "There is one more negative value than positive values",
+      "There is one more positive value than negative values",
+      "There are the same number of each",
+      "There are two more negative values than positive values"
+     ],
+     "answer": "There is one more negative value than positive values",
+     "explanation": "Half the patterns are negative; the other half hold zero and the positives, so one fewer positive."
+    }
+   ],
+   "id": "9e449d9e54"
+  },
+  {
+   "type": "question",
+   "question": "Write −128 in 8-bit two's complement.",
+   "answer": [
+    "10000000"
+   ],
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Write −8 in 4-bit two's complement.",
+     "answer": [
+      "1000"
+     ],
+     "explanation": "In 4 bits the sign bit is worth −8, so −8 is 1000."
+    },
+    {
+     "question": "Write −32 in 6-bit two's complement.",
+     "answer": [
+      "100000"
+     ],
+     "explanation": "In 6 bits the sign bit is worth −32, so −32 is 100000."
+    }
+   ],
+   "id": "a7fbb801ac"
+  },
+  {
+   "type": "info",
+   "text": "Two's complement has only one zero and no wasted pattern. Addition works the same whatever the signs, so one adder circuit handles positive and negative numbers, which keeps the hardware simple and cheap.",
+   "title": "Why two's complement is used",
+   "image": "images/t/acdcf32560d1.gif",
+   "id": "4d676a03c3"
+  },
+  {
+   "type": "question",
+   "question": "Why do computers prefer two's complement to sign and magnitude for whole numbers?",
+   "choices": [
+    "The same addition circuit works whatever the signs, and there is only one zero",
+    "It can store larger numbers than any other format",
+    "It is easier for people to read",
+    "It needs fewer bits for every number"
+   ],
+   "answer": "The same addition circuit works whatever the signs, and there is only one zero",
+   "explanation": "Two's complement avoids special sign handling, so the hardware is simpler.",
+   "variants": [
+    {
+     "question": "What is a hardware advantage of storing integers in two's complement?",
+     "choices": [
+      "Subtraction can be done by adding, using the same adder circuit",
+      "Subtraction needs a separate circuit for negative numbers",
+      "It stores the same number of bits as unsigned but no negatives",
+      "Zero has two patterns, so it is easy to test for"
+     ],
+     "answer": "Subtraction can be done by adding, using the same adder circuit",
+     "explanation": "A − B becomes A + (−B), so the adder is reused."
+    }
+   ],
+   "id": "4ffa352ec7"
+  },
+  {
+   "type": "info",
+   "text": "To make a negative in two's complement: write the positive in binary, flip all the bits, then add 1. Or copy from the right up to the first 1, then flip the rest.",
+   "title": "Making a negative number",
+   "image": "images/t/48a607f5e613.gif",
+   "id": "7d15b76418"
+  },
+  {
+   "type": "question",
+   "question": "Write −20 in 8-bit two's complement.",
+   "answer": [
+    "11101100"
+   ],
+   "variants": [
+    {
+     "question": "Write −35 in 8-bit two's complement.",
+     "answer": [
+      "11011101"
+     ],
+     "explanation": "35 = 00100011; flip to 11011100; add 1 to get 11011101."
+    },
+    {
+     "question": "Write −100 in 8-bit two's complement.",
+     "answer": [
+      "10011100"
+     ],
+     "explanation": "100 = 01100100; flip to 10011011; add 1 to get 10011100."
+    }
+   ],
+   "id": "ada05d1dc0"
+  },
+  {
+   "type": "question",
+   "question": "Write −45 in 8-bit two's complement.",
+   "answer": [
+    "11010011"
+   ],
+   "explanation": "45 = 00101101; flip to 11010010; add 1 to get 11010011.",
+   "variants": [
+    {
+     "question": "Write −66 in 8-bit two's complement.",
+     "answer": [
+      "10111110"
+     ],
+     "explanation": "66 = 01000010; flip to 10111101; add 1 to get 10111110."
+    },
+    {
+     "question": "Write −90 in 8-bit two's complement.",
+     "answer": [
+      "10100110"
+     ],
+     "explanation": "90 = 01011010; flip to 10100101; add 1 to get 10100110."
+    }
+   ],
+   "id": "77d50116b1"
+  },
+  {
+   "type": "question",
+   "question": "Write −1 in 8-bit two's complement.",
+   "answer": [
+    "11111111"
+   ],
+   "variants": [
+    {
+     "question": "Write −2 in 8-bit two's complement.",
+     "answer": [
+      "11111110"
+     ],
+     "explanation": "2 = 00000010; flip to 11111101; add 1 to get 11111110."
+    },
+    {
+     "question": "Write −3 in 8-bit two's complement.",
+     "answer": [
+      "11111101"
+     ],
+     "explanation": "3 = 00000011; flip to 11111100; add 1 to get 11111101."
+    }
+   ],
+   "id": "db23f5de14"
+  },
+  {
+   "type": "question",
+   "question": "The 8-bit two's complement number 11010110 is negated (flip the bits, add 1). What is the result?",
+   "answer": [
+    "00101010"
+   ],
+   "tier": "exam",
+   "explanation": "The result is +42, so the original was −42.",
+   "variants": [
+    {
+     "question": "The 8-bit two's complement number 10011101 is negated (flip the bits, add 1). What is the result?",
+     "answer": [
+      "01100011"
+     ],
+     "explanation": "The result is +99, so the original was −99."
+    },
+    {
+     "question": "The 8-bit two's complement number 11110000 is negated (flip the bits, add 1). What is the result?",
+     "answer": [
+      "00010000"
+     ],
+     "explanation": "The result is +16, so the original was −16."
+    }
+   ],
+   "id": "678aca11ac"
+  },
+  {
+   "type": "info",
+   "text": "Negating the most negative two's complement number gives the same pattern: flip 10000000 to 01111111, add 1 to get 10000000. +128 is outside the 8-bit range −128 to +127, so it cannot be stored.",
+   "title": "Negating −128",
+   "image": "images/t/7032b581fb29.gif",
+   "tier": "stretch",
+   "id": "8da2c09e49"
+  },
+  {
+   "type": "question",
+   "question": "What is the result of negating 10000000 in 8-bit two's complement?",
+   "choices": [
+    "10000000 (it cannot be negated: +128 does not fit)",
+    "01111111",
+    "00000000",
+    "11111111"
+   ],
+   "answer": "10000000 (it cannot be negated: +128 does not fit)",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which 8-bit two's complement number cannot be negated within 8 bits?",
+     "choices": [
+      "10000000",
+      "01111111",
+      "11111111",
+      "00000000"
+     ],
+     "answer": "10000000",
+     "explanation": "Its negative would be +128, which is outside the range −128 to +127."
+    },
+    {
+     "question": "What is the result of negating −128 in 8-bit two's complement?",
+     "choices": [
+      "−128 again, because +128 does not fit",
+      "+128",
+      "+127",
+      "0"
+     ],
+     "answer": "−128 again, because +128 does not fit",
+     "explanation": "Flipping and adding 1 gives 10000000 again."
+    }
+   ],
+   "id": "e652ddfa90"
+  },
+  {
+   "type": "info",
+   "text": "To store a two's complement number in more bits, copy its sign bit into all the new left-hand bits. The value stays the same. (Sign and magnitude instead needs the sign bit moved to the new front.)",
+   "title": "Sign extension",
+   "image": "images/t/11d57408d5d1.gif",
+   "id": "31f338c519"
+  },
+  {
+   "type": "question",
+   "question": "Write the 8-bit two's complement number 11110110 as a 16-bit two's complement number.",
+   "answer": [
+    "1111111111110110"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Write the 8-bit two's complement number 10100101 as a 16-bit two's complement number.",
+     "answer": [
+      "1111111110100101"
+     ],
+     "explanation": "Copy the sign bit 1 into the 8 new left-hand bits."
+    },
+    {
+     "question": "Write the 8-bit two's complement number 11000011 as a 16-bit two's complement number.",
+     "answer": [
+      "1111111111000011"
+     ],
+     "explanation": "Copy the sign bit 1 into the 8 new left-hand bits."
+    }
+   ],
+   "id": "1ceb1c4027"
+  },
+  {
+   "type": "question",
+   "question": "Write the 8-bit two's complement number 01011001 as a 12-bit two's complement number.",
+   "answer": [
+    "000001011001",
+    "00001011001"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Write the 8-bit two's complement number 00110101 as a 12-bit two's complement number.",
+     "answer": [
+      "000000110101"
+     ],
+     "explanation": "Copy the sign bit 0 into the 4 new left-hand bits."
+    },
+    {
+     "question": "Write the 8-bit two's complement number 01111000 as a 12-bit two's complement number.",
+     "answer": [
+      "000001111000"
+     ],
+     "explanation": "Copy the sign bit 0 into the 4 new left-hand bits."
+    }
+   ],
+   "id": "d0d560fc46"
+  },
+  {
+   "type": "question",
+   "question": "Write −5 in 16-bit sign and magnitude (it is 10000101 in 8 bits).",
+   "answer": [
+    "1000000000000101"
+   ],
+   "tier": "stretch",
+   "explanation": "The sign bit moves to the new most significant bit; the magnitude is padded with 0s.",
+   "variants": [
+    {
+     "question": "Write −9 in 16-bit sign and magnitude (it is 10001001 in 8 bits).",
+     "answer": [
+      "1000000000001001"
+     ],
+     "explanation": "The sign bit moves to the new most significant bit; the magnitude is padded with 0s."
+    },
+    {
+     "question": "Write −18 in 16-bit sign and magnitude (it is 10010010 in 8 bits).",
+     "answer": [
+      "1000000000010010"
+     ],
+     "explanation": "The sign bit moves to the new most significant bit; the magnitude is padded with 0s."
+    }
+   ],
+   "id": "b12b778204"
+  },
+  {
+   "type": "info",
+   "text": "Add column by column from the right: 0+0=0, 0+1=1, 1+1=0 carry 1, and 1+1+1=1 carry 1. If the result needs more bits than are available, it's an overflow.",
+   "title": "Adding binary",
+   "image": "images/t/73cbf5043acc.gif",
+   "id": "af0e927b2d"
+  },
+  {
+   "type": "question",
+   "question": "Add the 8-bit binary numbers 01011010 + 00101111. Give the 8-bit result.",
+   "answer": [
+    "10001001"
+   ],
+   "variants": [
+    {
+     "question": "Add the 8-bit binary numbers 00110101 + 01001110. Give the 8-bit result.",
+     "answer": [
+      "10000011"
+     ],
+     "explanation": "53 + 78 = 131 = 10000011."
+    },
+    {
+     "question": "Add the 8-bit binary numbers 00100111 + 01010101. Give the 8-bit result.",
+     "answer": [
+      "01111100"
+     ],
+     "explanation": "39 + 85 = 124 = 01111100."
+    }
+   ],
+   "id": "62ecef45a6"
+  },
+  {
+   "type": "info",
+   "text": "When adding unsigned binary, a carry out of the most significant bit means the answer is too big for the bits available. The stored result is wrong: it is missing 2ⁿ (256 for 8 bits).",
+   "title": "Unsigned overflow",
+   "image": "images/t/3d0717c50d59.gif",
+   "id": "729e723249"
+  },
+  {
+   "type": "question",
+   "question": "Add the unsigned 8-bit numbers 11010110 + 01110101. Give the 8-bit result that is stored.",
+   "answer": [
+    "01001011"
+   ],
+   "tier": "exam",
+   "explanation": "The true answer is 331 = 100101011; the carry out is lost, leaving 75.",
+   "variants": [
+    {
+     "question": "Add the unsigned 8-bit numbers 11100100 + 01101101. Give the 8-bit result that is stored.",
+     "answer": [
+      "01010001"
+     ],
+     "explanation": "The true answer is 337 = 101010001; the carry out is lost, leaving 81."
+    },
+    {
+     "question": "Add the unsigned 8-bit numbers 10110000 + 10010000. Give the 8-bit result that is stored.",
+     "answer": [
+      "01000000"
+     ],
+     "explanation": "The true answer is 320 = 101000000; the carry out is lost, leaving 64."
+    }
+   ],
+   "id": "792208654e"
+  },
+  {
+   "type": "question",
+   "question": "What 8-bit result is stored when 11111111 + 00000001 is added (unsigned)?",
+   "answer": [
+    "00000000"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What 8-bit result is stored when 11111110 + 00000010 is added (unsigned)?",
+     "answer": [
+      "00000000"
+     ],
+     "explanation": "254 + 2 = 256 needs 9 bits (100000000); the carry out is lost."
+    },
+    {
+     "question": "What 8-bit result is stored when 10000000 + 10000001 is added (unsigned)?",
+     "answer": [
+      "00000001"
+     ],
+     "explanation": "128 + 129 = 257 = 100000001; the carry out is lost, leaving 1."
+    }
+   ],
+   "id": "c4a52c2419"
+  },
+  {
+   "type": "question",
+   "question": "What is the largest number of bits needed to hold the sum of two 8-bit unsigned numbers?",
+   "choices": [
+    "9",
+    "8",
+    "10",
+    "16"
+   ],
+   "answer": "9",
+   "variants": [
+    {
+     "question": "What is the largest number of bits needed to hold the sum of two 4-bit unsigned numbers?",
+     "choices": [
+      "5",
+      "4",
+      "6",
+      "8"
+     ],
+     "answer": "5",
+     "explanation": "The largest sum is 15 + 15 = 30, which needs 5 bits."
+    },
+    {
+     "question": "What is the largest number of bits needed to hold the sum of two 16-bit unsigned numbers?",
+     "choices": [
+      "17",
+      "16",
+      "18",
+      "32"
+     ],
+     "answer": "17",
+     "explanation": "The largest sum is 65 535 × 2 = 131 070, which needs 17 bits."
+    }
+   ],
+   "id": "f8a8c2e6e5"
+  },
+  {
+   "type": "info",
+   "text": "Two's complement numbers are added exactly like unsigned ones, whatever their signs. Ignore any carry out of the most significant bit. This is why two's complement is used instead of sign and magnitude.",
+   "title": "Adding two's complement numbers",
+   "image": "images/t/43b754d0171b.gif",
+   "id": "edf957bec4"
+  },
+  {
+   "type": "question",
+   "question": "Add the 8-bit two's complement numbers 00110010 + 11101100. Give the 8-bit result.",
+   "answer": [
+    "00011110"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Add the 8-bit two's complement numbers 00111100 + 11100111. Give the 8-bit result.",
+     "answer": [
+      "00100011"
+     ],
+     "explanation": "60 + (−25) = 35 = 00100011; the carry out is ignored."
+    },
+    {
+     "question": "Add the 8-bit two's complement numbers 01000000 + 11010000. Give the 8-bit result.",
+     "answer": [
+      "00010000"
+     ],
+     "explanation": "64 + (−48) = 16 = 00010000; the carry out is ignored."
+    }
+   ],
+   "id": "516a9ea91b"
+  },
+  {
+   "type": "question",
+   "question": "Add the 8-bit two's complement numbers 11111011 + 11111101 (that is −5 + −3). Give the 8-bit result.",
+   "answer": [
+    "11111000"
+   ],
+   "tier": "exam",
+   "explanation": "The carry out is ignored; 11111000 is −8.",
+   "variants": [
+    {
+     "question": "Add the 8-bit two's complement numbers 11111010 + 11110111 (that is −6 + −9). Give the 8-bit result.",
+     "answer": [
+      "11110001"
+     ],
+     "explanation": "The carry out is ignored; 11110001 is −15."
+    },
+    {
+     "question": "Add the 8-bit two's complement numbers 11111110 + 11111001 (that is −2 + −7). Give the 8-bit result.",
+     "answer": [
+      "11110111"
+     ],
+     "explanation": "The carry out is ignored; 11110111 is −9."
+    }
+   ],
+   "id": "940dc3a7b0"
+  },
+  {
+   "type": "info",
+   "text": "Adding two positive two's complement numbers should give a positive answer. If the result starts with 1, it has overflowed: the true answer needs more bits than there are.",
+   "title": "Overflow in two's complement",
+   "image": "images/t/5a195417352b.gif",
+   "id": "fe44361551"
+  },
+  {
+   "type": "question",
+   "question": "Adding two positive 8-bit two's complement numbers gives a result starting with 1. This shows…",
+   "choices": [
+    "An overflow has occurred",
+    "The answer is correct and negative",
+    "An underflow has occurred",
+    "The numbers were in sign and magnitude"
+   ],
+   "answer": "An overflow has occurred",
+   "variants": [
+    {
+     "question": "Which addition of 8-bit two's complement numbers overflows?",
+     "choices": [
+      "01111111 + 00000001",
+      "01111111 + 11111111",
+      "11111111 + 11111111",
+      "10000000 + 01111111"
+     ],
+     "answer": "01111111 + 00000001",
+     "explanation": "127 + 1 = 128 is outside −128 to +127. The others give 126, −2 and −1."
+    },
+    {
+     "question": "Which of these 8-bit two's complement additions produces an overflow?",
+     "choices": [
+      "10000000 + 11111111",
+      "10000000 + 00000001",
+      "00000001 + 00000001",
+      "11111110 + 00000011"
+     ],
+     "answer": "10000000 + 11111111",
+     "explanation": "−128 + −1 = −129 is below −128. The others give −127, 2 and 1."
+    }
+   ],
+   "id": "31a584e294"
+  },
+  {
+   "type": "info",
+   "text": "Overflow happens when two numbers with the same sign give an answer of the opposite sign. Adding a positive and a negative never overflows. A carry out of the top bit does not by itself mean overflow.",
+   "title": "Detecting two's complement overflow",
+   "image": "images/t/fdacbe20a469.gif",
+   "id": "5d169b5b6d"
+  },
+  {
+   "type": "question",
+   "question": "Add the 8-bit two's complement numbers 01101001 + 01011100. Give the 8-bit result.",
+   "answer": [
+    "11000101"
+   ],
+   "tier": "exam",
+   "explanation": "105 + 92 = 197, which doesn't fit; the result shows as −59, so overflow has occurred.",
+   "variants": [
+    {
+     "question": "Add the 8-bit two's complement numbers 01110000 + 01010000. Give the 8-bit result.",
+     "answer": [
+      "11000000"
+     ],
+     "explanation": "112 + 80 = 192, which doesn't fit; the result shows as −64, so overflow has occurred."
+    },
+    {
+     "question": "Add the 8-bit two's complement numbers 01001111 + 01100100. Give the 8-bit result.",
+     "answer": [
+      "10110011"
+     ],
+     "explanation": "79 + 100 = 179, which doesn't fit; the result shows as −77, so overflow has occurred."
+    }
+   ],
+   "id": "af02e13ae6"
+  },
+  {
+   "type": "question",
+   "question": "Add the 8-bit two's complement numbers 10110000 + 10100000. Give the 8-bit result.",
+   "answer": [
+    "01010000"
+   ],
+   "tier": "exam",
+   "explanation": "−80 + −96 = −176 is below −128, so it overflows and the stored result looks positive.",
+   "variants": [
+    {
+     "question": "Add the 8-bit two's complement numbers 10010000 + 10001000. Give the 8-bit result.",
+     "answer": [
+      "00011000"
+     ],
+     "explanation": "−112 + −120 = −232 is below −128, so it overflows and the stored result looks positive."
+    },
+    {
+     "question": "Add the 8-bit two's complement numbers 11000000 + 10011000. Give the 8-bit result.",
+     "answer": [
+      "01011000"
+     ],
+     "explanation": "−64 + −104 = −168 is below −128, so it overflows and the stored result looks positive."
+    }
+   ],
+   "id": "595189cdc7"
+  },
+  {
+   "type": "question",
+   "question": "Does 11000000 + 00110000 overflow in 8-bit two's complement?",
+   "choices": [
+    "No: a negative and a positive number cannot overflow",
+    "Yes: the sign bit is 1",
+    "Yes: there is no carry out",
+    "No: the result must be positive"
+   ],
+   "answer": "No: a negative and a positive number cannot overflow",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Does 01000000 + 11100000 overflow in 8-bit two's complement?",
+     "choices": [
+      "No: a positive and a negative number cannot overflow",
+      "Yes: there is a carry out of the top bit",
+      "Yes: the numbers have different signs",
+      "No: the result must be negative"
+     ],
+     "answer": "No: a positive and a negative number cannot overflow",
+     "explanation": "64 + (−32) = 32 fits. A carry out of the top bit does not mean overflow."
+    },
+    {
+     "question": "Does 11100000 + 11110000 overflow in 8-bit two's complement?",
+     "choices": [
+      "No: the result is negative, the same sign as both numbers",
+      "Yes: two negative numbers always overflow",
+      "Yes: there is a carry out of the top bit",
+      "No: a negative result is always an overflow"
+     ],
+     "answer": "No: the result is negative, the same sign as both numbers",
+     "explanation": "−32 + −16 = −48 fits and has the same sign as the operands, so there is no overflow."
+    }
+   ],
+   "id": "47838907dd"
+  },
+  {
+   "type": "written",
+   "question": "A student says that a carry out of the most significant bit always means a two's complement overflow. Explain why this is wrong.",
+   "points": [
+    {
+     "text": "Example: 11111111 + 00000001 gives a carry out",
+     "keywords": [
+      "example",
+      "11111111",
+      "-1 + 1",
+      "−1 + 1"
+     ]
+    },
+    {
+     "text": "The result 00000000 is correct, so no overflow",
+     "keywords": [
+      "correct",
+      "zero",
+      "0",
+      "no overflow",
+      "right answer"
+     ]
+    },
+    {
+     "text": "Overflow is when the sign of the result is wrong / same signs give a different sign",
+     "keywords": [
+      "sign*",
+      "same sign",
+      "opposite sign"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Adding −1 (11111111) and +1 (00000001) gives a carry out, but the answer 00000000 is correct. Overflow is shown when two numbers of the same sign give an answer with the opposite sign, not simply by a carry out.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A student says that if the sign bit of the result of a two's complement addition is 1, overflow has always occurred. Explain why this is wrong.",
+     "points": [
+      {
+       "text": "Example: −2 + 1 gives a negative result correctly",
+       "keywords": [
+        "example",
+        "-2",
+        "−2",
+        "11111110",
+        "11111111",
+        "−1"
+       ]
+      },
+      {
+       "text": "A negative result can be correct because the answer really is negative",
+       "keywords": [
+        "negative",
+        "correct",
+        "right",
+        "no overflow"
+       ]
+      },
+      {
+       "text": "Overflow is when two numbers of the same sign give a result of the opposite sign",
+       "keywords": [
+        "same sign",
+        "opposite sign",
+        "sign*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Adding −2 (11111110) and +1 (00000001) gives 11111111 which has a sign bit of 1, but it is the correct answer −1, so it is a negative result and not an overflow. Overflow only occurs when two numbers of the same sign give an answer with the opposite sign."
+    },
+    {
+     "question": "A student says that adding a positive and a negative two's complement number can overflow. Explain why this is wrong.",
+     "points": [
+      {
+       "text": "The answer is closer to zero than the larger number",
+       "keywords": [
+        "closer",
+        "smaller",
+        "between",
+        "less than",
+        "nearer"
+       ]
+      },
+      {
+       "text": "So it always fits within the range that can be stored",
+       "keywords": [
+        "range",
+        "fit*",
+        "store*",
+        "represent*"
+       ]
+      },
+      {
+       "text": "Overflow needs two numbers of the same sign",
+       "keywords": [
+        "same sign",
+        "both positive",
+        "both negative"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Adding a positive and a negative number gives an answer that is closer to zero than the larger of the two, so it always fits in the range that can be stored. Overflow only happens when two numbers of the same sign are added."
+    }
+   ],
+   "id": "3126ae5d35"
+  },
+  {
+   "type": "info",
+   "text": "To subtract in two's complement, add the negative (two's complement) of the second number and ignore any carry out of the most significant bit.",
+   "title": "Subtracting binary",
+   "image": "images/t/3329eaad83bd.gif",
+   "id": "8f526a37bb"
+  },
+  {
+   "type": "question",
+   "question": "Work out 00011001 − 00001110 in binary (8-bit result).",
+   "answer": [
+    "00001011",
+    "1011"
+   ],
+   "explanation": "25 − 14 = 11 = 00001011.",
+   "variants": [
+    {
+     "question": "Work out 00110111 − 00010010 in binary (8-bit result).",
+     "answer": [
+      "00100101"
+     ],
+     "explanation": "55 − 18 = 37 = 00100101."
+    },
+    {
+     "question": "Work out 01000000 − 00100001 in binary (8-bit result).",
+     "answer": [
+      "00011111"
+     ],
+     "explanation": "64 − 33 = 31 = 00011111."
+    }
+   ],
+   "id": "48f16e7f34"
+  },
+  {
+   "type": "question",
+   "question": "Work out 01001110 − 01100100 in 8-bit two's complement (that is 78 − 100).",
+   "answer": [
+    "11101010"
+   ],
+   "tier": "exam",
+   "explanation": "Negate 01100100 to get 10011100; 01001110 + 10011100 = 11101010, which is −22.",
+   "variants": [
+    {
+     "question": "Work out 01010000 − 01111000 in 8-bit two's complement (that is 80 − 120).",
+     "answer": [
+      "11011000"
+     ],
+     "explanation": "Negate 01111000 to get 10001000; 01010000 + 10001000 = 11011000, which is −40."
+    },
+    {
+     "question": "Work out 00110010 − 01000110 in 8-bit two's complement (that is 50 − 70).",
+     "answer": [
+      "11101100"
+     ],
+     "explanation": "Negate 01000110 to get 10111010; 00110010 + 10111010 = 11101100, which is −20."
+    }
+   ],
+   "id": "8ca182e4cc"
+  },
+  {
+   "type": "question",
+   "question": "Work out 00001010 − 00010100 in 8-bit two's complement (that is 10 − 20).",
+   "answer": [
+    "11110110"
+   ],
+   "tier": "exam",
+   "explanation": "The answer is −10.",
+   "variants": [
+    {
+     "question": "Work out 00000011 − 00001100 in 8-bit two's complement (that is 3 − 12).",
+     "answer": [
+      "11110111"
+     ],
+     "explanation": "The answer is −9."
+    },
+    {
+     "question": "Work out 00010000 − 00100000 in 8-bit two's complement (that is 16 − 32).",
+     "answer": [
+      "11110000"
+     ],
+     "explanation": "The answer is −16."
+    }
+   ],
+   "id": "61d1f5a28e"
+  },
+  {
+   "type": "question",
+   "question": "Work out 00100000 − 11100000 in 8-bit two's complement (that is 32 − (−32)).",
+   "answer": [
+    "01000000"
+   ],
+   "tier": "stretch",
+   "explanation": "Negating 11100000 gives 00100000, so 00100000 + 00100000 = 01000000 = 64, which fits.",
+   "variants": [
+    {
+     "question": "Work out 00010100 − 11101100 in 8-bit two's complement (that is 20 − (−20)).",
+     "answer": [
+      "00101000"
+     ],
+     "explanation": "Negating 11101100 gives 00010100, so 00010100 + 00010100 = 00101000 = 40, which fits."
+    },
+    {
+     "question": "Work out 00001111 − 11110001 in 8-bit two's complement (that is 15 − (−15)).",
+     "answer": [
+      "00011110"
+     ],
+     "explanation": "Negating 11110001 gives 00001111, so 00001111 + 00001111 = 00011110 = 30, which fits."
+    }
+   ],
+   "id": "bdbf828f28"
+  },
+  {
+   "type": "question",
+   "question": "To work out A − B in two's complement, you…",
+   "choices": [
+    "Add the two's complement (negative) of B to A",
+    "Subtract the bits one column at a time with no changes",
+    "Flip all the bits of A and add B",
+    "Add B then divide by 2"
+   ],
+   "answer": "Add the two's complement (negative) of B to A",
+   "variants": [
+    {
+     "question": "How is 5 − 3 worked out in two's complement?",
+     "choices": [
+      "Add the two's complement of 3 (that is −3) to 5",
+      "Subtract the bits of 3 from 5 with no changes",
+      "Flip all the bits of 5 and add 3",
+      "Add 3 to 5 then halve it"
+     ],
+     "answer": "Add the two's complement of 3 (that is −3) to 5",
+     "explanation": "Subtraction is done by adding the negative of the second number."
+    },
+    {
+     "question": "When A − B is worked out by adding the two's complement of B, what happens to a carry out of the most significant bit?",
+     "choices": [
+      "It is ignored",
+      "It is added back in at the least significant bit",
+      "It becomes the sign of the answer",
+      "It means the answer is invalid"
+     ],
+     "answer": "It is ignored",
+     "explanation": "In two's complement addition the carry out of the top bit is simply ignored."
+    }
+   ],
+   "id": "fa6b271945"
+  },
+  {
+   "type": "info",
+   "text": "A number base is how many different digits a counting system uses. Denary is base 10 (digits 0–9) and binary is base 2 (digits 0 and 1). Hexadecimal is base 16, so it needs 16 digits.",
+   "title": "Number bases",
+   "image": "images/t/4e810a48ccd2.gif",
+   "id": "8d3bae734e"
+  },
+  {
+   "type": "question",
+   "question": "How many different digits does a base-16 number system use?",
+   "choices": [
+    "16",
+    "15",
+    "10",
+    "2"
+   ],
+   "answer": "16",
+   "explanation": "Base 16 means 16 different digits, 0–9 and then A–F.",
+   "variants": [
+    {
+     "question": "How many different digits does a base-8 number system use?",
+     "choices": [
+      "8",
+      "7",
+      "10",
+      "16"
+     ],
+     "answer": "8",
+     "explanation": "The base is the number of different digits: base 8 uses 0–7, which is 8 digits."
+    }
+   ],
+   "id": "91dad54b69"
+  },
+  {
+   "type": "info",
+   "text": "Hexadecimal is base 16: digits 0–9, then A–F for 10–15. Each hex digit stands for exactly 4 bits (a nibble).",
+   "title": "Hexadecimal",
+   "image": "images/t/551c26b1a8a5.gif",
+   "id": "4e46ceb6f7"
+  },
+  {
+   "type": "question",
+   "question": "Convert 3C from hexadecimal to denary.",
+   "answer": [
+    "60"
+   ],
+   "variants": [
+    {
+     "question": "Convert 5D from hexadecimal to denary.",
+     "answer": [
+      "93"
+     ],
+     "explanation": "5 × 16 + 13 = 93."
+    },
+    {
+     "question": "Convert A7 from hexadecimal to denary.",
+     "answer": [
+      "167"
+     ],
+     "explanation": "10 × 16 + 7 = 167."
+    }
+   ],
+   "id": "30450031f7"
+  },
+  {
+   "type": "question",
+   "question": "Convert 10110111 from binary to hexadecimal.",
+   "answer": [
+    "B7"
+   ],
+   "explanation": "1011 = B, 0111 = 7.",
+   "variants": [
+    {
+     "question": "Convert 01101110 from binary to hexadecimal.",
+     "answer": [
+      "6E"
+     ],
+     "explanation": "0110 = 6, 1110 = E."
+    },
+    {
+     "question": "Convert 11010011 from binary to hexadecimal.",
+     "answer": [
+      "D3"
+     ],
+     "explanation": "1101 = D, 0011 = 3."
+    }
+   ],
+   "id": "866df59177"
+  },
+  {
+   "type": "question",
+   "question": "Convert 250 from denary to hexadecimal.",
+   "answer": [
+    "FA"
+   ],
+   "variants": [
+    {
+     "question": "Convert 200 from denary to hexadecimal.",
+     "answer": [
+      "C8"
+     ],
+     "explanation": "200 ÷ 16 = 12 remainder 8, so C8."
+    },
+    {
+     "question": "Convert 171 from denary to hexadecimal.",
+     "answer": [
+      "AB"
+     ],
+     "explanation": "171 ÷ 16 = 10 remainder 11, so AB."
+    }
+   ],
+   "id": "2783a43595"
+  },
+  {
+   "type": "question",
+   "question": "What is the denary value of FF in hexadecimal?",
+   "answer": [
+    "255"
+   ],
+   "variants": [
+    {
+     "question": "What is the denary value of 7F in hexadecimal?",
+     "answer": [
+      "127"
+     ],
+     "explanation": "7 × 16 + 15 = 127."
+    },
+    {
+     "question": "What is the denary value of 80 in hexadecimal?",
+     "answer": [
+      "128"
+     ],
+     "explanation": "8 × 16 + 0 = 128."
+    }
+   ],
+   "id": "503e3467e1"
+  },
+  {
+   "type": "question",
+   "question": "Convert 9E from hexadecimal to denary.",
+   "answer": [
+    "158"
+   ],
+   "explanation": "9 × 16 + 14 = 158.",
+   "variants": [
+    {
+     "question": "Convert B4 from hexadecimal to denary.",
+     "answer": [
+      "180"
+     ],
+     "explanation": "11 × 16 + 4 = 180."
+    },
+    {
+     "question": "Convert 6D from hexadecimal to denary.",
+     "answer": [
+      "109"
+     ],
+     "explanation": "6 × 16 + 13 = 109."
+    }
+   ],
+   "id": "98e7c995fd"
+  },
+  {
+   "type": "question",
+   "question": "What comes next when counting in hexadecimal after 9F?",
+   "answer": [
+    "A0"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What comes next when counting in hexadecimal after 4F?",
+     "answer": [
+      "50"
+     ],
+     "explanation": "F is the highest digit, so it carries: 4F + 1 = 50."
+    },
+    {
+     "question": "What comes next when counting in hexadecimal after 7F?",
+     "answer": [
+      "80"
+     ],
+     "explanation": "F is the highest digit, so it carries: 7F + 1 = 80."
+    }
+   ],
+   "id": "a65ec98a09"
+  },
+  {
+   "type": "question",
+   "question": "What comes next when counting in hexadecimal after FF?",
+   "answer": [
+    "100"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What comes next when counting in hexadecimal after FFF?",
+     "answer": [
+      "1000"
+     ],
+     "explanation": "Every digit carries, giving a new digit: FFF + 1 = 1000."
+    },
+    {
+     "question": "What comes next when counting in hexadecimal after 1FF?",
+     "answer": [
+      "200"
+     ],
+     "explanation": "The F and F carry into the 1, giving 200."
+    }
+   ],
+   "id": "0adc6b76e2"
+  },
+  {
+   "type": "info",
+   "text": "Hex is a short, easy-to-read way of writing binary, e.g. colour codes (#FF0000) and memory addresses, with less chance of errors than long binary strings.",
+   "title": "Why hex is used",
+   "image": "images/t/b34614925619.gif",
+   "id": "2125df50d8"
+  },
+  {
+   "type": "question",
+   "question": "Why is hexadecimal used to show a memory address instead of binary?",
+   "choices": [
+    "It is shorter and easier to read, with less chance of mistakes",
+    "It is stored in less memory by the computer",
+    "The CPU can only process hex",
+    "It has more possible values per digit than binary"
+   ],
+   "answer": "It is shorter and easier to read, with less chance of mistakes",
+   "explanation": "Hex is a compact human-friendly way of writing binary; the computer still stores binary.",
+   "variants": [
+    {
+     "question": "What is the main advantage of writing a colour as #FF0000 rather than in binary?",
+     "choices": [
+      "It is short and clear for people to read",
+      "It uses fewer bits in memory",
+      "It can be processed faster by the CPU",
+      "It stores more colours"
+     ],
+     "answer": "It is short and clear for people to read",
+     "explanation": "Hex is just a shorter way for people to write the same binary value."
+    }
+   ],
+   "id": "aea7cbca9e"
+  },
+  {
+   "type": "written",
+   "question": "Explain why hexadecimal is often used instead of binary.",
+   "points": [
+    {
+     "text": "It's shorter / more compact",
+     "keywords": [
+      "short*",
+      "fewer digits",
+      "compact",
+      "less digits",
+      "concise"
+     ]
+    },
+    {
+     "text": "Easier for humans to read/remember, so fewer mistakes",
+     "keywords": [
+      "easier",
+      "read*",
+      "remember",
+      "mistake*",
+      "error*"
+     ]
+    },
+    {
+     "text": "Converts easily to binary (one hex digit = 4 bits)",
+     "keywords": [
+      "4 bits",
+      "four bits",
+      "nibble",
+      "convert* easily",
+      "easy to convert"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Hex is much shorter than binary, so it's easier for people to read and remember with fewer mistakes, and it converts easily because each hex digit is exactly 4 bits.",
+   "variants": [
+    {
+     "question": "A programmer writes the colour #FF8800 rather than its 24-bit binary value. Explain why hexadecimal is better suited to this.",
+     "points": [
+      {
+       "text": "It is shorter / fewer digits",
+       "keywords": [
+        "short*",
+        "fewer digits",
+        "compact",
+        "less digits",
+        "concise"
+       ]
+      },
+      {
+       "text": "It is easier to read and remember, so fewer mistakes",
+       "keywords": [
+        "easier",
+        "read*",
+        "remember",
+        "mistake*",
+        "error*"
+       ]
+      },
+      {
+       "text": "It converts easily to binary (each digit is 4 bits)",
+       "keywords": [
+        "4 bits",
+        "four bits",
+        "nibble",
+        "convert*",
+        "easy to convert"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Hex is far shorter than 24 binary digits, so it is easier to read and remember and there are fewer mistakes when typing it, and each hex digit converts directly to 4 bits."
+    },
+    {
+     "question": "Explain why a hexadecimal digit is a convenient way to write a group of four bits.",
+     "points": [
+      {
+       "text": "There are 16 hex digits and 4 bits give 16 patterns",
+       "keywords": [
+        "16",
+        "sixteen",
+        "2^4",
+        "2⁴"
+       ]
+      },
+      {
+       "text": "Each hex digit stands for exactly 4 bits, so conversion is direct",
+       "keywords": [
+        "4 bits",
+        "four bits",
+        "nibble",
+        "direct*",
+        "group*"
+       ]
+      },
+      {
+       "text": "It makes binary values shorter and easier to read",
+       "keywords": [
+        "short*",
+        "fewer",
+        "compact",
+        "easier",
+        "read*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "There are 16 different 4-bit patterns and 16 hex digits, so each hex digit stands for exactly one group of 4 bits and conversion is direct. It also makes long binary numbers shorter and easier to read."
+    }
+   ],
+   "id": "5de6c0987d"
+  },
+  {
+   "type": "info",
+   "text": "Binary to hex: split into groups of 4 bits from the right and convert each group. Hex to binary: write each digit as 4 bits.",
+   "title": "Binary ↔ hex",
+   "image": "images/t/c2f0a84e46b7.gif",
+   "id": "bd379408bd"
+  },
+  {
+   "type": "question",
+   "question": "Convert the hexadecimal number 2F to binary (8 bits).",
+   "answer": [
+    "00101111",
+    "101111"
+   ],
+   "variants": [
+    {
+     "question": "Convert the hexadecimal number 5A to binary (8 bits).",
+     "answer": [
+      "01011010",
+      "1011010"
+     ],
+     "explanation": "5 = 0101, A = 1010."
+    },
+    {
+     "question": "Convert the hexadecimal number C3 to binary (8 bits).",
+     "answer": [
+      "11000011"
+     ],
+     "explanation": "C = 1100, 3 = 0011."
+    }
+   ],
+   "id": "aa30751861"
+  },
+  {
+   "type": "info",
+   "text": "Hex to denary: first digit × 16 + second digit, e.g. 4D = 4 × 16 + 13 = 77. Denary to hex: divide by 16 for the first digit; the remainder is the second.",
+   "title": "Hex ↔ denary",
+   "image": "images/t/f909e2136264.gif",
+   "id": "921afa855d"
+  },
+  {
+   "type": "question",
+   "question": "Convert 47 from denary to hexadecimal.",
+   "answer": [
+    "2F"
+   ],
+   "variants": [
+    {
+     "question": "Convert 90 from denary to hexadecimal.",
+     "answer": [
+      "5A"
+     ],
+     "explanation": "90 ÷ 16 = 5 remainder 10 (A), so 5A."
+    },
+    {
+     "question": "Convert 173 from denary to hexadecimal.",
+     "answer": [
+      "AD"
+     ],
+     "explanation": "173 ÷ 16 = 10 remainder 13 (D), so AD."
+    }
+   ],
+   "id": "e3bfb1a403"
+  },
+  {
+   "type": "question",
+   "question": "Convert 1A3 from hexadecimal to denary.",
+   "answer": [
+    "419"
+   ],
+   "tier": "exam",
+   "explanation": "1 × 256 + 10 × 16 + 3 = 419.",
+   "variants": [
+    {
+     "question": "Convert 2B4 from hexadecimal to denary.",
+     "answer": [
+      "692"
+     ],
+     "explanation": "2 × 256 + 11 × 16 + 4 = 692."
+    },
+    {
+     "question": "Convert 1F0 from hexadecimal to denary.",
+     "answer": [
+      "496"
+     ],
+     "explanation": "1 × 256 + 15 × 16 + 0 = 496."
+    }
+   ],
+   "id": "63860cbbc3"
+  },
+  {
+   "type": "question",
+   "question": "Convert 1000 from denary to hexadecimal.",
+   "answer": [
+    "3E8"
+   ],
+   "tier": "exam",
+   "explanation": "1000 ÷ 16 = 62 remainder 8; 62 ÷ 16 = 3 remainder 14 (E); so 3E8.",
+   "variants": [
+    {
+     "question": "Convert 2000 from denary to hexadecimal.",
+     "answer": [
+      "7D0"
+     ],
+     "explanation": "2000 ÷ 16 = 125 remainder 0; 125 ÷ 16 = 7 remainder 13 (D); so 7D0."
+    },
+    {
+     "question": "Convert 500 from denary to hexadecimal.",
+     "answer": [
+      "1F4"
+     ],
+     "explanation": "500 ÷ 16 = 31 remainder 4; 31 ÷ 16 = 1 remainder 15 (F); so 1F4."
+    }
+   ],
+   "id": "5688758c42"
+  },
+  {
+   "type": "question",
+   "question": "Convert 1111111111111111 from binary to hexadecimal.",
+   "answer": [
+    "FFFF"
+   ],
+   "variants": [
+    {
+     "question": "Convert 1010101010101010 from binary to hexadecimal.",
+     "answer": [
+      "AAAA"
+     ],
+     "explanation": "Each group 1010 is A."
+    },
+    {
+     "question": "Convert 0001001000110100 from binary to hexadecimal.",
+     "answer": [
+      "1234"
+     ],
+     "explanation": "The groups 0001, 0010, 0011, 0100 are 1, 2, 3, 4."
+    }
+   ],
+   "id": "73354e060c"
+  },
+  {
+   "type": "info",
+   "text": "Web colours are written #RRGGBB: three hex pairs for red, green and blue, each 00 to FF (0 to 255). That is 24 bits per colour, so 2²⁴ = 16 777 216 colours.",
+   "title": "Hex colour codes",
+   "image": "images/t/8ad28b9ef4c4.gif",
+   "id": "93387ff7a1"
+  },
+  {
+   "type": "question",
+   "question": "How many bits are needed to store a colour written as #3A7FC2?",
+   "answer": [
+    "24"
+   ],
+   "variants": [
+    {
+     "question": "How many bytes are needed to store a colour written as #3A7FC2?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "24 bits = 3 bytes (one byte for each of red, green and blue)."
+    },
+    {
+     "question": "How many bits are used for the red part of a colour written as #RRGGBB?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "Each hex pair is 8 bits (00 to FF)."
+    }
+   ],
+   "id": "35a5a8586e"
+  },
+  {
+   "type": "question",
+   "question": "What is the denary value of the green part of #3A7FC2?",
+   "answer": [
+    "127"
+   ],
+   "tier": "exam",
+   "explanation": "The pairs are 3A, 7F and C2; 7F = 7 × 16 + 15 = 127.",
+   "variants": [
+    {
+     "question": "What is the denary value of the red part of #B45F0A?",
+     "answer": [
+      "180"
+     ],
+     "explanation": "The pairs are B4, 5F and 0A; B4 = 11 × 16 + 4 = 180."
+    },
+    {
+     "question": "What is the denary value of the blue part of #1F2C9D?",
+     "answer": [
+      "157"
+     ],
+     "explanation": "The pairs are 1F, 2C and 9D; 9D = 9 × 16 + 13 = 157."
+    }
+   ],
+   "id": "6cabaa08fa"
+  },
+  {
+   "type": "question",
+   "question": "How many different colours can a 24-bit colour code represent?",
+   "answer": [
+    "16777216"
+   ],
+   "tier": "exam",
+   "explanation": "2²⁴.",
+   "variants": [
+    {
+     "question": "How many different colours can a 16-bit colour code represent?",
+     "answer": [
+      "65536"
+     ],
+     "explanation": "2¹⁶."
+    },
+    {
+     "question": "How many different colours can a 12-bit colour code represent?",
+     "answer": [
+      "4096"
+     ],
+     "explanation": "2¹²."
+    }
+   ],
+   "id": "12349760f0"
+  },
+  {
+   "type": "info",
+   "text": "An integer can't hold a fraction, and a fixed number of bits limits its size. Floating point stores fractions and a huge range of sizes, from tiny to enormous, in the same number of bits.",
+   "title": "Why floating point",
+   "image": "images/t/9954ee6ac29b.gif",
+   "id": "c61dbb869a"
+  },
+  {
+   "type": "question",
+   "question": "A program must store the measurement 0.003. Which representation can hold it?",
+   "choices": [
+    "Floating point",
+    "Unsigned integer",
+    "Two's complement integer",
+    "Sign and magnitude integer"
+   ],
+   "answer": "Floating point",
+   "explanation": "All the integer formats store whole numbers only; floating point stores fractions.",
+   "variants": [
+    {
+     "question": "A program must store the number 0.0075. Which representation can hold it?",
+     "choices": [
+      "Floating point",
+      "Two's complement integer",
+      "Unsigned integer",
+      "Sign and magnitude integer"
+     ],
+     "answer": "Floating point",
+     "explanation": "Integers can't hold a fractional part, so floating point is needed."
+    }
+   ],
+   "id": "0a602f43d5"
+  },
+  {
+   "type": "info",
+   "text": "Standard form writes 32 000 as 3.2 × 10⁴: the digits times a power of ten that moves the point. Floating point does the same in binary, with a power of 2.",
+   "title": "Standard form first",
+   "image": "images/t/6f48516ec65f.gif",
+   "id": "717a6ba97c"
+  },
+  {
+   "type": "question",
+   "question": "What is 4.5 × 10² as an ordinary number?",
+   "answer": [
+    "450"
+   ],
+   "explanation": "Multiplying by 10² moves the point two places right: 450.",
+   "variants": [
+    {
+     "question": "What is 2.5 × 10³ as an ordinary number?",
+     "answer": [
+      "2500",
+      "2 500"
+     ],
+     "explanation": "Multiplying by 10³ moves the point three places right: 2500."
+    }
+   ],
+   "id": "6895e0b73e"
+  },
+  {
+   "type": "info",
+   "text": "A floating point number has a mantissa (the digits, with the binary point after the first bit) and an exponent (how far to move the point), both in two's complement. Value = mantissa × 2^exponent.",
+   "title": "Floating point",
+   "image": "images/t/240ad760e4f0.gif",
+   "id": "b12c3c4911"
+  },
+  {
+   "type": "question",
+   "question": "Mantissa 0.1100000, exponent 0011 (both two's complement). What is the denary value?",
+   "answer": [
+    "6"
+   ],
+   "explanation": "Move the point 3 places right: 0110.0000 = 6.",
+   "variants": [
+    {
+     "question": "Mantissa 0.1000000, exponent 0100 (both two's complement). What is the denary value?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "Move the point 4 places right: 1000.0 = 8."
+    },
+    {
+     "question": "Mantissa 0.1110000, exponent 0010 (both two's complement). What is the denary value?",
+     "answer": [
+      "3.5"
+     ],
+     "explanation": "Move the point 2 places right: 11.10 = 3.5."
+    }
+   ],
+   "id": "bd90483082"
+  },
+  {
+   "type": "question",
+   "question": "Mantissa 0.1010000, exponent 1111. What is the denary value?",
+   "answer": [
+    "0.3125"
+   ],
+   "explanation": "Exponent −1: 0.01010000 = 0.25 + 0.0625.",
+   "variants": [
+    {
+     "question": "Mantissa 0.1100000, exponent 1111. What is the denary value?",
+     "answer": [
+      "0.375"
+     ],
+     "explanation": "Exponent −1: 0.01100000 = 0.25 + 0.125."
+    },
+    {
+     "question": "Mantissa 0.1110000, exponent 1110. What is the denary value?",
+     "answer": [
+      "0.21875"
+     ],
+     "explanation": "Exponent −2: 0.00111000 = 0.125 + 0.0625 + 0.03125."
+    }
+   ],
+   "id": "e41932246c"
+  },
+  {
+   "type": "question",
+   "question": "A floating point number has mantissa 0.1000000 and exponent 0000 (both two's complement). What is its denary value?",
+   "answer": [
+    "0.5"
+   ],
+   "variants": [
+    {
+     "question": "A floating point number has mantissa 0.1100000 and exponent 0000 (both two's complement). What is its denary value?",
+     "answer": [
+      "0.75"
+     ],
+     "explanation": "Exponent 0 leaves the mantissa unchanged: 0.5 + 0.25 = 0.75."
+    },
+    {
+     "question": "A floating point number has mantissa 0.1010000 and exponent 0000 (both two's complement). What is its denary value?",
+     "answer": [
+      "0.625"
+     ],
+     "explanation": "Exponent 0 leaves the mantissa unchanged: 0.5 + 0.125 = 0.625."
+    }
+   ],
+   "id": "4dc1c6ceb5"
+  },
+  {
+   "type": "info",
+   "text": "In the exam format the first mantissa bit is the sign, worth −1 for a negative number, and the binary point follows it. Work out the mantissa's value, then multiply by 2 raised to the exponent's value.",
+   "title": "Reading a floating point number",
+   "image": "images/t/844d951babc8.gif",
+   "id": "8fe65a25e3"
+  },
+  {
+   "type": "question",
+   "question": "Mantissa 0.1101000, exponent 0011 (both two's complement). What is the denary value?",
+   "answer": [
+    "6.5"
+   ],
+   "explanation": "0.8125 × 2³ = 6.5.",
+   "variants": [
+    {
+     "question": "Mantissa 0.1011000, exponent 0010 (both two's complement). What is the denary value?",
+     "answer": [
+      "2.75"
+     ],
+     "explanation": "0.6875 × 2² = 2.75."
+    },
+    {
+     "question": "Mantissa 0.1001000, exponent 0101 (both two's complement). What is the denary value?",
+     "answer": [
+      "18"
+     ],
+     "explanation": "0.5625 × 2⁵ = 18."
+    }
+   ],
+   "id": "ba0395281c"
+  },
+  {
+   "type": "question",
+   "question": "Mantissa 0.1010000, exponent 0100 (both two's complement). What is the denary value?",
+   "answer": [
+    "10"
+   ],
+   "tier": "exam",
+   "explanation": "0.625 × 2⁴ = 10.",
+   "variants": [
+    {
+     "question": "Mantissa 0.1110000, exponent 0011 (both two's complement). What is the denary value?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "0.875 × 2³ = 7."
+    },
+    {
+     "question": "Mantissa 0.1001000, exponent 0011 (both two's complement). What is the denary value?",
+     "answer": [
+      "4.5"
+     ],
+     "explanation": "0.5625 × 2³ = 4.5."
+    }
+   ],
+   "id": "bbd275c0fa"
+  },
+  {
+   "type": "info",
+   "text": "In a two's complement mantissa the first bit is worth −1 and the rest are fractions 1/2, 1/4, 1/8... So 1.0110000 = −1 + 1/4 + 1/8 = −0.625. The exponent is then applied as normal.",
+   "title": "Negative mantissas",
+   "image": "images/t/9df8089927e2.gif",
+   "id": "78a0822dd4"
+  },
+  {
+   "type": "question",
+   "question": "What is the value of the mantissa 1.0110000 (two's complement)?",
+   "answer": [
+    "-0.625"
+   ],
+   "explanation": "−1 + 0.25 + 0.125 = −0.625.",
+   "variants": [
+    {
+     "question": "What is the value of the mantissa 1.0010000 (two's complement)?",
+     "answer": [
+      "-0.875"
+     ],
+     "explanation": "−1 + 0.125 = −0.875."
+    },
+    {
+     "question": "What is the value of the mantissa 1.1000000 (two's complement)?",
+     "answer": [
+      "-0.5"
+     ],
+     "explanation": "−1 + 0.5 = −0.5."
+    }
+   ],
+   "id": "54f441a023"
+  },
+  {
+   "type": "question",
+   "question": "Mantissa 1.0110000, exponent 0010 (both two's complement). What is the denary value?",
+   "answer": [
+    "-2.5"
+   ],
+   "tier": "exam",
+   "explanation": "−0.625 × 2² = −2.5.",
+   "variants": [
+    {
+     "question": "Mantissa 1.0010000, exponent 0011 (both two's complement). What is the denary value?",
+     "answer": [
+      "-7"
+     ],
+     "explanation": "−0.875 × 2³ = −7."
+    },
+    {
+     "question": "Mantissa 1.1000000, exponent 0100 (both two's complement). What is the denary value?",
+     "answer": [
+      "-8"
+     ],
+     "explanation": "−0.5 × 2⁴ = −8."
+    }
+   ],
+   "id": "79565f1dd6"
+  },
+  {
+   "type": "question",
+   "question": "Mantissa 1.0100000, exponent 0011 (both two's complement). What is the denary value?",
+   "answer": [
+    "-6"
+   ],
+   "tier": "exam",
+   "explanation": "−0.75 × 8 = −6.",
+   "variants": [
+    {
+     "question": "Mantissa 1.0111000, exponent 0010 (both two's complement). What is the denary value?",
+     "answer": [
+      "-2.25"
+     ],
+     "explanation": "−1 + 0.25 + 0.125 + 0.0625 = −0.5625; −0.5625 × 4 = −2.25."
+    },
+    {
+     "question": "Mantissa 1.0001000, exponent 0010 (both two's complement). What is the denary value?",
+     "answer": [
+      "-3.75"
+     ],
+     "explanation": "−1 + 0.0625 = −0.9375; −0.9375 × 4 = −3.75."
+    }
+   ],
+   "id": "5c0ce2d211"
+  },
+  {
+   "type": "info",
+   "text": "A negative exponent moves the binary point left, so the number is smaller than the mantissa. Exponent 1110 is −2: the mantissa is multiplied by 2⁻² = 0.25.",
+   "title": "Negative exponents",
+   "image": "images/t/b3d3609f6f04.gif",
+   "id": "2f0346f9f8"
+  },
+  {
+   "type": "question",
+   "question": "Mantissa 0.1100000, exponent 1110 (both two's complement). What is the denary value?",
+   "answer": [
+    "0.1875"
+   ],
+   "tier": "exam",
+   "explanation": "0.75 × 2⁻² = 0.1875.",
+   "variants": [
+    {
+     "question": "Mantissa 0.1000000, exponent 1101 (both two's complement). What is the denary value?",
+     "answer": [
+      "0.0625"
+     ],
+     "explanation": "Exponent −3: 0.5 × 2⁻³ = 0.0625."
+    },
+    {
+     "question": "Mantissa 0.1110000, exponent 1100 (both two's complement). What is the denary value?",
+     "answer": [
+      "0.0546875"
+     ],
+     "explanation": "Exponent −4: 0.875 × 2⁻⁴ = 0.0546875."
+    }
+   ],
+   "id": "77d046b5c4"
+  },
+  {
+   "type": "question",
+   "question": "What denary value does the 4-bit two's complement exponent 1000 represent?",
+   "answer": [
+    "-8"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What denary value does the 4-bit two's complement exponent 1011 represent?",
+     "answer": [
+      "-5"
+     ],
+     "explanation": "−8 + 2 + 1 = −5."
+    },
+    {
+     "question": "What denary value does the 4-bit two's complement exponent 1001 represent?",
+     "answer": [
+      "-7"
+     ],
+     "explanation": "−8 + 1 = −7."
+    }
+   ],
+   "id": "b4aa8aa94a"
+  },
+  {
+   "type": "info",
+   "text": "A normalised mantissa starts 01 (positive) or 10 (negative). This gives the most precision for the bits available and one unique way to write each number.",
+   "title": "Normalisation",
+   "image": "images/t/8b1c8bc868f2.gif",
+   "id": "17a37063e4"
+  },
+  {
+   "type": "question",
+   "question": "A normalised positive floating point mantissa always begins with…",
+   "choices": [
+    "0.1",
+    "1.0",
+    "0.0",
+    "1.1"
+   ],
+   "answer": "0.1",
+   "variants": [
+    {
+     "question": "A normalised negative floating point mantissa always begins with…",
+     "choices": [
+      "1.0",
+      "0.1",
+      "1.1",
+      "0.0"
+     ],
+     "answer": "1.0",
+     "explanation": "A normalised mantissa starts with two different bits: 01 if positive, 10 if negative."
+    },
+    {
+     "question": "Which of these mantissas is normalised?",
+     "choices": [
+      "0.1011000",
+      "0.0110000",
+      "1.1010000",
+      "0.0011000"
+     ],
+     "answer": "0.1011000",
+     "explanation": "A normalised mantissa starts 0.1 or 1.0. The others start 0.0 or 1.1 so have a spare bit."
+    }
+   ],
+   "id": "034a29087d"
+  },
+  {
+   "type": "written",
+   "question": "Explain why floating point numbers are normalised.",
+   "points": [
+    {
+     "text": "To give the maximum precision for the bits available",
+     "keywords": [
+      "precision",
+      "precise",
+      "accura*"
+     ]
+    },
+    {
+     "text": "So each number has only one (unique) representation",
+     "keywords": [
+      "unique",
+      "one way",
+      "only one",
+      "single representation",
+      "one representation"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Normalising uses all the mantissa bits for significant digits, giving the maximum precision for the number of bits, and ensures every number has exactly one representation.",
+   "variants": [
+    {
+     "question": "A floating point number could be written as 0.0101000 × 2⁴ or as 0.1010000 × 2³. Explain why the second form is preferred.",
+     "points": [
+      {
+       "text": "It uses all the mantissa bits for significant digits, giving more precision",
+       "keywords": [
+        "precision",
+        "precise",
+        "accura*",
+        "significant"
+       ]
+      },
+      {
+       "text": "Each number has only one representation",
+       "keywords": [
+        "unique",
+        "one way",
+        "only one",
+        "single",
+        "one representation"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The second form has no wasted leading zero, so every mantissa bit is a significant digit and the precision is greater. Normalising also means that each number has only one representation."
+    },
+    {
+     "question": "Give two reasons why floating point numbers are stored in normalised form.",
+     "points": [
+      {
+       "text": "No bits are wasted on leading zeros, so more precision",
+       "keywords": [
+        "precision",
+        "precise",
+        "accura*",
+        "wasted",
+        "leading"
+       ]
+      },
+      {
+       "text": "Each value has a unique representation",
+       "keywords": [
+        "unique",
+        "one way",
+        "only one",
+        "single",
+        "one representation"
+       ]
+      },
+      {
+       "text": "Numbers are easier to compare",
+       "keywords": [
+        "compar*",
+        "easier"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Normalising gives the greatest precision because no bits are wasted on leading zeros, and it gives each value a single unique representation."
+    }
+   ],
+   "id": "6b7c4664e6"
+  },
+  {
+   "type": "info",
+   "text": "To normalise, shift the mantissa left until its first two bits are different (01 or 10), subtracting 1 from the exponent for each place moved. The number's value does not change.",
+   "title": "Normalising a mantissa",
+   "image": "images/t/ae71ee315824.gif",
+   "id": "0be8e816c9"
+  },
+  {
+   "type": "question",
+   "question": "Normalise the mantissa 0.0011010 with exponent 0101. Give the new exponent in 4-bit binary.",
+   "answer": [
+    "0011"
+   ],
+   "tier": "exam",
+   "explanation": "Two left shifts give 0.1101000, so the exponent 5 becomes 3 = 0011.",
+   "variants": [
+    {
+     "question": "Normalise the mantissa 0.0101100 with exponent 0110. Give the new exponent in 4-bit binary.",
+     "answer": [
+      "0101"
+     ],
+     "explanation": "One left shift gives 0.1011000, so the exponent 6 becomes 5 = 0101."
+    },
+    {
+     "question": "Normalise the mantissa 0.0001011 with exponent 0100. Give the new exponent in 4-bit binary.",
+     "answer": [
+      "0001"
+     ],
+     "explanation": "Three left shifts give 0.1011000, so the exponent 4 becomes 1 = 0001."
+    }
+   ],
+   "id": "c15900610e"
+  },
+  {
+   "type": "question",
+   "question": "Normalise the mantissa 1.1101000 with exponent 0100. Give the new mantissa.",
+   "answer": [
+    "1.0100000",
+    "10100000"
+   ],
+   "tier": "exam",
+   "explanation": "Two left shifts (the first two bits must differ): 1.0100000, exponent 0010.",
+   "variants": [
+    {
+     "question": "Normalise the mantissa 1.1100100 with exponent 0011. Give the new mantissa.",
+     "answer": [
+      "1.0010000",
+      "10010000"
+     ],
+     "explanation": "Two left shifts (the first two bits must differ): 1.0010000, exponent 0001."
+    },
+    {
+     "question": "Normalise the mantissa 1.1101100 with exponent 0010. Give the new mantissa.",
+     "answer": [
+      "1.0110000",
+      "10110000"
+     ],
+     "explanation": "Two left shifts (the first two bits must differ): 1.0110000, exponent 0."
+    }
+   ],
+   "id": "ef4974e508"
+  },
+  {
+   "type": "question",
+   "question": "Normalise the mantissa 0.0001100 with exponent 0110. Give the new exponent in denary.",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "explanation": "Three left shifts give 0.1100000, so 6 − 3 = 3.",
+   "variants": [
+    {
+     "question": "Normalise the mantissa 0.0000101 with exponent 0101. Give the new exponent in denary.",
+     "answer": [
+      "1"
+     ],
+     "explanation": "Four left shifts give 0.1010000, so 5 − 4 = 1."
+    },
+    {
+     "question": "Normalise the mantissa 0.0010011 with exponent 0100. Give the new exponent in denary.",
+     "answer": [
+      "2"
+     ],
+     "explanation": "Two left shifts give 0.1001100, so 4 − 2 = 2."
+    }
+   ],
+   "id": "1028fb797c"
+  },
+  {
+   "type": "info",
+   "text": "A negative mantissa is normalised if it starts 1.0. Starting 1.1 means it still has a spare bit and is not normalised. So −0.5 is 1.0000000 × 2⁻¹, not 1.1000000 × 2⁰.",
+   "title": "Normalised negative numbers",
+   "image": "images/t/e995dc865b66.gif",
+   "id": "eec9999c64"
+  },
+  {
+   "type": "question",
+   "question": "Which is the normalised form of −0.5 with an 8-bit mantissa?",
+   "choices": [
+    "1.0000000 with exponent −1",
+    "1.1000000 with exponent 0",
+    "0.1000000 with exponent −1",
+    "1.1000000 with exponent −1"
+   ],
+   "answer": "1.0000000 with exponent −1",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which is the normalised form of −0.25 with an 8-bit mantissa?",
+     "choices": [
+      "1.0000000 with exponent −2",
+      "1.1000000 with exponent −1",
+      "1.1000000 with exponent −2",
+      "0.1000000 with exponent −2"
+     ],
+     "answer": "1.0000000 with exponent −2",
+     "explanation": "1.0000000 is −1, and −1 × 2⁻² = −0.25. 1.1000000 × 2⁻¹ has the right value but starts 1.1, so it is not normalised."
+    },
+    {
+     "question": "Which is the normalised form of −2 with an 8-bit mantissa?",
+     "choices": [
+      "1.0000000 with exponent +1",
+      "1.1000000 with exponent +2",
+      "1.0000000 with exponent +2",
+      "1.0100000 with exponent +1"
+     ],
+     "answer": "1.0000000 with exponent +1",
+     "explanation": "−1 × 2¹ = −2. 1.1000000 × 2² has the right value but starts 1.1, so it is not normalised."
+    }
+   ],
+   "id": "e2823fbb78"
+  },
+  {
+   "type": "question",
+   "question": "Normalise the mantissa 1.1110000 with exponent 0011. Give the new exponent in denary.",
+   "answer": [
+    "0"
+   ],
+   "tier": "stretch",
+   "explanation": "Three left shifts give 1.0000000 and the exponent 3 − 3 = 0. Value −1 either way.",
+   "variants": [
+    {
+     "question": "Normalise the mantissa 1.1111000 with exponent 0110. Give the new exponent in denary.",
+     "answer": [
+      "2"
+     ],
+     "explanation": "Four left shifts give 1.0000000, so 6 − 4 = 2."
+    },
+    {
+     "question": "Normalise the mantissa 1.1100000 with exponent 0101. Give the new exponent in denary.",
+     "answer": [
+      "3"
+     ],
+     "explanation": "Two left shifts give 1.0000000, so 5 − 2 = 3."
+    }
+   ],
+   "id": "2032b93bfc"
+  },
+  {
+   "type": "info",
+   "text": "Convert the number to binary with a binary point. Rewrite it as 0.1... times a power of 2, which fixes the exponent. Write the mantissa to 8 bits (padding with 0s) and the exponent in 4-bit two's complement.",
+   "title": "Denary to floating point",
+   "image": "images/t/d89ecea81c22.gif",
+   "id": "8dbbfd484c"
+  },
+  {
+   "type": "question",
+   "question": "Write 5.75 as a normalised floating point number with an 8-bit mantissa (give it as 0.xxxxxxx).",
+   "answer": [
+    "0.1011100",
+    "01011100"
+   ],
+   "tier": "exam",
+   "explanation": "5.75 = 101.11; moving the point 3 places left gives 0.10111, so exponent 3.",
+   "variants": [
+    {
+     "question": "Write 2.75 as a normalised floating point number with an 8-bit mantissa (give it as 0.xxxxxxx).",
+     "answer": [
+      "0.1011000",
+      "01011000"
+     ],
+     "explanation": "2.75 = 10.11; moving the point 2 places left gives 0.1011, so exponent 2."
+    },
+    {
+     "question": "Write 6.5 as a normalised floating point number with an 8-bit mantissa (give it as 0.xxxxxxx).",
+     "answer": [
+      "0.1101000",
+      "01101000"
+     ],
+     "explanation": "6.5 = 110.1; moving the point 3 places left gives 0.1101, so exponent 3."
+    }
+   ],
+   "id": "100f9e15ba"
+  },
+  {
+   "type": "question",
+   "question": "Write 10 as a normalised 8-bit mantissa and 4-bit exponent, mantissa first then exponent, separated by a space (e.g. 0.1000000 0001).",
+   "answer": [
+    "0.1010000 0100",
+    "01010000 0100"
+   ],
+   "tier": "exam",
+   "explanation": "10 = 1010 = 0.1010 × 2⁴.",
+   "variants": [
+    {
+     "question": "Write 12 as a normalised 8-bit mantissa and 4-bit exponent, mantissa first then exponent, separated by a space (e.g. 0.1000000 0001).",
+     "answer": [
+      "0.1100000 0100",
+      "01100000 0100"
+     ],
+     "explanation": "12 = 1100 = 0.11 × 2⁴."
+    },
+    {
+     "question": "Write 20 as a normalised 8-bit mantissa and 4-bit exponent, mantissa first then exponent, separated by a space (e.g. 0.1000000 0001).",
+     "answer": [
+      "0.1010000 0101",
+      "01010000 0101"
+     ],
+     "explanation": "20 = 10100 = 0.101 × 2⁵."
+    }
+   ],
+   "id": "ae32d00faa"
+  },
+  {
+   "type": "question",
+   "question": "Write 0.1875 as a normalised 8-bit mantissa and 4-bit exponent (mantissa then exponent).",
+   "answer": [
+    "0.1100000 1110",
+    "01100000 1110"
+   ],
+   "tier": "stretch",
+   "explanation": "0.1875 = 0.0011 in binary = 0.11 × 2⁻², and −2 in 4-bit two's complement is 1110.",
+   "variants": [
+    {
+     "question": "Write 0.09375 as a normalised 8-bit mantissa and 4-bit exponent (mantissa then exponent).",
+     "answer": [
+      "0.1100000 1101",
+      "01100000 1101"
+     ],
+     "explanation": "0.09375 = 0.00011 in binary = 0.11 × 2⁻³, and −3 in 4-bit two's complement is 1101."
+    },
+    {
+     "question": "Write 0.28125 as a normalised 8-bit mantissa and 4-bit exponent (mantissa then exponent).",
+     "answer": [
+      "0.1001000 1111",
+      "01001000 1111"
+     ],
+     "explanation": "0.28125 = 0.01001 in binary = 0.1001 × 2⁻¹, and −1 in 4-bit two's complement is 1111."
+    }
+   ],
+   "id": "a38a0d7d5e"
+  },
+  {
+   "type": "info",
+   "text": "Write the positive number as a normalised mantissa first. Then make the mantissa negative using two's complement (flip the bits, add 1). The exponent stays the same.",
+   "title": "Negative denary to floating point",
+   "image": "images/t/6c0f23385d39.gif",
+   "id": "d44e75c32e"
+  },
+  {
+   "type": "question",
+   "question": "Write −2.5 as a normalised floating point number: give the 8-bit mantissa (two's complement).",
+   "answer": [
+    "1.0110000",
+    "10110000"
+   ],
+   "tier": "exam",
+   "explanation": "+2.5 is 0.1010000 with exponent 2; flip 1.0101111; add 1 gives 1.0110000.",
+   "variants": [
+    {
+     "question": "Write −3.5 as a normalised floating point number: give the 8-bit mantissa (two's complement).",
+     "answer": [
+      "1.0010000",
+      "10010000"
+     ],
+     "explanation": "+3.5 is 0.1110000 with exponent 2; flip 1.0001111; add 1 gives 1.0010000."
+    },
+    {
+     "question": "Write −6.5 as a normalised floating point number: give the 8-bit mantissa (two's complement).",
+     "answer": [
+      "1.0011000",
+      "10011000"
+     ],
+     "explanation": "+6.5 is 0.1101000 with exponent 3; flip 1.0010111; add 1 gives 1.0011000."
+    }
+   ],
+   "id": "ebf6c5b269"
+  },
+  {
+   "type": "question",
+   "question": "Write −5.75 as an 8-bit mantissa (two's complement), exponent 0011.",
+   "answer": [
+    "1.0100100",
+    "10100100"
+   ],
+   "tier": "exam",
+   "explanation": "+5.75 = 0.1011100; flip 1.0100011; add 1 = 1.0100100.",
+   "variants": [
+    {
+     "question": "Write −2.75 as an 8-bit mantissa (two's complement), exponent 0010.",
+     "answer": [
+      "1.0101000",
+      "10101000"
+     ],
+     "explanation": "+2.75 = 0.1011000; flip 1.0100111; add 1 = 1.0101000."
+    },
+    {
+     "question": "Write −4.25 as an 8-bit mantissa (two's complement), exponent 0011.",
+     "answer": [
+      "1.0111100",
+      "10111100"
+     ],
+     "explanation": "+4.25 = 0.1000100; flip 1.0111011; add 1 = 1.0111100."
+    }
+   ],
+   "id": "63e687407e"
+  },
+  {
+   "type": "question",
+   "question": "Write −12 as a normalised 8-bit mantissa (two's complement). The exponent is 0100.",
+   "answer": [
+    "1.0100000",
+    "10100000"
+   ],
+   "tier": "stretch",
+   "explanation": "12 = 0.1100000 × 2⁴; flipping gives 1.0011111; adding 1 gives 1.0100000, which is −0.75 × 16 = −12.",
+   "variants": [
+    {
+     "question": "Write −10 as a normalised 8-bit mantissa (two's complement). The exponent is 0100.",
+     "answer": [
+      "1.0110000",
+      "10110000"
+     ],
+     "explanation": "10 = 0.1010000 × 2⁴; flipping gives 1.0101111; adding 1 gives 1.0110000, which is −0.625 × 16 = −10."
+    },
+    {
+     "question": "Write −14 as a normalised 8-bit mantissa (two's complement). The exponent is 0100.",
+     "answer": [
+      "1.0010000",
+      "10010000"
+     ],
+     "explanation": "14 = 0.1110000 × 2⁴; flipping gives 1.0001111; adding 1 gives 1.0010000, which is −0.875 × 16 = −14."
+    }
+   ],
+   "id": "1500c8f672"
+  },
+  {
+   "type": "info",
+   "text": "More mantissa bits give more precision. More exponent bits give a larger range.",
+   "title": "Mantissa vs exponent bits",
+   "image": "images/t/39ac7a585fed.gif",
+   "id": "b741935304"
+  },
+  {
+   "type": "question",
+   "question": "Increasing the number of bits in the exponent (keeping the total the same) gives…",
+   "choices": [
+    "A larger range but less precision",
+    "More precision but a smaller range",
+    "More precision and a larger range",
+    "No change"
+   ],
+   "answer": "A larger range but less precision",
+   "variants": [
+    {
+     "question": "Which change to a floating point format gives greater precision?",
+     "choices": [
+      "More bits for the mantissa",
+      "More bits for the exponent",
+      "Fewer bits for the mantissa",
+      "A larger exponent value"
+     ],
+     "answer": "More bits for the mantissa",
+     "explanation": "Precision depends on the number of mantissa bits."
+    },
+    {
+     "question": "A system must store both extremely large and extremely small numbers. Which change helps most?",
+     "choices": [
+      "More bits for the exponent",
+      "More bits for the mantissa",
+      "Fewer bits for the exponent",
+      "Normalising the mantissa"
+     ],
+     "answer": "More bits for the exponent",
+     "explanation": "The exponent decides how far the binary point can move, so more exponent bits give a larger range."
+    }
+   ],
+   "id": "a0f1a841c0"
+  },
+  {
+   "type": "info",
+   "text": "With an 8-bit mantissa and 4-bit exponent, the largest positive number is 0.1111111 × 2⁷ = 127. The smallest positive normalised number is 0.1 × 2⁻⁸ = 2⁻⁹. The most negative is −1 × 2⁷ = −128.",
+   "title": "Range and precision",
+   "image": "images/t/c8bb35275574.gif",
+   "id": "aefe754fb7"
+  },
+  {
+   "type": "question",
+   "question": "What is the largest positive value of a normalised floating point number with an 8-bit mantissa and 4-bit exponent (both two's complement)?",
+   "answer": [
+    "127"
+   ],
+   "tier": "exam",
+   "explanation": "0.1111111 is 127/128, and 127/128 × 2⁷ = 127.",
+   "variants": [
+    {
+     "question": "What is the largest positive value of a normalised floating point number with an 8-bit mantissa and 3-bit exponent (both two's complement)?",
+     "answer": [
+      "7.9375"
+     ],
+     "explanation": "0.1111111 is 127/128 and the largest 3-bit exponent is +3: 127/128 × 2³ = 7.9375."
+    },
+    {
+     "question": "What is the largest positive value of a normalised floating point number with a 6-bit mantissa and 4-bit exponent (both two's complement)?",
+     "answer": [
+      "124"
+     ],
+     "explanation": "0.11111 is 31/32 and the largest 4-bit exponent is +7: 31/32 × 2⁷ = 124."
+    }
+   ],
+   "id": "5ca298d108"
+  },
+  {
+   "type": "question",
+   "question": "What is the largest exponent that a 5-bit two's complement exponent can hold?",
+   "answer": [
+    "15"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What is the largest exponent that a 6-bit two's complement exponent can hold?",
+     "answer": [
+      "31"
+     ],
+     "explanation": "2⁵ − 1 = 31."
+    },
+    {
+     "question": "What is the largest exponent that a 3-bit two's complement exponent can hold?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "2² − 1 = 3."
+    }
+   ],
+   "id": "223779a498"
+  },
+  {
+   "type": "question",
+   "question": "What is the most negative value of a normalised floating point number with an 8-bit mantissa and 4-bit exponent (both two's complement)?",
+   "answer": [
+    "-128"
+   ],
+   "tier": "stretch",
+   "explanation": "Mantissa 1.0000000 is −1; exponent 0111 is 7; −1 × 2⁷ = −128.",
+   "variants": [
+    {
+     "question": "What is the most negative value of a normalised floating point number with an 8-bit mantissa and 3-bit exponent (both two's complement)?",
+     "answer": [
+      "-8"
+     ],
+     "explanation": "Mantissa 1.0000000 is −1; the largest 3-bit exponent is +3; −1 × 2³ = −8."
+    },
+    {
+     "question": "What is the most negative value of a normalised floating point number with a 6-bit mantissa and 5-bit exponent (both two's complement)?",
+     "answer": [
+      "-32768"
+     ],
+     "explanation": "Mantissa 1.00000 is −1; the largest 5-bit exponent is +15; −1 × 2¹⁵ = −32 768."
+    }
+   ],
+   "id": "fc50263ee0"
+  },
+  {
+   "type": "question",
+   "question": "A 12-bit floating point format uses 8 bits for the mantissa and 4 for the exponent. It changes to 9 and 3. What is the effect?",
+   "choices": [
+    "More precision but a smaller range",
+    "Larger range and more precision",
+    "Larger range but less precision",
+    "No change in either"
+   ],
+   "answer": "More precision but a smaller range",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A 12-bit floating point format uses 8 bits for the mantissa and 4 for the exponent. It changes to 6 and 6. What is the effect?",
+     "choices": [
+      "Larger range but less precision",
+      "More precision but a smaller range",
+      "Larger range and more precision",
+      "No change in either"
+     ],
+     "answer": "Larger range but less precision",
+     "explanation": "Fewer mantissa bits means less precision; more exponent bits means a larger range."
+    },
+    {
+     "question": "Each of these formats uses 12 bits, split into mantissa and exponent bits. Which has the greatest range?",
+     "choices": [
+      "6 mantissa bits and 6 exponent bits",
+      "8 mantissa bits and 4 exponent bits",
+      "9 mantissa bits and 3 exponent bits",
+      "10 mantissa bits and 2 exponent bits"
+     ],
+     "answer": "6 mantissa bits and 6 exponent bits",
+     "explanation": "Range depends on the exponent bits, so the format with the most exponent bits has the greatest range."
+    }
+   ],
+   "id": "6bbfca88a4"
+  },
+  {
+   "type": "info",
+   "text": "Many denary fractions, such as 0.1, are recurring in binary and cannot be stored exactly, so floating point stores an approximation. Fractions made of powers of 2, such as 0.75 = 0.11₂, are exact.",
+   "title": "Rounding errors",
+   "image": "images/t/48492bebab66.gif",
+   "id": "47030a62e8"
+  },
+  {
+   "type": "question",
+   "question": "Which of these can be stored exactly in binary floating point?",
+   "choices": [
+    "0.375",
+    "0.1",
+    "0.2",
+    "0.3"
+   ],
+   "answer": "0.375",
+   "tier": "exam",
+   "explanation": "0.375 = 0.011 in binary. The others are recurring in binary.",
+   "variants": [
+    {
+     "question": "Which of these decimal values can be stored with no rounding error in binary floating point?",
+     "choices": [
+      "0.0625",
+      "0.6",
+      "0.45",
+      "0.7"
+     ],
+     "answer": "0.0625",
+     "explanation": "0.0625 = 1/16 = 0.0001 in binary. The others are recurring in binary."
+    },
+    {
+     "question": "Why can 0.1 not be stored exactly in binary floating point?",
+     "choices": [
+      "It is a recurring fraction in binary",
+      "It is smaller than the smallest exponent",
+      "It is negative",
+      "It needs more than 8 bits for the integer part"
+     ],
+     "answer": "It is a recurring fraction in binary",
+     "explanation": "0.1 = 0.000110011… recurring, so it must be rounded."
+    }
+   ],
+   "id": "8decfe35ba"
+  },
+  {
+   "type": "info",
+   "text": "Use an integer when values must be exact, such as counts or money in pence. Use floating point for measurements and very large or small numbers, accepting small rounding errors.",
+   "title": "Floating point or integer?",
+   "image": "images/t/cfd76eab8d58.gif",
+   "id": "a27753e0d4"
+  },
+  {
+   "type": "question",
+   "question": "A shop adds up prices as whole pence. Why use integers rather than floating point?",
+   "choices": [
+    "Integers are exact, but floating point can introduce rounding errors",
+    "Integers can store fractions of a penny",
+    "Floating point cannot store numbers above 100",
+    "Integers need more bits than floating point"
+   ],
+   "answer": "Integers are exact, but floating point can introduce rounding errors",
+   "explanation": "Floating point stores many values only approximately, which is risky for money.",
+   "variants": [
+    {
+     "question": "A school stores the number of students in each class. Why are integers better than floating point?",
+     "choices": [
+      "Counts are whole numbers and stay exact, with no rounding errors",
+      "Floating point cannot store whole numbers",
+      "Integers are better because they store tiny fractions",
+      "Floating point always uses fewer bits"
+     ],
+     "answer": "Counts are whole numbers and stay exact, with no rounding errors",
+     "explanation": "Whole-number counts fit integers exactly, so no approximation is needed."
+    }
+   ],
+   "id": "ce234668ca"
+  },
+  {
+   "type": "info",
+   "text": "Stored values are approximations, so results that should be equal can differ slightly (0.1 + 0.2 may not equal 0.3 exactly). Compare the difference with a small tolerance instead of testing equality.",
+   "title": "Comparing floating point values",
+   "image": "images/t/7bca1223298f.gif",
+   "tier": "stretch",
+   "id": "532969a16e"
+  },
+  {
+   "type": "question",
+   "question": "Why is it risky to test if two floating point values are exactly equal?",
+   "choices": [
+    "Rounding errors may make values that should be equal slightly different",
+    "Floating point numbers cannot be compared",
+    "Floating point values are always negative",
+    "Equal values use different exponents"
+   ],
+   "answer": "Rounding errors may make values that should be equal slightly different",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which is the safer way to test whether two floating point values a and b are equal?",
+     "choices": [
+      "Check that the difference between them is smaller than a tolerance",
+      "Check that a = b exactly",
+      "Convert both to strings first",
+      "Check that their exponents are equal"
+     ],
+     "answer": "Check that the difference between them is smaller than a tolerance",
+     "explanation": "Rounding errors mean equal values may differ slightly, so allow a small tolerance."
+    },
+    {
+     "question": "In a program, 0.1 + 0.2 = 0.3 gives False. What is the most likely reason?",
+     "choices": [
+      "The stored values are approximations with small rounding errors",
+      "Floating point numbers cannot be added",
+      "0.3 is stored as an integer",
+      "The exponent overflowed"
+     ],
+     "answer": "The stored values are approximations with small rounding errors",
+     "explanation": "0.1 and 0.2 are recurring in binary and are stored approximately, so their sum differs slightly from the stored 0.3."
+    }
+   ],
+   "id": "4974296065"
+  },
+  {
+   "type": "info",
+   "text": "Overflow: the number is too large, so the exponent needed does not fit in its bits. Underflow: a non-zero number is too close to zero for the smallest exponent, so it can only be stored as zero.",
+   "title": "Floating point overflow and underflow",
+   "image": "images/t/5a130e24c187.gif",
+   "id": "0da6f12de4"
+  },
+  {
+   "type": "question",
+   "question": "A calculation gives a result smaller than the smallest positive number the format can store. This is…",
+   "choices": [
+    "Underflow",
+    "Overflow",
+    "Truncation",
+    "Normalisation"
+   ],
+   "answer": "Underflow",
+   "variants": [
+    {
+     "question": "A result is too large for its exponent to fit in the bits available. This is…",
+     "choices": [
+      "Overflow",
+      "Underflow",
+      "Truncation",
+      "Normalisation"
+     ],
+     "answer": "Overflow",
+     "explanation": "Overflow means the number is too large to be stored."
+    },
+    {
+     "question": "Which describes underflow?",
+     "choices": [
+      "A non-zero number too close to zero to be stored, so it is stored as zero",
+      "A number too large for the exponent to hold",
+      "Losing the carry out of an addition",
+      "A mantissa that starts 0.0"
+     ],
+     "answer": "A non-zero number too close to zero to be stored, so it is stored as zero",
+     "explanation": "Underflow happens when a number is smaller than the smallest the format can represent."
+    }
+   ],
+   "id": "2b5f87fb09"
+  },
+  {
+   "type": "question",
+   "question": "Is a result too large for the exponent to hold overflow or underflow?",
+   "answer": [
+    "overflow"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Is a non-zero result too close to zero for the smallest exponent overflow or underflow?",
+     "answer": [
+      "underflow"
+     ],
+     "explanation": "The number is too small to be stored, so it becomes zero."
+    },
+    {
+     "question": "A calculation needs an exponent of +9 in a format with a 4-bit two's complement exponent. Is this overflow or underflow?",
+     "answer": [
+      "overflow"
+     ],
+     "explanation": "+9 is above the maximum exponent of +7, so the number is too large."
+    }
+   ],
+   "id": "f730a8c84b"
+  },
+  {
+   "type": "question",
+   "question": "With a 4-bit two's complement exponent, which positive exponent value first causes overflow (denary)?",
+   "answer": [
+    "8"
+   ],
+   "tier": "stretch",
+   "explanation": "The exponent range is −8 to +7, so an exponent of 8 does not fit.",
+   "variants": [
+    {
+     "question": "With a 5-bit two's complement exponent, which positive exponent value first causes overflow (denary)?",
+     "answer": [
+      "16"
+     ],
+     "explanation": "The exponent range is −16 to +15, so an exponent of 16 does not fit."
+    },
+    {
+     "question": "With a 3-bit two's complement exponent, which positive exponent value first causes overflow (denary)?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "The exponent range is −4 to +3, so an exponent of 4 does not fit."
+    }
+   ],
+   "id": "59228cfc47"
+  },
+  {
+   "type": "info",
+   "text": "To add or subtract: make the exponents the same (shift the smaller number's mantissa right, raising its exponent), add or subtract the mantissas, then normalise the result.",
+   "title": "Floating point addition",
+   "image": "images/t/0bd44a59dc56.gif",
+   "id": "b98d2ac48e"
+  },
+  {
+   "type": "question",
+   "question": "What must be done first when adding two floating point numbers?",
+   "choices": [
+    "Make the exponents equal",
+    "Add the exponents",
+    "Normalise both mantissas to start with 1",
+    "Multiply the mantissas"
+   ],
+   "answer": "Make the exponents equal",
+   "variants": [
+    {
+     "question": "Why must the exponents be made equal before adding two mantissas?",
+     "choices": [
+      "So that the digits being added have the same place values",
+      "So that the result is normalised",
+      "So that the sign bits cancel",
+      "So that the exponent can be added"
+     ],
+     "answer": "So that the digits being added have the same place values",
+     "explanation": "The mantissas can only be added column by column once the binary point is in the same position."
+    },
+    {
+     "question": "Which is the correct order of steps for adding two floating point numbers?",
+     "choices": [
+      "Match exponents, add mantissas, normalise",
+      "Add mantissas, match exponents, normalise",
+      "Normalise, add mantissas, match exponents",
+      "Add exponents, add mantissas, normalise"
+     ],
+     "answer": "Match exponents, add mantissas, normalise",
+     "explanation": "Exponents must match before the mantissas are added, and the result is then normalised."
+    }
+   ],
+   "id": "e571f79221"
+  },
+  {
+   "type": "question",
+   "question": "What is the final step after adding the mantissas?",
+   "choices": [
+    "Normalise the result",
+    "Make the exponents equal",
+    "Flip the bits",
+    "Add 1 to the exponent"
+   ],
+   "answer": "Normalise the result",
+   "variants": [
+    {
+     "question": "After adding two mantissas the result is 0.0101000 with exponent 0100. What should be done next?",
+     "choices": [
+      "Normalise: shift the mantissa left and reduce the exponent",
+      "Shift the mantissa right and increase the exponent",
+      "Add 1 to the mantissa",
+      "Flip the bits and add 1"
+     ],
+     "answer": "Normalise: shift the mantissa left and reduce the exponent",
+     "explanation": "The result is not normalised, so shift left once (0.1010000) and subtract 1 from the exponent."
+    },
+    {
+     "question": "Which step happens between making the exponents equal and normalising the result?",
+     "choices": [
+      "Add (or subtract) the mantissas",
+      "Add the exponents",
+      "Multiply the mantissas",
+      "Flip the bits"
+     ],
+     "answer": "Add (or subtract) the mantissas",
+     "explanation": "The order is: match exponents, add the mantissas, normalise."
+    }
+   ],
+   "id": "7875ab768b"
+  },
+  {
+   "type": "info",
+   "text": "To add 6 (0.1100000, exp 3) and 1 (0.1000000, exp 1): shift the smaller number's mantissa right 2 places and raise its exponent to 3. 0.0010000 + 0.1100000 = 0.1110000 with exponent 3, which is 7.",
+   "title": "Worked addition",
+   "image": "images/t/018bd01cec33.gif",
+   "id": "b0a7a75efb"
+  },
+  {
+   "type": "question",
+   "question": "Add 0.1100000 (exp 0011) and 0.1000000 (exp 0001). Give the resulting mantissa.",
+   "answer": [
+    "0.1110000",
+    "01110000"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Add 0.1001000 (exp 0100) and 0.1000000 (exp 0011). Give the resulting mantissa.",
+     "answer": [
+      "0.1101000",
+      "01101000"
+     ],
+     "explanation": "Shift 0.1000000 right 1 place to 0.0100000 and raise its exponent to 4. 0.1001000 + 0.0100000 = 0.1101000."
+    },
+    {
+     "question": "Add 0.1010000 (exp 0100) and 0.1000000 (exp 0010). Give the resulting mantissa.",
+     "answer": [
+      "0.1100000",
+      "01100000"
+     ],
+     "explanation": "Shift 0.1000000 right 2 places to 0.0010000 and raise its exponent to 4. 0.1010000 + 0.0010000 = 0.1100000."
+    }
+   ],
+   "id": "de8374b06a"
+  },
+  {
+   "type": "question",
+   "question": "After adding, the result mantissa is 0.0111000 with exponent 0011. What is the exponent after normalising, in 4-bit binary?",
+   "answer": [
+    "0010"
+   ],
+   "tier": "exam",
+   "explanation": "One left shift gives 0.1110000, so the exponent goes down by 1.",
+   "variants": [
+    {
+     "question": "After adding, the result mantissa is 0.0011100 with exponent 0101. What is the exponent after normalising, in 4-bit binary?",
+     "answer": [
+      "0011"
+     ],
+     "explanation": "Two left shifts give 0.1110000, so the exponent goes down by 2."
+    },
+    {
+     "question": "After adding, the result mantissa is 0.0101000 with exponent 0100. What is the exponent after normalising, in 4-bit binary?",
+     "answer": [
+      "0011"
+     ],
+     "explanation": "One left shift gives 0.1010000, so the exponent goes down by 1."
+    }
+   ],
+   "id": "29da9a25fa"
+  },
+  {
+   "type": "info",
+   "text": "Subtract mantissas after matching exponents, then normalise. If adding mantissas overflows past the sign bit (e.g. 0.1010000 + 0.0110000 = 1.0000000), shift the mantissa right 1 and add 1 to the exponent.",
+   "title": "Subtraction and mantissa overflow",
+   "image": "images/t/a4744fef6e05.gif",
+   "id": "7906a09f88"
+  },
+  {
+   "type": "question",
+   "question": "Add 2.5 (0.1010000, exp 0010) and 1.5 (0.1100000, exp 0001). What is the denary result?",
+   "answer": [
+    "4"
+   ],
+   "tier": "exam",
+   "explanation": "Align 1.5 to 0.0110000 exp 2. 0.1010000 + 0.0110000 = 1.0000000, which is wrong (negative), so shift right: 0.1000000 exp 3 = 4.",
+   "variants": [
+    {
+     "question": "Add 3 (0.1100000, exp 0010) and 2.5 (0.1010000, exp 0010). What is the denary result?",
+     "answer": [
+      "5.5"
+     ],
+     "explanation": "0.1100000 + 0.1010000 = 1.0110000, which is wrong (negative), so shift right: 0.1011000 exp 3 = 0.6875 × 8 = 5.5."
+    },
+    {
+     "question": "Add 3 (0.1100000, exp 0010) and 1.25 (0.1010000, exp 0001). What is the denary result?",
+     "answer": [
+      "4.25"
+     ],
+     "explanation": "Align 1.25 to 0.0101000 exp 2. 0.1100000 + 0.0101000 = 1.0001000, which is wrong (negative), so shift right: 0.1000100 exp 3 = 4.25."
+    }
+   ],
+   "id": "24559fac2e"
+  },
+  {
+   "type": "question",
+   "question": "Work out 6 − 2.5 by floating point subtraction: 0.1100000 (exp 0011) minus 0.1010000 (exp 0010). What is the result in denary?",
+   "answer": [
+    "3.5"
+   ],
+   "tier": "exam",
+   "explanation": "Align 2.5 to 0.0101000 exp 3; 0.1100000 − 0.0101000 = 0.0111000; normalise to 0.1110000 exp 2 = 0.875 × 4 = 3.5.",
+   "variants": [
+    {
+     "question": "Work out 7 − 1.5 by floating point subtraction: 0.1110000 (exp 0011) minus 0.1100000 (exp 0001). What is the result in denary?",
+     "answer": [
+      "5.5"
+     ],
+     "explanation": "Align 1.5 to 0.0011000 exp 3; 0.1110000 − 0.0011000 = 0.1011000 = 0.6875; × 8 = 5.5."
+    },
+    {
+     "question": "Work out 4 − 0.75 by floating point subtraction: 0.1000000 (exp 0011) minus 0.1100000 (exp 0000). What is the result in denary?",
+     "answer": [
+      "3.25"
+     ],
+     "explanation": "Align 0.75 to 0.0001100 exp 3; 0.1000000 − 0.0001100 = 0.0110100; normalise to 0.1101000 exp 2 = 0.8125 × 4 = 3.25."
+    }
+   ],
+   "id": "1afc0d512c"
+  },
+  {
+   "type": "written",
+   "question": "Describe the steps to add two floating point numbers.",
+   "points": [
+    {
+     "text": "Make the exponents the same by shifting the mantissa of the smaller number right",
+     "keywords": [
+      "same exponent*",
+      "equal exponent*",
+      "match*",
+      "shift* right",
+      "align*"
+     ]
+    },
+    {
+     "text": "Add the mantissas",
+     "keywords": [
+      "add*",
+      "sum"
+     ]
+    },
+    {
+     "text": "Normalise the result / adjust the exponent",
+     "keywords": [
+      "normalis*",
+      "adjust*",
+      "shift* left"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Shift the mantissa of the number with the smaller exponent right, increasing its exponent, until both exponents match. Add the mantissas. Normalise the result, adjusting the exponent.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A computer must subtract one floating point number from another. Describe the steps it carries out.",
+     "points": [
+      {
+       "text": "Make the exponents the same by shifting the mantissa of the smaller number right",
+       "keywords": [
+        "same exponent*",
+        "equal exponent*",
+        "match*",
+        "shift* right",
+        "align*"
+       ]
+      },
+      {
+       "text": "Subtract the second mantissa from the first",
+       "keywords": [
+        "subtract*",
+        "minus",
+        "take away"
+       ]
+      },
+      {
+       "text": "Normalise the result / adjust the exponent",
+       "keywords": [
+        "normalis*",
+        "adjust*",
+        "shift* left"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Shift the mantissa of the number with the smaller exponent right, increasing its exponent, until both exponents match. Subtract the second mantissa from the first. Normalise the result, adjusting the exponent."
+    },
+    {
+     "question": "Describe the steps a computer follows when adding the floating point numbers 5 and 0.75.",
+     "points": [
+      {
+       "text": "Make the exponents the same by shifting the mantissa of the smaller number right",
+       "keywords": [
+        "same exponent*",
+        "equal exponent*",
+        "match*",
+        "shift* right",
+        "align*"
+       ]
+      },
+      {
+       "text": "Add the mantissas",
+       "keywords": [
+        "add*",
+        "sum"
+       ]
+      },
+      {
+       "text": "Normalise the result / adjust the exponent",
+       "keywords": [
+        "normalis*",
+        "adjust*",
+        "shift* left"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Shift the mantissa of 0.75, the number with the smaller exponent, right, increasing its exponent until both exponents match. Add the mantissas. Normalise the result, adjusting the exponent."
+    }
+   ],
+   "id": "1275f1e72d"
+  },
+  {
+   "type": "info",
+   "text": "When the exponents are matched, bits of the smaller number fall off the right-hand end of its mantissa and are lost. If the numbers are very different in size, the small one can vanish: 64 + 0.5 can give 64.",
+   "title": "Precision lost when adding",
+   "image": "images/t/e85c32dd5e8b.gif",
+   "id": "18aec71bc0"
+  },
+  {
+   "type": "question",
+   "question": "A floating point format has an 8-bit mantissa and 4-bit exponent. Adding 64 (0.1000000, exp 7) and 0.5 (0.1000000, exp 0) gives 64. Why?",
+   "choices": [
+    "Shifting 0.5's mantissa right 7 places loses its only 1 bit",
+    "The exponent overflowed",
+    "0.5 can't be stored in binary",
+    "The mantissa of 64 was not normalised"
+   ],
+   "answer": "Shifting 0.5's mantissa right 7 places loses its only 1 bit",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Adding a very small number to a very large number in floating point can leave the large number unchanged. Why?",
+     "choices": [
+      "The small number's bits are shifted off the end of its mantissa when the exponents are matched",
+      "The exponent of the large number overflows",
+      "Small numbers cannot be stored in binary",
+      "The large number is not normalised"
+     ],
+     "answer": "The small number's bits are shifted off the end of its mantissa when the exponents are matched",
+     "explanation": "Matching exponents shifts the small mantissa right, and all of its significant bits can fall off."
+    },
+    {
+     "question": "Which addition is most likely to leave the larger number unchanged in floating point?",
+     "choices": [
+      "1 000 000 + 0.001",
+      "10 + 0.5",
+      "3 + 2",
+      "0.5 + 0.25"
+     ],
+     "answer": "1 000 000 + 0.001",
+     "explanation": "When the sizes are very different, the smaller mantissa must be shifted so far right that all its bits are lost."
+    }
+   ],
+   "id": "74ced8c2ca"
+  },
+  {
+   "type": "info",
+   "text": "A logical shift left moves bits left, filling with 0s: each place multiplies by 2. A logical shift right divides by 2 each place (integer division).",
+   "title": "Shifts",
+   "image": "images/t/f291fb699e8b.gif",
+   "id": "c79ae50971"
+  },
+  {
+   "type": "question",
+   "question": "Shift 00010110 two places to the left. Give the 8-bit result.",
+   "answer": [
+    "01011000"
+   ],
+   "variants": [
+    {
+     "question": "Shift 00000111 four places to the left. Give the 8-bit result.",
+     "answer": [
+      "01110000"
+     ],
+     "explanation": "Each place left multiplies by 2: 7 × 16 = 112 = 01110000."
+    },
+    {
+     "question": "Shift 00100011 one place to the left. Give the 8-bit result.",
+     "answer": [
+      "01000110"
+     ],
+     "explanation": "35 × 2 = 70 = 01000110."
+    }
+   ],
+   "id": "1cfddf086b"
+  },
+  {
+   "type": "question",
+   "question": "A logical shift right by 1 place has what effect on an unsigned number?",
+   "choices": [
+    "Divides it by 2 (ignoring any remainder)",
+    "Multiplies it by 2",
+    "Makes it negative",
+    "Has no effect"
+   ],
+   "answer": "Divides it by 2 (ignoring any remainder)",
+   "variants": [
+    {
+     "question": "What is the effect of shifting an unsigned binary number one place to the left, if no 1 is lost off the end?",
+     "choices": [
+      "Multiplies it by 2",
+      "Divides it by 2",
+      "Adds 1 to it",
+      "Makes it negative"
+     ],
+     "answer": "Multiplies it by 2",
+     "explanation": "Each place of left shift doubles the value."
+    },
+    {
+     "question": "Shifting the unsigned number 00010100 two places to the right gives a number that is…",
+     "choices": [
+      "One quarter of the original (ignoring any remainder)",
+      "Four times the original",
+      "Half of the original",
+      "Unchanged"
+     ],
+     "answer": "One quarter of the original (ignoring any remainder)",
+     "explanation": "Each place right divides by 2, so two places divide by 4."
+    }
+   ],
+   "id": "5bb5d4c4a9"
+  },
+  {
+   "type": "question",
+   "question": "Shift 00101101 three places to the left (logical). Give the 8-bit result.",
+   "answer": [
+    "01101000"
+   ],
+   "tier": "exam",
+   "explanation": "The top three bits (001) fall off the end; zeros fill the right.",
+   "variants": [
+    {
+     "question": "Shift 00010111 two places to the left (logical). Give the 8-bit result.",
+     "answer": [
+      "01011100"
+     ],
+     "explanation": "The zeros fill the right; 23 × 4 = 92."
+    },
+    {
+     "question": "Shift 00000111 five places to the left (logical). Give the 8-bit result.",
+     "answer": [
+      "11100000"
+     ],
+     "explanation": "7 × 32 = 224 = 11100000."
+    }
+   ],
+   "id": "35da21561b"
+  },
+  {
+   "type": "question",
+   "question": "Shift 00110100 two places to the right (logical). Give the 8-bit result.",
+   "answer": [
+    "00001101"
+   ],
+   "explanation": "52 ÷ 4 = 13.",
+   "variants": [
+    {
+     "question": "Shift 01100100 two places to the right (logical). Give the 8-bit result.",
+     "answer": [
+      "00011001"
+     ],
+     "explanation": "100 ÷ 4 = 25."
+    },
+    {
+     "question": "Shift 10010000 four places to the right (logical). Give the 8-bit result.",
+     "answer": [
+      "00001001"
+     ],
+     "explanation": "144 ÷ 16 = 9."
+    }
+   ],
+   "id": "55fefb371a"
+  },
+  {
+   "type": "question",
+   "question": "Shift 01101101 three places to the right (logical). Give the 8-bit result.",
+   "answer": [
+    "00001101"
+   ],
+   "tier": "stretch",
+   "explanation": "109 ÷ 8 = 13 remainder 5: right shifts discard the remainder.",
+   "variants": [
+    {
+     "question": "Shift 01010111 two places to the right (logical). Give the 8-bit result.",
+     "answer": [
+      "00010101"
+     ],
+     "explanation": "87 ÷ 4 = 21 remainder 3: right shifts discard the remainder."
+    },
+    {
+     "question": "Shift 11110111 three places to the right (logical). Give the 8-bit result.",
+     "answer": [
+      "00011110"
+     ],
+     "explanation": "247 ÷ 8 = 30 remainder 7: right shifts discard the remainder."
+    }
+   ],
+   "id": "f5d47395c0"
+  },
+  {
+   "type": "info",
+   "text": "An arithmetic shift keeps the sign bit. In two's complement, shifting right copies the sign bit into the empty space (dividing by 2 each place); shifting left multiplies by 2. A logical right shift would make a negative positive.",
+   "title": "Arithmetic shifts",
+   "image": "images/t/add8e0104ac1.gif",
+   "id": "5ab44948c4"
+  },
+  {
+   "type": "question",
+   "question": "Arithmetic shift 11110100 (−12) right by 2 places. Give the 8-bit result.",
+   "answer": [
+    "11111101"
+   ],
+   "tier": "exam",
+   "explanation": "The sign bit 1 is copied in on the left twice; 11111101 = −3.",
+   "variants": [
+    {
+     "question": "Arithmetic shift 11100000 (−32) right by 3 places. Give the 8-bit result.",
+     "answer": [
+      "11111100"
+     ],
+     "explanation": "The sign bit 1 is copied in on the left three times; 11111100 = −4."
+    },
+    {
+     "question": "Arithmetic shift 10110000 (−80) right by 2 places. Give the 8-bit result.",
+     "answer": [
+      "11101100"
+     ],
+     "explanation": "The sign bit 1 is copied in on the left twice; 11101100 = −20."
+    }
+   ],
+   "id": "b2d0263609"
+  },
+  {
+   "type": "question",
+   "question": "A logical shift right by 1 place is applied to the two's complement number 11110100. What denary value results?",
+   "answer": [
+    "122"
+   ],
+   "tier": "exam",
+   "explanation": "01111010 = 122, so logical shifts are wrong for negative numbers.",
+   "variants": [
+    {
+     "question": "A logical shift right by 1 place is applied to the two's complement number 11111000. What denary value results?",
+     "answer": [
+      "124"
+     ],
+     "explanation": "01111100 = 124, so logical shifts are wrong for negative numbers."
+    },
+    {
+     "question": "A logical shift right by 1 place is applied to the two's complement number 11000000. What denary value results?",
+     "answer": [
+      "96"
+     ],
+     "explanation": "01100000 = 96, so logical shifts are wrong for negative numbers."
+    }
+   ],
+   "id": "aaec3bed12"
+  },
+  {
+   "type": "question",
+   "question": "Arithmetic shift 10000100 (−124) right by 1 place. What denary value results?",
+   "answer": [
+    "-62"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Arithmetic shift 11101000 (−24) right by 1 place. What denary value results?",
+     "answer": [
+      "-12"
+     ],
+     "explanation": "The sign bit is copied in: 11110100 = −12."
+    },
+    {
+     "question": "Arithmetic shift 10111000 (−72) right by 2 places. What denary value results?",
+     "answer": [
+      "-18"
+     ],
+     "explanation": "The sign bit is copied in twice: 11101110 = −18."
+    }
+   ],
+   "id": "bc0ad5a2ab"
+  },
+  {
+   "type": "question",
+   "question": "Arithmetic shift 11111101 (−3) right by 1 place. What denary value results?",
+   "answer": [
+    "-2"
+   ],
+   "tier": "stretch",
+   "explanation": "11111110 = −2: arithmetic right shifts round towards −∞, so −1.5 becomes −2.",
+   "variants": [
+    {
+     "question": "Arithmetic shift 11111011 (−5) right by 1 place. What denary value results?",
+     "answer": [
+      "-3"
+     ],
+     "explanation": "11111101 = −3: arithmetic right shifts round towards −∞, so −2.5 becomes −3."
+    },
+    {
+     "question": "Arithmetic shift 11110001 (−15) right by 1 place. What denary value results?",
+     "answer": [
+      "-8"
+     ],
+     "explanation": "11111000 = −8: arithmetic right shifts round towards −∞, so −7.5 becomes −8."
+    }
+   ],
+   "id": "1025408f03"
+  },
+  {
+   "type": "info",
+   "text": "A left shift multiplies by 2 only while no 1 is shifted off the end. In unsigned numbers a lost 1 gives a wrong answer; in two's complement a change of sign bit also shows overflow.",
+   "title": "Shifts and overflow",
+   "image": "images/t/d75a48067c79.gif",
+   "id": "5b3d08cb52"
+  },
+  {
+   "type": "question",
+   "question": "Shift 10000001 one place left (logical, 8 bits). Give the 8-bit result.",
+   "answer": [
+    "00000010"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Shift 11000000 one place left (logical, 8 bits). Give the 8-bit result.",
+     "answer": [
+      "10000000"
+     ],
+     "explanation": "The leading 1 is lost: 192 × 2 = 384 does not fit, and 10000000 is 128."
+    },
+    {
+     "question": "Shift 10100101 one place left (logical, 8 bits). Give the 8-bit result.",
+     "answer": [
+      "01001010"
+     ],
+     "explanation": "The leading 1 is lost: 165 × 2 = 330 does not fit, and 01001010 is 74."
+    }
+   ],
+   "id": "018182baf9"
+  },
+  {
+   "type": "question",
+   "question": "Why is the logical shift left of 11000000 by 1 place not × 2 as an unsigned 8-bit number?",
+   "choices": [
+    "A 1 is shifted off the top, so the answer is too big to store",
+    "Shifts only work on positive numbers",
+    "The sign bit is copied",
+    "0s are added at the left"
+   ],
+   "answer": "A 1 is shifted off the top, so the answer is too big to store",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A student shifts the unsigned 8-bit number 10010000 left by 1 place and gets 00100000. Why is this not double the original?",
+     "choices": [
+      "A 1 was shifted off the left end, so the answer is too big to store",
+      "Shifts only work on positive numbers",
+      "The sign bit was copied",
+      "1s are added at the right"
+     ],
+     "answer": "A 1 was shifted off the left end, so the answer is too big to store",
+     "explanation": "144 × 2 = 288 needs 9 bits, so the top 1 is lost."
+    },
+    {
+     "question": "In 8-bit two's complement, which left shift by 1 place gives a wrong answer for ×2?",
+     "choices": [
+      "01000000, because the sign bit changes",
+      "00100000",
+      "11000000",
+      "00000001"
+     ],
+     "answer": "01000000, because the sign bit changes",
+     "explanation": "64 × 2 = 128 does not fit (the result 10000000 is −128). The other numbers double correctly."
+    }
+   ],
+   "id": "04c0dc2ebd"
+  },
+  {
+   "type": "info",
+   "text": "A left shift of n places multiplies by 2ⁿ; a right shift of n places divides by 2ⁿ (integer part). Shifts are quicker than multiplying. Other multiples combine shifts: ×12 = (×8) + (×4).",
+   "title": "Multiplying and dividing with shifts",
+   "image": "images/t/a63bc7527564.gif",
+   "id": "041787c2c7"
+  },
+  {
+   "type": "question",
+   "question": "By how many places must a number be shifted left to multiply it by 8?",
+   "answer": [
+    "3"
+   ],
+   "variants": [
+    {
+     "question": "By how many places must a number be shifted left to multiply it by 32?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "2⁵ = 32."
+    },
+    {
+     "question": "By how many places must a number be shifted left to multiply it by 4?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "2² = 4."
+    }
+   ],
+   "id": "520a5d7d5c"
+  },
+  {
+   "type": "question",
+   "question": "By how many places must a number be shifted right to divide it by 16?",
+   "answer": [
+    "4"
+   ],
+   "variants": [
+    {
+     "question": "By how many places must a number be shifted right to divide it by 8?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "2³ = 8."
+    },
+    {
+     "question": "By how many places must a number be shifted right to divide it by 64?",
+     "answer": [
+      "6"
+     ],
+     "explanation": "2⁶ = 64."
+    }
+   ],
+   "id": "fbc027e681"
+  },
+  {
+   "type": "question",
+   "question": "00000101 (5) is shifted left 3 places and, separately, left 2 places and the results are added. What is the denary sum?",
+   "answer": [
+    "60"
+   ],
+   "tier": "stretch",
+   "explanation": "5 × 8 + 5 × 4 = 60, which is 5 × 12.",
+   "variants": [
+    {
+     "question": "00000100 (4) is shifted left 3 places and, separately, left 1 place and the results are added. What is the denary sum?",
+     "answer": [
+      "40"
+     ],
+     "explanation": "4 × 8 + 4 × 2 = 40, which is 4 × 10."
+    },
+    {
+     "question": "00000110 (6) is shifted left 2 places and, separately, left 1 place and the results are added. What is the denary sum?",
+     "answer": [
+      "36"
+     ],
+     "explanation": "6 × 4 + 6 × 2 = 36, which is 6 × 6."
+    }
+   ],
+   "id": "5816eb94d1"
+  },
+  {
+   "type": "info",
+   "text": "A bitwise operation lines up two binary numbers and applies AND, OR or XOR to each pair of bits. AND gives 1 if both are 1, OR if either is, XOR if exactly one is.",
+   "title": "Bitwise operations",
+   "image": "images/t/3a83d3dbeca4.gif",
+   "id": "6140aa9a6a"
+  },
+  {
+   "type": "question",
+   "question": "What is 1100 AND 1010, working bit by bit?",
+   "answer": [
+    "1000"
+   ],
+   "explanation": "Only the first bit pair is 1 and 1, so only the first bit is 1.",
+   "variants": [
+    {
+     "question": "What is 0110 AND 0011, working bit by bit?",
+     "answer": [
+      "0010"
+     ],
+     "explanation": "Only the third bit pair is 1 and 1, so only that bit is 1."
+    }
+   ],
+   "id": "03a33b581d"
+  },
+  {
+   "type": "info",
+   "text": "Masks combine a value with a pattern. AND clears bits where the mask has 0 (and checks the 1s). OR sets bits to 1 where the mask has 1. XOR flips bits where the mask has 1.",
+   "title": "Masks",
+   "image": "images/t/f6d296dbc3ff.gif",
+   "id": "e6ce09ffdb"
+  },
+  {
+   "type": "question",
+   "question": "Which bitwise operation would you use to set the last bit of a byte to 1 without changing the other bits?",
+   "choices": [
+    "OR with 00000001",
+    "AND with 00000001",
+    "AND with 11111110",
+    "XOR with 11111111"
+   ],
+   "answer": "OR with 00000001",
+   "variants": [
+    {
+     "question": "Which bitwise operation clears the top bit (bit 7) of a byte without changing the other bits?",
+     "choices": [
+      "AND with 01111111",
+      "OR with 01111111",
+      "AND with 10000000",
+      "XOR with 10000000"
+     ],
+     "answer": "AND with 01111111",
+     "explanation": "AND with 0 clears a bit, and AND with 1 leaves it unchanged."
+    },
+    {
+     "question": "Which bitwise operation flips only the lowest bit of a byte?",
+     "choices": [
+      "XOR with 00000001",
+      "OR with 00000001",
+      "AND with 00000001",
+      "AND with 11111110"
+     ],
+     "answer": "XOR with 00000001",
+     "explanation": "XOR with 1 flips a bit; the other bits are XORed with 0 and are unchanged."
+    }
+   ],
+   "id": "50bbd18b52"
+  },
+  {
+   "type": "question",
+   "question": "What is 10110110 AND 00001111?",
+   "answer": [
+    "00000110",
+    "110"
+   ],
+   "variants": [
+    {
+     "question": "What is 11001011 AND 11110000?",
+     "answer": [
+      "11000000"
+     ],
+     "explanation": "AND keeps a bit only where both are 1."
+    },
+    {
+     "question": "What is 01101110 AND 00111100?",
+     "answer": [
+      "00101100"
+     ],
+     "explanation": "AND keeps a bit only where both are 1."
+    }
+   ],
+   "id": "b67610527e"
+  },
+  {
+   "type": "question",
+   "question": "What is 10110110 XOR 11111111?",
+   "answer": [
+    "01001001",
+    "1001001"
+   ],
+   "variants": [
+    {
+     "question": "What is 11001010 XOR 11111111?",
+     "answer": [
+      "00110101",
+      "110101"
+     ],
+     "explanation": "XOR with 1 flips every bit."
+    },
+    {
+     "question": "What is 10110110 XOR 10101010?",
+     "answer": [
+      "00011100",
+      "11100"
+     ],
+     "explanation": "XOR gives 1 where the bits differ."
+    }
+   ],
+   "id": "c7afd763af"
+  },
+  {
+   "type": "info",
+   "text": "Clear bits with AND (0 on the bits to clear). Set bits with OR (1 on the bits to set). Toggle bits with XOR (1 on the bits to flip). Test a bit with AND: non-zero means it is 1.",
+   "title": "Mask operations",
+   "image": "images/t/a73d384253b5.gif",
+   "id": "874bf07824"
+  },
+  {
+   "type": "question",
+   "question": "Clear the two lowest bits of 10110110 using AND. Give the 8-bit result.",
+   "answer": [
+    "10110100"
+   ],
+   "explanation": "AND with 11111100.",
+   "variants": [
+    {
+     "question": "Clear the four highest bits of 10110110 using AND. Give the 8-bit result.",
+     "answer": [
+      "00000110"
+     ],
+     "explanation": "AND with 00001111."
+    },
+    {
+     "question": "Clear the top bit of 11010111 using AND. Give the 8-bit result.",
+     "answer": [
+      "01010111"
+     ],
+     "explanation": "AND with 01111111."
+    }
+   ],
+   "id": "4f7438192e"
+  },
+  {
+   "type": "question",
+   "question": "Apply XOR with 00001111 to 10110110. Give the 8-bit result.",
+   "answer": [
+    "10111001"
+   ],
+   "tier": "exam",
+   "explanation": "XOR flips the low four bits only.",
+   "variants": [
+    {
+     "question": "Apply XOR with 11110000 to 11001010. Give the 8-bit result.",
+     "answer": [
+      "00111010"
+     ],
+     "explanation": "XOR flips the high four bits only."
+    },
+    {
+     "question": "Apply XOR with 00111100 to 01011100. Give the 8-bit result.",
+     "answer": [
+      "01100000"
+     ],
+     "explanation": "XOR flips only the four middle bits."
+    }
+   ],
+   "id": "39c520b16c"
+  },
+  {
+   "type": "question",
+   "question": "What is 10110110 AND 00000100? Give 8 bits.",
+   "answer": [
+    "00000100"
+   ],
+   "tier": "exam",
+   "explanation": "A non-zero result shows bit 2 is 1.",
+   "variants": [
+    {
+     "question": "What is 10110110 AND 00000010? Give 8 bits.",
+     "answer": [
+      "00000010"
+     ],
+     "explanation": "A non-zero result shows bit 1 is 1."
+    },
+    {
+     "question": "What is 10110110 AND 00001000? Give 8 bits.",
+     "answer": [
+      "00000000"
+     ],
+     "explanation": "A zero result shows bit 3 is 0."
+    }
+   ],
+   "id": "9883bdb679"
+  },
+  {
+   "type": "question",
+   "question": "Which mask and operation tests whether bit 3 of a byte is 1?",
+   "choices": [
+    "AND with 00001000",
+    "OR with 00001000",
+    "XOR with 00001000",
+    "AND with 11110111"
+   ],
+   "answer": "AND with 00001000",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which mask and operation tests whether bit 6 of a byte is 1?",
+     "choices": [
+      "AND with 01000000",
+      "OR with 01000000",
+      "XOR with 01000000",
+      "AND with 10111111"
+     ],
+     "answer": "AND with 01000000",
+     "explanation": "AND with a mask that has a 1 only in the bit tested; a non-zero result means that bit is 1."
+    },
+    {
+     "question": "Which mask and operation tests whether bit 5 of a byte is 1?",
+     "choices": [
+      "AND with 00100000",
+      "OR with 00100000",
+      "XOR with 00100000",
+      "AND with 11011111"
+     ],
+     "answer": "AND with 00100000",
+     "explanation": "AND with a mask that has a 1 only in the bit tested; a non-zero result means that bit is 1."
+    }
+   ],
+   "id": "55b741d9ad"
+  },
+  {
+   "type": "question",
+   "question": "Which operation shows whether a byte holds an odd number?",
+   "choices": [
+    "AND with 00000001: a non-zero result means odd",
+    "OR with 00000001",
+    "Shift right 1 and check for 0",
+    "XOR with 11111111"
+   ],
+   "answer": "AND with 00000001: a non-zero result means odd",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A byte is ANDed with 00000001 and the result is 0. What does this show?",
+     "choices": [
+      "The number is even",
+      "The number is odd",
+      "The number is negative",
+      "The number is zero"
+     ],
+     "answer": "The number is even",
+     "explanation": "The lowest bit is 0, so the number is even."
+    },
+    {
+     "question": "Which operation tests whether the highest bit of a byte is 1?",
+     "choices": [
+      "AND with 10000000: a non-zero result means it is 1",
+      "OR with 10000000",
+      "AND with 00000001",
+      "XOR with 00000001"
+     ],
+     "answer": "AND with 10000000: a non-zero result means it is 1",
+     "explanation": "AND with a 1 in only the bit tested; non-zero means that bit is 1."
+    }
+   ],
+   "id": "322c763838"
+  },
+  {
+   "type": "info",
+   "text": "XORing with the same key twice restores the original: (A XOR K) XOR K = A. This is used in simple encryption: the same key and the same operation encrypts and decrypts.",
+   "title": "XOR and encryption",
+   "image": "images/t/98f8e614c7b2.gif",
+   "id": "3b16d4826f"
+  },
+  {
+   "type": "question",
+   "question": "Encrypt 01100001 by XORing it with the key 10110010. Give the 8-bit result.",
+   "answer": [
+    "11010011"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Encrypt 01000011 by XORing it with the key 11001100. Give the 8-bit result.",
+     "answer": [
+      "10001111"
+     ],
+     "explanation": "XOR gives 1 where the bits differ."
+    },
+    {
+     "question": "Encrypt 01110100 by XORing it with the key 10100101. Give the 8-bit result.",
+     "answer": [
+      "11010001"
+     ],
+     "explanation": "XOR gives 1 where the bits differ."
+    }
+   ],
+   "id": "837e7087bb"
+  },
+  {
+   "type": "question",
+   "question": "Decrypt 11010011 by XORing it with the key 10110010. Give the 8-bit result.",
+   "answer": [
+    "01100001"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Decrypt 11111001 by XORing it with the key 01101111. Give the 8-bit result.",
+     "answer": [
+      "10010110"
+     ],
+     "explanation": "XORing with the same key again restores the original."
+    },
+    {
+     "question": "Decrypt 10010101 by XORing it with the key 11110000. Give the 8-bit result.",
+     "answer": [
+      "01100101"
+     ],
+     "explanation": "XORing with the same key again restores the original."
+    }
+   ],
+   "id": "6ffd8ee0bb"
+  },
+  {
+   "type": "info",
+   "text": "ASCII upper and lower case differ by 32, which is bit 5. Set bit 5 (OR 00100000) to make lower case; clear it (AND 11011111) to make upper case.",
+   "title": "Changing letter case",
+   "image": "images/t/f6606ba3fe02.gif",
+   "id": "2002a485da"
+  },
+  {
+   "type": "question",
+   "question": "Apply AND 11011111 to the ASCII code 01100001 ('a'). Give the 8-bit result.",
+   "answer": [
+    "01000001"
+   ],
+   "tier": "exam",
+   "explanation": "That is the code for 'A'.",
+   "variants": [
+    {
+     "question": "Apply AND 11011111 to the ASCII code 01100111 ('g'). Give the 8-bit result.",
+     "answer": [
+      "01000111"
+     ],
+     "explanation": "That is the code for 'G'."
+    },
+    {
+     "question": "Apply AND 11011111 to the ASCII code 01111010 ('z'). Give the 8-bit result.",
+     "answer": [
+      "01011010"
+     ],
+     "explanation": "That is the code for 'Z'."
+    }
+   ],
+   "id": "75fa3f7f8f"
+  },
+  {
+   "type": "question",
+   "question": "Apply OR 00100000 to the ASCII code 01000010 ('B'). Give the 8-bit result.",
+   "answer": [
+    "01100010"
+   ],
+   "tier": "exam",
+   "explanation": "That is 'b'.",
+   "variants": [
+    {
+     "question": "Apply OR 00100000 to the ASCII code 01001101 ('M'). Give the 8-bit result.",
+     "answer": [
+      "01101101"
+     ],
+     "explanation": "That is 'm'."
+    },
+    {
+     "question": "Apply OR 00100000 to the ASCII code 01010001 ('Q'). Give the 8-bit result.",
+     "answer": [
+      "01110001"
+     ],
+     "explanation": "That is 'q'."
+    }
+   ],
+   "id": "5b83e74cb3"
+  },
+  {
+   "type": "info",
+   "text": "To get the high nibble of a byte, AND with 11110000 then shift right 4 places. To get the low nibble, just AND with 00001111.",
+   "title": "Extracting a nibble",
+   "image": "images/t/ae7e67371857.gif",
+   "id": "4b3f09eab8"
+  },
+  {
+   "type": "question",
+   "question": "Extract the high nibble of 10110110 using a mask and a shift. What is its denary value?",
+   "answer": [
+    "11"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Extract the high nibble of 11010010 using a mask and a shift. What is its denary value?",
+     "answer": [
+      "13"
+     ],
+     "explanation": "AND with 11110000 gives 11010000; shifting right 4 gives 00001101 = 13."
+    },
+    {
+     "question": "Extract the high nibble of 01111001 using a mask and a shift. What is its denary value?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "AND with 11110000 gives 01110000; shifting right 4 gives 00000111 = 7."
+    }
+   ],
+   "id": "dbba2d0a64"
+  },
+  {
+   "type": "question",
+   "question": "Which mask isolates the lower four bits of a byte?",
+   "choices": [
+    "AND with 00001111",
+    "OR with 00001111",
+    "AND with 11110000",
+    "XOR with 11110000"
+   ],
+   "answer": "AND with 00001111",
+   "variants": [
+    {
+     "question": "Which mask and operation isolates the upper four bits of a byte (leaving the lower four as 0)?",
+     "choices": [
+      "AND with 11110000",
+      "OR with 11110000",
+      "AND with 00001111",
+      "XOR with 00001111"
+     ],
+     "answer": "AND with 11110000",
+     "explanation": "AND with 1s keeps those bits, and with 0s clears the rest."
+    },
+    {
+     "question": "Which operation sets the four lowest bits of a byte to 1 without changing the others?",
+     "choices": [
+      "OR with 00001111",
+      "AND with 00001111",
+      "XOR with 00001111",
+      "AND with 11110000"
+     ],
+     "answer": "OR with 00001111",
+     "explanation": "OR with 1 sets a bit to 1; OR with 0 leaves it unchanged."
+    }
+   ],
+   "id": "5f4c207f42"
+  },
+  {
+   "type": "info",
+   "text": "A character set maps each character to a binary code. ASCII uses 7 bits, so 128 characters (extended ASCII: 8 bits, 256) — enough for English letters, digits and symbols.",
+   "title": "ASCII",
+   "image": "images/t/4e4b3507cb41.gif",
+   "id": "e37da129cd"
+  },
+  {
+   "type": "question",
+   "question": "How many characters can standard 7-bit ASCII represent?",
+   "answer": [
+    "128"
+   ],
+   "variants": [
+    {
+     "question": "How many bits does each character use in standard ASCII?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "Standard ASCII uses 7 bits per character."
+    },
+    {
+     "question": "What is the highest character code in standard 7-bit ASCII?",
+     "answer": [
+      "127"
+     ],
+     "explanation": "7 bits give codes 0 to 127."
+    }
+   ],
+   "id": "c1a3d614d6"
+  },
+  {
+   "type": "question",
+   "question": "How many different characters can extended ASCII represent?",
+   "answer": [
+    "256"
+   ],
+   "variants": [
+    {
+     "question": "How many bits does each character use in extended ASCII?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "Extended ASCII uses 8 bits (one byte)."
+    },
+    {
+     "question": "What is the highest character code in 8-bit extended ASCII?",
+     "answer": [
+      "255"
+     ],
+     "explanation": "8 bits give codes 0 to 255."
+    }
+   ],
+   "id": "d24ab36e02"
+  },
+  {
+   "type": "info",
+   "text": "Codes run in order: 'A' 65 to 'Z' 90; 'a' 97 to 'z' 122; '0' 48 to '9' 57. A lower case code is 32 more than its capital. The character '5' has code 53, not 5.",
+   "title": "ASCII code order",
+   "image": "images/t/6aae74f0de91.gif",
+   "id": "1c3891a059"
+  },
+  {
+   "type": "question",
+   "question": "Given 'A' is 65, what is the ASCII code of 'E'?",
+   "answer": [
+    "69"
+   ],
+   "variants": [
+    {
+     "question": "Given 'A' is 65, what is the ASCII code of 'H'?",
+     "answer": [
+      "72"
+     ],
+     "explanation": "H is 7 letters after A: 65 + 7 = 72."
+    },
+    {
+     "question": "Given 'A' is 65, what is the ASCII code of 'Z'?",
+     "answer": [
+      "90"
+     ],
+     "explanation": "Z is 25 letters after A: 65 + 25 = 90."
+    }
+   ],
+   "id": "075c95ddab"
+  },
+  {
+   "type": "question",
+   "question": "Given 'a' is 97, what is the ASCII code of 'k'?",
+   "answer": [
+    "107"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Given 'a' is 97, what is the ASCII code of 'p'?",
+     "answer": [
+      "112"
+     ],
+     "explanation": "p is 15 letters after a: 97 + 15 = 112."
+    },
+    {
+     "question": "Given 'a' is 97, what is the ASCII code of 'd'?",
+     "answer": [
+      "100"
+     ],
+     "explanation": "d is 3 letters after a: 97 + 3 = 100."
+    }
+   ],
+   "id": "8d2b1aabe8"
+  },
+  {
+   "type": "question",
+   "question": "Given '0' is 48, what is the ASCII code of '7'?",
+   "answer": [
+    "55"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Given '0' is 48, what is the ASCII code of '3'?",
+     "answer": [
+      "51"
+     ],
+     "explanation": "48 + 3 = 51."
+    },
+    {
+     "question": "Given '0' is 48, what is the ASCII code of '9'?",
+     "answer": [
+      "57"
+     ],
+     "explanation": "48 + 9 = 57."
+    }
+   ],
+   "id": "dafa3b6919"
+  },
+  {
+   "type": "question",
+   "question": "What is the 8-bit binary ASCII code of the character '5'?",
+   "answer": [
+    "00110101"
+   ],
+   "tier": "stretch",
+   "explanation": "'5' is code 53 = 00110101, not 00000101.",
+   "variants": [
+    {
+     "question": "What is the 8-bit binary ASCII code of the character '8'?",
+     "answer": [
+      "00111000"
+     ],
+     "explanation": "'8' is code 56 = 00111000, not 00001000."
+    },
+    {
+     "question": "What is the 8-bit binary ASCII code of the character '2'?",
+     "answer": [
+      "00110010"
+     ],
+     "explanation": "'2' is code 50 = 00110010, not 00000010."
+    }
+   ],
+   "id": "2ccf5821ee"
+  },
+  {
+   "type": "info",
+   "text": "The size of text is the number of characters × the bits per character. ASCII uses 7 (or 8 in extended ASCII); UTF-32 uses 32 bits (4 bytes).",
+   "title": "Size of text",
+   "image": "images/t/6040770320c2.gif",
+   "id": "ed1fb437e5"
+  },
+  {
+   "type": "question",
+   "question": "How many bits are needed to store a 1000-character message in 7-bit ASCII?",
+   "answer": [
+    "7000"
+   ],
+   "variants": [
+    {
+     "question": "How many bits are needed to store a 250-character message in 7-bit ASCII?",
+     "answer": [
+      "1750"
+     ],
+     "explanation": "250 × 7 = 1750."
+    },
+    {
+     "question": "How many bits are needed to store an 800-character message in 7-bit ASCII?",
+     "answer": [
+      "5600"
+     ],
+     "explanation": "800 × 7 = 5600."
+    }
+   ],
+   "id": "0ff5233398"
+  },
+  {
+   "type": "question",
+   "question": "How many bytes does a 2500-character text need in UTF-32?",
+   "answer": [
+    "10000"
+   ],
+   "tier": "exam",
+   "explanation": "2500 × 4 bytes.",
+   "variants": [
+    {
+     "question": "How many bytes does a 600-character text need in UTF-32?",
+     "answer": [
+      "2400"
+     ],
+     "explanation": "600 × 4 bytes."
+    },
+    {
+     "question": "How many bytes does a 1500-character text need in UTF-32?",
+     "answer": [
+      "6000"
+     ],
+     "explanation": "1500 × 4 bytes."
+    }
+   ],
+   "id": "4ebdf03172"
+  },
+  {
+   "type": "info",
+   "text": "Each ASCII character needs only 7 or 8 bits, so English text is small to store and quick to send. Every character is the same size, which makes it simple to process.",
+   "title": "Benefits of ASCII",
+   "image": "images/t/a2e3b4a0142f.gif",
+   "id": "9ce1050bc0"
+  },
+  {
+   "type": "question",
+   "question": "Why does English text in ASCII take less storage than the same text in UTF-32?",
+   "choices": [
+    "ASCII uses 1 byte per character, UTF-32 uses 4",
+    "ASCII has more characters than UTF-32",
+    "ASCII compresses the text automatically",
+    "UTF-32 stores each word as one code"
+   ],
+   "answer": "ASCII uses 1 byte per character, UTF-32 uses 4",
+   "explanation": "Fewer bytes per character means smaller files.",
+   "variants": [
+    {
+     "question": "A 1000-character English message is stored in ASCII and in UTF-32. Which is smaller, and why?",
+     "choices": [
+      "ASCII, because each character needs fewer bits",
+      "UTF-32, because it has a larger set of characters",
+      "They are the same size, because both store 1000 characters",
+      "UTF-32, because it uses variable width codes"
+     ],
+     "answer": "ASCII, because each character needs fewer bits",
+     "explanation": "UTF-32 uses 4 bytes per character, so the ASCII version is about a quarter of the size."
+    }
+   ],
+   "id": "f27662f5bd"
+  },
+  {
+   "type": "info",
+   "text": "ASCII has only 128 codes (256 in extended ASCII). That is enough for English but not for Chinese, Arabic or emoji, so text in most languages could not be stored.",
+   "title": "Limits of ASCII",
+   "image": "images/t/a379a7650fa2.gif",
+   "id": "d7fedd80e7"
+  },
+  {
+   "type": "question",
+   "question": "Which of these cannot be stored in 7-bit ASCII?",
+   "choices": [
+    "A smiley-face emoji",
+    "The letter a",
+    "The digit 7",
+    "The question mark ?"
+   ],
+   "answer": "A smiley-face emoji",
+   "explanation": "7-bit ASCII has only 128 codes: English letters, digits and common symbols, with no emoji.",
+   "variants": [
+    {
+     "question": "Why can't 7-bit ASCII store the Chinese character 李?",
+     "choices": [
+      "It has only 128 codes, and none is for this character",
+      "Chinese characters are too small to store",
+      "ASCII can only store digits",
+      "It would need exactly 7 bits more"
+     ],
+     "answer": "It has only 128 codes, and none is for this character",
+     "explanation": "With only 128 codes, ASCII has no room for characters of most languages."
+    }
+   ],
+   "id": "01ee2c5ff6"
+  },
+  {
+   "type": "info",
+   "text": "Unicode gives a code to every character in every language, plus emoji, with room for over a million. Its first 128 codes match ASCII. Characters can take up to 32 bits, so text can need more storage.",
+   "title": "Unicode",
+   "image": "images/t/ea04de863d1a.gif",
+   "id": "fbcbc7700e"
+  },
+  {
+   "type": "question",
+   "question": "Why was Unicode introduced?",
+   "choices": [
+    "ASCII couldn't represent the characters of all the world's languages",
+    "ASCII used too much memory",
+    "ASCII couldn't store numbers",
+    "Unicode is faster to process"
+   ],
+   "answer": "ASCII couldn't represent the characters of all the world's languages",
+   "variants": [
+    {
+     "question": "Which is an advantage of Unicode over ASCII?",
+     "choices": [
+      "It can represent characters from many languages, and emoji",
+      "It uses fewer bits per character",
+      "It is faster to process",
+      "It can store numbers"
+     ],
+     "answer": "It can represent characters from many languages, and emoji",
+     "explanation": "Unicode has over a million code points covering all languages."
+    },
+    {
+     "question": "A website needs to display Chinese characters. Why can standard ASCII not be used?",
+     "choices": [
+      "ASCII has only 128 codes, not enough for all the world's characters",
+      "ASCII cannot store letters",
+      "ASCII uses more memory than Unicode",
+      "ASCII is not a binary code"
+     ],
+     "answer": "ASCII has only 128 codes, not enough for all the world's characters",
+     "explanation": "ASCII covers English letters, digits and symbols but not other writing systems."
+    }
+   ],
+   "id": "affcdfca6b"
+  },
+  {
+   "type": "info",
+   "text": "Unicode has several encodings. UTF-8 uses 1 to 4 bytes per character (1 byte for ASCII characters), UTF-16 uses 2 or 4 bytes, and UTF-32 always 4 bytes.",
+   "title": "Unicode encodings",
+   "image": "images/t/9d18c32b694a.gif",
+   "id": "251a643188"
+  },
+  {
+   "type": "question",
+   "question": "How many bytes does UTF-8 use for an English letter?",
+   "answer": [
+    "1"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "How many bytes does UTF-32 use for an English letter?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "UTF-32 always uses 4 bytes per character."
+    },
+    {
+     "question": "How many bytes does UTF-16 use for a common character such as an English letter?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "UTF-16 uses 2 bytes for common characters and 4 for rarer ones."
+    }
+   ],
+   "id": "9c60b5a074"
+  },
+  {
+   "type": "question",
+   "question": "Why might UTF-32 text need much more storage than ASCII text?",
+   "choices": [
+    "Every character takes 4 bytes instead of 1",
+    "Unicode has no codes for English letters",
+    "UTF-32 stores each word as a record",
+    "ASCII uses 16 bits per character"
+   ],
+   "answer": "Every character takes 4 bytes instead of 1",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Why is UTF-8 often smaller than UTF-32 for English text?",
+     "choices": [
+      "English letters take 1 byte in UTF-8 but 4 bytes in UTF-32",
+      "UTF-8 has no codes for English letters",
+      "UTF-8 compresses words into single codes",
+      "UTF-32 is only used for numbers"
+     ],
+     "answer": "English letters take 1 byte in UTF-8 but 4 bytes in UTF-32",
+     "explanation": "UTF-8 uses 1 byte for ASCII characters; UTF-32 always uses 4."
+    },
+    {
+     "question": "Which Unicode encoding always uses exactly 4 bytes for every character?",
+     "choices": [
+      "UTF-32",
+      "UTF-8",
+      "UTF-16",
+      "ASCII"
+     ],
+     "answer": "UTF-32",
+     "explanation": "UTF-32 is fixed width at 4 bytes."
+    }
+   ],
+   "id": "7410b0bd52"
+  },
+  {
+   "type": "info",
+   "text": "Each Unicode character has a code point, written U+ followed by hex digits. U+0041 is 'A' and U+0061 is 'a': the same as their ASCII codes. Emoji have higher code points.",
+   "title": "Unicode code points",
+   "image": "images/t/7696251fd74d.gif",
+   "id": "aa2a3dbc21"
+  },
+  {
+   "type": "question",
+   "question": "Which character has the Unicode code point U+0061?",
+   "answer": [
+    "a"
+   ],
+   "tier": "exam",
+   "explanation": "61 in hex is 97, the ASCII code of 'a'.",
+   "variants": [
+    {
+     "question": "Which character has the Unicode code point U+0042?",
+     "answer": [
+      "B"
+     ],
+     "explanation": "42 in hex is 66, the ASCII code of 'B'."
+    },
+    {
+     "question": "Which character has the Unicode code point U+0066?",
+     "answer": [
+      "f"
+     ],
+     "explanation": "66 in hex is 102, the ASCII code of 'f'."
+    }
+   ],
+   "id": "e228a72026"
+  },
+  {
+   "type": "info",
+   "text": "Choose ASCII when text is only basic English and storage is tight. Choose Unicode (usually UTF-8) when text may include other languages, accents or emoji, accepting larger files.",
+   "title": "Choosing a character set",
+   "image": "images/t/598483a9d4d9.gif",
+   "id": "d5f75ef0ca"
+  },
+  {
+   "type": "question",
+   "question": "A website lets users post in any language and use emoji. Which character set should it use?",
+   "choices": [
+    "Unicode",
+    "ASCII",
+    "Extended ASCII",
+    "Binary coded decimal"
+   ],
+   "answer": "Unicode",
+   "explanation": "Only Unicode has codes for all languages and emoji.",
+   "variants": [
+    {
+     "question": "A tiny device only ever stores short English status messages and has very little memory. Which character set suits it?",
+     "choices": [
+      "ASCII",
+      "UTF-32",
+      "A set with 1 000 000 characters",
+      "UTF-16 with all emoji"
+     ],
+     "answer": "ASCII",
+     "explanation": "Basic English fits in ASCII, which keeps storage small."
+    }
+   ],
+   "id": "5041900637"
+  },
+  {
+   "type": "written",
+   "question": "Give one advantage and one disadvantage of Unicode compared with ASCII.",
+   "points": [
+    {
+     "text": "Advantage: represents many more characters / all languages / emoji",
+     "keywords": [
+      "more characters",
+      "languages",
+      "emoji",
+      "all",
+      "symbols",
+      "international"
+     ]
+    },
+    {
+     "text": "Disadvantage: needs more storage / bits per character",
+     "keywords": [
+      "storage",
+      "memory",
+      "larger",
+      "more bits",
+      "bigger file",
+      "space"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Advantage: Unicode can represent characters from all languages and symbols such as emoji. Disadvantage: characters can need more bits, so files are larger.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Give one advantage and one disadvantage of ASCII compared with Unicode when storing English text.",
+     "points": [
+      {
+       "text": "Advantage: needs less storage / fewer bits per character",
+       "keywords": [
+        "storage",
+        "memory",
+        "smaller",
+        "fewer bits",
+        "less space",
+        "compact"
+       ]
+      },
+      {
+       "text": "Disadvantage: cannot represent other languages / emoji / many symbols",
+       "keywords": [
+        "languages",
+        "emoji",
+        "symbols",
+        "fewer characters",
+        "limited",
+        "international"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Advantage: ASCII needs fewer bits per character, so files are smaller. Disadvantage: it can only represent a small set of characters, so no other languages or emoji."
+    },
+    {
+     "question": "A company stores customer names such as 'Zoë' and '李'. Explain why they use Unicode, and give one cost.",
+     "points": [
+      {
+       "text": "Unicode has codes for many more characters / accents / all languages",
+       "keywords": [
+        "more characters",
+        "languages",
+        "accent*",
+        "international",
+        "all"
+       ]
+      },
+      {
+       "text": "Cost: needs more storage / bits per character",
+       "keywords": [
+        "storage",
+        "memory",
+        "larger",
+        "more bits",
+        "bigger",
+        "space"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Unicode has code points for characters from all languages and accents, which ASCII cannot represent. The cost is that characters can need more bits, so files are larger."
+    }
+   ],
+   "id": "9f7518225d"
+  }
+ ]
+}

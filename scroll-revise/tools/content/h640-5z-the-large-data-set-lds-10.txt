@@ -1,0 +1,336 @@
+@subject Maths B MEI (H640)
+@id h640
+
+%% The pre-release large data set for H640/02 in June 2028: LDS 10 (OCR, issued 2025). Figures are worked out from the
+%% data set itself (tools: openpyxl on OCR's 736857-large-data-set-10-2028-series-.xlsx).
+
+== Statistics: The large data set (LDS 10)
+>> What is in LDS 10, what each field means, the data's quirks and its key features
+
+i: Your large data set :: For H640/02 in June 2028 the large data set is LDS 10. Each row is a country or territory, 235 in all. Most data come from the CIA World Factbook (2025), with life expectancy from the World Bank.
+d: term LDS 10 | 235 rows :: one per country | CIA World Factbook | World Bank :: life expectancy
+mc: In LDS 10, what is each row of data about?
+* One country or territory
+- One person
+- One London borough
+- One year
+x: LDS 10 is country data: each of its 235 rows is one country or territory.
+alt: Where do most of the values in LDS 10 come from?
+* The CIA World Factbook
+- The UK census
+- A survey of American households
+- The London Datastore
+x: Most fields come from the CIA World Factbook; only the life expectancy series is from the World Bank.
+
+i: Fields about people :: For each country LDS 10 gives its region, population, birth rate, death rate, median age, and life expectancy at birth for 1960, 1970, 1980 and so on up to 2020.
+d: list Region | Population | Birth and death rates | Median age | Life expectancy :: 1960 to 2020
+mc: Which of these is a field in LDS 10?
+* Median age
+- Average income per household
+- Number of schools
+- Rainfall per year
+x: Median age is one of the population fields; the others are not in the data set.
+alt: For which years does LDS 10 give life expectancy at birth?
+* Every ten years from 1960 to 2020
+- Every year from 2000 to 2025
+- Only 2025
+- 1900, 1950 and 2000
+x: The World Bank series in LDS 10 gives life expectancy for 1960, 1970, … , 2020.
+
+i: Fields about wealth, health and energy :: The other fields are real GDP per capita, doctors per 1000 people, health spending as a % of GDP, mobile phone subscribers, CO₂ emissions, % of electricity from fossil fuels, and total area.
+d: list Real GDP per capita | Physician density | Health expenditure :: % of GDP | Mobile phones | CO₂ and fossil fuels | Total area
+mc: Which of these fields is NOT in LDS 10?
+* Unemployment rate
+- Real GDP per capita
+- Carbon dioxide emissions
+- Physician density
+x: LDS 10 dropped the unemployment and labor force fields and added CO₂ and fossil-fuel electricity.
+alt: Which of these fields IS in LDS 10?
+* Percentage of electricity generated from fossil fuels
+- Number of cars per 1000 people
+- Average house price
+- Literacy rate
+x: The % of electricity from fossil fuels is one of the two fields new in LDS 10.
+
+i: Birth and death rates :: Birth rate and death rate are per 1000 people per year. A birth rate of 15 means 15 births a year for every 1000 people, so a country of 2 million has about 30,000 births.
+d: eq births ≈ rate × population ÷ 1000 | rate :: per 1000 people | population :: number of people
+
+s: Births from a birth rate
+let: pop = rint(2, 90) / 2
+let: br = rint(8, 42)
+let: births = pop * 1000 * br
+q: A country has a population of {pop} million and a birth rate of {br} per 1000 people per year. About how many births are there in a year?
+a: Births per year = [{births}]
+slip: {pop * br} :: The population is {pop} million = {num(pop * 1000000)}. Divide by 1000, then multiply by {br}.
+slip: {pop * 1000000 * br} :: The birth rate is per 1000 people, so divide the population by 1000 first.
+x: The population is {num(pop * 1000000)}, which is {num(pop * 1000)} thousands, so births = {num(pop * 1000)} × {br} = {num(births)}.
+
+i: Death rate and age :: A high death rate doesn't always mean poor health. Older people die more often, so ageing populations have more deaths per 1000: Europe's median death rate is about 10, Southern Africa's about 7.
+d: vs Europe | median age about 44 | death rate about 10 || Southern Africa | median age about 20 | death rate about 7
+mc: Many European countries have higher death rates than many African countries, but longer life expectancy. Why?
+* Their populations are older, so more people die each year per 1000
+- Their health care is worse
+- Their death rates are measured per 100 people instead
+- Their populations are growing faster
+x: The death rate depends on the age of the population, not only on health: older populations have more deaths per 1000.
+alt: Country A has a higher death rate than country B. What is the most likely reason, if A also has a much higher median age?
+* A has an older population, so more people die each year
+- A must have worse health care
+- A has a higher birth rate
+- A has more doctors
+x: An older population has more deaths per 1000 even when health is good.
+
+i: Median age :: Median age splits a population in half: half are younger, half older. In LDS 10 it runs from 15.2 (Niger) to 56.9 (Monaco). The median for Southern Africa is about 20; for Europe, about 44.
+d: scale Niger :: 15.2 | Southern Africa :: about 20 | Europe :: about 44 | Monaco :: 56.9 @ younger @ older
+mc: A country's median age is 30. What does this mean?
+* Half its people are under 30 and half are over 30
+- Its people live to about 30 on average
+- The mean age is 30
+- Most people are exactly 30
+x: The median age divides the population into two equal halves by age.
+alt: Country P has a median age of 18 and country Q a median age of 45. What does this tell you?
+* P has a much younger population than Q
+- People in P live to 18 on average
+- Q has more people than P
+- P has a higher death rate than Q
+x: A lower median age means more of the population is young.
+
+i: Real GDP per capita :: Real GDP per capita is the value of all the goods and services a country produces in a year, per person, in US dollars, adjusted for local prices. Per person lets countries of any size be compared.
+d: eq GDP per capita = GDP ÷ population | GDP :: goods and services in a year | ÷ population :: per person
+mc: Why is GDP given per capita (per person) in LDS 10?
+* So countries with very different populations can be compared
+- Because GDP is always measured per person
+- So that it is in US dollars
+- To make the numbers bigger
+x: Dividing by population removes the effect of country size, so the figures compare living standards.
+alt: Which field best compares how well off people are in two countries of very different sizes?
+* Real GDP per capita
+- Total area
+- Population
+- Mobile phone subscribers
+x: GDP per capita is per person, so it isn't distorted by the size of the country.
+
+i: The health fields :: Physician density is doctors per 1000 people. Current health expenditure is spending on health as a % of GDP, not in dollars, so a poor country can still have a high percentage.
+d: vs Physician density | doctors | per 1000 people || Health expenditure | spending on health | % of GDP
+mc: Country X spends 10% of GDP on health and country Y spends 5%. Which must be true?
+* X spends a bigger share of its economy on health
+- X spends more dollars on health than Y
+- X has more doctors than Y
+- X has a longer life expectancy than Y
+x: Health expenditure is a percentage of GDP, so it compares shares of each economy, not amounts of money.
+alt: A country has a physician density of 2.5. What does this mean?
+* There are 2.5 doctors for every 1000 people
+- There are 2.5 doctors for every 100 people
+- 2.5% of people are doctors
+- Each doctor sees 2.5 patients a day
+x: Physician density is measured per 1000 population.
+
+i: Mobile phones per 100 :: Mobile phone subscribers per 100 people can be over 100, as many people have more than one: 141 of the 225 countries with data are over 100. It's measured in a different year from the population.
+d: bars 1 phone each :: 100 | Median country :: 112 | Hong Kong :: 292 @ subscribers per 100 people
+mc: A country has 130 mobile phone subscribers per 100 people. What does this tell you?
+* There are more subscriptions than people
+- 130% of people own a phone, which is an error
+- 30% of people have no phone
+- The data must be missing
+x: Many people have more than one subscription, so the figure can be over 100.
+alt: Subscribers ÷ population × 100 doesn't exactly match the "per 100 population" field. Why?
+* The estimates come from different years
+- One of the fields must be wrong
+- The field is per 1000 people
+- Population is given in millions
+x: The LDS notes say the per-100 figure may be from a different year from the population and subscriber values.
+
+i: CO₂ and fossil fuels :: CO₂ emissions are tonnes per year from burning coal, oil and gas: a country's total, so the biggest countries emit most. % of electricity from fossil fuels is the share of generating capacity, from 0 to 100.
+d: vs CO₂ emissions | tonnes per year | a total || Electricity from fossil fuels | % of capacity | 0 to 100
+mc: To compare how much CO₂ each person in two countries causes, what should you calculate?
+* CO₂ emissions ÷ population
+- CO₂ emissions × population
+- CO₂ emissions ÷ total area
+- % of electricity from fossil fuels × population
+x: CO₂ emissions are a country total, so divide by population to compare per person.
+alt: CO₂ emissions and population have a strong positive correlation in LDS 10. What is the simplest reason?
+* Countries with more people burn more fuel in total
+- CO₂ causes population growth
+- Small countries use only renewable energy
+- The CO₂ field is per person
+x: The field is a total for each country, so it grows with the size of the country.
+
+i: Regions :: Each country has a region: Europe, Asia, Oceania, the Caribbean, America (North, Central, South), and Africa (North or Southern). Only 6 countries are North Africa: all other African countries are labelled Southern Africa. Russia is Asia/Europe.
+d: list Europe | Asia | Oceania | Caribbean | America :: North, Central, South | Africa :: N (6) or S (the rest)
+mc: In LDS 10, which region is Kenya in?
+* Africa, S
+- Africa, N
+- Africa, E
+- Asia
+x: Only six countries are labelled North Africa; every other African country is labelled Southern Africa, even in East Africa.
+alt: In LDS 10, which region is Nigeria, in West Africa, in?
+* Africa, S
+- Africa, N
+- Africa, W
+- Africa, C
+x: There are only two African regions: North (six countries) and Southern (all the rest).
+
+i: Missing values :: When a value isn't available, LDS 10 shows #N/A instead of a blank, so software can't read it as zero. Leave out those rows for that field only, not for every field.
+d: flow Value missing | Shown as #N/A | Leave that row out of this field's calculation
+mc: When working with two fields from LDS 10, how should rows with #N/A be handled?
+* Leave out rows with #N/A in either of those two fields
+- Treat #N/A as 0
+- Delete every row with #N/A in any field
+- Replace #N/A with the mean of all countries
+x: Only rows missing the fields you use need leaving out; treating them as 0 would distort the results.
+alt: Why does LDS 10 use #N/A rather than leaving a cell blank?
+* So software doesn't read a missing value as zero
+- To show the country refused to reply
+- Because the value is exactly zero
+- To mark a value as an outlier
+x: Some software reads blanks as 0, which would give wrong results; #N/A shows the value is missing.
+
+i: Countries and territories :: Not every row is an independent country: places such as Hong Kong, Greenland and Gibraltar are included. Tiny ones give extremes: the Pitcairn Islands have 50 people, and the Holy See's area is 0 km² (0.44, rounded).
+d: grid Row ; Why it stands out | Pitcairn Islands ; 50 people | Holy See ; area 0 km² | Hong Kong ; a territory
+mc: Why is the area of the Holy See (Vatican City) given as 0 in LDS 10?
+* It is 0.44 km², which rounds to 0 to the nearest km²
+- The data is missing
+- It is not a real country
+- It is measured in thousands of km²
+x: Areas are given to the nearest square kilometre, so 0.44 km² becomes 0.
+alt: Why does a row in LDS 10 show a population of only 50?
+* The rows include tiny territories, such as the Pitcairn Islands
+- It is a typing error
+- Population is given in millions
+- It is a sample of 50 people
+x: Not every row is a large independent country; some are small territories.
+
+i: How accurate the values are :: Many values are estimates from different years, gathered in different ways, so comparisons between countries are approximate. Population is given to the nearest person, far more precisely than anyone can know.
+d: list Estimates | From different years | Collected in different ways | So comparisons are approximate
+mc: Why should small differences between two countries in LDS 10 be treated with caution?
+* The values are estimates, often from different years and methods
+- The data are made up for the exam
+- Every value is rounded to the nearest 1000
+- The countries are in different regions
+x: The LDS notes say values are estimates collected at different times and in different ways.
+alt: LDS 10 gives one country's population as 47,022,473. What is the problem with this?
+* It suggests accuracy to one person, which no country knows
+- It must be a typing error
+- Populations should be given per 1000
+- It is too large to be real
+x: No census or estimate is accurate to the nearest person, so the figure is over-precise.
+
+i: Skewed fields :: Population, area, GDP per capita and CO₂ are positively skewed: most countries are small, a few are huge. The mean is far above the median (population: mean 34 million, median 5.6 million), so use the median and IQR.
+d: vs Population | mean 34 million | median 5.6 million || Why | a few huge countries | pull the mean up
+mc: For population in LDS 10, how do the mean and median compare?
+* The mean is much larger than the median
+- The median is much larger than the mean
+- They are about equal
+- The mean is negative
+x: A few very large countries, such as China and India, pull the mean far above the median: positive skew.
+alt: Which average best describes a typical country's GDP per capita in LDS 10?
+* The median, because the data are positively skewed
+- The mean, because it uses every value
+- The mode, because GDP is categorical
+- The midrange, because it uses the extremes
+x: A few very rich countries pull the mean up, so the median is more typical.
+
+i: Life expectancy's shape :: Life expectancy in 2020 is negatively skewed: most countries are between about 65 and 80, with a tail of lower values, mainly in Southern Africa. So its mean (73.0) is below its median (74.2).
+d: vs Life expectancy 2020 | most 65 to 80 | tail of low values || So | mean 73.0 | median 74.2
+mc: Life expectancy in 2020 is negatively skewed. How do its mean and median compare?
+* The mean is lower than the median
+- The mean is higher than the median
+- They must be equal
+- The median is always higher for any data
+x: The tail of low values pulls the mean down below the median.
+alt: Which describes the shape of life expectancy in 2020 across the LDS 10 countries?
+* Negatively skewed, with a tail of low values
+- Positively skewed, with a tail of high values
+- Symmetrical
+- Bimodal, with peaks at 40 and 80
+x: Most countries are 65 to 80, and a smaller group, mainly in Southern Africa, trails off lower.
+
+i: Life expectancy over time :: Life expectancy rose from 1960 to 2020 in 184 of the 185 countries with both values. But from 2010 to 2020 it fell in 17, including the UK, Mexico and Ukraine: 2020 was the first year of COVID-19.
+d: graph 53.8+0.35*(x-1960) :: mean life expectancy ; pt 1960,53.8 ; pt 2020,73.0 @ 1960 2020 50 80 @ year @ years
+mc: What is the general trend in life expectancy in LDS 10 from 1960 to 2020?
+* It rose in almost every country
+- It fell in most countries
+- It stayed about the same
+- It rose only in Europe
+x: 184 of the 185 countries with data for both years had a higher life expectancy in 2020.
+alt: The UK's life expectancy was 80.4 in 2010 and 78.1 in 2020. Which is the most likely reason for the fall?
+* 2020 was the first year of the COVID-19 pandemic
+- The UK's population got younger
+- The data must be wrong
+- Life expectancy always falls in rich countries
+x: Many countries' 2020 values dropped as COVID-19 raised deaths that year.
+
+i: Birth rate and median age :: Birth rate and median age have a strong negative correlation (r ≈ −0.93): countries with younger populations have higher birth rates, and older ones lower birth rates.
+d: graph 46-0.85*x :: birth rate ; pt 15,33 ; pt 45,8 @ 10 60 0 50 @ median age @ birth rate
+mc: In LDS 10, as median age increases, what happens to birth rate?
+* It tends to decrease
+- It tends to increase
+- It stays the same
+- It increases then decreases
+x: The correlation is strongly negative (about −0.93): older populations have fewer births per 1000.
+alt: A country in LDS 10 has a median age of 18. What would you expect its birth rate to be, compared with most countries?
+* High
+- Low
+- About average
+- Zero
+x: Birth rate and median age are strongly negatively correlated, so a young population suggests a high birth rate.
+
+i: Wealth and life expectancy :: Life expectancy rises with GDP per capita, but the pattern curves: it climbs fast for poorer countries, then levels off. Using log(GDP per capita) makes it much straighter (r rises from about 0.69 to 0.82).
+d: graph 50+8*log(x) :: life expectancy ; pt 1,50 ; pt 20,74 @ 0 140 40 90 @ GDP per capita (thousand $) @ years
+mc: In LDS 10, how does life expectancy change as GDP per capita increases?
+* It rises quickly at first, then levels off
+- It falls steadily
+- It rises in a straight line
+- It doesn't change
+x: Extra wealth makes a big difference in poor countries but little in rich ones, so the pattern curves.
+alt: Why might you plot life expectancy against log(GDP per capita) instead of GDP per capita?
+* The relationship becomes much closer to a straight line
+- It makes all the values positive
+- It removes the missing values
+- It turns a negative correlation into a positive one
+x: Taking logs spreads out the poorer countries, so the curved pattern becomes nearly linear.
+
+i: Correlation isn't cause :: Correlations in the LDS don't show cause. More doctors per 1000 goes with longer life (r ≈ 0.67), but richer countries tend to have both, so wealth could explain much of the link.
+d: flow Wealth | More doctors | and longer lives :: both linked to wealth
+mc: In LDS 10, physician density and life expectancy are positively correlated. What can you conclude?
+* Countries with more doctors tend to have longer life expectancy, but this doesn't prove doctors cause it
+- More doctors cause longer lives
+- Longer lives cause more doctors
+- There is no relationship
+x: Correlation shows an association only; a third factor such as wealth can link both.
+alt: Mobile phones per 100 people and life expectancy are positively correlated. What is the best explanation?
+* Richer countries tend to have both more phones and longer lives
+- Phones make people live longer
+- Long lives make people buy phones
+- The correlation must be an error
+x: A third factor, wealth, is linked to both, so neither causes the other.
+
+i: Comparing regions :: Splitting by region often explains a pattern. Box plots of median age show Central and South America overlap a lot, and both differ from North America: medians of about 29, 32 and 43.
+d: bars Central America :: 29 | South America :: 32 | North America :: 43 @ median age (years)
+mc: Box plots of median age for Central, South and North America in LDS 10 show what?
+* Central and South America are similar; North America is much older
+- All three are the same
+- Central America is the oldest
+- North and Central America are similar; South America is much older
+x: The medians are about 29, 32 and 43, so Central and South America overlap and North America stands apart.
+alt: A pattern across all countries looks weak, but each region shows a clear pattern. What should you do?
+* Analyse the regions separately
+- Ignore the regions
+- Remove the largest region
+- Treat the whole data as one group
+x: Distinct groups can hide or create patterns, so look at each region on its own.
+
+i: Population or sample? :: Using all 235 rows, the LDS is the population of these countries for that field; a selection of rows is a sample. Results from LDS 10 needn't hold for other places, years or kinds of data.
+d: vs All rows | the population | of these countries || Some rows | a sample | can vary from the whole
+mc: A student uses the median age of all 235 countries in LDS 10. Is this a sample or a population?
+* A population: every country in the data set is used
+- A sample, because only one field is used
+- A sample, because the data are estimates
+- Neither
+x: Using every row means the whole data set is the population of countries.
+alt: A student picks 20 countries at random from LDS 10 and finds their mean GDP per capita. Is this a sample or a population?
+* A sample of the countries in the data set
+- The population, because the countries are random
+- The population, because it is real data
+- Neither
+x: Only some rows are used, so it is a sample, and its mean will vary from sample to sample.

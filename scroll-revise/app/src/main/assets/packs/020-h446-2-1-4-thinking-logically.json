@@ -1,0 +1,864 @@
+{
+ "id": "h446-2-1-4-thinking-logically",
+ "subject": "Computer Science (H446)",
+ "name": "2.1.4 Thinking logically",
+ "description": "Decision points, logical conditions, how decisions affect flow",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Thinking logically means finding where a solution makes decisions (selection, or a loop's condition), and the conditions that decide them, e.g. age >= 17 AND hasLicence == true.",
+   "title": "Decision points",
+   "image": "images/t/2a36f2cf2c81.gif",
+   "id": "3f5f12f8b4"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nx = 12\nif x MOD 2 == 0 AND x > 10 then\n   print(\"A\")\nelseif x > 5 then\n   print(\"B\")\nelse\n   print(\"C\")\nendif",
+   "answer": [
+    "A"
+   ],
+   "variants": [
+    {
+     "question": "What is printed?\nx = 9\nif x MOD 3 == 0 AND x > 10 then\n   print(\"A\")\nelseif x > 5 then\n   print(\"B\")\nelse\n   print(\"C\")\nendif",
+     "answer": [
+      "B"
+     ],
+     "explanation": "9 MOD 3 == 0 is true but 9 > 10 is false, so the AND fails; x > 5 is true, so B is printed."
+    },
+    {
+     "question": "What is printed?\nx = 4\nif x MOD 2 == 0 AND x > 10 then\n   print(\"A\")\nelseif x > 5 then\n   print(\"B\")\nelse\n   print(\"C\")\nendif",
+     "answer": [
+      "C"
+     ],
+     "explanation": "4 MOD 2 == 0 is true but 4 > 10 is false, and 4 > 5 is false, so the else branch prints C."
+    }
+   ],
+   "id": "618ee8d399"
+  },
+  {
+   "type": "written",
+   "question": "A cinema allows entry if you are 15 or over, or if you are with an adult. Write the logical condition using age and withAdult.",
+   "points": [
+    {
+     "text": "age >= 15 / age > 14",
+     "keywords": [
+      "age 15",
+      "age > 14",
+      "age >= 15",
+      "age greater"
+     ]
+    },
+    {
+     "text": "OR withAdult (== true)",
+     "keywords": [
+      "or withadult",
+      "or with adult",
+      "or adult"
+     ]
+    }
+   ],
+   "model_answer": "age >= 15 OR withAdult == true",
+   "variants": [
+    {
+     "question": "A theme park gives a discount if a visitor is under 12, or is a member. Write the logical condition using age and isMember.",
+     "points": [
+      {
+       "text": "age < 12",
+       "keywords": [
+        "age < 12",
+        "age 12",
+        "age under",
+        "age less"
+       ]
+      },
+      {
+       "text": "OR isMember (== true)",
+       "keywords": [
+        "or ismember",
+        "or is member",
+        "or member"
+       ]
+      }
+     ],
+     "model_answer": "age < 12 OR isMember == true"
+    },
+    {
+     "question": "A club lets you in if you are 18 or over and have a membership card. Write the logical condition using age and hasCard.",
+     "points": [
+      {
+       "text": "age >= 18 / age > 17",
+       "keywords": [
+        "age >= 18",
+        "age 18",
+        "age > 17",
+        "age greater"
+       ]
+      },
+      {
+       "text": "AND hasCard (== true)",
+       "keywords": [
+        "and hascard",
+        "and has card",
+        "and card"
+       ]
+      }
+     ],
+     "model_answer": "age >= 18 AND hasCard == true"
+    }
+   ],
+   "id": "76c95ea2a8"
+  },
+  {
+   "type": "info",
+   "text": "Look for places where the outcome depends on data: validation, comparisons, menu choices and whether a loop continues. In an ATM: is the PIN correct? Is the balance enough? Is the card blocked?",
+   "title": "Finding decision points",
+   "image": "images/t/a142baba072f.gif",
+   "id": "c398937246"
+  },
+  {
+   "type": "question",
+   "question": "Which of these is a decision point?",
+   "choices": [
+    "Checking whether the entered PIN is correct",
+    "Displaying a welcome message",
+    "Storing the card number",
+    "Printing a receipt"
+   ],
+   "answer": "Checking whether the entered PIN is correct",
+   "explanation": "A decision point depends on data, such as validation or comparison.",
+   "variants": [
+    {
+     "question": "Which of these would need a decision in a program?",
+     "choices": [
+      "Deciding whether a loop should continue",
+      "Declaring a constant",
+      "Importing a library",
+      "Naming a variable"
+     ],
+     "answer": "Deciding whether a loop should continue",
+     "explanation": "Whether a loop continues depends on data, so it is a decision point."
+    }
+   ],
+   "id": "6692c2677c"
+  },
+  {
+   "type": "written",
+   "question": "Identify two decision points in a program that lets users withdraw money from an ATM.",
+   "points": [
+    {
+     "text": "Is the PIN correct",
+     "keywords": [
+      "pin",
+      "password"
+     ]
+    },
+    {
+     "text": "Is the balance sufficient",
+     "keywords": [
+      "balance",
+      "enough*",
+      "sufficient",
+      "funds"
+     ]
+    },
+    {
+     "text": "Is the card valid or within the daily limit",
+     "keywords": [
+      "card",
+      "limit",
+      "expir*",
+      "block*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Checking whether the PIN entered is correct, and checking whether the account has enough money for the withdrawal.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Identify two decision points in an online shop's checkout program.",
+     "points": [
+      {
+       "text": "Is the item in stock",
+       "keywords": [
+        "stock",
+        "availab*"
+       ]
+      },
+      {
+       "text": "Is the payment accepted",
+       "keywords": [
+        "payment",
+        "card",
+        "accept*",
+        "valid*"
+       ]
+      },
+      {
+       "text": "Is the discount code valid",
+       "keywords": [
+        "discount",
+        "code",
+        "voucher",
+        "coupon"
+       ]
+      },
+      {
+       "text": "Is the delivery address valid",
+       "keywords": [
+        "address",
+        "deliver*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Checking whether the item is in stock, and checking whether the payment was accepted."
+    },
+    {
+     "question": "Identify two decision points in a program that logs users in to a website.",
+     "points": [
+      {
+       "text": "Is the username recognised",
+       "keywords": [
+        "username",
+        "user name",
+        "recogni*",
+        "exist*"
+       ]
+      },
+      {
+       "text": "Is the password correct",
+       "keywords": [
+        "password",
+        "correct*"
+       ]
+      },
+      {
+       "text": "Has the user used too many attempts / is the account locked",
+       "keywords": [
+        "attempt*",
+        "lock*",
+        "too many",
+        "block*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Checking whether the username is recognised, and checking whether the password entered is correct."
+    }
+   ],
+   "id": "42d9c78ba2"
+  },
+  {
+   "type": "info",
+   "text": "Conditions combine with AND, OR and NOT. AND needs both true; OR needs at least one true; NOT reverses the result.",
+   "title": "Boolean conditions",
+   "image": "images/t/44ffd99b73fe.gif",
+   "id": "72556bcbab"
+  },
+  {
+   "type": "question",
+   "question": "x = 5. What does (x > 3 AND x < 5) evaluate to? (True or False)",
+   "answer": [
+    "False"
+   ],
+   "variants": [
+    {
+     "question": "x = 4. What does (x > 3 AND x < 5) evaluate to? (True or False)",
+     "answer": [
+      "True"
+     ],
+     "explanation": "4 > 3 is true and 4 < 5 is true, so AND gives True."
+    },
+    {
+     "question": "x = 5. What does (x >= 5 AND x <= 5) evaluate to? (True or False)",
+     "answer": [
+      "True"
+     ],
+     "explanation": "Both parts are true when x is 5."
+    }
+   ],
+   "id": "f713a1f4f0"
+  },
+  {
+   "type": "question",
+   "question": "age = 16 and hasTicket = False. What does (age >= 15 AND hasTicket) OR age < 12 evaluate to? (True or False)",
+   "answer": [
+    "False"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "age = 10 and hasTicket = False. What does (age >= 15 AND hasTicket) OR age < 12 evaluate to? (True or False)",
+     "answer": [
+      "True"
+     ],
+     "explanation": "(False AND False) is False, but age < 12 is True, and False OR True is True."
+    },
+    {
+     "question": "age = 30 and hasTicket = False. What does (age >= 15 OR hasTicket) AND NOT (age > 60) evaluate to? (True or False)",
+     "answer": [
+      "True"
+     ],
+     "explanation": "(True OR False) is True; NOT (30 > 60) is True; True AND True is True."
+    }
+   ],
+   "id": "83e938e0b7"
+  },
+  {
+   "type": "info",
+   "text": "In a condition, brackets are worked out first, then NOT, then AND, then OR. So True OR False AND False is True, because the AND is done before the OR.",
+   "title": "Order of evaluation",
+   "image": "images/t/bd2dcbd38342.gif",
+   "id": "3904d243fc"
+  },
+  {
+   "type": "question",
+   "question": "What does NOT (True AND False) evaluate to? (True or False)",
+   "answer": [
+    "True"
+   ],
+   "explanation": "The bracket is True AND False = False, and NOT False is True.",
+   "variants": [
+    {
+     "question": "What does (True OR False) AND False evaluate to? (True or False)",
+     "answer": [
+      "False"
+     ],
+     "explanation": "The bracket gives True; True AND False is False."
+    }
+   ],
+   "id": "029517683e"
+  },
+  {
+   "type": "question",
+   "question": "What does True OR False AND False evaluate to?",
+   "choices": [
+    "True, because AND is evaluated before OR",
+    "False, because it is evaluated left to right",
+    "False, because OR needs both true",
+    "True, because NOT is evaluated first"
+   ],
+   "answer": "True, because AND is evaluated before OR",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "What does True OR True AND False evaluate to?",
+     "choices": [
+      "True, because AND is evaluated before OR",
+      "False, because it is evaluated left to right",
+      "False, because OR needs both true",
+      "True, because OR is evaluated before AND"
+     ],
+     "answer": "True, because AND is evaluated before OR",
+     "explanation": "AND is evaluated first: True AND False is False, then True OR False is True."
+    },
+    {
+     "question": "What does True OR False AND NOT True evaluate to?",
+     "choices": [
+      "True, because NOT is evaluated first, then AND, then OR",
+      "False, because it is evaluated left to right",
+      "False, because NOT is evaluated last",
+      "True, because OR is evaluated first"
+     ],
+     "answer": "True, because NOT is evaluated first, then AND, then OR",
+     "explanation": "NOT True is False, False AND False is False, and True OR False is True."
+    }
+   ],
+   "id": "6d718fc378"
+  },
+  {
+   "type": "info",
+   "text": "In if/elseif/else, conditions are tested top to bottom and only the first true branch runs. Overlapping conditions must go from most specific to least: x > 10 before x > 5.",
+   "title": "Order of conditions",
+   "image": "images/t/cdfefe4e4257.gif",
+   "id": "458dc95d96"
+  },
+  {
+   "type": "question",
+   "question": "What is printed?\nx = 12\nif x > 5 then\n   print(\"A\")\nelseif x > 10 then\n   print(\"B\")\nelse\n   print(\"C\")\nendif",
+   "answer": [
+    "A"
+   ],
+   "variants": [
+    {
+     "question": "What is printed?\nx = 7\nif x > 10 then\n   print(\"A\")\nelseif x > 5 then\n   print(\"B\")\nelseif x > 0 then\n   print(\"C\")\nelse\n   print(\"D\")\nendif",
+     "answer": [
+      "B"
+     ],
+     "explanation": "x > 10 is false; x > 5 is true, so B is printed and the rest are skipped."
+    },
+    {
+     "question": "What is printed?\nx = 3\nif x > 5 then\n   print(\"A\")\nelseif x > 10 then\n   print(\"B\")\nelseif x > 1 then\n   print(\"C\")\nelse\n   print(\"D\")\nendif",
+     "answer": [
+      "C"
+     ],
+     "explanation": "x > 5 and x > 10 are false; x > 1 is the first true condition, so C is printed."
+    }
+   ],
+   "id": "c8c87d43a4"
+  },
+  {
+   "type": "question",
+   "question": "Grades: Distinction for 80 or more, Merit for 60 or more, Pass for 40 or more, otherwise Fail. Which order of tests works?",
+   "choices": [
+    "Test 80 first, then 60, then 40",
+    "Test 40 first, then 60, then 80",
+    "Test 60 first, then 40, then 80",
+    "Any order works"
+   ],
+   "answer": "Test 80 first, then 60, then 40",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Discounts: £10 off for orders over £100, £5 off over £50, £2 off over £20, otherwise none. Which order of tests works?",
+     "choices": [
+      "Test over £100 first, then over £50, then over £20",
+      "Test over £20 first, then over £50, then over £100",
+      "Test over £50 first, then over £20, then over £100",
+      "Any order works"
+     ],
+     "answer": "Test over £100 first, then over £50, then over £20",
+     "explanation": "Overlapping conditions go from most specific (highest) to least."
+    },
+    {
+     "question": "Ratings: Excellent for 90 or more, Good for 70 or more, Satisfactory for 50 or more, otherwise Poor. Which order of tests works?",
+     "choices": [
+      "Test 90 first, then 70, then 50",
+      "Test 50 first, then 70, then 90",
+      "Test 70 first, then 50, then 90",
+      "Any order works"
+     ],
+     "answer": "Test 90 first, then 70, then 50",
+     "explanation": "Test the highest threshold first so lower ones do not catch every case."
+    }
+   ],
+   "id": "de94a4ad5c"
+  },
+  {
+   "type": "question",
+   "question": "What is stored in g?\nmarks = 65\nif marks >= 40 then\n   g = \"Pass\"\nelseif marks >= 60 then\n   g = \"Merit\"\nelseif marks >= 80 then\n   g = \"Distinction\"\nelse\n   g = \"Fail\"\nendif",
+   "answer": [
+    "Pass"
+   ],
+   "explanation": "marks >= 40 is true first, so the later branches are never tested.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "What is stored in b?\nsales = 7000\nif sales >= 1000 then\n   b = \"Low\"\nelseif sales >= 5000 then\n   b = \"Mid\"\nelseif sales >= 10000 then\n   b = \"High\"\nelse\n   b = \"None\"\nendif",
+     "answer": [
+      "Low"
+     ],
+     "explanation": "sales >= 1000 is true first, so the later branches are never tested."
+    },
+    {
+     "question": "What is stored in r?\nscore = 75\nif score >= 50 then\n   r = \"Bronze\"\nelseif score >= 70 then\n   r = \"Silver\"\nelse\n   r = \"None\"\nendif",
+     "answer": [
+      "Bronze"
+     ],
+     "explanation": "score >= 50 is true first, so Silver is never reached."
+    }
+   ],
+   "id": "662f4f897c"
+  },
+  {
+   "type": "info",
+   "text": "Using > instead of >= (or < instead of <=) is a common boundary error. For entry at age 18 or over, age >= 18 is right; age > 18 wrongly rejects 18-year-olds. Test either side of a boundary.",
+   "title": "Boundary conditions",
+   "image": "images/t/9d418383fa31.gif",
+   "id": "3e46563610"
+  },
+  {
+   "type": "question",
+   "question": "Which operator makes exactly 18 accepted?",
+   "choices": [
+    ">= (greater than or equal to)",
+    "> (greater than)"
+   ],
+   "answer": ">= (greater than or equal to)",
+   "explanation": "18 >= 18 is true but 18 > 18 is false, so >= includes the boundary value.",
+   "variants": [
+    {
+     "question": "A rule says users must be at least 16. Which test accepts exactly 16?",
+     "choices": [
+      "age >= 16",
+      "age > 16",
+      "age < 16",
+      "age == 17"
+     ],
+     "answer": "age >= 16",
+     "explanation": "16 >= 16 is true, but 16 > 16 is false."
+    },
+    {
+     "question": "Which condition accepts a mark of exactly 40 but rejects 39?",
+     "choices": [
+      "mark >= 40",
+      "mark > 40",
+      "mark < 40",
+      "mark <= 39"
+     ],
+     "answer": "mark >= 40",
+     "explanation": "mark >= 40 includes 40 and excludes 39."
+    }
+   ],
+   "id": "e6ad06910c"
+  },
+  {
+   "type": "question",
+   "question": "A discount applies to orders of more than £50. An order is exactly £50. Does the discount apply? (yes or no)",
+   "answer": [
+    "no"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Free delivery applies to orders of at least £30. An order is exactly £30. Does free delivery apply? (yes or no)",
+     "answer": [
+      "yes"
+     ],
+     "explanation": "\"At least\" includes the boundary value."
+    },
+    {
+     "question": "A fine is charged for speeds of over 30 mph. A driver travels at exactly 30 mph. Is a fine charged? (yes or no)",
+     "answer": [
+      "no"
+     ],
+     "explanation": "\"Over 30\" excludes 30."
+    }
+   ],
+   "id": "63b1c6a9af"
+  },
+  {
+   "type": "question",
+   "question": "Which test values best check the boundary of age >= 18?",
+   "choices": [
+    "17, 18 and 19",
+    "0, 50 and 100",
+    "18 only",
+    "1, 2 and 3"
+   ],
+   "answer": "17, 18 and 19",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which test values best check the boundary of mark >= 50?",
+     "choices": [
+      "49, 50 and 51",
+      "0, 50 and 100",
+      "50 only",
+      "1, 2 and 3"
+     ],
+     "answer": "49, 50 and 51",
+     "explanation": "Test either side of the boundary and on it."
+    },
+    {
+     "question": "Which test values best check the boundary of score <= 100?",
+     "choices": [
+      "99, 100 and 101",
+      "0, 50 and 75",
+      "100 only",
+      "10, 20 and 30"
+     ],
+     "answer": "99, 100 and 101",
+     "explanation": "Test just below, on and just above the boundary."
+    }
+   ],
+   "id": "1b0e0abc54"
+  },
+  {
+   "type": "info",
+   "text": "Each decision changes which code runs next. A loop's condition decides whether it repeats: while attempts < 3 AND NOT loggedIn stops when either part becomes false.",
+   "title": "Decisions change the flow",
+   "image": "images/t/5977ef88e637.gif",
+   "id": "fd3afa49ec"
+  },
+  {
+   "type": "question",
+   "question": "In \"while attempts < 3 AND NOT loggedIn\", when does the loop stop?",
+   "choices": [
+    "When attempts reaches 3 or the user logs in",
+    "Only when attempts reaches 3",
+    "Only when the user logs in",
+    "Never"
+   ],
+   "answer": "When attempts reaches 3 or the user logs in",
+   "variants": [
+    {
+     "question": "In \"while count < 5 AND NOT finished\", when does the loop stop?",
+     "choices": [
+      "When count reaches 5 or finished becomes true",
+      "Only when count reaches 5",
+      "Only when finished becomes true",
+      "Never"
+     ],
+     "answer": "When count reaches 5 or finished becomes true",
+     "explanation": "The loop stops when either part becomes false."
+    },
+    {
+     "question": "In \"while tries < 3 AND NOT correct\", when does the loop keep running?",
+     "choices": [
+      "While fewer than 3 tries have been used and the answer is not yet correct",
+      "Only while the answer is correct",
+      "Only while tries is 3 or more",
+      "Until both tries is 3 and the answer is correct"
+     ],
+     "answer": "While fewer than 3 tries have been used and the answer is not yet correct",
+     "explanation": "Both parts must stay true for the loop to continue."
+    }
+   ],
+   "id": "cecfaaaca2"
+  },
+  {
+   "type": "info",
+   "text": "Working out the conditions first shows every case the program must handle, such as valid or invalid input, so none is missed. Test either side of each boundary to check every decision.",
+   "title": "Thinking logically in practice",
+   "image": "images/t/5bba1cacc3a9.gif",
+   "id": "87e90bed5e"
+  },
+  {
+   "type": "question",
+   "question": "Why work out all the decisions before coding a login screen?",
+   "choices": [
+    "So every case, such as wrong password or locked account, is handled",
+    "It makes the screen look better",
+    "It removes the need for testing",
+    "It makes the password stronger"
+   ],
+   "answer": "So every case, such as wrong password or locked account, is handled",
+   "explanation": "Listing decisions first stops cases being missed.",
+   "variants": [
+    {
+     "question": "A program accepts ages 18 and over. Which test values check the decision well?",
+     "choices": [
+      "17, 18 and 19",
+      "1, 2 and 3",
+      "50, 60 and 70",
+      "0, 100 and 1000"
+     ],
+     "answer": "17, 18 and 19",
+     "explanation": "Values either side of the boundary catch errors."
+    }
+   ],
+   "id": "a182bba83c"
+  },
+  {
+   "type": "info",
+   "text": "A while loop tests its condition before each pass, so may run zero times. A do...until loop tests after each pass, so runs at least once. Each condition decides whether the flow repeats.",
+   "title": "Pre-test and post-test loops",
+   "image": "images/t/07f6101c0e3e.gif",
+   "id": "41aeeb982b"
+  },
+  {
+   "type": "question",
+   "question": "Which loop always runs at least once: while or do...until?",
+   "answer": [
+    "do...until",
+    "do until",
+    "do-until"
+   ],
+   "variants": [
+    {
+     "question": "Which loop tests its condition before each pass: while or do...until?",
+     "answer": [
+      "while"
+     ],
+     "explanation": "A while loop tests first, so may run zero times."
+    },
+    {
+     "question": "A loop checks its condition at the end of each pass. What is the smallest number of times its body can run? (a number)",
+     "answer": [
+      "1"
+     ],
+     "explanation": "A post-test loop runs at least once."
+    }
+   ],
+   "id": "a071289b9a"
+  },
+  {
+   "type": "question",
+   "question": "How many times does the loop body run?\nx = 10\nwhile x < 5\n   x = x + 1\nendwhile",
+   "answer": [
+    "0"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "How many times does the loop body run?\nx = 2\nwhile x <= 5\n   x = x + 1\nendwhile",
+     "answer": [
+      "4"
+     ],
+     "explanation": "The body runs for x = 2, 3, 4 and 5."
+    },
+    {
+     "question": "How many times does the loop body run?\ny = 20\nwhile y < 20\n   y = y + 1\nendwhile",
+     "answer": [
+      "0"
+     ],
+     "explanation": "The condition is false at the start, so the body never runs."
+    }
+   ],
+   "id": "7550669bfe"
+  },
+  {
+   "type": "question",
+   "question": "How many times does the loop body run?\nx = 10\ndo\n   x = x + 1\nuntil x >= 5",
+   "answer": [
+    "1"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "How many times does the loop body run?\nx = 1\ndo\n   x = x + 1\nuntil x >= 4",
+     "answer": [
+      "3"
+     ],
+     "explanation": "x becomes 2, 3, then 4, at which point the condition is true."
+    },
+    {
+     "question": "How many times does the loop body run?\nx = 20\ndo\n   x = x - 1\nuntil x < 30",
+     "answer": [
+      "1"
+     ],
+     "explanation": "The body runs once before the condition is first tested."
+    }
+   ],
+   "id": "e82bdd2372"
+  },
+  {
+   "type": "info",
+   "text": "Use while when the body may not be needed at all, such as a file that could be empty. Use do...until when the body must run once first, such as showing a menu before reading the choice.",
+   "title": "Choosing a loop",
+   "image": "images/t/020ca706928d.gif",
+   "id": "5c2f91db19"
+  },
+  {
+   "type": "question",
+   "question": "A program must ask for a password at least once and repeat until it is right. Which loop suits?",
+   "choices": [
+    "do...until, because it always runs at least once",
+    "do...until, because it may run zero times",
+    "while, because it tests after each pass",
+    "while, because it always runs once"
+   ],
+   "answer": "do...until, because it always runs at least once",
+   "explanation": "A post-test loop runs the asking at least once.",
+   "variants": [
+    {
+     "question": "A program prints the items in a basket that may be empty. Which loop is safest?",
+     "choices": [
+      "while, because it can run zero times",
+      "do...until, because it can run zero times",
+      "while, because it always runs once",
+      "do...until, because it tests first"
+     ],
+     "answer": "while, because it can run zero times",
+     "explanation": "A pre-test loop does nothing when there is nothing to process."
+    }
+   ],
+   "id": "14ee5ea0e6"
+  },
+  {
+   "type": "info",
+   "text": "NOT (A AND B) is the same as NOT A OR NOT B, and NOT (A OR B) is the same as NOT A AND NOT B. They help negate or simplify conditions.",
+   "title": "De Morgan's laws",
+   "image": "images/t/07b92841c9be.gif",
+   "id": "0b2aa97896"
+  },
+  {
+   "type": "question",
+   "question": "Which condition is the same as NOT (A OR B)?",
+   "choices": [
+    "NOT A AND NOT B",
+    "NOT A OR NOT B",
+    "A AND B",
+    "A OR B"
+   ],
+   "answer": "NOT A AND NOT B",
+   "explanation": "De Morgan: negate each part and swap OR with AND.",
+   "variants": [
+    {
+     "question": "Which condition is the same as NOT (A AND B)?",
+     "choices": [
+      "NOT A OR NOT B",
+      "NOT A AND NOT B",
+      "A OR B",
+      "A AND NOT B"
+     ],
+     "answer": "NOT A OR NOT B",
+     "explanation": "De Morgan: negate each part and swap AND with OR."
+    }
+   ],
+   "id": "59437b98ff"
+  },
+  {
+   "type": "info",
+   "text": "To negate a comparison, use its opposite: NOT (x > 5) is x <= 5, not x < 5. Pairs: > and <=, >= and <, == and !=. With De Morgan, negate each comparison and swap AND with OR.",
+   "title": "Negating comparisons",
+   "image": "images/t/c971d5fae705.gif",
+   "tier": "stretch",
+   "id": "a0bf2de22c"
+  },
+  {
+   "type": "question",
+   "question": "Which condition is equivalent to NOT (x > 5 AND y > 5)?",
+   "choices": [
+    "x <= 5 OR y <= 5",
+    "x <= 5 AND y <= 5",
+    "x < 5 OR y < 5",
+    "x > 5 OR y > 5"
+   ],
+   "answer": "x <= 5 OR y <= 5",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which condition is equivalent to NOT (a < 10 OR b < 10)?",
+     "choices": [
+      "a >= 10 AND b >= 10",
+      "a >= 10 OR b >= 10",
+      "a > 10 AND b > 10",
+      "a < 10 AND b < 10"
+     ],
+     "answer": "a >= 10 AND b >= 10",
+     "explanation": "De Morgan: negate each comparison and swap OR with AND."
+    },
+    {
+     "question": "Which condition is equivalent to NOT (x == 0 AND y == 0)?",
+     "choices": [
+      "x != 0 OR y != 0",
+      "x != 0 AND y != 0",
+      "x == 0 OR y == 0",
+      "x > 0 OR y > 0"
+     ],
+     "answer": "x != 0 OR y != 0",
+     "explanation": "Negate each comparison and swap AND with OR."
+    }
+   ],
+   "id": "5f2926e348"
+  },
+  {
+   "type": "question",
+   "question": "x = 3 and y = 9. Does NOT (x > 5 AND y > 5) evaluate to True or False?",
+   "answer": [
+    "True"
+   ],
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "x = 8 and y = 9. Does NOT (x > 5 AND y > 5) evaluate to True or False?",
+     "answer": [
+      "False"
+     ],
+     "explanation": "Both parts are true, so AND is True and NOT makes it False."
+    },
+    {
+     "question": "x = 2 and y = 9. Does NOT (x > 5 OR y > 5) evaluate to True or False?",
+     "answer": [
+      "False"
+     ],
+     "explanation": "y > 5 is true, so OR is True and NOT makes it False."
+    }
+   ],
+   "id": "57cf6e4b23"
+  }
+ ]
+}

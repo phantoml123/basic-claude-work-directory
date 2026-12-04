@@ -1,0 +1,1417 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Trigonometry 2
+>> Radians, exact values, inverse trig, arcs and sectors, small angles, sec/cosec/cot, compound and double angles, R form, proofs, problems (Mt8–t21)
+
+i: What a radian is :: Take a circle of radius r. An arc (a piece of its edge) of length r makes an angle of 1 radian at the centre. 1 rad ≈ 57.3°.
+d: flow Arc length = radius r | Angle at centre | 1 radian ≈ 57.3°
+s: Angle from an arc length
+let: r = rint(2, 9)
+let: th = pick(0.5, 1, 1.5, 2, 2.5, 3)
+let: s1 = th*r
+q: An arc of length {s1} cm on a circle of radius {r} cm makes what angle at the centre, in radians?
+a: Angle = [{th}] radians
+x: The angle in radians is arc length ÷ radius = {s1} ÷ {r} = {th}.
+
+i: Radians :: A full turn is 2π radians = 360°, so π rad = 180°. π/6 = 30°, π/4 = 45°, π/3 = 60°, π/2 = 90°.
+d: grid Degrees ; Radians | 30° ; π/6 | 45° ; π/4 | 60° ; π/3 | 90° ; π/2 | 180° ; π
+s: Converting degrees to radians in terms of π
+let: rs = lambda f: (str(f.numerator) if f.numerator != 1 else '') + 'π' + ('/' + str(f.denominator) if f.denominator != 1 else '')
+let: deg = pick(30, 45, 60, 120, 135, 150, 210, 225, 240, 270, 300, 315, 330, 360)
+let: f = F(deg, 180)
+q: Convert {deg}° to radians, as a multiple of π.
+a: [{rs(f)} ; exact] radians
+x: Multiply by π/180: {deg} × π/180 = {rs(f)}.
+
+i: Arcs and sectors :: An arc is part of a circle's edge. A sector is a slice of the circle between two radii, like a pizza slice. r is the radius and θ the angle at the centre.
+d: vs Arc | part of the edge | length s || Sector | slice of the circle | area A
+mc: Which of these is a sector of a circle?
+* a slice between two radii and the edge
+- just a piece of the curved edge
+- a line from the centre to the edge
+- the whole length of the edge
+x: A sector is a slice of the circle between two radii, like a pizza slice.
+alt: Which of these is an arc of a circle?
+* a piece of the circle's curved edge
+- a slice between two radii
+- the whole area inside the circle
+- a line from the centre to the edge
+x: An arc is just part of the circle's edge.
+
+i: Arc length :: With θ in radians, the arc length is s = rθ. For r = 5 cm and θ = 2 rad, s = 10 cm.
+d: eq s = rθ | s :: arc length | r :: radius | θ :: angle in radians
+s: Arc length of a sector
+let: r = rint(3, 12)
+let: th = rdec(0.5, 2.5, 1)
+q: A sector has radius {r} cm and angle {th} rad. What is its arc length (in cm)?
+a: Arc length = [{round(r*th, 2)}] cm
+slip: {round(0.5*r*r*th, 2)} :: That's the area formula. The arc length is s = rθ.
+x: s = rθ = {r} × {th} = {round(r*th, 2)}.
+
+i: Sector area :: With θ in radians, the sector area is A = ½r²θ. For r = 4 cm and θ = 2 rad, A = ½ × 16 × 2 = 16 cm².
+d: eq A = ½r²θ | A :: sector area | r :: radius | θ :: angle in radians
+s: Area of a sector
+let: r = rint(3, 12)
+let: th = rdec(0.5, 2.5, 1)
+q: A sector has radius {r} cm and angle {th} rad. What is its area (in cm²)?
+step: M1 | A = ½r²θ = ½ × {r}² × {th} = ½ × [{r*r}] × {th}
+a: Area = [{round(0.5*r*r*th, 3)}] cm²
+slip: {round(r*th, 2)} :: That's the arc length. The area is A = ½r²θ.
+x: A = ½r²θ = ½ × {r*r} × {th} = {round(0.5*r*r*th, 3)}.
+
+i: Inverse trig functions :: arcsin and arccos take −1 ≤ x ≤ 1: arcsin gives −π/2 to π/2, arccos gives 0 to π. arctan takes any x, giving −π/2 < y < π/2. Each graph is a reflection in y = x.
+d: grid Function ; Domain ; Range | arcsin x ; −1 ≤ x ≤ 1 ; −π/2 ≤ y ≤ π/2 | arccos x ; −1 ≤ x ≤ 1 ; 0 ≤ y ≤ π | arctan x ; any x ; −π/2 < y < π/2
+mc: What is the range of arccos x?
+* 0 ≤ y ≤ π
+- −π/2 ≤ y ≤ π/2
+- −π ≤ y ≤ π
+- All real numbers
+alt: What is the range of arcsin x?
+* −π/2 ≤ y ≤ π/2
+- 0 ≤ y ≤ π
+- −π ≤ y ≤ π
+- All real numbers
+x: arcsin x gives values from −π/2 to π/2.
+alt: What is the range of arctan x?
+* −π/2 < y < π/2
+- 0 < y < π
+- −π < y < π
+- All real numbers
+x: arctan x takes any x but gives y strictly between −π/2 and π/2.
+
+i: Small angle approximations :: For small θ in radians: sin θ ≈ θ, cos θ ≈ 1 − θ²/2, tan θ ≈ θ. The symbol ≈ means "approximately equal to".
+d: graph sin(x) :: sin θ ; x :: θ @ 0 1.2 0 1.2 equal @ θ / rad @ y
+mc: Using small angle approximations, (1 − cos 2θ)/θ² is approximately…
+* 2
+- 1
+- 4
+- ½
+x: cos 2θ ≈ 1 − (2θ)²/2 = 1 − 2θ², so (1 − cos 2θ)/θ² ≈ 2θ²/θ² = 2.
+f: sin θ ≈ θ, cos θ ≈ 1 − ½θ², tan θ ≈ θ (θ in radians)
+alt: Using small angle approximations, (1 − cos 3θ)/θ² is approximately…
+* 9/2
+- 3
+- 9
+- ½
+x: cos 3θ ≈ 1 − (3θ)²/2 = 1 − 9θ²/2, so (1 − cos 3θ)/θ² ≈ 9/2.
+alt: Using small angle approximations, (1 − cos 4θ)/θ² is approximately…
+* 8
+- 4
+- 16
+- 2
+x: cos 4θ ≈ 1 − (4θ)²/2 = 1 − 8θ², so (1 − cos 4θ)/θ² ≈ 8.
+s: Estimating sin or tan for a small angle
+let: fn = pick('sin', 'tan')
+let: x0 = rdec(0.01, 0.09, 2)
+q: Use {fn} θ ≈ θ to estimate {fn}({x0}).
+f: sin θ ≈ θ, cos θ ≈ 1 − ½θ², tan θ ≈ θ (θ in radians)
+a: {fn}({x0}) ≈ [{x0}]
+x: For small θ in radians, {fn} θ ≈ θ.
+
+s: Limit of a trig expression for small θ
+tier: exam
+let: k = rint(2, 6)
+q: Using small angle approximations, (1 − cos {k}θ)/θ² is approximately…
+f: sin θ ≈ θ, cos θ ≈ 1 − ½θ², tan θ ≈ θ (θ in radians)
+step: M1 | 1 − cos {k}θ ≈ 1 − (1 − ½({k}θ)²) = [{num(F(k*k, 2))}θ^2]
+a: [{num(F(k*k, 2))} ; exact]
+slip: {k} :: cos {k}θ ≈ 1 − ½({k}θ)², so the θ² term has coefficient ½ × {k}².
+x: cos {k}θ ≈ 1 − ½({k}θ)², so 1 − cos {k}θ ≈ {num(F(k*k, 2))}θ², and dividing by θ² gives {num(F(k*k, 2))}.
+
+i: sec, cosec and cot :: sec θ = 1/cos θ, cosec θ = 1/sin θ and cot θ = 1/tan θ = cos θ / sin θ. Their graphs have asymptotes where cos θ, sin θ or tan θ is zero.
+d: graph 1/cos(x) :: sec θ ; cos(x) :: cos θ @ -4.7 4.7 -4 4 @ θ @ y
+s: Exact value of sec, cosec or cot
+let: pr = pick(('sec', 'π/3', '2'), ('sec', 'π/6', '2/√3'), ('sec', 'π/4', '√2'), ('cosec', 'π/6', '2'), ('cosec', 'π/3', '2/√3'), ('cosec', 'π/4', '√2'), ('cot', 'π/6', '√3'), ('cot', 'π/4', '1'), ('cot', 'π/3', '1/√3'))
+let: pr_0 = pr[0]
+let: pr_1 = pr[1]
+let: pr_2 = pr[2]
+q: Evaluate {pr_0}({pr_1}) exactly.
+a: {pr_0}({pr_1}) = [{pr_2} ; exact]
+x: {'sec θ = 1/cos θ' if pr_0 == 'sec' else ('cosec θ = 1/sin θ' if pr_0 == 'cosec' else 'cot θ = 1/tan θ')}, so use the exact value of {'cos' if pr_0 == 'sec' else ('sin' if pr_0 == 'cosec' else 'tan')}({pr_1}).
+
+i: Pythagorean identities :: Divide sin²θ + cos²θ = 1 by cos²θ to get tan²θ + 1 = sec²θ, or by sin²θ to get 1 + cot²θ = cosec²θ.
+d: flow sin²θ + cos²θ = 1 | ÷ cos²θ :: tan²θ + 1 = sec²θ | ÷ sin²θ :: 1 + cot²θ = cosec²θ
+mc: Which identity is correct?
+* 1 + tan² θ = sec² θ
+- 1 + sec² θ = tan² θ
+- 1 + cosec² θ = cot² θ
+- sec² θ + tan² θ = 1
+alt: Which of these identities is correct?
+* 1 + cot² θ = cosec² θ
+- 1 + cosec² θ = cot² θ
+- cot² θ − 1 = cosec² θ
+- cosec² θ + cot² θ = 1
+x: Dividing sin² θ + cos² θ = 1 by sin² θ gives 1 + cot² θ = cosec² θ.
+alt: Which is equivalent to sec² θ − 1?
+* tan² θ
+- cot² θ
+- cosec² θ
+- sin² θ
+x: 1 + tan² θ = sec² θ, so sec² θ − 1 = tan² θ.
+
+i: Compound angle formula for sine :: sin(θ ± φ) = sin θ cos φ ± cos θ sin φ. θ and φ are any two angles, and ± takes the same sign (+ with +, − with −) on both sides.
+d: eq sin(θ ± φ) = sin θ cos φ ± cos θ sin φ | θ, φ :: any two angles | ± :: same sign on both sides
+s: Using the sine compound angle formula
+let: A = pick(30, 45, 60)
+let: B = pick(30, 45, 60)
+let: sg = pick('+', '−')
+let: v1 = sin(radians(A))*cos(radians(B))
+let: v2 = cos(radians(A))*sin(radians(B))
+let: res = v1 + v2 if sg == '+' else v1 - v2
+q: Use the compound angle formula to find sin({A}° {sg} {B}°) (3 s.f.).
+f: sin(A ± B) = sin A cos B ± cos A sin B
+calc
+step: M1 | sin {A}° cos {B}° {sg} cos {A}° sin {B}°
+step: A1 | sin {A}° cos {B}° = [{v1} ; 3sf]
+step: A1 | cos {A}° sin {B}° = [{v2} ; 3sf]
+a: sin({A}° {sg} {B}°) = [{res} ; 3sf]
+x: sin(A {sg} B) = sin A cos B {sg} cos A sin B = {round(v1, 4)} {sg} {round(v2, 4)}.
+
+i: Compound angle formula for cosine :: cos(θ ± φ) = cos θ cos φ ∓ sin θ sin φ. The sign between the terms is opposite to the one in the bracket: cos(θ + φ) has a minus.
+d: eq cos(θ ± φ) = cos θ cos φ ∓ sin θ sin φ | ∓ :: opposite sign to ±
+mc: sin(θ + 30°) expands to…
+* sin θ cos 30° + cos θ sin 30°
+- sin θ cos 30° − cos θ sin 30°
+- sin θ + sin 30°
+- cos θ cos 30° − sin θ sin 30°
+alt: cos(θ + 45°) expands to…
+* cos θ cos 45° − sin θ sin 45°
+- cos θ cos 45° + sin θ sin 45°
+- cos θ + cos 45°
+- sin θ cos 45° − cos θ sin 45°
+x: cos(θ + φ) = cos θ cos φ − sin θ sin φ (the sign flips).
+alt: sin(θ − 60°) expands to…
+* sin θ cos 60° − cos θ sin 60°
+- sin θ cos 60° + cos θ sin 60°
+- sin θ − sin 60°
+- cos θ cos 60° + sin θ sin 60°
+x: sin(θ − φ) = sin θ cos φ − cos θ sin φ.
+s: Finding sin or cos of 75°, 105° or 15°
+let: cmb = pick((45, 30, 1), (45, 30, -1), (60, 45, 1), (60, 45, -1))
+let: A = cmb[0]
+let: B = cmb[1]
+let: sg = cmb[2]
+let: T = A + B if sg == 1 else A - B
+let: fn = pick('sin', 'cos')
+let: v1 = sin(radians(A))*cos(radians(B)) if fn == 'sin' else cos(radians(A))*cos(radians(B))
+let: v2 = cos(radians(A))*sin(radians(B)) if fn == 'sin' else sin(radians(A))*sin(radians(B))
+let: res = sin(radians(T)) if fn == 'sin' else cos(radians(T))
+let: sgs = '+' if sg == 1 else '−'
+let: form = ('sin %d° cos %d° %s cos %d° sin %d°' % (A, B, sgs, A, B)) if fn == 'sin' else ('cos %d° cos %d° %s sin %d° sin %d°' % (A, B, '−' if sg == 1 else '+', A, B))
+q: Use a compound angle formula to find {fn} {T}° to 4 decimal places.
+f: sin(A ± B) = sin A cos B ± cos A sin B
+f: cos(A ± B) = cos A cos B ∓ sin A sin B
+calc
+step: M1 | {fn} {T}° = {fn}({A}° {sgs} {B}°) = {form}
+step: A1 | The first product is [{v1} ; 4sf]
+step: A1 | The second product is [{v2} ; 4sf]
+a: {fn} {T}° = [{res} ; 4dp]
+x: Write {T}° as {A}° {'+' if sg == 1 else '−'} {B}° and use the compound angle formula with exact values.
+
+i: Compound angle formula for tangent :: tan(θ ± φ) = (tan θ ± tan φ)/(1 ∓ tan θ tan φ). The sign on the bottom is opposite to the sign on top.
+d: grid Formula | tan(θ + φ) = (tan θ + tan φ) / (1 − tan θ tan φ) | tan(θ − φ) = (tan θ − tan φ) / (1 + tan θ tan φ)
+s: Using the tangent compound angle formula
+let: ta = pick(F(1, 2), F(1, 3), F(1, 4), F(2, 3), F(1, 5), F(3, 4), F(2, 5), F(3, 2), F(2, 1))
+let: tb = pick(F(1, 2), F(1, 3), F(1, 4), F(2, 3), F(1, 5), F(3, 4), F(2, 5), F(3, 2), F(2, 1))
+let: sg = pick('+', '−')
+let: num1 = ta + tb if sg == '+' else ta - tb
+let: den1 = 1 - ta*tb if sg == '+' else 1 + ta*tb
+where: den1 != 0 and ta != tb
+let: res = num1/den1
+q: tan θ = {num(ta)} and tan φ = {num(tb)}. Find tan(θ {sg} φ).
+f: tan(A ± B) = (tan A ± tan B)/(1 ∓ tan A tan B)
+step: M1 | Numerator: {num(ta)} {sg} {num(tb)} = [{num(num1)} ; exact]; denominator: 1 {'−' if sg == '+' else '+'} {num(ta)} × {num(tb)} = [{num(den1)} ; exact]
+a: tan(θ {sg} φ) = [{num(res)} ; exact]
+x: tan(θ {sg} φ) = ({num(ta)} {sg} {num(tb)})/(1 {'−' if sg == '+' else '+'} {num(ta*tb)}) = {num(res)}.
+
+i: Double angle formula for sine :: Put φ = θ in the sine compound formula: sin 2θ = 2 sin θ cos θ. Here 2θ means double the angle θ.
+d: eq sin 2θ = 2 sin θ cos θ | 2θ :: double the angle
+s: Using sin 2θ = 2 sin θ cos θ
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (4, 3, 5), (12, 5, 13), (15, 8, 17))
+let: sn = F(tr[0], tr[2])
+let: cs = F(tr[1], tr[2])
+q: sin θ = {num(sn)} and cos θ = {num(cs)}. Find sin 2θ.
+a: sin 2θ = [{num(2*sn*cs)} ; exact]
+slip: {num(2*sn)} :: sin 2θ = 2 sin θ cos θ: multiply the two values as well.
+x: sin 2θ = 2 sin θ cos θ = 2 × {num(sn)} × {num(cs)} = {num(2*sn*cs)}.
+
+i: Double angle formulae for cosine :: Putting φ = θ in the cosine formula gives cos 2θ = cos²θ − sin²θ. Using sin²θ + cos²θ = 1, this is also 2cos²θ − 1 and 1 − 2sin²θ.
+d: grid cos 2θ equals | cos²θ − sin²θ | 2cos²θ − 1 | 1 − 2sin²θ
+mc: Which expression equals cos 2θ?
+* 1 − 2sin² θ
+- 2 sin θ cos θ
+- 1 − 2cos² θ
+- cos² θ + sin² θ
+alt: Which expression equals 2cos² θ − 1?
+* cos 2θ
+- sin 2θ
+- 2 cos θ
+- cos² θ + sin² θ
+x: cos 2θ = 2cos² θ − 1 is one of the three forms of the double angle formula.
+alt: Which expression equals sin 2θ?
+* 2 sin θ cos θ
+- 2 sin θ
+- cos² θ − sin² θ
+- sin² θ
+x: sin 2θ = 2 sin θ cos θ.
+
+i: Double angle formula for tangent :: tan 2θ = 2 tan θ / (1 − tan²θ), found by putting φ = θ in the tangent compound formula.
+d: eq tan 2θ = 2 tan θ / (1 − tan²θ) | tan²θ :: (tan θ)²
+s: Using tan 2θ = 2 tan θ/(1 − tan²θ)
+let: t = pick(F(1, 2), F(1, 3), F(1, 4), F(2, 3), F(1, 5), F(3, 4), F(2, 5))
+q: tan θ = {num(t)}. Find tan 2θ.
+step: M1 | 2 tan θ = [{num(2*t)} ; exact] and 1 − tan²θ = [{num(1 - t*t)} ; exact]
+a: tan 2θ = [{num(2*t/(1 - t*t))} ; exact]
+x: tan 2θ = 2 tan θ/(1 − tan²θ) = {num(2*t)}/{num(1 - t*t)} = {num(2*t/(1 - t*t))}.
+
+i: Combining sin and cos into one wave :: a cos θ + b sin θ adds two waves. It can be rewritten as one single wave R cos(θ − α), which is easier to solve and shows the greatest and least values.
+d: flow 3 cos θ + 4 sin θ | two waves added | R cos(θ − α) | one wave
+s: Greatest value of a single wave
+let: R = rint(2, 9)
+let: al = rint(1, 8)*10
+let: fn = pick('cos', 'sin')
+let: d = pick(0, 0, 1, -1, 2, -2, 3)
+q: A single wave is written as y = {R} {fn}(θ − {al}°){s(d) if d != 0 else ''}. What is its greatest value?
+a: Greatest value = [{R + d}]
+x: {R} {fn}(θ − {al}°) has greatest value {R}, so y has greatest value {R + d}.
+
+i: The R cos(θ − α) form :: a cos θ + b sin θ = R cos(θ − α), where a and b are numbers, R = √(a² + b²) is the wave's height and tan α = b/a. R sin(θ ± α) works similarly.
+d: flow cos θ + √3 sin θ | R = √(1 + 3) = 2 :: tan α = √3, α = 60° | 2 cos(θ − 60°)
+s: Finding R
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10), (7, 24, 25), (4, 3, 5), (12, 5, 13))
+let: a = tr[0]
+let: b = tr[1]
+let: tr_2 = tr[2]
+q: Write {a} cos θ + {b} sin θ in the form R cos(θ − α), with R > 0. Find R.
+a: R = [{tr_2}]
+slip: {a + b} :: R = √(a² + b²), not a + b.
+x: R = √({a}² + {b}²) = √{a*a + b*b} = {tr_2}.
+
+s: Finding α
+let: a = rint(2, 9)
+let: b = rint(2, 9)
+let: al = degrees(atan(b/a))
+q: Write {a} cos θ + {b} sin θ in the form R cos(θ − α) with 0° < α < 90°. Find α (in degrees, 3 s.f.).
+calc
+step: M1 | tan α = b/a = [{num(F(b, a))} ; exact]
+a: α = [{al} ; 3sf]°
+slip: {degrees(atan(a/b))} :: R cos α = {a} and R sin α = {b}, so tan α = {b}/{a}.
+x: R cos α = {a} and R sin α = {b}, so tan α = {b}/{a} and α = {round(al, 2)}°.
+
+i: Using the R form :: The R form shows the maximum value (R) and minimum (−R), and makes equations like a cos θ + b sin θ = c easy to solve.
+d: graph 2*cos((x - 60) * pi / 180) :: 2 cos(θ − 60°) @ 0 360 -2.4 2.4 @ θ / ° @ y
+s: Maximum value of a sin θ + b cos θ
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10), (7, 24, 25), (4, 3, 5), (12, 5, 13), (9, 12, 15))
+let: tr_0 = tr[0]
+let: tr_1 = tr[1]
+let: tr_2 = tr[2]
+q: What is the maximum value of {tr_0} sin θ + {tr_1} cos θ?
+a: Maximum = [{tr_2}]
+slip: {tr_0 + tr_1} :: The maximum is R = √(a² + b²), not a + b.
+x: R = √({tr_0}² + {tr_1}²) = {tr_2}.
+
+i: Proving identities :: Prove an identity by starting from one side and turning it into the other using known identities. Don't treat it as an equation. Trig also turns up in vectors, projectiles and resolving forces.
+d: flow Start with the left side | Use known identities | Reach the right side ≡
+mc: To prove an identity such as (1 + cos 2θ)/sin 2θ ≡ cot θ, you should
+* start from one side and turn it into the other
+- move terms across the ≡ sign as in an equation
+- substitute one value of θ and check
+- square both sides
+x: An identity is proved by working on one side with known identities until it matches the other.
+alt: Which method correctly proves an identity such as cos²θ − sin²θ ≡ 1 − 2sin²θ?
+* Transform one side into the other using known identities
+- Check that it is true for θ = 30°
+- Multiply both sides by sin θ
+- Add the same term to both sides
+x: A proof must work for all θ, so one side is transformed into the other.
+w: Prove that (1 − cos 2θ)/sin 2θ ≡ tan θ.
+marks: 3
++ Replace 1 − cos 2θ with 2sin² θ {2sin2 | 2 sin2 | 2sin² | 2 sin² | 1 - 2sin | 1 − 2sin}
++ Replace sin 2θ with 2 sin θ cos θ {2 sin θ cos θ | 2sinθcosθ | 2 sin cos | 2sin θ cos θ}
++ Cancel to sin θ/cos θ = tan θ {sin θ/cos θ | sinθ/cosθ | tan θ | tanθ | cancel*}
+model: LHS = (1 − (1 − 2sin² θ))/(2 sin θ cos θ) = 2sin² θ/(2 sin θ cos θ) = sin θ/cos θ = tan θ = RHS.
+alt: Prove that (1 + cos 2θ)/sin 2θ ≡ cot θ.
+marks: 3
++ Replace 1 + cos 2θ with 2cos² θ {2cos2 | 2 cos2 | 2cos² | 2 cos² | 2cos^2}
++ Replace sin 2θ with 2 sin θ cos θ {2 sin θ cos θ | 2sinθcosθ | 2 sin cos | 2sin θ cos θ}
++ Cancel to cos θ/sin θ = cot θ {cos θ/sin θ | cosθ/sinθ | cot θ | cotθ | cancel*}
+model: LHS = (1 + (2cos² θ − 1))/(2 sin θ cos θ) = 2cos² θ/(2 sin θ cos θ) = cos θ/sin θ = cot θ = RHS.
+alt: Prove that sin 2θ/(1 + cos 2θ) ≡ tan θ.
+marks: 3
++ Replace 1 + cos 2θ with 2cos² θ {2cos2 | 2 cos2 | 2cos² | 2 cos² | 2cos^2}
++ Replace sin 2θ with 2 sin θ cos θ {2 sin θ cos θ | 2sinθcosθ | 2 sin cos | 2sin θ cos θ}
++ Cancel to sin θ/cos θ = tan θ {sin θ/cos θ | sinθ/cosθ | tan θ | tanθ | cancel*}
+model: LHS = 2 sin θ cos θ/(1 + 2cos² θ − 1) = 2 sin θ cos θ/(2cos² θ) = sin θ/cos θ = tan θ = RHS.
+
+i: Converting radians and degrees :: To convert degrees to radians multiply by π/180; to convert radians to degrees multiply by 180/π. Calculators must be set to radian mode for trig of angles in radians.
+d: flow degrees | × π/180 | radians || radians | × 180/π | degrees
+mc: A student finds sin(1) = 0.0175 on a calculator. What has gone wrong?
+* The calculator is in degree mode
+- The calculator is in radian mode
+- sin(1) is exactly 0.0175
+- They should have used the inverse sin
+tier: exam
+x: In radian mode sin(1) = 0.841; in degree mode sin 1° = 0.0175.
+alt: A student expects sin(30) = 0.5 but the calculator gives −0.988. What has gone wrong?
+* The calculator is in radian mode
+- The calculator is in degree mode
+- sin(30) is exactly −0.988
+- They should have used the inverse sin
+x: In radian mode sin(30) means sin(30 rad) = −0.988. In degree mode sin 30° = 0.5.
+alt: A student finds tan(π/4) = 0.0137 on a calculator. What has gone wrong?
+* The calculator is in degree mode
+- The calculator is in radian mode
+- tan(π/4) is exactly 0.0137
+- They should have used the inverse tan
+x: In degree mode the calculator reads π/4 ≈ 0.785 as 0.785°, giving 0.0137. In radian mode tan(π/4) = 1.
+s: Converting radians to degrees
+let: r = rdec(0.5, 5.5, 1)
+q: Convert {r} rad to degrees (3 s.f.).
+calc
+step: M1 | Multiply by 180/π: {r} × 180/π
+a: [{r*180/pi} ; 3sf]°
+slip: {r*pi/180} :: To convert radians to degrees multiply by 180/π.
+x: {r} × 180/π = {round(r*180/pi, 2)}°.
+
+s: Converting a multiple of π to degrees
+let: rs = lambda f: (str(f.numerator) if f.numerator != 1 else '') + 'π' + ('/' + str(f.denominator) if f.denominator != 1 else '')
+let: q2 = pick(2, 3, 4, 5, 6, 9, 10, 12)
+let: k = rint(1, 2*q2 - 1)
+where: k != q2
+q: Convert {rs(F(k, q2))} rad to degrees.
+a: [{180*k//q2}]°
+x: Replace π by 180°: {k}/{q2} × 180° = {180*k//q2}°.
+
+s: Converting degrees to radians as a decimal
+tier: exam
+let: deg = pick(15, 20, 25, 40, 50, 55, 70, 72, 80, 100, 110, 125, 140)
+q: Convert {deg}° to radians (as a decimal, 3 s.f.).
+calc
+step: M1 | Multiply by π/180: {deg} × π/180
+a: [{deg*pi/180} ; 3sf] rad
+slip: {deg*180/pi} :: To convert degrees to radians multiply by π/180.
+x: {deg} × π/180 = {round(deg*pi/180, 4)} rad.
+
+i: Exact values in radians :: Using multiples of π/6, π/4, π/3, π/2: sin(π/6) = ½, cos(π/3) = ½, sin(π/4) = cos(π/4) = 1/√2, sin(π/3) = cos(π/6) = √3/2, tan(π/4) = 1, tan(π/3) = √3.
+d: grid θ ; sin ; cos ; tan | 0 ; 0 ; 1 ; 0 | π/6 ; ½ ; √3/2 ; 1/√3 | π/4 ; 1/√2 ; 1/√2 ; 1 | π/3 ; √3/2 ; ½ ; √3 | π/2 ; 1 ; 0 ; –
+mc: Which of these is undefined?
+* tan(π/2)
+- sin(π/2)
+- cos(π/2)
+- tan(π)
+tier: exam
+alt: Which of these values is undefined?
+* tan(3π/2)
+- tan(2π)
+- sin(3π/2)
+- cos(π)
+x: cos(3π/2) = 0, so tan(3π/2) = sin/cos is undefined.
+alt: tan θ is undefined for which of these values of θ?
+* 5π/2
+- 2π
+- 3π/4
+- 3π
+x: 5π/2 = 2π + π/2, where cos θ = 0, so tan θ is undefined.
+s: Exact sine or cosine of an angle in radians
+let: rs = lambda f: (str(f.numerator) if f.numerator != 1 else '') + 'π' + ('/' + str(f.denominator) if f.denominator != 1 else '')
+let: deg = pick(120, 135, 150, 210, 225, 240, 300, 315, 330, 30, 45, 60)
+let: fn = pick('sin', 'cos')
+let: ref = deg if deg <= 90 else (180 - deg if deg <= 180 else (deg - 180 if deg <= 270 else 360 - deg))
+let: sg = (1 if deg < 180 else -1) if fn == 'sin' else (1 if (deg < 90 or deg > 270) else -1)
+let: val = {'sin30': '1/2', 'sin45': '1/√2', 'sin60': '√3/2', 'cos30': '√3/2', 'cos45': '1/√2', 'cos60': '1/2'}[fn + str(ref)]
+q: Find the exact value of {fn}({rs(F(deg, 180))}).
+a: [{'-' if sg < 0 else ''}{val} ; exact]
+x: The angle is {deg}°, with reference angle {ref}°. {fn} {ref}° = {val}, with the sign for its quadrant.
+
+s: Sine or cosine at a multiple of π/2
+let: k = rint(0, 7)
+let: fn = pick('sin', 'cos')
+let: ang = ['0', 'π/2', 'π', '3π/2', '2π', '5π/2', '3π', '7π/2'][k]
+let: v = [0, 1, 0, -1, 0, 1, 0, -1][k] if fn == 'sin' else [1, 0, -1, 0, 1, 0, -1, 0][k]
+q: Find the value of {fn}({ang}).
+a: [{v}]
+x: {ang} is {k*90}°, and {fn} {k*90}° = {v}.
+
+s: Exact tangent of an angle in radians
+tier: exam
+let: rs = lambda f: (str(f.numerator) if f.numerator != 1 else '') + 'π' + ('/' + str(f.denominator) if f.denominator != 1 else '')
+let: deg = pick(120, 135, 150, 210, 225, 240, 300, 315, 330, 30, 45, 60)
+let: ref = deg if deg <= 90 else (180 - deg if deg <= 180 else (deg - 180 if deg <= 270 else 360 - deg))
+let: sg = 1 if (deg < 90 or (180 < deg < 270)) else -1
+let: val = {'30': '1/√3', '45': '1', '60': '√3'}[str(ref)]
+q: Find the exact value of tan({rs(F(deg, 180))}) as a number.
+a: [{'-' if sg < 0 else ''}{val} ; exact]
+x: The reference angle is {ref}°, where tan {ref}° = {val}; the sign depends on the quadrant.
+
+s: Evaluating a trig function of a radian angle
+tier: stretch
+let: rs = lambda f: (str(f.numerator) if f.numerator != 1 else '') + 'π' + ('/' + str(f.denominator) if f.denominator != 1 else '')
+let: kk = pick((7, 6), (5, 4), (4, 3), (5, 3), (7, 4), (11, 6), (2, 3), (3, 4))
+let: fn = pick('sin', 'cos', 'tan')
+let: ang = kk[0]*pi/kk[1]
+let: v = {'sin': sin, 'cos': cos, 'tan': tan}[fn](ang)
+let: kk_0 = kk[0]
+let: kk_1 = kk[1]
+q: Evaluate {fn}({rs(F(kk_0, kk_1))}) to 3 s.f.
+calc
+a: [{v} ; 3sf]
+x: Use the calculator in radian mode: {fn}({rs(F(kk_0, kk_1))}) = {sf(v, 3)}.
+
+i: Arc length needs radians :: s = rθ and A = ½r²θ only hold when θ is in radians. If θ is given in degrees, convert first (or use s = (θ/360) × 2πr).
+d: flow θ = 60° | × π/180 → π/3 rad | s = r θ = 5π/3 ≈ 5.24 (r = 5)
+s: Arc length with the angle in degrees
+let: r = rint(3, 12)
+let: deg = pick(30, 40, 45, 50, 60, 70, 75, 80, 100, 120)
+q: A sector has radius {r} cm and angle {deg}°. Find its arc length (in cm, 3 s.f.).
+calc
+step: M1 | θ = {deg} × π/180 = [{deg*pi/180} ; 3sf] rad
+or: s = ({deg}/360) × 2π × {r}
+a: Arc length = [{r*deg*pi/180} ; 3sf] cm
+slip: {r*deg} :: The angle must be in radians for s = rθ: convert it first.
+x: θ = {deg}° = {round(deg*pi/180, 4)} rad, so s = rθ = {round(r*deg*pi/180, 3)}.
+
+s: Angle of a sector from its perimeter
+tier: exam
+let: r = rint(4, 10)
+let: ar = rint(2*r + 2, 4*r)
+q: A sector has radius {r} cm and perimeter {ar} cm. Find its angle in radians (3 s.f.).
+step: M1 | Arc length = {ar} − 2 × {r} = [{ar - 2*r}]
+a: θ = [{(ar - 2*r)/r} ; 3sf] rad
+slip: {ar/r} :: The perimeter includes the two radii as well as the arc.
+x: The arc is {ar} − {2*r} = {ar - 2*r} cm, so θ = s/r = {round((ar - 2*r)/r, 3)}.
+
+s: Radius of a sector from its area and arc length
+tier: stretch
+let: r = rint(3, 10)
+let: th = pick(0.5, 1, 1.5, 2)
+let: s1 = r*th
+let: ar = 0.5*r*r*th
+q: A sector has area {num(ar)} cm² and arc length {num(s1)} cm. Find its radius (in cm).
+step: M1 | A = ½r²θ and s = rθ, so A = ½ × r × s: {num(ar)} = ½ × r × {num(s1)}
+a: r = [{r}] cm
+x: Dividing A = ½r²θ by s = rθ gives A/s = ½r, so r = 2 × {num(ar)} ÷ {num(s1)} = {r}.
+
+i: Segments :: A segment is a sector minus the triangle: area = ½r²(θ − sin θ). The chord length is 2r sin(θ/2). θ in radians.
+d: eq A = ½r²(θ − sin θ) | r :: radius | θ :: angle at centre, rad | sin θ :: triangle: ½r² sin θ
+mc: The shaded segment of a circle of radius r with angle θ has area…
+* ½r²θ − ½r² sin θ
+- ½r²θ + ½r² sin θ
+- ½r²(θ − cos θ)
+- ½r²θ − ½r sin θ
+tier: exam
+alt: A chord subtends angle θ (in radians) at the centre of a circle of radius r. Its length is…
+* 2r sin(θ/2)
+- 2r sin θ
+- r sin(θ/2)
+- 2r cos(θ/2)
+x: Halving the isosceles triangle gives a right-angled triangle with hypotenuse r and angle θ/2, so half the chord is r sin(θ/2).
+alt: Two radii meeting at angle θ (in radians) in a circle of radius r make a triangle with the chord. Its area is…
+* ½r² sin θ
+- ½r² θ
+- ½r² cos θ
+- r² sin θ
+x: Area = ½ab sin C with a = b = r and C = θ.
+s: Area of a segment
+tier: exam
+let: r = rint(4, 10)
+let: th = pick(1.2, 1.4, 1.5, 1.8, 2, 2.2)
+let: p1x = -r*sin(th/2)
+let: p1y = r*cos(th/2)
+let: p2x = r*sin(th/2)
+let: sec_ = 0.5*r*r*th
+let: tri = 0.5*r*r*sin(th)
+q: Find the area of the segment cut off by a chord subtending {th} rad at the centre of a circle of radius {r} cm (in cm², 3 s.f.).
+dg: space {-1.4*r} {1.4*r} {-1.4*r} {1.4*r}; circle 0 0 {r}; line 0 0 {p1x} {p1y}; line 0 0 {p2x} {p1y}; line {p1x} {p1y} {p2x} {p1y}; label 0 {0.3*r} "{th} rad"; label {0.55*r} {0.25*r} "{r} cm"
+calc
+step: M1 | Sector area = ½ × {r}² × {th} = [{sec_} ; 3sf]
+step: B1 | sin {th} = [{sin(th)} ; 3sf] (calculator in radian mode)
+step: M1 | Triangle area = ½ × {r}² × sin {th} = [{tri} ; 3sf]
+a: Area = [{sec_ - tri} ; 3sf] cm²
+or: Area = ½r²(θ − sin θ)
+x: Segment = sector − triangle = ½r²θ − ½r² sin θ = {round(sec_ - tri, 3)}.
+
+s: Chord length
+tier: exam
+let: r = rint(4, 10)
+let: th = pick(1.2, 1.4, 1.5, 1.8, 2, 2.2)
+let: ch = 2*r*sin(th/2)
+q: A chord subtends {th} rad at the centre of a circle of radius {r} cm. Find the chord length (in cm, 3 s.f.).
+calc
+step: M1 | Chord = 2 × {r} × sin({th}/2) = {2*r} × sin [{th/2}]
+or: c² = {r}² + {r}² − 2 × {r} × {r} × cos {th} = {round(2*r*r*(1 - cos(th)), 3)}
+a: Chord = [{ch} ; 3sf] cm
+slip: {r*th} :: That's the arc length. The chord is a straight line.
+x: Chord = 2r sin(θ/2) = {2*r} × sin {th/2} = {round(ch, 3)}.
+
+i: Inverse trig notation :: sin⁻¹ x and arcsin x mean the angle whose sine is x, not 1/sin x. sin(arcsin x) = x for −1 ≤ x ≤ 1, but arcsin(sin x) = x only for −π/2 ≤ x ≤ π/2.
+d: vs arcsin x = sin⁻¹ x | angle whose sine is x | principal value only || 1/sin x | = cosec x | different function
+mc: Which is true for all x with −1 ≤ x ≤ 1?
+* sin(arcsin x) = x
+- arcsin(sin x) = x
+- arcsin x = 1/sin x
+- arcsin(−x) = arcsin x
+tier: stretch
+alt: Which of these holds for all x with −1 ≤ x ≤ 1?
+* cos(arccos x) = x
+- arccos(cos x) = x
+- arccos x = 1/cos x
+- arccos(−x) = −arccos x
+x: arccos undoes cos on [−1, 1], but arccos(cos x) = x only for 0 ≤ x ≤ π, and arccos(−x) = π − arccos x.
+alt: Which is true for every real x?
+* tan(arctan x) = x
+- arctan(tan x) = x
+- arctan x = 1/tan x
+- arctan(−x) = arctan x
+x: arctan x takes any x, so tan(arctan x) = x. arctan(tan x) = x only for −π/2 < x < π/2.
+mc: The graph of y = arccos x is obtained from y = cos x (0 ≤ x ≤ π) by…
+* reflection in y = x
+- reflection in the x-axis
+- reflection in the y-axis
+- rotation of 90° about the origin
+tier: exam
+alt: The graphs of y = tan x (−π/2 < x < π/2) and y = arctan x are reflections of each other in which line?
+* y = x
+- the x-axis
+- the y-axis
+- y = −x
+x: An inverse function's graph is the reflection of the original in y = x.
+alt: The graph of y = arcsin x is the reflection of y = sin x (−π/2 ≤ x ≤ π/2) in y = x. The point (π/6, ½) on y = sin x maps to…
+* (½, π/6)
+- (π/6, −½)
+- (−π/6, ½)
+- (−½, π/6)
+x: Reflection in y = x swaps the coordinates.
+s: Inverse trig functions on a calculator
+let: fn = pick('arcsin', 'arccos', 'arctan')
+let: v = rdec(-0.9, 0.9, 2) if fn != 'arctan' else rdec(-3, 3, 1)
+where: v != 0
+let: res = asin(v) if fn == 'arcsin' else (acos(v) if fn == 'arccos' else atan(v))
+q: Evaluate {fn}({v}) in radians (3 s.f.).
+calc
+a: [{res} ; 3sf]
+x: Use the calculator in radian mode: {fn}({v}) = {sf(res, 3)}.
+
+s: Arctan of a special value
+tier: exam
+let: pr = pick(('1', 1, 'π/4'), ('−1', -1, '−π/4'), ('√3', sqrt(3), 'π/3'), ('−√3', -sqrt(3), '−π/3'), ('1/√3', 1/sqrt(3), 'π/6'), ('−1/√3', -1/sqrt(3), '−π/6'))
+let: res = atan(pr[1])
+let: pr_0 = pr[0]
+let: pr_2 = pr[2]
+q: Evaluate arctan({pr_0}) in radians (3 s.f.).
+calc
+a: [{res} ; 3sf]
+x: arctan({pr_0}) = {pr_2} = {sf(res, 3)}.
+
+s: arcsin of a sine
+tier: stretch
+let: rs = lambda f: (str(f.numerator) if f.numerator != 1 else '') + 'π' + ('/' + str(f.denominator) if f.denominator != 1 else '')
+let: k = pick(4, 5, 7, 8)
+let: x0 = k*pi/6
+let: sv = sin(x0)
+let: res = pi - x0
+q: Evaluate arcsin(sin({rs(F(k, 6))})) in radians (3 s.f.).
+calc
+step: M1 | sin({rs(F(k, 6))}) = [{sv} ; 3sf]
+a: [{res} ; 3sf]
+slip: {x0} :: arcsin gives an angle between −π/2 and π/2, not the original angle.
+x: sin({rs(F(k, 6))}) = {round(sv, 3)}, and arcsin gives the value in −π/2 to π/2: π − {rs(F(k, 6))}.
+
+i: Small angle approximation uses :: Small angle results simplify expressions: for example (1 − cos θ)/θ² → ½ and sin 3θ/θ → 3 as θ → 0. If θ is in degrees convert to radians first.
+d: eq sin θ ≈ θ, cos θ ≈ 1 − θ²/2, tan θ ≈ θ | θ :: small, in radians
+mc: For small θ, which approximation is best for (1 − cos θ)/(θ sin θ)?
+* ½
+- 1
+- 0
+- 2
+tier: stretch
+x: (θ²/2)/(θ × θ) = ½.
+f: sin θ ≈ θ, cos θ ≈ 1 − ½θ², tan θ ≈ θ (θ in radians)
+alt: For small θ, which approximation is best for (1 − cos 3θ)/(θ sin θ)?
+* 9/2
+- 3
+- 9
+- ½
+x: (9θ²/2)/(θ × θ) = 9/2.
+alt: For small θ, which approximation is best for (1 − cos 2θ)/(θ sin θ)?
+* 2
+- 1
+- 4
+- ½
+x: (2θ²)/(θ × θ) = 2.
+s: Small angle estimate of cos
+let: x0 = rdec(0.05, 0.4, 2)
+q: Use cos θ ≈ 1 − θ²/2 to estimate cos {x0} (3 s.f.).
+f: sin θ ≈ θ, cos θ ≈ 1 − ½θ², tan θ ≈ θ (θ in radians)
+a: [{1 - x0*x0/2} ; 3sf]
+slip: {1 - x0/2} :: The θ is squared: 1 − θ²/2.
+x: cos {x0} ≈ 1 − {x0}²/2 = {round(1 - x0*x0/2, 5)}.
+
+s: Small angle estimate with degrees
+tier: exam
+let: deg = rint(2, 6)
+q: Use sin θ ≈ θ to estimate sin {deg}° (as a decimal, 3 s.f.).
+f: sin θ ≈ θ, cos θ ≈ 1 − ½θ², tan θ ≈ θ (θ in radians)
+calc
+step: M1 | θ = {deg}° = {deg} × π/180 = [{deg*pi/180} ; 3sf] rad
+a: [{deg*pi/180} ; 3sf]
+slip: {deg} :: The angle must be in radians for the approximation: convert it first.
+x: {deg}° = {round(deg*pi/180, 4)} rad, so sin {deg}° ≈ {round(deg*pi/180, 4)}.
+
+s: Limit using small angle approximations
+tier: stretch
+let: a = rint(2, 9)
+let: b = rint(2, 9)
+where: a != b
+q: Using small angle approximations, what does (tan {a}θ)/(sin {b}θ) approach as θ → 0?
+f: sin θ ≈ θ, cos θ ≈ 1 − ½θ², tan θ ≈ θ (θ in radians)
+step: M1 | tan {a}θ ≈ {a}θ and sin {b}θ ≈ {b}θ
+a: [{num(F(a, b))} ; exact]
+x: The ratio is approximately {a}θ/{b}θ = {num(F(a, b))}.
+
+i: Percentage error :: Percentage error = (approximate − exact) / exact × 100%. For sin θ ≈ θ at θ = 0.5, sin 0.5 = 0.4794, so the error is (0.5 − 0.4794)/0.4794 ≈ 4.3%.
+d: eq error = (approx − exact)/exact × 100% | approx :: the estimate used | exact :: the true value, the reference
+tier: stretch
+s: Percentage error of sin θ ≈ θ
+tier: stretch
+let: x0 = pick(0.2, 0.25, 0.3, 0.4, 0.5, 0.6)
+let: ex = sin(x0)
+let: pe = (x0 - ex)/ex*100
+q: Find the percentage error (3 s.f.) when sin θ ≈ θ is used with θ = {x0}.
+f: sin θ ≈ θ, cos θ ≈ 1 − ½θ², tan θ ≈ θ (θ in radians)
+calc
+step: B1 | The exact value is sin {x0} = [{ex} ; 3sf]
+step: M1 | Error = ({x0} − {round(ex, 4)})/{round(ex, 4)} × 100
+a: Percentage error = [{pe} ; 3sf]%
+x: ({x0} − {round(ex, 4)})/{round(ex, 4)} × 100 = {round(pe, 3)}%.
+
+i: Graphs of sec, cosec and cot :: sec θ and cosec θ have period 360° and range y ≤ −1 or y ≥ 1. cot θ has period 180° and any real value. Each is undefined where its denominator (cos θ or sin θ) is 0.
+d: grid Function ; Undefined at | sec θ ; 90°, 270°, … | cosec θ ; 0°, 180°, 360°, … | cot θ ; 0°, 180°, 360°, …
+mc: Which set of values can sec θ never take?
+* −1 < sec θ < 1
+- sec θ > 1
+- sec θ < −1
+- sec θ = 1
+alt: Which set of values can y = cosec θ take?
+* y ≤ −1 or y ≥ 1
+- −1 ≤ y ≤ 1
+- y > 0 only
+- all real values
+x: |sin θ| ≤ 1, so |cosec θ| = 1/|sin θ| ≥ 1.
+alt: What is the range of y = cot θ?
+* all real values
+- y ≤ −1 or y ≥ 1
+- −1 ≤ y ≤ 1
+- y > 0 only
+x: cot θ = cos θ/sin θ takes every real value.
+mc: At which angle is cosec θ undefined?
+* 180°
+- 90°
+- 270°
+- 45°
+alt: At which angle is sec θ undefined?
+* 270°
+- 180°
+- 360°
+- 45°
+x: sec θ = 1/cos θ is undefined where cos θ = 0, at 90° and 270°.
+alt: At which angle is cot θ undefined?
+* 360°
+- 90°
+- 270°
+- 45°
+x: cot θ = cos θ/sin θ is undefined where sin θ = 0, such as at 0°, 180° and 360°.
+mc: Compared with y = cos θ, the graph of y = sec θ has…
+* vertical asymptotes where cos θ = 0 and turning points at y = ±1
+- horizontal asymptotes at y = ±1
+- no turning points
+- the same maximum values
+tier: exam
+alt: Compared with y = sin θ, the graph of y = cosec θ has…
+* vertical asymptotes where sin θ = 0 and turning points at y = ±1
+- horizontal asymptotes at y = ±1
+- no turning points
+- the same minimum values
+x: cosec θ = 1/sin θ is undefined where sin θ = 0, and equals ±1 where sin θ = ±1.
+alt: The graph of y = sec θ has a turning point at θ = 0. What are its coordinates?
+* (0, 1)
+- (0, 0)
+- (0, −1)
+- (0, 2)
+x: sec 0 = 1/cos 0 = 1, and this is a minimum of the branch.
+s: Exact value of sec or cosec of an angle in degrees
+let: pr = pick(('cosec', 30, '2'), ('cosec', 150, '2'), ('cosec', 210, '-2'), ('cosec', 330, '-2'), ('cosec', 90, '1'), ('cosec', 270, '-1'), ('sec', 60, '2'), ('sec', 300, '2'), ('sec', 120, '-2'), ('sec', 240, '-2'), ('sec', 0, '1'), ('sec', 180, '-1'))
+let: pr_0 = pr[0]
+let: pr_1 = pr[1]
+let: pr_2 = pr[2]
+q: Evaluate {pr_0} {pr_1}°.
+a: [{pr_2}]
+x: {pr_0} θ = 1/{'sin' if pr_0 == 'cosec' else 'cos'} θ, and {'sin' if pr_0 == 'cosec' else 'cos'} {pr_1}° = 1/{pr_2}.
+
+s: Exact value of sec, cosec or cot in radians
+tier: exam
+let: pr = pick(('sec', '2π/3', '-2'), ('sec', '4π/3', '-2'), ('sec', '5π/3', '2'), ('cosec', '7π/6', '-2'), ('cosec', '5π/6', '2'), ('cosec', '11π/6', '-2'), ('cot', '3π/4', '-1'), ('cot', '5π/4', '1'), ('cot', '7π/4', '-1'), ('sec', 'π', '-1'), ('cosec', '3π/2', '-1'))
+let: pr_0 = pr[0]
+let: pr_1 = pr[1]
+let: pr_2 = pr[2]
+q: Evaluate {pr_0}({pr_1}) as a number.
+a: [{pr_2}]
+x: Find the sine, cosine or tangent first, then take its reciprocal.
+
+s: Value of cot to 3 s.f.
+tier: exam
+let: deg = pick(20, 25, 35, 40, 55, 60, 70, 75)
+q: Evaluate cot {deg}° to 3 s.f.
+calc
+step: M1 | tan {deg}° = [{tan(radians(deg))} ; 3sf]
+a: [{1/tan(radians(deg))} ; 3sf]
+slip: {tan(radians(deg))} :: cot θ = 1/tan θ.
+x: cot {deg}° = 1/tan {deg}° = {sf(1/tan(radians(deg)), 3)}.
+
+i: Solving equations with sec and cosec :: Rewrite in sin and cos, or use 1 + tan²θ = sec²θ and 1 + cot²θ = cosec²θ to get a quadratic in one function.
+d: flow 2tan²θ + sec θ = 1 | 2(sec²θ − 1) + sec θ − 1 = 0 | 2sec²θ + sec θ − 3 = 0 | (2sec θ + 3)(sec θ − 1) = 0
+w: Solve 2 tan²θ + sec θ = 1 for 0° < θ < 360°.
+marks: 4
++ Use tan²θ = sec²θ − 1 {sec2 | sec² | tan2 − 1 | sec^2 | 1 + tan}
++ Form 2sec²θ + sec θ − 3 = 0 and factorise {(2sec | 2sec | factoris* | quadratic}
++ sec θ = 1 has no solution in range (θ = 0° or 360°), sec θ = −3/2 {−3/2 | -3/2 | -1.5 | −1.5 | cos θ = −2/3 | cos = −2/3}
++ θ = 131.8° and 228.2° {131.8 | 228.2 | 131.81 | 228.19}
+model: 2(sec²θ − 1) + sec θ = 1 gives 2sec²θ + sec θ − 3 = 0, so (2sec θ + 3)(sec θ − 1) = 0. sec θ = 1 gives θ = 0° or 360°, outside the range. sec θ = −3/2 gives cos θ = −2/3, so θ = 131.8° or 228.2°.
+alt: Solve tan²θ + sec θ = 5 for 0° < θ < 360°.
+marks: 4
++ Use tan²θ = sec²θ − 1 {sec2 | sec² | tan2 − 1 | sec^2 | 1 + tan}
++ Form sec²θ + sec θ − 6 = 0 and factorise {(sec | sec θ + 3 | sec θ − 2 | factoris* | quadratic}
++ sec θ = 2 or sec θ = −3, so cos θ = ½ or cos θ = −⅓ {cos θ = 1/2 | cos θ = ½ | cos θ = −1/3 | cos θ = -1/3 | sec θ = 2 | sec θ = −3}
++ θ = 60°, 300°, 109.5° and 250.5° {60 300 | 109.5 | 250.5 | 109.47 | 250.53}
+model: tan²θ = sec²θ − 1, so sec²θ + sec θ − 6 = 0, (sec θ + 3)(sec θ − 2) = 0. sec θ = 2 gives cos θ = ½, so θ = 60° or 300°. sec θ = −3 gives cos θ = −⅓, so θ = 109.5° or 250.5°.
+alt: Solve cot²θ + cosec θ = 5 for 0° < θ < 360°.
+marks: 4
++ Use cot²θ = cosec²θ − 1 {cosec2 | cosec² | cot2 − 1 | cosec^2 | 1 + cot}
++ Form cosec²θ + cosec θ − 6 = 0 and factorise {(cosec | cosec θ + 3 | cosec θ − 2 | factoris* | quadratic}
++ cosec θ = 2 or cosec θ = −3, so sin θ = ½ or sin θ = −⅓ {sin θ = 1/2 | sin θ = ½ | sin θ = −1/3 | sin θ = -1/3 | cosec θ = 2 | cosec θ = −3}
++ θ = 30°, 150°, 199.5° and 340.5° {30 150 | 199.5 | 340.5 | 199.47 | 340.53}
+model: cot²θ = cosec²θ − 1, so cosec²θ + cosec θ − 6 = 0, (cosec θ + 3)(cosec θ − 2) = 0. cosec θ = 2 gives sin θ = ½, so θ = 30° or 150°. cosec θ = −3 gives sin θ = −⅓, so θ = 199.5° or 340.5°.
+mc: Which is a correct rearrangement of cot²θ + 3 = 5 cosec θ in terms of cosec θ?
+* cosec²θ − 5 cosec θ + 2 = 0
+- cosec²θ + 5 cosec θ − 2 = 0
+- sec²θ − 5 sec θ + 2 = 0
+- cosec²θ − 5 cosec θ + 4 = 0
+tier: exam
+x: cot²θ = cosec²θ − 1, so cosec²θ + 2 = 5 cosec θ.
+alt: Which is a correct rearrangement of tan²θ + 2 = 4 sec θ in terms of sec θ?
+* sec²θ − 4 sec θ + 1 = 0
+- sec²θ + 4 sec θ + 1 = 0
+- sec²θ − 4 sec θ + 3 = 0
+- cosec²θ − 4 cosec θ + 1 = 0
+x: tan²θ = sec²θ − 1, so sec²θ + 1 = 4 sec θ.
+alt: Which is a correct rearrangement of 2 cot²θ + 7 = 9 cosec θ in terms of cosec θ?
+* 2cosec²θ − 9 cosec θ + 5 = 0
+- 2cosec²θ + 9 cosec θ + 5 = 0
+- 2cosec²θ − 9 cosec θ + 9 = 0
+- 2sec²θ − 9 sec θ + 5 = 0
+x: cot²θ = cosec²θ − 1, so 2cosec²θ − 2 + 7 = 9 cosec θ.
+s: Counting solutions of sec or cosec equations
+tier: stretch
+let: fn = pick('sec', 'cosec')
+let: v = pick(0.5, -0.3, 2, 1.5, -2, 1, -1, 0.8)
+let: cnt = 0 if abs(v) < 1 else ((2 if (fn == 'sec' and v == 1) else 1) if abs(v) == 1 else 2)
+q: How many solutions does {fn} θ = {v} have for 0° ≤ θ ≤ 360°?
+a: [{cnt}] solutions
+x: |{fn} θ| ≥ 1 always, so {fn} θ = {v} {'has no solutions' if abs(v) < 1 else 'is possible'}.
+
+i: Compound angle: common errors :: sin(A + B) ≠ sin A + sin B, and likewise for cos and tan. In cos(A ± B) the sign between the terms is opposite to the sign inside the bracket.
+d: vs Wrong | sin(A + B) = sin A + sin B | cos(A + B) = cos A cos B + sin A sin B || Right | sin A cos B + cos A sin B | cos A cos B − sin A sin B
+mc: Which statement is true for all A and B?
+* cos(A + B) = cos A cos B − sin A sin B
+- sin(A + B) = sin A + sin B
+- cos(A + B) = cos A + cos B
+- tan(A + B) = tan A + tan B
+alt: Which of these is true for all A and B?
+* cos(A − B) = cos A cos B + sin A sin B
+- cos(A − B) = cos A cos B − sin A sin B
+- cos(A − B) = cos A − cos B
+- sin(A − B) = sin A − sin B
+x: In cos(A ± B) the sign between the terms is opposite to the sign inside the bracket.
+alt: Which formula is true for all A and B?
+* sin(A − B) = sin A cos B − cos A sin B
+- sin(A − B) = sin A cos B + cos A sin B
+- sin(A − B) = sin A − sin B
+- cos(A − B) = cos A cos B − sin A sin B
+x: In sin(A ± B) the sign between the terms matches the sign inside the bracket.
+mc: sin 60° + sin 30° = 1.366 but sin 90° = 1. This shows…
+* sin(A + B) ≠ sin A + sin B
+- sin 90° is wrong
+- sin(A + B) = sin A + sin B for 60° and 30°
+- that sin is not a function
+tier: exam
+alt: cos 60° + cos 30° = 1.366 but cos 90° = 0. This shows…
+* cos(A + B) ≠ cos A + cos B
+- cos 90° is wrong
+- cos(A + B) = cos A + cos B for 60° and 30°
+- that cos is not a function
+x: cos 60° + cos 30° = 0.5 + 0.866 = 1.366, but cos 90° = 0, so the sum of the cosines is not the cosine of the sum.
+alt: sin 45° + sin 45° = 1.414 but sin 90° = 1. This shows…
+* sin(A + B) ≠ sin A + sin B
+- sin 90° is wrong
+- sin(A + B) = sin A + sin B for 45° and 45°
+- that sin is not a function
+x: sin 45° + sin 45° = √2 ≈ 1.414, but sin 90° = 1.
+s: Cosine of a compound angle
+tier: exam
+let: cmb = pick((45, 30, 1), (45, 30, -1), (60, 45, 1), (60, 45, -1))
+let: A = cmb[0]
+let: B = cmb[1]
+let: sg = cmb[2]
+let: T = A + B if sg == 1 else A - B
+let: v1 = cos(radians(A))*cos(radians(B))
+let: v2 = sin(radians(A))*sin(radians(B))
+let: res = cos(radians(T))
+q: Find cos {T}° to 4 d.p. using cos({A}° {'+' if sg == 1 else '−'} {B}°).
+f: cos(A ± B) = cos A cos B ∓ sin A sin B
+calc
+step: M1 | cos {A}° cos {B}° {'−' if sg == 1 else '+'} sin {A}° sin {B}°
+step: A1 | cos {A}° cos {B}° = [{v1} ; 4sf]
+step: A1 | sin {A}° sin {B}° = [{v2} ; 4sf]
+a: cos {T}° = [{res} ; 4dp]
+x: cos(A {'+' if sg == 1 else '−'} B) = cos A cos B {'−' if sg == 1 else '+'} sin A sin B = {round(v1, 4)} {'−' if sg == 1 else '+'} {round(v2, 4)}.
+
+s: Tangent of a compound angle
+tier: exam
+let: cmb = pick((45, 30, 1), (45, 30, -1), (60, 45, 1), (60, 45, -1))
+let: A = cmb[0]
+let: B = cmb[1]
+let: sg = cmb[2]
+let: T = A + B if sg == 1 else A - B
+let: ta = tan(radians(A))
+let: tb = tan(radians(B))
+let: nm = ta + sg*tb
+let: dn = 1 - sg*ta*tb
+let: res = tan(radians(T))
+q: Find tan {T}° to 3 s.f. using tan({A}° {'+' if sg == 1 else '−'} {B}°).
+f: tan(A ± B) = (tan A ± tan B)/(1 ∓ tan A tan B)
+calc
+step: M1 | Numerator tan {A}° {'+' if sg == 1 else '−'} tan {B}° = [{nm} ; 3sf]
+step: A1 | Denominator 1 {'−' if sg == 1 else '+'} tan {A}° tan {B}° = [{dn} ; 3sf]
+step: B1 | tan {A}° = [{ta} ; 3sf] and tan {B}° = [{tb} ; 3sf]
+a: tan {T}° = [{res} ; 3sf]
+x: tan(A {'+' if sg == 1 else '−'} B) = ({round(nm, 3)})/({round(dn, 3)}) = {sf(res, 3)}.
+
+i: Compound angles from given ratios :: Given sin A and cos B for acute angles, find the missing cos A and sin B using sin² + cos² = 1 (positive roots), then substitute into the formula.
+d: flow sin A = 3/5 → cos A = 4/5 | cos B = 5/13 → sin B = 12/13 | sin(A+B) = 63/65
+s: sin(A + B) from sin A and cos B
+let: tr1 = pick((3, 4, 5), (5, 12, 13), (8, 15, 17))
+let: tr2 = pick((3, 4, 5), (5, 12, 13), (8, 15, 17))
+let: sA = F(tr1[0], tr1[2])
+let: cA = F(tr1[1], tr1[2])
+let: cB = F(tr2[0], tr2[2])
+let: sB = F(tr2[1], tr2[2])
+let: res = sA*cB + cA*sB
+q: A and B are acute, sin A = {num(sA)} and cos B = {num(cB)}. Find sin(A + B).
+f: sin(A ± B) = sin A cos B ± cos A sin B
+step: B1 | cos A = [{num(cA)} ; exact]
+step: B1 | sin B = [{num(sB)} ; exact]
+step: M1 | sin(A + B) = sin A cos B + cos A sin B = {num(sA)} × {num(cB)} + {num(cA)} × {num(sB)}
+a: sin(A + B) = [{num(res)} ; exact]
+x: Use sin² + cos² = 1 (positive roots) to find cos A and sin B, then sin(A + B) = {num(sA*cB)} + {num(cA*sB)} = {num(res)}.
+
+s: cos(A + B) from sin A and cos B
+tier: exam
+let: tr1 = pick((3, 4, 5), (5, 12, 13), (8, 15, 17))
+let: tr2 = pick((3, 4, 5), (5, 12, 13), (8, 15, 17))
+let: sA = F(tr1[0], tr1[2])
+let: cA = F(tr1[1], tr1[2])
+let: cB = F(tr2[0], tr2[2])
+let: sB = F(tr2[1], tr2[2])
+let: res = cA*cB - sA*sB
+q: A and B are acute, sin A = {num(sA)} and cos B = {num(cB)}. Find cos(A + B).
+f: cos(A ± B) = cos A cos B ∓ sin A sin B
+step: B1 | cos A = [{num(cA)} ; exact]
+step: B1 | sin B = [{num(sB)} ; exact]
+step: M1 | cos(A + B) = cos A cos B − sin A sin B = {num(cA)} × {num(cB)} − {num(sA)} × {num(sB)}
+a: cos(A + B) = [{num(res)} ; exact]
+x: cos A = {num(cA)} and sin B = {num(sB)}, so cos(A + B) = {num(cA*cB)} − {num(sA*sB)} = {num(res)}.
+
+s: Finding A + B from two tangents
+tier: stretch
+let: ta = pick(F(1, 2), F(1, 3), F(1, 4), F(2, 3), F(1, 5), F(3, 4))
+let: tb = pick(F(1, 2), F(1, 3), F(1, 4), F(2, 3), F(1, 5), F(3, 4))
+where: ta*tb != 1
+let: tt = (ta + tb)/(1 - ta*tb)
+let: res = degrees(atan(float(tt)))
+q: A and B are acute, tan A = {num(ta)} and tan B = {num(tb)}. Find A + B in degrees (3 s.f.).
+f: tan(A ± B) = (tan A ± tan B)/(1 ∓ tan A tan B)
+calc
+step: M1 | tan(A + B) = ({num(ta)} + {num(tb)})/(1 − {num(ta)} × {num(tb)})
+step: A1 | tan(A + B) = [{num(tt)} ; exact]
+a: A + B = [{res} ; 3sf]°
+x: tan(A + B) = {num(tt)}, so A + B = {round(res, 2)}°.
+
+i: Proof of cos(A − B) :: For P(cos A, sin A) and Q(cos B, sin B) on the unit circle, the cosine rule gives PQ² = 2 − 2cos(A − B). Coordinates give PQ² = 2 − 2(cos A cos B + sin A sin B).
+d: flow P (cos A, sin A), Q (cos B, sin B) | PQ² two ways | 2 − 2cos(A−B) = 2 − 2(cos A cos B + sin A sin B) | cos(A − B) = cos A cos B + sin A sin B
+mc: The unit circle proof of cos(A − B) compares two expressions for…
+* the squared distance PQ
+- the area of triangle OPQ
+- the gradient of PQ
+- the arc length PQ
+tier: exam
+alt: In the unit circle proof, P = (cos A, sin A) and Q = (cos B, sin B). Which expression gives PQ² from the coordinates?
+* (cos A − cos B)² + (sin A − sin B)²
+- (cos A + cos B)² + (sin A + sin B)²
+- cos A cos B + sin A sin B
+- (cos A − sin A)² + (cos B − sin B)²
+x: PQ² is the square of the horizontal difference plus the square of the vertical difference. It expands to 2 − 2(cos A cos B + sin A sin B).
+alt: In the unit circle proof, O is the origin and OP = OQ = 1. The cosine rule in triangle OPQ gives PQ² =
+* 2 − 2cos(A − B)
+- 2 + 2cos(A − B)
+- 1 − cos(A − B)
+- 2 − 2sin(A − B)
+x: PQ² = 1² + 1² − 2(1)(1)cos(A − B), since the angle POQ is A − B.
+
+i: Deriving the other compound formulae :: Replace B by −B in cos(A − B) to get cos(A + B). Then sin(A + B) = cos((90° − A) − B), which expands to sin A cos B + cos A sin B.
+d: flow cos(A − B) | B → −B :: cos(A + B) | sin θ = cos(90° − θ) :: sin(A + B)
+tier: stretch
+mc: Other compound angle formulae can be obtained from cos(A − B) by…
+* replacing B with −B, and using cos(90° − θ) = sin θ
+- differentiating
+- setting A = B
+- dividing by cos A cos B
+tier: stretch
+alt: To get cos(A + B) from cos(A − B), you…
+* replace B with −B and use cos(−B) = cos B and sin(−B) = −sin B
+- replace B with 2B
+- set A = 0
+- differentiate both sides
+x: cos(A − (−B)) = cos A cos(−B) + sin A sin(−B) = cos A cos B − sin A sin B.
+alt: Which identity turns the formula for cos(A + B) into one for sin(A + B)?
+* sin θ = cos(90° − θ)
+- sin² θ + cos² θ = 1
+- tan θ = sin θ/cos θ
+- cos 2θ = 1 − 2sin² θ
+x: sin(A + B) = cos(90° − (A + B)) = cos((90° − A) − B), which expands to sin A cos B + cos A sin B.
+
+i: Using double angles :: Given sin θ or cos θ, find the other with sin² + cos² = 1, then use 2θ formulae. Also cos²θ = (1 + cos 2θ)/2 and sin²θ = (1 − cos 2θ)/2.
+d: grid Rearranged ; Formula | cos²θ ; (1 + cos 2θ)/2 | sin²θ ; (1 − cos 2θ)/2
+mc: Which is correct for all θ?
+* sin 2θ = 2 sin θ cos θ
+- sin 2θ = 2 sin θ
+- cos 2θ = 2 cos θ
+- tan 2θ = 2 tan θ
+alt: Which of these is correct for all θ?
+* cos 2θ = 2cos²θ − 1
+- cos 2θ = 2cos²θ + 1
+- cos 2θ = 2 cos θ
+- cos 2θ = cos²θ + sin²θ
+x: cos 2θ has three forms: cos²θ − sin²θ, 2cos²θ − 1 and 1 − 2sin²θ.
+alt: Which formula is correct for all θ?
+* tan 2θ = 2 tan θ/(1 − tan²θ)
+- tan 2θ = 2 tan θ/(1 + tan²θ)
+- tan 2θ = 2 tan θ
+- tan 2θ = tan²θ
+x: This is the tan double angle formula, from tan(θ + θ).
+mc: Which equals 1 + cos 2θ?
+* 2cos²θ
+- 2sin²θ
+- 1 − 2sin²θ
+- 2cos θ
+tier: exam
+alt: Which equals 1 − cos 2θ?
+* 2sin²θ
+- 2cos²θ
+- 1 − 2cos²θ
+- 2sin θ
+x: cos 2θ = 1 − 2sin²θ, so 1 − cos 2θ = 2sin²θ.
+alt: Which equals (1 + cos 2θ)/2?
+* cos²θ
+- sin²θ
+- cos θ
+- ½cos θ
+x: cos 2θ = 2cos²θ − 1, so (1 + cos 2θ)/2 = cos²θ.
+mc: cos 3θ in terms of cos θ is…
+* 4cos³θ − 3cos θ
+- 3cos θ − 4cos³θ
+- 3cos θ
+- 2cos²θ − 1
+tier: stretch
+x: cos 3θ = cos(2θ + θ) = (2c² − 1)c − 2s²c = 4c³ − 3c.
+alt: sin 3θ in terms of sin θ is…
+* 3 sin θ − 4sin³θ
+- 4sin³θ − 3 sin θ
+- 3 sin θ
+- 2 sin θ cos θ
+x: sin 3θ = sin(2θ + θ) = 2 sin θ cos²θ + (1 − 2sin²θ) sin θ = 3 sin θ − 4sin³θ.
+alt: Expanding sin 3θ as sin(2θ + θ) gives…
+* sin 2θ cos θ + cos 2θ sin θ
+- sin 2θ cos θ − cos 2θ sin θ
+- sin 2θ + sin θ
+- 3 sin θ
+x: Use sin(A + B) = sin A cos B + cos A sin B with A = 2θ and B = θ.
+s: sin 2θ from sin θ
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25))
+let: sn = F(tr[0], tr[2])
+let: cs = F(tr[1], tr[2])
+q: θ is acute and sin θ = {num(sn)}. Find sin 2θ.
+step: M1 | cos θ = √(1 − sin²θ) = [{num(cs)} ; exact]
+a: sin 2θ = [{num(2*sn*cs)} ; exact]
+x: cos θ = {num(cs)}, so sin 2θ = 2 sin θ cos θ = 2 × {num(sn)} × {num(cs)} = {num(2*sn*cs)}.
+
+s: tan 2θ from tan θ
+let: k = rint(2, 6)
+q: tan θ = 1/{k}. Find tan 2θ.
+a: tan 2θ = [{num(F(2*k, k*k - 1))} ; exact]
+x: tan 2θ = 2 tan θ/(1 − tan²θ) = (2/{k})/(1 − 1/{k*k}) = {num(F(2*k, k*k - 1))}.
+
+s: cos 2θ from sin θ
+tier: exam
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25))
+let: sn = F(tr[0], tr[2])
+let: cs = F(tr[1], tr[2])
+q: θ is acute and sin θ = {num(sn)}. Find cos 2θ.
+step: M1 | cos 2θ = 1 − 2sin²θ = 1 − 2 × {num(sn*sn)} 
+or: cos 2θ = cos²θ − sin²θ = {num(cs*cs)} − {num(sn*sn)}
+or: cos 2θ = 2cos²θ − 1 = 2 × {num(cs*cs)} − 1
+a: cos 2θ = [{num(1 - 2*sn*sn)} ; exact]
+x: cos 2θ = 1 − 2sin²θ = {num(1 - 2*sn*sn)}.
+
+s: cos² of an angle using a double angle
+tier: stretch
+let: n = pick(5, 8, 10, 12)
+let: v = (1 + cos(2*pi/n))/2
+q: Find cos²(π/{n}) as a decimal (4 s.f.), using a double angle formula.
+calc
+step: M1 | cos²θ = (1 + cos 2θ)/2 = (1 + cos(π/{num(F(n, 2))}))/2
+a: [{v} ; 4sf]
+x: cos²(π/{n}) = (1 + cos(2π/{n}))/2 = {sf(v, 4)}.
+
+i: Equations with double angles :: Replace sin 2θ or cos 2θ with a form that matches the rest of the equation, then factorise. Never cancel a common factor that could be zero.
+d: flow sin 2θ = cos θ | 2 sin θ cos θ − cos θ = 0 | cos θ(2 sin θ − 1) = 0 | θ = 30°, 90°, 150°, 270°
+w: Solve cos 2θ + 3 sin θ = 2 for 0° ≤ θ ≤ 360°.
+marks: 3
++ Use cos 2θ = 1 − 2sin²θ {1 − 2sin | 1 - 2sin | 1−2sin | 2sin2}
++ Form 2sin²θ − 3 sin θ + 1 = 0 and factorise to sin θ = ½ or sin θ = 1 {(2sin | 2 sin | factoris* | sin θ = 1/2 | sin θ = ½ | sin θ = 1}
++ θ = 30°, 90°, 150° {30 | 90 | 150}
+model: 1 − 2sin²θ + 3 sin θ = 2, so 2sin²θ − 3 sin θ + 1 = 0, (2 sin θ − 1)(sin θ − 1) = 0. sin θ = ½ gives 30°, 150°; sin θ = 1 gives 90°.
+tier: stretch
+alt: Solve cos 2θ + 5 sin θ = 3 for 0° ≤ θ ≤ 360°.
+marks: 3
++ Use cos 2θ = 1 − 2sin²θ {1 − 2sin | 1 - 2sin | 1−2sin | 2sin2}
++ Form 2sin²θ − 5 sin θ + 2 = 0 and factorise to sin θ = ½ or sin θ = 2 {(2sin | 2 sin | factoris* | sin θ = 1/2 | sin θ = ½ | sin θ = 2}
++ sin θ = 2 has no solution, so θ = 30° and 150° {30 150 | no solution* | reject* | impossible}
+model: 1 − 2sin²θ + 5 sin θ = 3, so 2sin²θ − 5 sin θ + 2 = 0, (2 sin θ − 1)(sin θ − 2) = 0. sin θ = 2 has no solution; sin θ = ½ gives 30° and 150°.
+alt: Solve cos 2θ + 3 cos θ = 1 for 0° ≤ θ ≤ 360°.
+marks: 3
++ Use cos 2θ = 2cos²θ − 1 {2cos2 | 2 cos2 | 2cos² | 2 cos² | 2cos^2}
++ Form 2cos²θ + 3 cos θ − 2 = 0 and factorise to cos θ = ½ or cos θ = −2 {(2cos | 2 cos | factoris* | cos θ = 1/2 | cos θ = ½ | cos θ = −2 | cos θ = -2}
++ cos θ = −2 has no solution, so θ = 60° and 300° {60 300 | no solution* | reject* | impossible}
+model: 2cos²θ − 1 + 3 cos θ = 1, so 2cos²θ + 3 cos θ − 2 = 0, (2 cos θ − 1)(cos θ + 2) = 0. cos θ = −2 has no solution; cos θ = ½ gives 60° and 300°.
+s: Counting solutions of sin 2θ = k cos θ
+tier: exam
+let: k = pick(0.5, 1, 1.5, 2, 3)
+let: w = k/2
+let: cntw = 2 if abs(w) < 1 else (1 if w == 1 else 0)
+let: total = 2 + cntw - (1 if w == 1 else 0) * 0
+q: How many solutions does sin 2θ = {c(k)}cos θ have for 0° ≤ θ ≤ 360°?
+a: [{total}] solutions
+x: 2 sin θ cos θ = {k} cos θ gives cos θ = 0 (2 solutions) or sin θ = {w} ({cntw} solutions).
+
+s: Smallest solution of sin 2x = k cos x
+tier: stretch
+let: k = pick(0.4, 0.5, 0.6, 0.8, 1, 1.2, 1.5, 1.8)
+let: w = k/2
+let: res = asin(w)
+q: Solve sin 2x = {k} cos x for 0 ≤ x ≤ 2π. Find the smallest solution in radians (3 s.f.).
+calc
+step: M1 | 2 sin x cos x − {k} cos x = 0, so cos x(2 sin x − {k}) = 0
+step: A1 | sin x = [{w}]
+step: B1 | The solutions are x = π/2, 3π/2, [{res} ; 3sf] and [{pi - res} ; 3sf]
+a: x = [{res} ; 3sf]
+x: cos x = 0 gives x = π/2 and 3π/2; sin x = {w} gives x = {round(res, 3)} and π − {round(res, 3)}. The smallest is {round(res, 3)}.
+
+s: Counting solutions of cos 2θ = a sin θ
+tier: exam
+let: a = pick(1, -1, 2, -2, 3, -3, 4)
+let: r1 = (-a + sqrt(a*a + 8))/4
+let: r2 = (-a - sqrt(a*a + 8))/4
+let: cnt = lambda w: 0 if abs(w) > 1 + 1e-9 else (1 if abs(abs(w) - 1) < 1e-9 else 2)
+let: total = cnt(r1) + cnt(r2)
+q: How many solutions does cos 2θ = {c(a)}sin θ have for 0° ≤ θ ≤ 360°?
+a: [{total}] solutions
+x: cos 2θ = 1 − 2sin²θ gives 2sin²θ {s(a)}sin θ − 1 = 0, a quadratic in sin θ. Count the solutions from each root that lies between −1 and 1.
+
+i: The R sin(θ + α) form :: a sin θ + b cos θ = R sin(θ + α), with R = √(a² + b²), R cos α = a and R sin α = b. Use both equations to find α in the correct quadrant.
+d: eq a sin θ + b cos θ = R sin(θ + α) | R :: √(a² + b²) | cos α :: a / R | sin α :: b / R
+s: The angle α in R sin(θ + α)
+let: a = rint(2, 9)
+let: b = rint(2, 9)
+let: al = degrees(atan(b/a))
+q: Write {a} sin θ + {b} cos θ as R sin(θ + α) with 0° < α < 90°. Find α (in degrees, 1 d.p.).
+calc
+step: M1 | R cos α = {a} and R sin α = {b}, so tan α = [{num(F(b, a))} ; exact]
+a: α = [{al} ; 1dp]°
+slip: {degrees(atan(a/b))} :: R sin(θ + α) = R sin θ cos α + R cos θ sin α, so tan α = {b}/{a}.
+x: R cos α = {a} and R sin α = {b}, so α = tan⁻¹({b}/{a}) = {round(al, 1)}°.
+
+s: The angle α in R cos(θ − α), any quadrant
+tier: stretch
+let: a = nz(-9, 9)
+let: b = nz(-9, 9)
+let: al = degrees(atan2(b, a)) % 360
+let: ref = degrees(atan(abs(b/a)))
+q: Write {a} cos θ {s(b)} sin θ as R cos(θ − α) with 0° < α < 360°. Find α (in degrees, 1 d.p.).
+calc
+step: B1 | R = √({a}² + {b}²) = [{sqrt(a*a + b*b)} ; 3sf]
+step: M1 | R cos α = {a} and R sin α = {b}, so the acute angle with tan = {num(F(abs(b), abs(a)))} is [{ref} ; 1dp]°
+step: A1 | cos α is {'positive' if a > 0 else 'negative'} and sin α is {'positive' if b > 0 else 'negative'}, so α is in quadrant [{1 if (a > 0 and b > 0) else (2 if (a < 0 and b > 0) else (3 if (a < 0 and b < 0) else 4))}]
+a: α = [{al} ; 1dp]°
+x: α = {round(al, 1)}°, in the quadrant where cos α has the sign of {a} and sin α the sign of {b}.
+
+i: Equations using the R form :: To solve a cos θ + b sin θ = c, write R cos(θ − α) = c, so cos(θ − α) = c/R. Solve for θ − α in its shifted interval. No solution if |c| > R.
+d: flow 3cos θ + 4sin θ = 2 | 5cos(θ − 53.1°) = 2 | θ − 53.1° = ±66.4° | θ = 119.6° or 346.7°
+s: Solving a cos θ + b sin θ = c
+tier: exam
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10), (4, 3, 5))
+let: a = tr[0]
+let: b = tr[1]
+let: R = tr[2]
+let: c0 = rint(1, R - 1)
+where: c0 != a
+let: al = degrees(atan(b/a))
+let: gm = degrees(acos(c0/R))
+let: s1 = (al + gm) % 360
+let: s2 = (al - gm) % 360
+let: lo = min(s1, s2)
+let: hi = max(s1, s2)
+q: Solve {a} cos θ + {b} sin θ = {c0} for 0° ≤ θ ≤ 360°. Give the solutions in ascending order, to 1 decimal place.
+calc
+step: M1 | {a} cos θ + {b} sin θ = [{R}] cos(θ − [{al} ; 1dp]°)
+step: A1 | cos(θ − {round(al, 1)}°) = [{num(F(c0, R))} ; exact]
+step: A1 | θ − {round(al, 1)}° = ±[{gm} ; 1dp]°
+a: θ = [{lo} ; 1dp]° or θ = [{hi} ; 1dp]°
+x: Write the left side as {R} cos(θ − {round(al, 1)}°) = {c0}, so θ = {round(al, 1)}° ± {round(gm, 1)}°.
+
+s: Number of solutions of a sin θ + b cos θ = c
+tier: exam
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10), (4, 3, 5))
+let: c0 = tr[2] + pick(-2, -1, 0, 1, 2, 3)
+let: cnt = 2 if c0 < tr[2] else (1 if c0 == tr[2] else 0)
+let: tr_0 = tr[0]
+let: tr_1 = tr[1]
+let: tr_2 = tr[2]
+q: How many solutions does {tr_0} sin θ + {tr_1} cos θ = {c0} have for 0° ≤ θ ≤ 360°?
+a: [{cnt}] solutions
+x: The maximum value of the left side is R = {tr_2}, so there are {cnt} solutions when c = {c0}.
+
+s: Minimum value of a cos θ + b sin θ
+tier: exam
+let: a = nz(-8, 8)
+let: b = nz(-8, 8)
+q: What is the minimum value of {a} cos θ {s(b)} sin θ (3 s.f.)?
+calc
+step: M1 | R = √({a}² + {b}²) = [{sqrt(a*a + b*b)} ; 3sf]
+a: Minimum = [{-sqrt(a*a + b*b)} ; 3sf]
+slip: {sqrt(a*a + b*b)} :: That's the maximum. The minimum is −R.
+x: The minimum is −R = −√({a*a} + {b*b}) = {sf(-sqrt(a*a + b*b), 3)}.
+
+s: Maximum value of a reciprocal
+tier: stretch
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10))
+let: k = tr[2] + rint(1, 5)
+let: tr_0 = tr[0]
+let: tr_1 = tr[1]
+let: tr_2 = tr[2]
+q: Find the maximum value of 1/({k} + {tr_0} cos θ + {tr_1} sin θ).
+step: M1 | The smallest value of the denominator is {k} − [{tr_2}] = [{k - tr_2}]
+a: Maximum = [{num(F(1, k - tr_2))} ; exact]
+x: The denominator is smallest when {tr_0} cos θ + {tr_1} sin θ = −{tr_2}, giving 1/{k - tr_2}.
+
+s: Angle at which a cos θ + b sin θ is greatest
+tier: exam
+let: a = rint(2, 9)
+let: b = rint(2, 9)
+let: al = degrees(atan(b/a))
+q: At what value of θ in [0°, 360°) does {a} cos θ + {b} sin θ first reach its maximum (in degrees, 1 d.p.)?
+calc
+step: M1 | {a} cos θ + {b} sin θ = R cos(θ − α) with tan α = [{num(F(b, a))} ; exact]
+a: θ = [{al} ; 1dp]°
+x: R cos(θ − α) is greatest when θ = α = tan⁻¹({b}/{a}) = {round(al, 1)}°.
+
+i: Graph of the R form :: y = R cos(θ − α) is the graph of y = cos θ stretched vertically by R and translated α to the right. Its amplitude is R, its period is 360° and y(0) = a.
+d: eq y = a cos θ + b sin θ = R cos(θ − α) | R :: amplitude | α :: shift right | a :: y-intercept
+mc: y = 3 cos θ + 4 sin θ has period…
+* 360°
+- 180°
+- 720°
+- 5°
+alt: y = 5 cos θ + 12 sin θ has amplitude…
+* 13
+- 17
+- 12
+- 7
+x: The amplitude is R = √(5² + 12²) = 13.
+alt: y = cos θ + √3 sin θ can be written as 2 cos(θ − 60°). Compared with y = cos θ, its graph is…
+* stretched vertically by factor 2 and translated 60° to the right
+- stretched vertically by factor 2 and translated 60° to the left
+- stretched horizontally by factor 2 and translated 60° to the right
+- translated 2 units up and 60° to the right
+x: y = R cos(θ − α) is y = cos θ stretched vertically by R and translated α to the right.
+s: The y-intercept of a combined wave
+let: a = nz(-9, 9)
+let: b = nz(-9, 9)
+q: For y = {a} cos θ {s(b)} sin θ, what is the y-intercept?
+a: y-intercept = [{a}]
+x: When θ = 0, cos θ = 1 and sin θ = 0, so y = {a}.
+
+s: Maximum of a tide height model
+tier: exam
+let: tr = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10))
+let: d = rint(4, 9)
+let: tr_0 = tr[0]
+let: tr_1 = tr[1]
+let: tr_2 = tr[2]
+q: Tide height is H = {d} + {tr_0} cos(30t) + {tr_1} sin(30t) metres, with t in hours and 30t in degrees. What is the maximum height (in m)?
+a: Maximum = [{d + tr_2}] m
+x: {tr_0} cos(30t) + {tr_1} sin(30t) has maximum R = {tr_2}, so H has maximum {d} + {tr_2} = {d + tr_2}.
+
+s: First time of maximum height
+tier: stretch
+let: a = rint(2, 9)
+let: b = rint(2, 9)
+let: d = rint(4, 9)
+let: al = degrees(atan(b/a))
+q: For H = {d} + {a} cos(30t) + {b} sin(30t), find the first time t > 0 at which H is a maximum (in hours, 3 s.f.).
+calc
+step: M1 | {a} cos(30t) + {b} sin(30t) = R cos(30t − α) with α = [{al} ; 3sf]°
+a: t = [{al/30} ; 3sf] hours
+x: The maximum is when 30t = α = {round(al, 2)}°, so t = {round(al/30, 3)}.
+
+i: Trig in context :: Resolve vectors and forces with trig: a force F at θ above the horizontal has horizontal component F cos θ and vertical component F sin θ. Trig functions can also model time-varying quantities, where the argument is not an angle.
+d: eq Fₓ = F cos θ, F_y = F sin θ | F :: force | θ :: angle to the horizontal
+s: Horizontal component of a force
+let: F0 = rint(10, 60)
+let: th = rint(20, 70)
+q: A {F0} N force acts at {th}° above the horizontal. Find its horizontal component (in N, 3 s.f.).
+calc
+a: [{F0*cos(radians(th))} ; 3sf] N
+slip: {F0*sin(radians(th))} :: The horizontal component is next to the angle: use cos.
+x: Horizontal component = F cos θ = {F0} cos {th}°.
+
+s: Period of a model in time
+tier: exam
+let: c0 = rint(2, 6)
+let: A = rint(2, 8)
+q: The displacement of a particle is x = {A} sin(πt/{c0}) m, with t in seconds. What is the period (in s)?
+a: Period = [{2*c0}] s
+slip: {c0} :: The period is 2π/ω with ω = π/{c0}.
+x: ω = π/{c0}, so the period is 2π/ω = {2*c0}.
+
+s: Maximum speed from a velocity model
+tier: exam
+let: A = rint(2, 9)
+let: w = rint(2, 5)
+q: A particle's velocity is v = {A} cos({w}t) m s⁻¹. What is its maximum speed (in m s⁻¹)?
+a: [{A}] m s⁻¹
+slip: {A*w} :: The amplitude is {A}: the number inside the bracket changes the period, not the maximum.
+x: The cosine has maximum value 1, so the maximum speed is {A}.
+
+i: Radians in time models :: In x = A sin(ωt), t is time and A the amplitude. The argument ωt is an angle in radians, so ω is in rad s⁻¹ and the period is 2π/ω. Set the calculator to radians when evaluating.
+d: eq x = A sin(ωt) | ω :: angular frequency in rad s⁻¹ | ωt :: argument in radians | 2π/ω :: the period
+tier: stretch
+mc: The argument of sin in x = A sin(ωt) is a…
+* quantity measured in radians
+- length
+- time in seconds
+- degree measure only
+tier: stretch
+alt: In x = A sin(ωt) with t in seconds, what are the units of ω?
+* rad s⁻¹
+- s
+- m
+- degrees
+x: ωt must be an angle in radians, so ω has units rad s⁻¹.
+alt: A particle moves with x = 4 sin(2t) m, with t in seconds. In what mode should the calculator be to evaluate x?
+* Radian mode, because the argument 2t is in radians
+- Degree mode, because sin needs degrees
+- Either mode gives the same answer
+- Neither, because t is not an angle
+x: The argument ωt is an angle in radians, so the calculator must be in radian mode.
+
+i: Strategies for proving identities :: Work on one side, usually the more complicated. Write everything in sin and cos, use a common denominator, or apply known identities such as sin² + cos² = 1. Finish at the other side.
+d: list Pick the more complex side | Write in sin and cos | Combine fractions | Use identities | Reach the other side
+w: Prove that tan θ + cot θ ≡ 2 cosec 2θ.
+marks: 3
++ Write tan θ + cot θ as sin θ/cos θ + cos θ/sin θ {sin θ/cos θ | sinθ/cosθ | sin/cos | cos θ/sin θ}
++ Combine to (sin²θ + cos²θ)/(sin θ cos θ) = 1/(sin θ cos θ) {sin2 | sin² | common denominator | 1/(sin θ cos θ) | 1/sin θ cos θ}
++ Use sin 2θ = 2 sin θ cos θ to get 2/sin 2θ {2 sin θ cos θ | 2sinθcosθ | sin 2θ | 2 cosec | cosec 2θ}
+model: LHS = sin θ/cos θ + cos θ/sin θ = (sin²θ + cos²θ)/(sin θ cos θ) = 1/(sin θ cos θ) = 2/(2 sin θ cos θ) = 2/sin 2θ = 2 cosec 2θ = RHS.
+tier: exam
+alt: Prove that cot θ − tan θ ≡ 2 cot 2θ.
+marks: 3
++ Write cot θ − tan θ as cos θ/sin θ − sin θ/cos θ {cos θ/sin θ | cosθ/sinθ | cos/sin | sin θ/cos θ}
++ Combine to (cos²θ − sin²θ)/(sin θ cos θ) {cos2 | cos² | common denominator | cos 2θ | (cos}
++ Use cos 2θ and sin 2θ = 2 sin θ cos θ to get 2 cos 2θ/sin 2θ {2 sin θ cos θ | 2sinθcosθ | sin 2θ | 2 cot | cot 2θ}
+model: LHS = cos θ/sin θ − sin θ/cos θ = (cos²θ − sin²θ)/(sin θ cos θ) = cos 2θ/(½ sin 2θ) = 2 cos 2θ/sin 2θ = 2 cot 2θ = RHS.
+alt: Prove that 1/(1 − cos θ) + 1/(1 + cos θ) ≡ 2 cosec²θ.
+marks: 3
++ Combine over a common denominator (1 − cos θ)(1 + cos θ) {common denominator | (1 − cos θ)(1 + cos θ) | combine* | single fraction}
++ Numerator is 2, denominator is 1 − cos²θ {2/(1 − cos | 1 − cos2 | 1 − cos² | 1 - cos2 | difference of two squares}
++ Use 1 − cos²θ = sin²θ so the result is 2/sin²θ = 2 cosec²θ {sin2 | sin² | cosec2 | cosec² | 2/sin}
+model: LHS = ((1 + cos θ) + (1 − cos θ))/((1 − cos θ)(1 + cos θ)) = 2/(1 − cos²θ) = 2/sin²θ = 2 cosec²θ = RHS.
+w: Prove that sec θ − cos θ ≡ sin θ tan θ.
+marks: 3
++ Write sec θ as 1/cos θ {1/cos θ | 1/cos | cos θ in the denominator}
++ Combine as (1 − cos²θ)/cos θ {1 − cos2 | 1 − cos² | 1 - cos2 | common denominator | (1 − cos}
++ Use 1 − cos²θ = sin²θ to get sin θ × sin θ/cos θ = sin θ tan θ {sin2 | sin² | sin θ tan θ | tan θ}
+model: sec θ − cos θ = 1/cos θ − cos θ = (1 − cos²θ)/cos θ = sin²θ/cos θ = sin θ × (sin θ/cos θ) = sin θ tan θ.
+tier: exam
+alt: Prove that cosec θ − sin θ ≡ cos θ cot θ.
+marks: 3
++ Write cosec θ as 1/sin θ {1/sin θ | 1/sin | sin θ in the denominator}
++ Combine as (1 − sin²θ)/sin θ {1 − sin2 | 1 − sin² | 1 - sin2 | common denominator | (1 − sin}
++ Use 1 − sin²θ = cos²θ to get cos θ × cos θ/sin θ = cos θ cot θ {cos2 | cos² | cos θ cot θ | cot θ}
+model: cosec θ − sin θ = 1/sin θ − sin θ = (1 − sin²θ)/sin θ = cos²θ/sin θ = cos θ × (cos θ/sin θ) = cos θ cot θ.
+alt: Prove that cos θ + sin θ tan θ ≡ sec θ.
+marks: 3
++ Write tan θ as sin θ/cos θ {sin θ/cos θ | sinθ/cosθ | sin/cos | tan θ = sin}
++ Combine as (cos²θ + sin²θ)/cos θ {cos2 | cos² | common denominator | (cos | sin2θ}
++ Use sin²θ + cos²θ = 1 to get 1/cos θ = sec θ {1/cos θ | 1/cos | sec θ | secθ | = 1}
+model: cos θ + sin θ tan θ = cos θ + sin²θ/cos θ = (cos²θ + sin²θ)/cos θ = 1/cos θ = sec θ.
+mc: To show that sin θ + cos θ ≡ 1 is NOT an identity, the quickest method is…
+* a counterexample such as θ = 45°
+- squaring both sides
+- dividing both sides by cos θ
+- differentiating both sides
+tier: exam
+x: At θ = 45°, sin θ + cos θ = √2 ≠ 1, so the statement is false.
+alt: Which value of θ shows that tan θ ≡ sin θ is NOT an identity?
+* θ = 60°
+- θ = 0°
+- θ = 180°
+- θ = 360°
+x: tan 60° = √3 but sin 60° = √3/2. At 0°, 180° and 360° both sides are 0, so those values show nothing.
+alt: Which value of θ shows that cos θ ≡ 1 − sin θ is NOT an identity?
+* θ = 30°
+- θ = 0°
+- θ = 90°
+- θ = 360°
+x: cos 30° = 0.866 but 1 − sin 30° = 0.5. At 0°, 90° and 360° both sides happen to be equal.
+
+i: Why not work on both sides :: Rearranging both sides until they match assumes the result, and steps such as squaring are not reversible, so it proves nothing. Work on one side only, or show every step is ⇔.
+d: vs Invalid | both sides rearranged | assumes the result || Valid | one side only | LHS becomes RHS
+tier: stretch
+mc: A student 'proves' an identity by rearranging both sides until they match. Why is this not valid?
+* It starts by assuming the result, so steps may not be reversible
+- It is always valid
+- It can only be done for degrees
+- Both sides must be squared first
+tier: stretch
+alt: A student checks that an identity holds for θ = 30° and says that proves it. Why is this not a proof?
+* It checks only one value, but an identity must hold for every θ
+- sin 30° is not an exact value
+- Identities only work in radians
+- It is a valid proof
+x: A statement can be true for some values and false for others (like sin θ = cos θ at 45°), so one value does not prove an identity.
+alt: Which is a valid way to prove an identity LHS ≡ RHS?
+* Start with the LHS and use known identities to reach the RHS
+- Rearrange both sides until they look the same
+- Substitute one value of θ into both sides
+- Square both sides and compare
+x: Work on one side only, so no result is assumed.

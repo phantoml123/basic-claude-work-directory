@@ -1,0 +1,1098 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Trigonometry 1
+>> sin, cos, tan for any angle, graphs, exact values, area ½ab sin C, sine and cosine rules, tan = sin/cos, sin² + cos² = 1, equations (Mt1–t7)
+
+i: Right-angled triangles :: In a right-angled triangle the hypotenuse is the longest side. For an angle θ: sin θ = opposite/hypotenuse, cos θ = adjacent/hypotenuse, tan θ = opposite/adjacent. The opposite side faces θ.
+d: eq sin θ = O/H, cos θ = A/H, tan θ = O/A | O :: opposite | A :: adjacent | H :: hypotenuse
+s: Angle in a right-angled triangle
+let: o = rint(3, 9)
+let: h = o + rint(2, 9)
+let: adj = sqrt(h*h - o*o)
+let: m = max(adj, o)
+let: th = degrees(asin(o/h))
+q: A right-angled triangle has opposite side {o} cm and hypotenuse {h} cm, as shown. Find the angle θ (in degrees, 3 s.f.).
+dg: space {-0.2*m} {adj + 0.5*m} {-0.2*m} {o + 0.3*m}; polygon 0 0 {adj} 0 {adj} {o}; label {0.22*adj} {0.05*m} "θ"; label {adj/2 - 0.12*m} {o/2 + 0.1*m} "{h} cm"; label {adj + 0.15*m} {o/2} "{o} cm"
+calc
+step: M1 | sin θ = {o}/{h} = [{o/h} ; 3sf]
+a: θ = [{th} ; 3sf]°
+slip: {degrees(acos(o/h))} :: You used cos. The opposite side and the hypotenuse go with sin.
+x: sin θ = opposite/hypotenuse = {o}/{h}, so θ = sin⁻¹({o}/{h}).
+
+s: Length of a side of a right-angled triangle
+let: L = rint(4, 9)
+let: th = rint(55, 80)
+let: ya = L*sin(radians(th))
+let: xa = L*cos(radians(th))
+let: m = L
+q: A ladder of length {L} m makes an angle of {th}° with the ground. How far up the wall does it reach (in m, 3 s.f.)?
+dg: space {-0.2*m} {xa + 0.5*m} {-0.2*m} {ya + 0.3*m}; polygon 0 0 {xa} 0 {xa} {ya}; label {0.25*xa} {0.04*m} "{th}°"; label {xa/2 - 0.1*m} {ya/2 + 0.1*m} "{L} m"
+calc
+step: M1 | sin {th}° = height/{L}, so height = {L} × [{sin(radians(th))} ; 3sf]
+a: Height = [{ya} ; 3sf] m
+slip: {L*cos(radians(th))} :: The height is opposite the angle, so use sin, not cos.
+x: The height is opposite the {th}° angle and the ladder is the hypotenuse, so height = {L} sin {th}°.
+
+s: Height from an angle of elevation
+tier: exam
+let: d = rint(20, 80)
+let: th = rint(20, 55)
+let: hh = d*tan(radians(th))
+let: m = max(d, hh)
+q: The angle of elevation of the top of a tree from a point {d} m from its base is {th}°. How tall is the tree (in m, 3 s.f.)?
+dg: space {-0.2*m} {d + 0.4*m} {-0.2*m} {hh + 0.3*m}; polygon 0 0 {d} 0 {d} {hh}; label {0.25*d} {0.04*m} "{th}°"; label {d/2} {-0.1*m} "{d} m"; label {d + 0.2*m} {hh/2} "tree"
+calc
+step: M1 | tan {th}° = height/{d}, so height = {d} × [{tan(radians(th))} ; 3sf]
+a: Height = [{hh} ; 3sf] m
+slip: {d/tan(radians(th))} :: Height = {d} × tan {th}°: the height is opposite the angle and {d} m is adjacent.
+x: tan θ = opposite/adjacent, so the height is {d} tan {th}°.
+
+i: Angles beyond 90° :: A right-angled triangle only gives angles below 90°. For any angle, draw the unit circle (radius 1, centred on the origin) and turn θ anticlockwise from the positive x-axis.
+d: flow Triangle :: angle below 90° | Unit circle :: radius 1 | Any angle θ :: turn anticlockwise
+mc: On the unit circle, you turn θ anticlockwise from the positive x-axis. Which angle gives a point on the negative x-axis?
+* 180°
+- 90°
+- 270°
+- 360°
+x: Half a turn anticlockwise from the positive x-axis is 180°, which points along the negative x-axis.
+alt: On the unit circle, you turn θ anticlockwise from the positive x-axis. Which angle gives a point on the negative y-axis?
+* 270°
+- 180°
+- 90°
+- 360°
+x: Three quarters of a turn (270°) anticlockwise points straight down, along the negative y-axis.
+
+i: Trig functions of any angle :: The point on the unit circle at angle θ is (cos θ, sin θ): cos θ is its x-coordinate and sin θ is its y-coordinate. Also tan θ = sin θ / cos θ.
+d: graph sqrt(1 - x^2) :: unit circle ; -sqrt(1 - x^2) :: unit circle ; pt 0.6,0.8 :: (cos θ, sin θ) @ -1.6 1.6 -1.2 1.2 equal @ x @ y
+s: Sine, cosine or tangent from a point on the unit circle
+let: pt = pick((F(3, 5), F(4, 5)), (F(4, 5), F(3, 5)), (F(5, 13), F(12, 13)), (F(12, 13), F(5, 13)), (F(8, 17), F(15, 17)), (F(15, 17), F(8, 17)))
+let: sx = pick(1, -1)
+let: sy = pick(1, -1)
+let: px = sx*pt[0]
+let: py = sy*pt[1]
+let: fn = pick('sin', 'cos', 'tan')
+let: v = py if fn == 'sin' else (px if fn == 'cos' else py/px)
+q: The point on the unit circle at angle θ is ({num(px)}, {num(py)}). What is {fn} θ?
+a: {fn} θ = [{num(v)} ; exact]
+slip: {num(py if fn != 'sin' else px)} :: The point is (cos θ, sin θ): cos θ is the x-coordinate and sin θ is the y-coordinate.
+x: The point is (cos θ, sin θ), and tan θ = sin θ/cos θ.
+
+i: Sine and cosine graphs :: As θ increases, y = sin θ and y = cos θ repeat the same wave. The period (length of one full cycle) is 360°, and the range (the y-values reached) is −1 to 1.
+img: trig_graphs.gif
+mc: Which of these values can y = cos θ never equal?
+* 1.2
+- 1
+- 0
+- −1
+x: The range of cos θ is −1 to 1, so 1.2 is never reached.
+alt: Which of these values can y = sin θ never equal?
+* −1.5
+- −1
+- 0.5
+- 1
+x: The range of sin θ is −1 to 1, so −1.5 is never reached.
+
+i: The tan graph :: y = tan θ repeats every 180°, so its period is 180°. It has vertical asymptotes (lines the graph never touches) at θ = 90°, 270°, …, where cos θ = 0.
+d: graph tan(x * pi / 180) :: y = tan θ @ 0 360 -4 4 @ θ / ° @ y
+mc: What is the period of y = tan θ?
+* 180°
+- 360°
+- 90°
+- 720°
+alt: What is the period of y = cos θ?
+* 360°
+- 180°
+- 90°
+- 720°
+x: y = cos θ repeats every 360°. (tan θ is the one with period 180°.)
+alt: For 0° ≤ θ ≤ 360°, where does y = tan θ have vertical asymptotes?
+* θ = 90° and θ = 270°
+- θ = 0°, 180° and 360°
+- θ = 180° only
+- θ = 45° and θ = 225°
+x: tan θ = sin θ / cos θ is undefined where cos θ = 0, which is at 90° and 270°.
+
+i: Trig symmetries :: sin(180° − θ) = sin θ, cos(360° − θ) = cos θ, cos(−θ) = cos θ and sin(−θ) = −sin θ.
+d: grid Identity ; Example | sin(180° − θ) = sin θ ; sin 140° = sin 40° | cos(360° − θ) = cos θ ; cos 300° = cos 60° | cos(−θ) = cos θ ; cos(−20°) = cos 20° | sin(−θ) = −sin θ ; sin(−20°) = −sin 20°
+mc: sin 150° is equal to…
+* sin 30°
+- −sin 30°
+- cos 30°
+- −cos 60°
+alt: sin 120° is equal to…
+* sin 60°
+- −sin 60°
+- cos 60°
+- −cos 30°
+x: sin(180° − θ) = sin θ, so sin 120° = sin 60°.
+alt: cos 300° is equal to…
+* cos 60°
+- −cos 60°
+- sin 60°
+- −sin 60°
+x: cos(360° − θ) = cos θ, so cos 300° = cos 60°.
+
+i: Exact values for 45° :: Cut a square of side 1 along its diagonal: a right-angled triangle with two 45° angles. So sin 45° = cos 45° = 1/√2 and tan 45° = 1.
+d: list Half a square of side 1 | Hypotenuse = √2 | sin 45° = cos 45° = 1/√2 | tan 45° = 1
+s: Exact value with sin 45° and cos 45°
+let: k = rint(2, 9)
+let: pair = pick('sin 45° × cos 45°', 'sin² 45°', 'cos² 45°')
+q: What is the exact value of {k} × {pair}?
+a: [{num(F(k, 2))} ; exact]
+x: sin 45° = cos 45° = 1/√2, so the product of two of them is ½. {k} × ½ = {num(F(k, 2))}.
+
+i: Exact values for 30° and 60° :: Halve an equilateral triangle of side 2 to get 30° and 60°. sin 30° = ½, cos 30° = √3/2, tan 30° = 1/√3. sin 60° = √3/2, cos 60° = ½, tan 60° = √3.
+d: grid θ ; sin θ ; cos θ ; tan θ | 0° ; 0 ; 1 ; 0 | 30° ; ½ ; √3/2 ; 1/√3 | 45° ; 1/√2 ; 1/√2 ; 1 | 60° ; √3/2 ; ½ ; √3 | 90° ; 1 ; 0 ; –
+s: Exact value of a multiple of sin, cos or tan
+let: k = rint(2, 6)
+let: fnn = pick('sin 30°', 'cos 30°', 'tan 30°', 'sin 60°', 'cos 60°', 'tan 60°')
+let: ans = {'sin 30°': '1/2', 'cos 30°': '√3/2', 'tan 30°': '1/√3', 'sin 60°': '√3/2', 'cos 60°': '1/2', 'tan 60°': '√3'}[fnn]
+q: Find the exact value of {k} {fnn}.
+a: [{k}×{ans} ; exact]
+x: Use the table of exact values: {fnn} = {ans}.
+
+i: Area of a triangle :: Area of a triangle = ½ab sin C, using two sides and the angle between them.
+d: eq Area = ½ab sin C | a, b :: two sides | C :: the angle between them
+s: Area from two sides and the included angle
+let: a = rint(4, 12)
+let: b = rint(4, 12)
+let: C = rint(25, 85)
+let: ar = 0.5*a*b*sin(radians(C))
+let: bx = b*cos(radians(C))
+let: by = b*sin(radians(C))
+let: m = max(a, b)
+q: Find the area of the triangle, in cm².
+dg: space {-0.3*m} {max(a, bx) + 0.4*m} {-0.3*m} {by + 0.3*m}; polygon 0 0 {a} 0 {bx} {by}; label {a/2} {-0.12*m} "{a} cm"; label {bx/2 - 0.2*m} {by/2 + 0.05*m} "{b} cm"; label {0.22*m*1.2} {0.06*m} "{C}°"
+calc
+step: M1 | Area = ½ × {a} × {b} × sin {C}° = ½ × {a} × {b} × [{sin(radians(C))} ; 3sf]
+a: Area = [{ar} ; 3sf] cm²
+slip: {a*b*sin(radians(C))} :: Don't forget the ½ in ½ab sin C.
+x: Area = ½ab sin C = ½ × {a} × {b} × sin {C}°.
+
+i: The cosine rule :: a² = b² + c² − 2bc cos A, where A is the angle opposite side a. Use it when you know two sides and the angle between them, or all three sides.
+d: eq a² = b² + c² − 2bc cos A | a :: side opposite angle A | b, c :: the other two sides | A :: angle between b and c
+s: Finding a side with the cosine rule
+let: b = rint(4, 12)
+let: c = rint(4, 12)
+let: A = rint(30, 130)
+let: v = b*b + c*c - 2*b*c*cos(radians(A))
+let: a = sqrt(v)
+let: bx = b*cos(radians(A))
+let: by = b*sin(radians(A))
+let: m = max(b, c)
+q: In triangle ABC, b = {b}, c = {c} and A = {A}°. Find a (3 s.f.).
+dg: space {-0.3*m} {max(c, bx) + 0.5*m} {-0.3*m} {by + 0.4*m}; polygon 0 0 {c} 0 {bx} {by}; label {-0.12*m} {-0.12*m} "A"; label {c + 0.1*m} {-0.12*m} "B"; label {bx} {by + 0.12*m} "C"; label {c/2} {-0.12*m} "c = {c}"; label {bx/2 - 0.25*m} {by/2 + 0.1*m} "b = {b}"; label {0.3*m} {0.07*m} "{A}°"
+calc
+step: M1 | a² = {b}² + {c}² − 2 × {b} × {c} × cos {A}°
+step: M1 | a² = [{b*b + c*c}] − [{2*b*c*cos(radians(A))} ; 3sf]
+step: A1 | a² = [{v} ; 3sf]
+a: a = [{a} ; 3sf]
+slip: {sqrt(b*b + c*c)} :: There's an angle in the triangle that isn't 90°: use a² = b² + c² − 2bc cos A.
+slip: {v} :: That's a². Take the square root.
+x: a² = b² + c² − 2bc cos A = {b*b + c*c} − {2*b*c} cos {A}° = {v}, so a = {a}.
+
+i: The sine rule :: a/sin A = b/sin B = c/sin C, where each side is opposite the angle with the same letter. Use it when you know a side and its opposite angle.
+d: eq a / sin A = b / sin B = c / sin C | a :: a side | A :: the angle opposite it
+s: Finding a side with the sine rule
+let: A = rint(30, 80)
+let: B = rint(30, 80)
+where: A + B < 150
+let: a = rint(6, 15)
+let: b = a*sin(radians(B))/sin(radians(A))
+let: C = 180 - A - B
+let: cx = a*cos(radians(B))
+let: cy = a*sin(radians(B))
+let: m = a
+q: In triangle ABC, a = {a}, A = {A}° and B = {B}°. Find b to 3 s.f.
+dg: space {-0.3*m} {a + 0.4*m} {-0.3*m} {cy + 0.4*m}; polygon 0 0 {a} 0 {cx} {cy}; label {-0.12*m} {-0.12*m} "C"; label {a + 0.1*m} {-0.12*m} "B"; label {cx} {cy + 0.12*m} "A"; label {a/2} {-0.12*m} "a = {a}"
+calc
+step: M1 | b/sin {B}° = {a}/sin {A}°
+a: b = [{b} ; 3sf]
+slip: {a*sin(radians(A))/sin(radians(B))} :: Each side goes with the sine of its opposite angle: b/sin B = a/sin A.
+x: b = {a} × sin {B}° ÷ sin {A}° = {b}.
+
+i: Sine rule: two answers :: Finding an angle with the sine rule can give two answers, θ and 180° − θ. This is the ambiguous case.
+d: flow sin B = 0.5 | B = 30° | or B = 180° − 30° = 150°
+mc: The sine rule gives sin B = 0.8 and a calculator gives B = 53.1°. What other angle B could also work (for a triangle)?
+* 126.9°
+- 36.9°
+- 233.1°
+- 306.9°
+x: The second answer is 180° − 53.1° = 126.9°.
+alt: The sine rule gives sin B = 0.6 and a calculator gives B = 36.9°. What other angle B could also work (for a triangle)?
+* 143.1°
+- 53.1°
+- 216.9°
+- 323.1°
+x: The second answer is 180° − 36.9° = 143.1°.
+
+i: The identity sin²θ + cos²θ = 1 :: sin²θ means (sin θ)². Since (cos θ, sin θ) lies on the unit circle, sin²θ + cos²θ = 1 for every θ. So cos²θ = 1 − sin²θ.
+d: eq sin²θ + cos²θ = 1 | sin²θ :: (sin θ)² | cos²θ :: (cos θ)²
+mc: Which is equivalent to 1 − cos² θ?
+* sin² θ
+- tan² θ
+- cos² θ − 1
+- 1 + sin² θ
+alt: Which is equivalent to 1 − sin² θ?
+* cos² θ
+- tan² θ
+- sin² θ − 1
+- 1 + cos² θ
+x: sin² θ + cos² θ = 1, so 1 − sin² θ = cos² θ.
+alt: Which is equivalent to cos² θ − 1?
+* −sin² θ
+- sin² θ
+- −tan² θ
+- 1 − sin² θ
+x: cos² θ − 1 = −(1 − cos² θ) = −sin² θ.
+
+i: Using trig identities :: An identity is true for every θ, like tan θ = sin θ / cos θ. Replacing cos² θ with 1 − sin² θ gives an equation in sin θ only, which you can solve as a quadratic.
+d: grid Identity ; Rearranged | sin²θ + cos²θ = 1 ; cos²θ = 1 − sin²θ | tan θ = sin θ / cos θ ; sin θ = tan θ cos θ
+s: Replacing cos²θ in an equation
+let: k = rint(2, 7)
+let: c0 = nz(-4, 4)
+where: c0 != k
+q: Write the equation {k}cos²θ + sin θ = {c0} as a quadratic equation in sin θ, in the form a sin²θ + b sin θ + c = 0.
+step: M1 | Use cos²θ = 1 − sin²θ: {k}(1 − sin²θ) + sin θ = {c0}
+a: [{k}sin^2 θ - sin θ {s(c0 - k)}] = 0
+x: Replace cos²θ with 1 − sin²θ, expand, and collect everything on one side: {k}sin²θ − sin θ {s(c0 - k)} = 0 (or the same multiplied by −1).
+
+i: Principal values :: sin⁻¹ x means the angle whose sine is x. A calculator gives one answer, the principal value: sin⁻¹ gives −90° to 90°, cos⁻¹ gives 0° to 180°, tan⁻¹ gives −90° to 90°.
+d: grid Function ; Principal values | sin⁻¹ ; −90° to 90° | cos⁻¹ ; 0° to 180° | tan⁻¹ ; −90° to 90°
+mc: Which of these can never be the answer a calculator gives for cos⁻¹ x?
+* −30°
+- 0°
+- 45°
+- 170°
+x: cos⁻¹ gives values from 0° to 180°, so −30° is impossible.
+alt: Which of these can never be the answer a calculator gives for sin⁻¹ x?
+* 120°
+- −45°
+- 0°
+- 60°
+x: sin⁻¹ gives values from −90° to 90°, so 120° is impossible.
+
+i: Solving trig equations :: Find the principal value with sin⁻¹, cos⁻¹ or tan⁻¹, then use the graph's symmetry and period for every solution in the range. sin θ = 0.5 for 0° ≤ θ ≤ 360° gives 30° and 150°.
+d: graph sin(x * pi / 180) :: y = sin θ ; 0.5 :: y = 0.5 ; pt 30,0.5 :: 30° ; pt 150,0.5 :: 150° @ 0 360 -1.2 1.2 @ θ / ° @ y
+w: Solve 2 sin² θ − sin θ − 1 = 0 for 0° ≤ θ ≤ 360°.
+marks: 3
++ Factorise: (2 sin θ + 1)(sin θ − 1) = 0 {(2 sin θ + 1)(sin θ − 1) | 2 sin θ + 1 | factoris* | sin θ = -1/2 | sin θ = −1/2 | sin θ = 1}
++ sin θ = 1 gives θ = 90° {90}
++ sin θ = −½ gives θ = 210° or 330° {210 | 330}
+model: (2 sin θ + 1)(sin θ − 1) = 0, so sin θ = 1 or sin θ = −½. sin θ = 1 gives θ = 90°; sin θ = −½ gives θ = 210° or 330°.
+alt: Solve 2 cos² θ + cos θ − 1 = 0 for 0° ≤ θ ≤ 360°.
+marks: 3
++ Factorise: (2 cos θ − 1)(cos θ + 1) = 0 {(2 cos θ − 1)(cos θ + 1) | 2 cos θ − 1 | factoris* | cos θ = 1/2 | cos θ = ½ | cos θ = −1}
++ cos θ = ½ gives θ = 60° or 300° {60 300}
++ cos θ = −1 gives θ = 180° {180}
+model: (2 cos θ − 1)(cos θ + 1) = 0, so cos θ = ½ or cos θ = −1. cos θ = ½ gives θ = 60° or 300°; cos θ = −1 gives θ = 180°.
+alt: Solve 2 sin² θ + sin θ − 1 = 0 for 0° ≤ θ ≤ 360°.
+marks: 3
++ Factorise: (2 sin θ − 1)(sin θ + 1) = 0 {(2 sin θ − 1)(sin θ + 1) | 2 sin θ − 1 | factoris* | sin θ = 1/2 | sin θ = ½ | sin θ = −1}
++ sin θ = ½ gives θ = 30° or 150° {30 150}
++ sin θ = −1 gives θ = 270° {270}
+model: (2 sin θ − 1)(sin θ + 1) = 0, so sin θ = ½ or sin θ = −1. sin θ = ½ gives θ = 30° or 150°; sin θ = −1 gives θ = 270°.
+s: Solving a basic trig equation
+let: fn = pick('sin', 'cos', 'tan')
+let: v = rdec(-0.9, 0.9, 1) if fn != 'tan' else rdec(-3, 3, 1)
+where: v != 0
+let: al = degrees(asin(v)) if fn == 'sin' else (degrees(acos(v)) if fn == 'cos' else degrees(atan(v)))
+let: s1 = (al % 360) if fn != 'cos' else al
+let: s2 = (180 - al) % 360 if fn == 'sin' else ((360 - al) if fn == 'cos' else (al + 180) % 360)
+let: lo = min(s1 % 360, s2 % 360)
+let: hi = max(s1 % 360, s2 % 360)
+q: Solve {fn} θ = {v} for 0° ≤ θ ≤ 360°. Give the solutions in ascending order, to 1 decimal place.
+calc
+step: M1 | The calculator gives {fn}⁻¹({v}) = [{al} ; 1dp]°
+step: A1 | Use the symmetry of the {fn} graph for the other solution in the range
+a: θ = [{lo} ; 1dp]° or θ = [{hi} ; 1dp]°
+x: The calculator gives {round(al, 1)}°. The graph of {fn} θ then gives a second solution in the range 0° to 360°.
+
+i: Signs in the four quadrants :: For θ from 0° to 90°, all of sin, cos, tan are positive; 90° to 180°, only sin; 180° to 270°, only tan; 270° to 360°, only cos (All, Sin, Tan, Cos).
+d: grid Quadrant ; Positive | 1st (0°–90°) ; all | 2nd (90°–180°) ; sin | 3rd (180°–270°) ; tan | 4th (270°–360°) ; cos
+mc: Which of sin 250°, cos 250°, tan 250° are positive?
+* tan 250° only
+- sin 250° only
+- cos 250° only
+- all three
+alt: Which of sin 130°, cos 130°, tan 130° are positive?
+* sin 130° only
+- cos 130° only
+- tan 130° only
+- all three
+x: 130° is in the second quadrant, where only sin is positive.
+alt: Which of sin 320°, cos 320°, tan 320° are positive?
+* cos 320° only
+- sin 320° only
+- tan 320° only
+- sin 320° and tan 320°
+x: 320° is in the fourth quadrant, where only cos is positive.
+mc: In which quadrant are sin θ > 0 and cos θ < 0?
+* The second quadrant (90° < θ < 180°)
+- The first quadrant
+- The third quadrant
+- The fourth quadrant
+alt: In which quadrant are cos θ < 0 and tan θ > 0?
+* The third quadrant (180° < θ < 270°)
+- The first quadrant
+- The second quadrant
+- The fourth quadrant
+x: In the third quadrant sin and cos are both negative, so tan is positive.
+alt: In which quadrant are sin θ < 0 and cos θ > 0?
+* The fourth quadrant (270° < θ < 360°)
+- The first quadrant
+- The second quadrant
+- The third quadrant
+x: Only cos is positive in the fourth quadrant, so sin is negative.
+s: Value of a trig function in another quadrant
+tier: exam
+let: sel = pick(('sin', 30), ('cos', 60), ('tan', 45))
+let: fn = sel[0]
+let: r = sel[1]
+let: qd = pick(2, 3, 4)
+let: th = 180 - r if qd == 2 else (180 + r if qd == 3 else 360 - r)
+let: sg = (1 if qd == 2 else -1) if fn == 'sin' else ((-1 if qd in (2, 3) else 1) if fn == 'cos' else (1 if qd == 3 else -1))
+let: mag = 1 if fn == 'tan' else 0.5
+q: Find {fn} {th}° (as a decimal).
+a: {fn} {th}° = [{sg*mag}]
+x: {th}° is in quadrant {qd}, with a reference angle of {r}°. {fn} {r}° = {mag}, and {fn} is {'positive' if sg > 0 else 'negative'} in this quadrant.
+
+s: Exact value in another quadrant
+tier: exam
+let: fn = pick('sin', 'cos', 'tan')
+let: qd = pick(2, 3, 4)
+let: th = 180 - 45 if qd == 2 else (180 + 45 if qd == 3 else 360 - 45)
+let: sg = (1 if qd == 2 else -1) if fn == 'sin' else ((-1 if qd in (2, 3) else 1) if fn == 'cos' else (1 if qd == 3 else -1))
+let: val = '1' if fn == 'tan' else '1/√2'
+q: Find the exact value of {fn} {th}°.
+a: {fn} {th}° = [{'-' if sg < 0 else ''}{val} ; exact]
+x: The reference angle is 45°, where {fn} 45° = {val}, and {fn} is {'positive' if sg > 0 else 'negative'} in quadrant {qd}.
+
+i: More trig symmetries :: In the second quadrant cos and tan are negative: cos(180° − θ) = −cos θ and tan(180° − θ) = −tan θ.
+d: grid Identity ; Example | cos(180° − θ) = −cos θ ; cos 120° = −cos 60° | tan(180° − θ) = −tan θ ; tan 160° = −tan 20°
+mc: cos 120° is equal to…
+* −cos 60°
+- cos 60°
+- −sin 60°
+- cos 30°
+alt: cos 150° is equal to…
+* −cos 30°
+- cos 30°
+- −cos 60°
+- −sin 30°
+x: cos(180° − θ) = −cos θ, so cos 150° = −cos 30°.
+alt: tan 160° is equal to…
+* −tan 20°
+- tan 20°
+- −tan 70°
+- 1/tan 20°
+x: tan(180° − θ) = −tan θ, so tan 160° = −tan 20°.
+s: Using a symmetry to write down a value
+tier: exam
+let: a = rint(15, 75)
+let: fn = pick('cos', 'tan', 'sin')
+let: v = rdec(0.2, 0.95, 3) if fn != 'tan' else rdec(0.2, 3, 2)
+let: ans = v if fn == 'sin' else -v
+let: t2 = 180 - a
+q: Given that {fn} {a}° = {v}, write down {fn} {t2}°.
+a: {fn} {t2}° = [{ans}]
+x: {fn}(180° − θ) = {'sin θ' if fn == 'sin' else '−' + fn + ' θ'}, so {fn} {t2}° = {ans}.
+
+i: Adding 180° or 360° :: Adding 180° leaves tan unchanged: tan(180° + θ) = tan θ. Adding a full turn, 360°, leaves sin unchanged: sin(θ + 360°) = sin θ.
+d: grid Identity ; Example | tan(180° + θ) = tan θ ; tan 225° = tan 45° | sin(θ + 360°) = sin θ ; sin 400° = sin 40°
+s: Adding 180° to a tangent
+let: a = rint(10, 70)
+let: v = rdec(0.1, 3, 2)
+q: Given that tan {a}° = {v}, what is tan {180 + a}°?
+a: tan {180 + a}° = [{v}]
+x: Adding 180° leaves tan unchanged.
+
+s: Adding 360° to a sine or cosine
+let: a = rint(10, 80)
+let: fn = pick('sin', 'cos')
+let: v = rdec(0.1, 0.95, 2)
+q: Given that {fn} {a}° = {v}, what is {fn} {360 + a}°?
+a: {fn} {360 + a}° = [{v}]
+x: Adding a full turn, 360°, leaves {fn} unchanged.
+
+i: Complementary angles :: Angles that add to 90° swap sin and cos: sin(90° − θ) = cos θ. So sin 70° = cos 20°.
+d: grid Identity ; Example | sin(90° − θ) = cos θ ; sin 70° = cos 20°
+mc: sin 70° is equal to…
+* cos 20°
+- cos 70°
+- −cos 20°
+- sin 20°
+alt: sin 50° is equal to…
+* cos 40°
+- cos 50°
+- −cos 40°
+- sin 40°
+x: sin(90° − θ) = cos θ, so sin 50° = sin(90° − 40°) = cos 40°.
+alt: cos 65° is equal to…
+* sin 25°
+- sin 65°
+- −sin 25°
+- cos 25°
+x: cos θ = sin(90° − θ), so cos 65° = sin 25°.
+
+i: Transformations of trig graphs :: y = a f(θ) is a vertical stretch by factor a. y = f(bθ) is a horizontal stretch by factor 1/b. y = f(θ − c) translates c to the right. y = f(θ) + d translates d up.
+d: grid Graph ; Effect on y = f(θ) | a f(θ) ; stretch ×a in y | f(bθ) ; stretch ×1/b in θ | f(θ − c) ; translate c right | f(θ) + d ; translate d up | −f(θ) ; reflect in x-axis
+mc: y = cos(θ − 60°) is y = cos θ transformed by…
+* a translation of 60° to the right
+- a translation of 60° to the left
+- a stretch of factor 60 in the θ direction
+- a translation of 60 units up
+alt: y = sin(θ + 40°) is y = sin θ transformed by…
+* a translation of 40° to the left
+- a translation of 40° to the right
+- a stretch of factor 40 in the θ direction
+- a translation of 40 units up
+x: Replacing θ with θ + 40° moves the graph 40° to the left.
+alt: y = sin θ − 2 is y = sin θ transformed by…
+* a translation of 2 units down
+- a translation of 2 units up
+- a translation of 2° to the left
+- a vertical stretch of factor 2
+x: Subtracting 2 from the output moves every point 2 units down.
+mc: y = sin(2θ) is y = sin θ transformed by…
+* a horizontal stretch of scale factor ½
+- a horizontal stretch of scale factor 2
+- a vertical stretch of scale factor 2
+- a translation of 2 units left
+alt: y = cos(3θ) is y = cos θ transformed by…
+* a horizontal stretch of scale factor ⅓
+- a horizontal stretch of scale factor 3
+- a vertical stretch of scale factor 3
+- a translation of 3 units left
+x: y = f(bθ) is a horizontal stretch of scale factor 1/b, here 1/3.
+alt: y = sin(½θ) is y = sin θ transformed by…
+* a horizontal stretch of scale factor 2
+- a horizontal stretch of scale factor ½
+- a vertical stretch of scale factor ½
+- a translation of ½ to the right
+x: y = f(bθ) is a horizontal stretch of scale factor 1/b, here 1/½ = 2.
+mc: The graph of y = sin θ is reflected in the y-axis. The new equation is…
+* y = sin(−θ), which is y = −sin θ
+- y = −sin θ, which is y = sin(−θ)
+- y = sin θ again
+- y = 1/sin θ
+tier: exam
+x: Reflection in the y-axis replaces θ with −θ. Because sin is odd, sin(−θ) = −sin θ, so here both reflections give the same curve. The statement 'y = sin θ again' is wrong; for cos the reflection would look identical.
+alt: The graph of y = cos θ is reflected in the y-axis. The new equation is…
+* y = cos(−θ), which is the same graph as y = cos θ
+- y = −cos θ
+- y = sin θ
+- y = 1/cos θ
+x: Reflection in the y-axis replaces θ with −θ. Because cos is even, cos(−θ) = cos θ, so the graph is unchanged.
+alt: The graph of y = tan θ is reflected in the y-axis. The new equation is…
+* y = tan(−θ), which is y = −tan θ
+- y = tan θ, unchanged
+- y = 1/tan θ
+- y = −1/tan θ
+x: Reflection in the y-axis replaces θ with −θ. Because tan is odd, tan(−θ) = −tan θ.
+
+i: Amplitude and range :: For y = a sin(bθ) + d (or cos), the amplitude, the height of each peak above the middle line, is |a|. The range is d − |a| to d + |a|.
+d: graph 3*sin(2*x * pi / 180) + 1 :: y = 3 sin 2θ + 1 @ 0 360 -3 5 @ θ / ° @ y
+mc: What is the range of y = 2 sin(θ − 30°) + 3?
+* 1 ≤ y ≤ 5
+- −2 ≤ y ≤ 2
+- 3 ≤ y ≤ 5
+- −1 ≤ y ≤ 5
+tier: exam
+alt: What is the range of y = 3 cos(θ + 20°) − 1?
+* −4 ≤ y ≤ 2
+- −3 ≤ y ≤ 3
+- −2 ≤ y ≤ 4
+- −1 ≤ y ≤ 5
+x: The amplitude is 3 and the graph is shifted 1 down: −3 − 1 = −4 to 3 − 1 = 2.
+alt: What is the range of y = 4 sin(2θ) + 1?
+* −3 ≤ y ≤ 5
+- −4 ≤ y ≤ 4
+- −7 ≤ y ≤ 9
+- 1 ≤ y ≤ 5
+x: The amplitude is 4 (the 2θ only changes the period), shifted 1 up: −4 + 1 = −3 to 4 + 1 = 5.
+s: Maximum value of a trig function
+let: a = nz(-6, 6)
+let: d = nz(-5, 5)
+let: fn = pick('sin', 'cos')
+q: What is the maximum value of y = {c(a)}{fn} θ {s(d)}?
+a: Maximum = [{abs(a) + d}]
+slip: {a + d} :: The maximum of {fn} θ is 1, but if the number in front is negative the maximum comes from the minimum of {fn} θ. Use the amplitude |{a}|.
+x: The amplitude is {abs(a)}, so the graph goes from {d - abs(a)} to {d + abs(a)}.
+
+i: Period and amplitude :: The period is the length of one full cycle. For y = a sin(bθ) + d (or cos) it is 360°/b (2π/b in radians). For y = tan(bθ) it is 180°/b.
+d: grid Function ; Period | sin(bθ), cos(bθ) ; 360°/b | tan(bθ) ; 180°/b
+mc: y = cos(3θ) has how many complete cycles for 0° ≤ θ ≤ 360°?
+* 3
+- 1
+- 6
+- 9
+tier: stretch
+x: The period is 360°/3 = 120°, so 3 cycles fit in 360°.
+alt: y = sin(4θ) has how many complete cycles for 0° ≤ θ ≤ 360°?
+* 4
+- 1
+- 2
+- 8
+x: The period is 360°/4 = 90°, so 4 cycles fit in 360°.
+alt: y = cos(6θ) has how many complete cycles for 0° ≤ θ ≤ 360°?
+* 6
+- 1
+- 12
+- 36
+x: The period is 360°/6 = 60°, so 6 cycles fit in 360°.
+s: Period of a sine or cosine graph
+let: a = rint(2, 6)
+let: b = pick(2, 3, 4, 5, 6, 8, 9, 10)
+let: fn = pick('sin', 'cos')
+q: What is the period of y = {a} {fn} {b}θ (in degrees)?
+a: Period = [{360//b}]°
+slip: {360*b} :: The period is 360° divided by {b}, not multiplied.
+x: Period = 360°/{b} = {360//b}°.
+
+s: Period of a tan graph
+tier: exam
+let: b = pick(2, 3, 4, 5, 6, 9)
+q: What is the period of y = tan {b}θ (in degrees)?
+a: Period = [{180//b}]°
+slip: {360//b} :: tan has period 180°, so divide 180° by {b}.
+x: Period = 180°/{b} = {180//b}°.
+
+i: Exact values from the unit circle :: Sketch the acute angle, use the exact value, then apply the quadrant sign. For example cos 135° = −cos 45° = −1/√2 and sin 120° = sin 60° = √3/2. tan 90° is undefined.
+d: flow cos 135° | 2nd quadrant, cos negative | reference angle 45° | −cos 45° = −1/√2
+mc: Which is NOT defined?
+* tan 90°
+- tan 45°
+- sin 90°
+- cos 90°
+tier: exam
+alt: Which of these is NOT defined?
+* tan 270°
+- tan 180°
+- sin 270°
+- cos 180°
+x: cos 270° = 0, so tan 270° = sin 270°/cos 270° involves division by zero.
+alt: tan θ is NOT defined for which of these angles?
+* 450°
+- 360°
+- 135°
+- 540°
+x: 450° = 360° + 90°, where cos θ = 0, so tan 450° is undefined.
+s: Exact value of a trig function of any angle
+let: fn = pick('sin', 'cos', 'tan')
+let: r = pick(30, 45, 60)
+let: qd = pick(2, 3, 4)
+let: th = 180 - r if qd == 2 else (180 + r if qd == 3 else 360 - r)
+let: sg = (1 if qd == 2 else -1) if fn == 'sin' else ((-1 if qd in (2, 3) else 1) if fn == 'cos' else (1 if qd == 3 else -1))
+let: val = {'sin30': '1/2', 'sin45': '1/√2', 'sin60': '√3/2', 'cos30': '√3/2', 'cos45': '1/√2', 'cos60': '1/2', 'tan30': '1/√3', 'tan45': '1', 'tan60': '√3'}[fn + str(r)]
+q: What is the exact value of {fn} {th}°?
+a: {fn} {th}° = [{'-' if sg < 0 else ''}{val} ; exact]
+x: The reference angle is {r}°, where {fn} {r}° = {val}. In quadrant {qd}, {fn} is {'positive' if sg > 0 else 'negative'}.
+
+s: Evaluating a trig function to 3 s.f.
+tier: exam
+let: th = pick(110, 130, 160, 200, 220, 250, 290, 300, 320, 340)
+let: fn = pick('sin', 'cos', 'tan')
+let: v = {'sin': sin, 'cos': cos, 'tan': tan}[fn](radians(th))
+q: Evaluate {fn} {th}° to 3 s.f.
+calc
+a: {fn} {th}° = [{v} ; 3sf]
+x: Use the calculator in degree mode: {fn} {th}° = {sf(v, 3)}.
+
+i: Area of a triangle: ambiguity :: Given the area, sides a, b and ½ab sin C, you can find sin C. Then C may be acute or obtuse: C = sin⁻¹(…) or 180° − sin⁻¹(…), unless the question restricts it.
+d: flow Area = ½ab sin C | sin C = 2 × Area / ab | C and 180° − C
+s: Area with an obtuse included angle
+let: a = rint(5, 14)
+let: b = rint(5, 14)
+let: C = rint(100, 160)
+let: ar = 0.5*a*b*sin(radians(C))
+q: Find the area of a triangle with sides {a} cm and {b} cm and included angle {C}° (in cm², 3 s.f.).
+calc
+a: Area = [{ar} ; 3sf] cm²
+x: Area = ½ab sin C = ½ × {a} × {b} × sin {C}°. The sine of an obtuse angle is positive.
+
+s: Acute angle from an area
+tier: exam
+let: a = rint(6, 14)
+let: b = rint(6, 14)
+let: ar = rint(10, 60)
+where: 2*ar/(a*b) < 0.95 and 2*ar/(a*b) > 0.2
+let: sv = 2*ar/(a*b)
+let: C = degrees(asin(sv))
+q: A triangle has sides {a} cm and {b} cm and area {ar} cm². Find the acute included angle (in degrees, 3 s.f.).
+calc
+step: M1 | {ar} = ½ × {a} × {b} × sin C, so sin C = [{sv} ; 3sf]
+a: C = [{C} ; 3sf]°
+slip: {180 - C} :: That's the obtuse angle. The question asks for the acute angle.
+x: sin C = 2 × {ar}/({a} × {b}) = {round(sv, 4)}, so C = {round(C, 1)}°.
+
+s: Obtuse angle from an area
+tier: stretch
+let: a = rint(6, 14)
+let: b = rint(6, 14)
+let: ar = rint(10, 60)
+where: 2*ar/(a*b) < 0.95 and 2*ar/(a*b) > 0.2
+let: sv = 2*ar/(a*b)
+let: C = degrees(asin(sv))
+q: A triangle has sides {a} cm and {b} cm and area {ar} cm², and its included angle is obtuse. Find that angle (in degrees, 3 s.f.).
+calc
+step: M1 | sin C = 2 × {ar}/({a} × {b}) = [{sv} ; 3sf]
+step: A1 | The calculator gives C = [{C} ; 3sf]°, which is acute
+a: C = [{180 - C} ; 3sf]°
+slip: {C} :: That's the acute angle. The obtuse angle is 180° minus it.
+x: The acute solution is {round(C, 1)}°, so the obtuse one is 180° − {round(C, 1)}° = {round(180 - C, 1)}°.
+
+i: Cosine rule for an angle :: Rearranged, cos A = (b² + c² − a²)/(2bc). Use it when all three sides are known. If the result is negative, the angle is obtuse.
+d: eq cos A = (b² + c² − a²) / 2bc | a :: side opposite A | b, c :: other two sides
+s: Largest angle of a triangle
+let: p = rint(4, 8)
+let: q2 = p + rint(1, 3)
+let: r = q2 + rint(1, 3)
+where: p + q2 > r + 1
+let: cv = (p*p + q2*q2 - r*r)/(2*p*q2)
+let: th = degrees(acos(cv))
+let: m = r
+let: bx = q2*cv
+let: by = q2*sin(radians(th))
+q: A triangle has sides {p} cm, {q2} cm and {r} cm. Find its largest angle (in degrees, 3 s.f.).
+dg: space {-0.3*m} {max(r, bx) + 0.4*m} {-0.3*m} {by + 0.4*m}; polygon 0 0 {p} 0 {bx} {by}; label {p/2} {-0.12*m} "{p} cm"; label {bx/2 - 0.25*m} {by/2 + 0.1*m} "{q2} cm"; label {(p + bx)/2 + 0.2*m} {by/2 + 0.1*m} "{r} cm"
+calc
+step: M1 | The largest angle is opposite the longest side: cos θ = ({p}² + {q2}² − {r}²)/(2 × {p} × {q2})
+step: A1 | cos θ = [{cv} ; 3sf]
+a: θ = [{th} ; 3sf]°
+x: cos θ = ({p*p} + {q2*q2} − {r*r})/{2*p*q2} = {round(cv, 4)}, so θ = {round(th, 1)}°.
+
+s: Smallest angle of a triangle
+tier: exam
+let: p = rint(5, 9)
+let: q2 = p + rint(1, 3)
+let: r = q2 + rint(1, 3)
+where: p + q2 > r + 2
+let: cv = (q2*q2 + r*r - p*p)/(2*q2*r)
+let: th = degrees(acos(cv))
+q: A triangle has sides {p}, {q2} and {r}. Find its smallest angle (in degrees, 3 s.f.).
+calc
+step: M1 | The smallest angle is opposite the shortest side: cos θ = ({q2}² + {r}² − {p}²)/(2 × {q2} × {r})
+step: A1 | cos θ = [{cv} ; 3sf]
+a: θ = [{th} ; 3sf]°
+x: cos θ = ({q2*q2} + {r*r} − {p*p})/{2*q2*r} = {round(cv, 4)}, so θ = {round(th, 1)}°.
+
+i: Largest angle and existence :: The largest angle of a triangle is opposite its longest side. A triangle exists only if the two shorter sides together exceed the longest: 5 + 7 > 10 works, but 3 + 4 < 8 does not.
+d: vs Largest angle | is opposite | the longest side || Triangle exists | shorter two sides | sum to more than the longest
+tier: stretch
+mc: In a triangle with sides 5, 7 and 10, cos of the largest angle is…
+* negative, so the angle is obtuse
+- positive, so the angle is acute
+- zero, so the angle is 90°
+- greater than 1, so no triangle exists
+tier: stretch
+x: cos C = (25 + 49 − 100)/70 = −26/70 < 0, so C ≈ 111.8°. Also 5 + 7 > 10, so the triangle exists.
+alt: In a triangle with sides 6, 7 and 8, cos of the largest angle is…
+* positive, so the angle is acute
+- negative, so the angle is obtuse
+- zero, so the angle is 90°
+- greater than 1, so no triangle exists
+x: cos A = (36 + 49 − 64)/84 = 0.25 > 0, so the largest angle is acute (about 75.5°), and 6 + 7 > 8 so the triangle exists.
+alt: In a triangle with sides 5, 12 and 13, cos of the largest angle is…
+* zero, so the angle is 90°
+- positive, so the angle is acute
+- negative, so the angle is obtuse
+- greater than 1, so no triangle exists
+x: cos C = (25 + 144 − 169)/120 = 0, so the largest angle is 90°. Also 5 + 12 > 13, so the triangle exists.
+
+i: Choosing the rule :: Cosine rule: SAS (two sides and the included angle) or SSS. Sine rule: a side and its opposite angle are known (AAS, ASA, or SSA, which can be ambiguous).
+d: vs Cosine rule | SAS | SSS || Sine rule | ASA or AAS | SSA (ambiguous)
+mc: Two sides and the angle between them are given. Which rule finds the third side?
+* The cosine rule
+- The sine rule
+- Either, with the same result
+- Neither; you need a right angle
+alt: A triangle has a = 8, A = 35° and B = 70°. Which rule finds b?
+* The sine rule
+- The cosine rule
+- Pythagoras
+- The area formula
+x: A side and its opposite angle are known, plus another angle, so b/sin 70° = 8/sin 35°.
+alt: Which set of information does NOT let you start with the sine rule?
+* Two sides and the angle between them
+- A side and its opposite angle
+- Two angles and any side
+- Two sides and an angle opposite one of them
+x: The sine rule needs a side and its opposite angle. Two sides and the included angle need the cosine rule first.
+mc: Two angles and one side are given. Which rule finds another side?
+* The sine rule
+- The cosine rule
+- Pythagoras
+- The area formula
+alt: In triangle ABC, a = 10, b = 7 and A = 30°. Which rule finds angle B?
+* The sine rule
+- The cosine rule
+- Pythagoras
+- The area formula
+x: a and A are an opposite pair, so sin B / 7 = sin 30° / 10.
+alt: In triangle PQR, p = 8, q = 5 and R = 40°. Which rule finds r?
+* The cosine rule
+- The sine rule
+- Pythagoras
+- tan R = opposite/adjacent
+x: Two sides and the included angle are given, so r² = p² + q² − 2pq cos R.
+mc: A triangle has all three sides given and you need an angle. Which is the best first step?
+* The cosine rule rearranged for cos A
+- The sine rule with any angle
+- Area = ½ab sin C
+- tan A = opposite/adjacent
+tier: exam
+alt: A triangle has sides 6, 8 and 11 and you need its largest angle. Which is the best first step?
+* cos C = (6² + 8² − 11²)/(2 × 6 × 8)
+- sin C / 11 = sin 6 / 8
+- Area = ½ × 6 × 8 × sin C
+- tan C = 11/8
+x: With three sides known, rearrange the cosine rule for the angle opposite 11.
+alt: A triangle has sides 7 and 9 with a 50° angle between them. Which is the best first step to find the third side?
+* a² = 7² + 9² − 2 × 7 × 9 × cos 50°
+- a / sin 50° = 7 / sin 9
+- a = 7 + 9
+- a² = 7² + 9²
+x: Two sides and the included angle: use the cosine rule.
+
+i: The ambiguous case :: Given A, a (opposite A) and b: if a < b, sin B = b sin A / a can give two triangles, B and 180° − B. If a ≥ b, only the acute B works.
+d: flow sin B = b sin A / a | B = sin⁻¹(…) | also 180° − B ? | check angle sum < 180°
+mc: A = 50°, a = 10, b = 7. How many triangles are possible?
+* One
+- Two
+- None
+- Infinitely many
+tier: exam
+x: sin B = 7 sin 50°/10 = 0.536, B = 32.4° or 147.6°. But 50° + 147.6° > 180°, so only one triangle.
+alt: A = 30°, a = 8, b = 12. How many triangles are possible?
+* Two
+- One
+- None
+- Infinitely many
+x: sin B = 12 sin 30°/8 = 0.75, B = 48.6° or 131.4°, and 30° + 131.4° < 180°, so both work.
+alt: A = 25°, a = 7, b = 10. How many triangles are possible?
+* Two
+- One
+- None
+- Infinitely many
+x: sin B = 10 sin 25°/7 = 0.604, B = 37.1° or 142.9°, and 25° + 142.9° < 180°, so both work.
+s: The acute angle in the ambiguous case
+tier: exam
+let: A = rint(25, 50)
+let: a = rint(5, 9)
+let: b = a + rint(1, 5)
+where: b*sin(radians(A))/a < 0.97
+let: sv = b*sin(radians(A))/a
+let: B = degrees(asin(sv))
+q: In a triangle A = {A}°, a = {a} and b = {b}. Find the acute angle B (in degrees, 3 s.f.).
+calc
+step: M1 | sin B/{b} = sin {A}°/{a}, so sin B = [{sv} ; 3sf]
+a: B = [{B} ; 3sf]°
+x: sin B = {b} sin {A}°/{a} = {round(sv, 4)}, so B = {round(B, 1)}°.
+
+s: The obtuse angle in the ambiguous case
+tier: stretch
+let: A = rint(25, 50)
+let: a = rint(5, 9)
+let: b = a + rint(1, 5)
+where: b*sin(radians(A))/a < 0.97
+let: sv = b*sin(radians(A))/a
+let: B = degrees(asin(sv))
+where: A + 180 - B < 180
+q: In a triangle A = {A}°, a = {a} and b = {b}. Find the obtuse possible value of B (in degrees, 3 s.f.).
+calc
+step: M1 | sin B = {b} sin {A}°/{a} = [{sv} ; 3sf]
+step: A1 | The acute solution is B = [{B} ; 3sf]°
+a: B = [{180 - B} ; 3sf]°
+slip: {B} :: That's the acute angle. The obtuse angle is 180° minus it.
+x: The two possible angles are {round(B, 1)}° and 180° − {round(B, 1)}° = {round(180 - B, 1)}°.
+
+i: Counting triangles :: For sin B = b sin A / a: above 1, no triangle; equal to 1, one right-angled triangle; below 1, B or 180° − B, the obtuse one valid only if A + B < 180°.
+d: grid sin B ; Triangles | above 1 ; none | equal to 1 ; one, B = 90° | below 1 ; one or two
+tier: stretch
+mc: A = 40°, a = 5, b = 10. How many triangles are possible?
+* None
+- One
+- Two
+- Three
+tier: stretch
+x: sin B = 10 sin 40°/5 = 1.286 > 1, which is impossible.
+alt: A = 30°, a = 5, b = 10. How many triangles are possible?
+* One (right-angled)
+- Two
+- None
+- Infinitely many
+x: sin B = 10 sin 30°/5 = 1, so B = 90°: exactly one triangle.
+alt: A = 20°, a = 6, b = 9. How many triangles are possible?
+* Two
+- One
+- None
+- Three
+x: sin B = 9 sin 20°/6 = 0.513 < 1, B = 30.9° or 149.1°, and 20° + 149.1° < 180°, so there are two triangles.
+
+i: Bearings :: A bearing is an angle measured clockwise from north, written with three figures (e.g. 045°). The bearing of A from B differs from the bearing of B from A by 180°.
+d: flow North line | turn clockwise | three-figure angle | e.g. 045°, 270°
+s: A bearing back again
+let: t = rint(1, 17)*10 + pick(0, 5)
+let: back = (t + 180) % 360
+let: bf = lambda v: str(v).zfill(3)
+q: The bearing of B from A is {bf(t)}°. What is the bearing of A from B?
+a: Bearing = [{bf(back)}]°
+slip: {bf((t + 90) % 360)} :: The bearing of A from B differs from the bearing of B from A by 180°.
+x: Add or subtract 180° (so that it stays between 000° and 360°): {bf(back)}°.
+
+s: Angle between two legs of a journey
+tier: exam
+let: bf = lambda v: str(v).zfill(3)
+let: t1 = rint(1, 12)*10
+let: dl = rint(4, 12)*10
+let: t2 = t1 + dl
+q: A ship sails on a bearing of {bf(t1)}° and then turns to sail on a bearing of {bf(t2)}°. What is the angle between the two parts of its path, at the point where it turns?
+a: Angle = [{180 - dl}]°
+slip: {dl} :: That's the change of bearing. The angle inside the triangle is 180° minus it.
+x: The turn is {dl}°, so the angle inside the path's triangle is 180° − {dl}° = {180 - dl}°.
+
+s: Distance from start after two legs
+tier: exam
+let: bf = lambda v: str(v).zfill(3)
+let: d1 = rint(6, 15)
+let: d2 = rint(6, 15)
+let: t1 = rint(1, 12)*10
+let: dl = rint(4, 12)*10
+let: t2 = t1 + dl
+let: px = round(d1*sin(radians(t1)), 3)
+let: py = round(d1*cos(radians(t1)), 3)
+let: qx = round(px + d2*sin(radians(t2)), 3)
+let: qy = round(py + d2*cos(radians(t2)), 3)
+let: ang = 180 - dl
+let: v = d1*d1 + d2*d2 - 2*d1*d2*cos(radians(ang))
+let: m = max(abs(qx), abs(qy), abs(px), abs(py))
+q: A ship sails {d1} km on a bearing of {bf(t1)}° and then {d2} km on a bearing of {bf(t2)}°. How far is it from its start (in km, 3 s.f.)?
+dg: space {min(0, qx) - 0.25*m} {max(0, qx, px) + 0.25*m} {min(0, qy) - 0.25*m} {max(0, qy, py) + 0.25*m}; line 0 0 {px} {py} "{d1} km"; line {px} {py} {qx} {qy} "{d2} km"; line {qx} {qy} 0 0 dash "?"
+calc
+step: M1 | The angle at the turn is 180° − {dl}° = [{ang}]°
+step: M1 | x² = {d1}² + {d2}² − 2 × {d1} × {d2} × cos {ang}°
+step: A1 | x² = [{v} ; 3sf]
+a: Distance = [{sqrt(v)} ; 3sf] km
+slip: {sqrt(d1*d1 + d2*d2)} :: The angle isn't 90°: use the cosine rule with the angle between the two legs.
+x: Use the cosine rule with the angle {ang}° between the legs: x² = {d1*d1 + d2*d2} − {2*d1*d2} cos {ang}° = {round(v, 2)}.
+
+i: tan θ = sin θ / cos θ in equations :: To solve sin θ = k cos θ, divide both sides by cos θ to get tan θ = k. Never divide by cos θ without noting cos θ = 0 would be a lost solution.
+d: flow sin θ = 3 cos θ | tan θ = 3 | θ = 71.6° or 251.6°
+mc: How many solutions does 2 sin θ = cos θ have for 0° ≤ θ ≤ 360°?
+* 2
+- 1
+- 3
+- 4
+tier: exam
+x: tan θ = ½ is positive, so θ is in quadrants 1 and 3: 26.6° and 206.6°.
+alt: How many solutions does 3 sin θ = 2 cos θ have for 0° ≤ θ ≤ 720°?
+* 4
+- 2
+- 3
+- 8
+x: tan θ = 2/3 has two solutions in each 360°, so four in 0° to 720°.
+alt: How many solutions does 5 sin θ = cos θ have for 0° ≤ θ ≤ 180°?
+* 1
+- 2
+- 0
+- 3
+x: tan θ = 1/5 has one solution (11.3°) in every 180°.
+s: Solving sin θ = k cos θ
+let: k = nz(-6, 6)
+let: al = degrees(atan(k))
+let: s1 = al % 360
+let: s2 = (al + 180) % 360
+let: lo = min(s1, s2)
+let: hi = max(s1, s2)
+q: Solve sin θ = {k} cos θ for 0° ≤ θ ≤ 360°. Give the solutions in ascending order, to 1 decimal place.
+calc
+step: M1 | Divide by cos θ: tan θ = [{k}]
+step: A1 | The calculator gives θ = [{al} ; 1dp]°
+a: θ = [{lo} ; 1dp]° or θ = [{hi} ; 1dp]°
+x: sin θ/cos θ = tan θ = {k}. Then add 180° to the calculator value for the second solution, keeping within 0° to 360°.
+
+s: Solving a sin θ + b cos θ = 0
+tier: exam
+let: a = rint(2, 6)
+let: b = nz(-6, 6)
+let: k = F(-b, a)
+let: al = degrees(atan(float(k)))
+let: s1 = al % 360
+let: s2 = (al + 180) % 360
+let: lo = min(s1, s2)
+let: hi = max(s1, s2)
+q: Solve {a} sin θ {s(b)} cos θ = 0 for 0° ≤ θ ≤ 360°. Give the solutions in ascending order, to 1 decimal place.
+calc
+step: M1 | Rearrange: {a} sin θ = {-b} cos θ, so tan θ = [{num(k)} ; exact]
+step: A1 | The calculator gives θ = [{al} ; 1dp]°
+a: θ = [{lo} ; 1dp]° or θ = [{hi} ; 1dp]°
+x: tan θ = {num(k)}, so θ = {round(al, 1)}° and a second solution 180° further round.
+
+i: Equations with multiple angles :: To solve f(kθ) = c in a range for θ, extend the range for kθ to k times the length. Find all solutions for kθ, then divide by k.
+d: flow sin 2θ = 0.5 | 2θ in 0° to 720° | 2θ = 30°, 150°, 390°, 510° | θ = 15°, 75°, 195°, 255°
+mc: A student solves sin 2θ = 0.5 (0° ≤ θ ≤ 360°) and finds only θ = 15° and 75°. What is the error?
+* They did not extend the range to 0° ≤ 2θ ≤ 720°
+- They should have divided 30° by 2 only
+- The equation has no solutions beyond 90°
+- They should have used cos instead
+tier: stretch
+alt: A student solves cos 3θ = 0.5 (0° ≤ θ ≤ 360°) and finds only θ = 20° and 100°. What is the error?
+* They did not extend the range to 0° ≤ 3θ ≤ 1080°
+- They should have divided 60° by 3 only
+- The equation has no solutions beyond 100°
+- They should have used sin instead
+x: 3θ = 60°, 300°, 420°, 660°, 780°, 1020°, so θ = 20°, 100°, 140°, 220°, 260°, 340°.
+alt: A student solves sin 2θ = 0.5 (0° ≤ θ ≤ 360°) and finds θ = 15° and 165°. What is the error?
+* They applied 180° − x to θ instead of finding all solutions for 2θ and then halving
+- They should not have divided by 2
+- sin 2θ = 0.5 has no solution
+- They should have found 2θ = 0.5 first
+x: 2θ = 30°, 150°, 390°, 510°, so θ = 15°, 75°, 195°, 255°.
+s: Counting solutions with a multiple angle
+tier: exam
+let: fn = pick('sin', 'cos', 'tan')
+let: k = rint(2, 5)
+let: v = rdec(-0.9, 0.9, 1) if fn != 'tan' else rdec(-3, 3, 1)
+where: v != 0
+q: How many solutions does {fn} {k}θ = {v} have for 0° ≤ θ ≤ 360°?
+a: [{2*k}] solutions
+slip: {2} :: Extend the range: {k}θ runs from 0° to {360*k}°, which holds {k} full cycles.
+x: {k}θ runs from 0° to {360*k}°, which is {k} cycles. Each cycle gives 2 solutions, so there are {2*k}.
+
+s: Largest solution with a multiple angle
+tier: exam
+let: k = pick(2, 3)
+let: v = rdec(-0.9, 0.9, 1)
+where: v != 0
+let: al = degrees(asin(v))
+let: sols = sorted([x + 360*j for j in range(k) for x in (al % 360, (180 - al) % 360)])
+let: top = sols[-1]
+q: Solve sin {k}θ = {v} for 0° ≤ θ ≤ 360°. Find the largest solution (in degrees, 1 d.p.).
+calc
+step: M1 | The range for {k}θ is 0° to [{360*k}]°
+step: A1 | The calculator gives {k}θ = [{al} ; 1dp]°
+step: B1 | The largest value of {k}θ is [{top} ; 1dp]°
+a: θ = [{top/k} ; 1dp]°
+x: Solve for {k}θ over 0° to {360*k}°: the largest value is {round(top, 1)}°. Then divide by {k}.
+
+s: Smallest solution of sin kθ = m cos kθ
+tier: stretch
+let: k = pick(2, 3)
+let: m = nz(-5, 5)
+let: al = degrees(atan(m))
+let: first = al if al > 0 else al + 180
+q: Solve sin {k}θ = {m} cos {k}θ for 0° ≤ θ ≤ 360°. Find the smallest solution (in degrees, 1 d.p.).
+calc
+step: M1 | Divide by cos {k}θ: tan {k}θ = [{m}]
+step: A1 | The calculator gives {k}θ = [{al} ; 1dp]°
+step: B1 | The smallest positive value of {k}θ is [{first} ; 1dp]°
+a: θ = [{first/k} ; 1dp]°
+x: tan {k}θ = {m}, so {k}θ = {round(first, 1)}° is the smallest positive value. Divide by {k}.
+
+i: Shifted arguments in equations :: To solve f(θ − c) = k for θ in a range, find the range of θ − c first, solve for θ − c, then add c back. Solutions outside the shifted range are not valid.
+d: flow cos(θ − 30°) = 0.5 | θ − 30° in −30° to 330° | θ − 30° = 60° or 300° | θ = 90° or 330°
+s: Larger solution of a shifted cosine equation
+tier: exam
+let: c0 = rint(2, 7)*10
+let: v = rdec(-0.8, 0.8, 1)
+where: v != 0
+let: al = degrees(acos(v))
+let: xs = [x for x in (al, -al, 360 - al, al - 360) if -c0 <= x <= 360 - c0]
+let: top = max(xs) + c0
+let: lo = min(xs) + c0
+q: Solve cos(θ − {c0}°) = {v} for 0° ≤ θ ≤ 360°. Find the larger solution (in degrees, 1 d.p.).
+calc
+step: M1 | The range for θ − {c0}° is [{-c0}]° to [{360 - c0}]°
+step: A1 | cos⁻¹({v}) = [{al} ; 1dp]°
+step: B1 | The solutions for θ − {c0}° in the range are [{min(xs)} ; 1dp]° and [{max(xs)} ; 1dp]°
+a: θ = [{top} ; 1dp]°
+x: Solve for θ − {c0}° between {-c0}° and {360 - c0}°, then add {c0}° to each. The solutions are {round(lo, 1)}° and {round(top, 1)}°.
+
+s: Counting solutions of a shifted sine equation
+tier: exam
+let: c0 = rint(2, 8)*10
+let: v = rdec(-0.9, 0.9, 1)
+where: v != 0
+q: How many solutions does sin(θ + {c0}°) = {v} have for 0° ≤ θ ≤ 360°?
+a: [2] solutions
+x: θ + {c0}° runs from {c0}° to {360 + c0}°, which is one full cycle, so there are 2 solutions.
+
+i: Quadratics and lost solutions :: To solve a trig equation of the form sin θ cos θ = sin θ, factorise rather than divide by sin θ: dividing loses the solutions where sin θ = 0.
+d: flow sin θ cos θ = sin θ | sin θ(cos θ − 1) = 0 | sin θ = 0 or cos θ = 1
+mc: A student divides both sides of sin θ cos θ = sin θ by sin θ. Which solutions are lost?
+* Those with sin θ = 0
+- Those with cos θ = 0
+- Those with cos θ = 1
+- None, the division is valid
+tier: stretch
+alt: A student divides both sides of sin θ cos θ = cos θ by cos θ. Which solutions are lost?
+* Those with cos θ = 0
+- Those with sin θ = 0
+- Those with sin θ = 1
+- None, the division is valid
+x: Dividing by cos θ loses the solutions where cos θ = 0 (90° and 270°).
+alt: What is the correct way to solve sin θ cos θ = sin θ?
+* Rearrange to sin θ(cos θ − 1) = 0 and solve both factors
+- Divide both sides by sin θ
+- Divide both sides by cos θ
+- Square both sides
+x: Factorising keeps both sin θ = 0 and cos θ = 1.
+s: Counting solutions of a factorised trig equation
+tier: exam
+let: fn = pick('sin', 'cos')
+let: kk = pick((1, 2), (-1, 2), (1, 1), (-1, 1), (3, 2), (1, 3), (-2, 3))
+let: m = kk[0]
+let: k = kk[1]
+let: cnt = lambda f, w: (3 if f == 'sin' else 2) if w == 0 else (0 if abs(w) > 1 else (1 if f == 'sin' else (2 if w == 1 else 1)) if abs(w) == 1 else 2)
+let: total = cnt(fn, 0) + cnt(fn, F(m, k))
+q: Solve {fn} θ({k if k > 1 else ''}{fn} θ {s(-m)}) = 0 for 0° ≤ θ ≤ 360°. How many solutions are there?
+a: [{total}] solutions
+x: Either {fn} θ = 0, giving {cnt(fn, 0)} solutions, or {fn} θ = {num(F(m, k))}, giving {cnt(fn, F(m, k))}.
+
+s: Counting solutions of a trig quadratic
+tier: stretch
+let: pr = pick((2, 1), (2, -1), (1, -1), (1, 1), (3, 2), (2, 3))
+let: a = pr[0]
+let: b = pr[1]
+let: cnt = lambda f, w: (3 if f == 'sin' else 2) if w == 0 else (0 if abs(w) > 1 else (1 if f == 'sin' else (2 if w == 1 else 1)) if abs(w) == 1 else 2)
+let: w2 = F(-b, a)
+let: total = cnt('sin', 0) + cnt('sin', w2)
+q: How many solutions does {c(a)}sin²θ {sc(b)}sin θ = 0 have for 0° ≤ θ ≤ 360°?
+a: [{total}] solutions
+x: Factorise: sin θ({c(a)}sin θ {s(b)}) = 0, so sin θ = 0 or sin θ = {num(w2)}.
+
+i: Equations with no solutions :: sin θ and cos θ lie between −1 and 1. An equation such as sin θ = 1.5 has no solutions. When a quadratic gives such a root, reject it.
+d: graph sin(x * pi / 180) :: y = sin θ ; 1.5 :: y = 1.5 @ 0 360 -1.2 2 @ θ / ° @ y
+mc: Which equation has no solutions?
+* cos θ = −1.2
+- cos θ = −1
+- sin θ = 0.99
+- tan θ = 100
+alt: Which of these equations cannot be solved?
+* 3 sin θ = 4
+- 3 sin θ = 2
+- 3 sin θ = 3
+- 3 sin θ = −3
+x: 3 sin θ = 4 needs sin θ = 4/3 > 1, which is impossible.
+alt: Why does 2 cos θ = 3 have no solutions?
+* It needs cos θ = 1.5, but cos θ never exceeds 1
+- cos θ cannot be positive
+- 3 is not a multiple of 2
+- cos θ = 1.5 only works in radians
+x: cos θ lies between −1 and 1, so cos θ = 1.5 is impossible.
+s: A quadratic in cos θ
+tier: exam
+let: a = rint(2, 5)
+let: b = rint(1, a - 1)
+let: c0 = rint(1, 4)
+let: d = rint(1, 4)
+let: th = degrees(acos(b/a))
+q: Solve {a*c0}cos²θ {s(a*d - b*c0)}cos θ {s(-b*d)} = 0 for 0° ≤ θ ≤ 90°. What is θ (in degrees, 1 d.p.)?
+calc
+step: M1 | Factorise: ({a}cos θ − [{b}])({c0}cos θ + [{d}]) = 0
+step: A1 | cos θ = [{num(F(b, a))} ; exact] or cos θ = [{num(F(-d, c0))} ; exact]
+step: B1 | For 0° ≤ θ ≤ 90°, cos θ is not negative, so reject cos θ = [{num(F(-d, c0))} ; exact]
+a: θ = [{th} ; 1dp]°
+x: The factors give cos θ = {num(F(b, a))} or {num(F(-d, c0))}. Only the first is possible for an acute angle.

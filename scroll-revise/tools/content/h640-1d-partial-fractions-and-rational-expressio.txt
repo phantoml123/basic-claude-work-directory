@@ -1,0 +1,373 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Partial fractions and rational expressions
+>> Simplifying rational expressions, partial fractions (Ma15–a16)
+
+i: Rational expressions :: A rational expression is an algebraic fraction. Simplify it by factorising top and bottom fully and cancelling common factors. Add and subtract with a common denominator; multiply and divide like number fractions.
+d: flow (x² − 9) / (x² + 3x) | (x − 3)(x + 3) / x(x + 3) | (x − 3) / x
+s: Simplifying a rational expression
+let: p = nz(-5, 5)
+let: q = nz(-5, 5)
+let: r = nz(-5, 5)
+where: p != q and p != r and q != r
+q: Simplify ({poly((1,2),(p+q,1),(p*q,0))})/({poly((1,2),(p+r,1),(p*r,0))}).
+step: M1 | Factorise: [(x {s(p)})(x {s(q)})]/[(x {s(p)})(x {s(r)})]
+a: [(x {s(q)})/(x {s(r)})]
+x: Factorise top and bottom, then cancel the common factor (x {s(p)}).
+
+i: Cancelling correctly :: Cancel only factors, never terms. (x + 2)/(x + 3) can't be simplified, but (x² − 9)/(x − 3) = x + 3 after factorising. Factorise numerator and denominator fully first.
+d: vs Wrong | (x + 2)/(x + 3) = 2/3 | cancels terms || Right | (x² − 9)/(x − 3) = x + 3 | cancels the factor (x − 3)
+mc: Which simplification is valid?
+* (x² − 4)/(x − 2) = x + 2
+- (x + 6)/6 = x + 1
+- (2x + 3)/3 = 2x + 1
+- (x + 4)/(x + 2) = 2
+alt: Which of these simplifications is valid?
+* (x² − 9)/(x + 3) = x − 3
+- (x + 8)/8 = x + 1
+- (3x + 2)/2 = 3x + 1
+- (x + 5)/(x + 1) = 5
+x: Factorise: (x − 3)(x + 3)/(x + 3). You can cancel factors but not terms.
+alt: Which one is a correct simplification?
+* (x² + 3x)/x = x + 3
+- (x² + 3)/x = x + 3
+- (x + 2)/2 = x + 1
+- (x + 5)/(x + 2) = 5/2
+x: x(x + 3)/x = x + 3. Only common factors can be cancelled, not terms.
+s: Evaluating a rational expression
+let: a = rint(2, 8)
+let: t = rint(2, 12)
+where: t != a
+q: Evaluate (x² − {a}x)/(x² − {a*a}) when x = {t}.
+a: [{F(t, t+a)}]
+x: x(x − {a})/((x − {a})(x + {a})) = x/(x + {a}), which is {t}/{t+a} when x = {t}.
+
+s: Evaluating after factorising
+tier: exam
+let: m = rint(1, 3)
+let: b = nz(-3, 3)
+let: g = nz(-3, 3)
+let: d = nz(-3, 3)
+let: t = rint(2, 9)
+where: g != d and m*g != b and t + d != 0 and t + g != 0
+q: Evaluate ({poly((m,2),(m*g+b,1),(b*g,0))})/({poly((1,2),(g+d,1),(g*d,0))}) when x = {t}.
+step: M1 | Factorise: [({c(m)}x {s(b)})(x {s(g)})]/[(x {s(d)})(x {s(g)})]
+step: A1 | Cancel the common factor: [({c(m)}x {s(b)})/(x {s(d)})]
+a: [{F(m*t+b, t+d)}]
+x: Cancel (x {s(g)}) first, then substitute x = {t}.
+
+i: Adding algebraic fractions :: Use a common denominator and add the numerators; never add the denominators. 1/(x + 1) + 2/(x − 1) = [(x − 1) + 2(x + 1)]/((x + 1)(x − 1)) = (3x + 1)/(x² − 1).
+d: flow 1/(x+1) + 2/(x−1) | (x − 1) + 2(x + 1) over (x + 1)(x − 1) | (3x + 1)/(x² − 1)
+s: Evaluating a sum of algebraic fractions
+let: A = rint(1, 5)
+let: B = rint(1, 5)
+let: a = rint(1, 4)
+let: b = rint(1, 4)
+let: t = rint(5, 9)
+let: o = pick('+', '-')
+let: sg = 1 if o == '+' else -1
+q: Evaluate {A}/(x + {a}) {o} {B}/(x − {b}) when x = {t}.
+a: [{F(A, t+a) + sg*F(B, t-b)}]
+x: Substitute x = {t}: {A}/{t+a} {o} {B}/{t-b}.
+
+s: Combining two algebraic fractions
+tier: exam
+let: p = rint(1, 4)
+let: q = rint(1, 4)
+let: a = nz(-4, 4)
+let: o = pick('+', '-')
+let: qq = q if o == '+' else -q
+where: p + qq != 0
+q: Write {p}/x {o} {q}/(x {s(a)}) as a single fraction.
+step: M1 | The common denominator is [x(x {s(a)})]
+step: A1 | The numerator is {p}(x {s(a)}) {o} {q}x = [{poly((p+qq,1),(p*a,0))}]
+a: [({poly((p+qq,1),(p*a,0))})/(x(x {s(a)}))]
+x: Put each fraction over x(x {s(a)}) and add the numerators.
+
+i: Multiplying and dividing fractions :: Factorise, cancel common factors, then multiply tops and bottoms. To divide, multiply by the reciprocal of the second fraction.
+d: flow (x² − 1)/x ÷ (x + 1)/x² | (x − 1)(x + 1)/x × x²/(x + 1) | x(x − 1)
+s: Dividing algebraic fractions
+let: a = nz(-12, 12)
+q: Simplify (x² − {a*a})/x ÷ (x {s(a)})/x².
+a: [x(x {s(-a)})]
+x: Multiply by the reciprocal, factorise and cancel (x {s(a)}) and one x.
+
+s: Multiplying and cancelling
+tier: exam
+let: p = nz(-4, 4)
+let: q = nz(-4, 4)
+let: r = nz(-4, 4)
+let: t = nz(-4, 4)
+where: p != q and p != r and p != t and q != r and q != t and r != t
+q: Simplify ({poly((1,2),(p+q,1),(p*q,0))})/({poly((1,2),(p+r,1),(p*r,0))}) × (x {s(r)})/(x {s(t)}).
+step: M1 | Factorise: [(x {s(p)})(x {s(q)})]/[(x {s(p)})(x {s(r)})] × (x {s(r)})/(x {s(t)})
+step: M1 | Cancel the common factors [x {s(p)}] and [x {s(r)}]
+a: [(x {s(q)})/(x {s(t)})]
+x: After cancelling, only (x {s(q)}) is left on top and (x {s(t)}) underneath.
+
+i: Improper rational expressions :: If the numerator's degree is at least the denominator's, divide first: (x² + 5x + 6)/(x + 2) = x + 3. Otherwise write quotient + remainder/divisor: (x + 5)/(x + 1) = 1 + 4/(x + 1).
+d: flow (x + 5)/(x + 1) | (x + 1 + 4)/(x + 1) | 1 + 4/(x + 1)
+s: Writing an improper fraction as a + b/(x + c)
+let: p = nz(-5, 5)
+let: q = nz(-9, 9)
+let: a = nz(-4, 4)
+where: q - p*a != 0
+q: Write ({poly((p,1),(q,0))})/(x {s(a)}) in the form p + b/(x {s(a)}).
+a: [{p} + {q-p*a}/(x {s(a)})]
+x: {poly((p,1),(q,0))} = {p}(x {s(a)}) {s(q-p*a)}.
+
+s: Dividing a quadratic by a linear factor
+tier: exam
+let: a = nz(-3, 3)
+let: c = nz(-5, 5)
+where: c + a*a != 0
+q: Write (x² {s(c)})/(x {s(a)}) in the form x + p + q/(x {s(a)}).
+step: M1 | x² ÷ x = x, then subtract x(x {s(a)}): the quotient is [x {s(-a)}]
+step: A1 | The remainder is {c} + {a*a} = [{c+a*a}]
+a: [x {s(-a)} + {c+a*a}/(x {s(a)})]
+x: (x {s(a)})(x {s(-a)}) = x² − {a*a}, so the remainder is {c+a*a}.
+
+i: Equations with algebraic fractions :: Multiply every term by the common denominator, solve, then check each answer. Reject any value that makes a denominator zero.
+d: flow 1/(x−1) + 2/(x+1) = 1 | (x + 1) + 2(x − 1) = x² − 1 | x² − 3x = 0 | x = 0 or x = 3
+s: Solving k/x = x − a
+let: r1 = nz(-5, 5)
+let: r2 = nz(-5, 5)
+where: r1 > r2
+let: a = r1 + r2
+let: k = -r1*r2
+q: Solve {k}/x = x {s(-a)}. Give the larger solution.
+step: M1 | Multiply by x: {k} = [{poly((1,2),(-a,1))}]
+step: M1 | Factorise: ([x {s(-r1)}])([x {s(-r2)}]) = 0
+a: x = [{r1}]
+x: Multiply through by x to get a quadratic, then factorise.
+
+s: Fractions with different denominators
+tier: exam
+let: a = rint(1, 6)
+let: b = rint(1, 6)
+let: p = rint(1, 6)
+let: D = (a+b)**2 + 4*((a-b)*p + p*p)
+where: D > 0 and int(round(sqrt(D)))**2 == D
+let: r1 = ((a+b) + int(round(sqrt(D))))//2
+let: r2 = ((a+b) - int(round(sqrt(D))))//2
+where: abs(r1) != p and abs(r2) != p
+q: Solve {a}/(x {s(-p)}) + {b}/(x {s(p)}) = 1. Give the larger solution.
+step: M1 | Multiply by (x − {p})(x + {p}): [{c(a)}(x {s(p)}) {sc(b)}(x {s(-p)})] = [x² − {p*p}]
+step: A1 | Rearrange: [{poly((1,2),(-(a+b),1),(-((a-b)*p + p*p),0))}] = 0
+or: Write over a common denominator: {a}(x {s(p)}) {sc(b)}(x {s(-p)}) = x² − {p*p}, then collect terms
+a: x = [{r1}]
+x: Multiply every term by the common denominator, then solve the quadratic.
+
+s: Rejecting a solution
+tier: exam
+let: a = nz(-12, 12)
+q: Solve x²/(x {s(-a)}) = {a*a}/(x {s(-a)}).
+a: x = [{-a}]
+x: x² = {a*a} gives x = ±{abs(a)}, but x = {a} makes the denominator zero, so reject it.
+
+i: Partial fractions: the idea :: Adding fractions combines them: 1/(x + 1) + 2/(x + 3) = (3x + 5)/((x + 1)(x + 3)). Partial fractions go the other way, splitting one fraction into simpler ones.
+d: flow 1/(x + 1) + 2/(x + 3) | add :: combine | (3x + 5) / (x + 1)(x + 3) | split back :: partial fractions
+s: Adding two fractions
+let: A = rint(1, 4)
+let: B = rint(1, 4)
+let: a = rint(1, 5)
+let: b = rint(1, 5)
+where: a != b
+q: Write {A}/(x + {a}) + {B}/(x + {b}) as a single fraction.
+a: [({poly((A+B,1),(A*b+B*a,0))})/((x + {a})(x + {b}))]
+x: Use the common denominator (x + {a})(x + {b}).
+
+i: Partial fractions :: For distinct linear factors, (ax + b)/((x + p)(x + q)) = A/(x + p) + B/(x + q), where A and B are constants. Partial fractions are used in integration and binomial expansions.
+d: flow (3x + 5) / (x + 1)(x + 3) | A/(x + 1) + B/(x + 3) | 3x + 5 = A(x + 3) + B(x + 1) | x = −1: A = 1 :: x = −3: B = 2
+s: Finding a partial fraction constant
+let: A = nz(-5, 5)
+let: B = nz(-5, 5)
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+where: a != b
+q: ({poly((A+B,1),(A*b+B*a,0))})/((x {s(a)})(x {s(b)})) = A/(x {s(a)}) + B/(x {s(b)}). Find A.
+a: A = [{A}]
+x: Put x = {-a}: the numerator is A × ({b-a}).
+
+s: Expressing in partial fractions
+let: A = nz(-5, 5)
+let: B = nz(-5, 5)
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+where: a != b
+q: Express ({poly((A+B,1),(A*b+B*a,0))})/((x {s(a)})(x {s(b)})) in partial fractions.
+step: M1 | Multiply through: [{poly((A+B,1),(A*b+B*a,0))}] = A(x {s(b)}) + B(x {s(a)})
+step: A1 | Put x = {-a}: A = [{A}]
+or: Equate coefficients: A + B = {A+B} and {b}A + {a}B = {A*b+B*a}, which give A = {A}
+step: A1 | Put x = {-b}: B = [{B}]
+or: Use A + B = {A+B} with A = {A}
+a: [{A}]/(x {s(a)}) + [{B}]/(x {s(b)})
+x: Use x = {-a} and x = {-b}, or compare coefficients.
+
+i: Three linear factors :: For (px + q)/((x + a)(x + b)(x + c)), write A/(x + a) + B/(x + b) + C/(x + c). Multiply through, then substitute x = −a, −b, −c in turn to find each constant.
+d: flow (5x − 4)/(x(x + 1)(x − 2)) | 5x − 4 = A(x + 1)(x − 2) + Bx(x − 2) + Cx(x + 1) | x = 0: A = 2 :: x = −1: B = −3 | x = 2: C = 1
+s: The cover-up rule for A
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+let: A = nz(-4, 4)
+let: B = nz(-4, 4)
+let: C = -A - B
+where: a != b and C != 0
+q: ({poly((A*(a+b) + B*b + C*a, 1),(A*a*b, 0))})/(x(x {s(a)})(x {s(b)})) = A/x + B/(x {s(a)}) + C/(x {s(b)}). Find A.
+a: A = [{A}]
+x: Put x = 0 after multiplying through: {A*a*b} = A × {a*b}.
+
+s: Finding B
+tier: exam
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+let: A = nz(-4, 4)
+let: B = nz(-4, 4)
+let: C = -A - B
+where: a != b and C != 0
+q: ({poly((A*(a+b) + B*b + C*a, 1),(A*a*b, 0))})/(x(x {s(a)})(x {s(b)})) = A/x + B/(x {s(a)}) + C/(x {s(b)}). Find B.
+a: B = [{B}]
+x: Put x = {-a} after multiplying through.
+
+s: Three partial fractions
+tier: exam
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+let: A = nz(-4, 4)
+let: B = nz(-4, 4)
+let: C = -A - B
+where: a != b and C != 0
+let: px = A*(a+b) + B*b + C*a
+let: q0 = A*a*b
+q: Express ({poly((px,1),(q0,0))})/(x(x {s(a)})(x {s(b)})) in partial fractions.
+step: M1 | Multiply through: [{poly((px,1),(q0,0))}] = A(x {s(a)})(x {s(b)}) + Bx(x {s(b)}) + Cx(x {s(a)})
+step: A1 | Put x = 0: A = [{A}]
+or: Compare the constant terms: {a*b}A = {q0}, so A = {A}
+step: A1 | Put x = {-a}: B = [{B}]
+a: [{A}]/x + [{B}]/(x {s(a)}) + [{C}]/(x {s(b)})
+x: Use x = 0, x = {-a} and x = {-b}, or compare coefficients.
+
+i: Repeated factors and finding constants :: A repeated factor needs A/(x + p) + B/(x + q) + C/(x + q)². Find the constants by multiplying through and substituting handy x values, or comparing coefficients.
+d: flow Multiply through | Substitute x = −p, x = −q | Compare coefficients :: for the rest
+mc: What is the correct form of partial fractions for 1/(x(x + 2)²)?
+* A/x + B/(x + 2) + C/(x + 2)²
+- A/x + B/(x + 2)²
+- A/x + (Bx + C)/(x + 2)²
+- A/x + B/(x + 2)
+alt: What is the correct form of partial fractions for 1/((x − 1)(x + 3)²)?
+* A/(x − 1) + B/(x + 3) + C/(x + 3)²
+- A/(x − 1) + B/(x + 3)²
+- A/(x − 1) + (Bx + C)/(x + 3)²
+- A/(x − 1) + B/(x + 3)
+alt: Which is the correct form of partial fractions for 1/(x²(x + 1))?
+* A/x + B/x² + C/(x + 1)
+- A/x² + B/(x + 1)
+- (Ax + B)/x² + C/(x + 1)
+- A/x + B/(x + 1)
+
+i: A worked repeated factor :: (13 − 5x)/((x + 1)(x − 2)²) = A/(x + 1) + B/(x − 2) + C/(x − 2)². x = −1 gives A = 2, x = 2 gives C = 1, x = 0 gives B = −2.
+d: flow (13 − 5x)/((x + 1)(x − 2)²) | 13 − 5x = A(x − 2)² + B(x + 1)(x − 2) + C(x + 1) | x = −1: A = 2 | x = 2: C = 1 :: x = 0: B = −2
+s: Finding A in a repeated factor
+let: a = nz(-4, 4)
+let: A = nz(-5, 5)
+let: B = nz(-6, 6)
+q: ({poly((A,1),(B-A*a,0))})/(x {s(-a)})² = A/(x {s(-a)}) + B/(x {s(-a)})². Find A.
+a: A = [{A}]
+x: Compare the coefficients of x after multiplying through.
+
+s: Finding B in a repeated factor
+let: a = nz(-4, 4)
+let: A = nz(-5, 5)
+let: B = nz(-6, 6)
+q: ({poly((A,1),(B-A*a,0))})/(x {s(-a)})² = A/(x {s(-a)}) + B/(x {s(-a)})². Find B.
+step: M1 | Multiply through: [{poly((A,1),(B-A*a,0))}] = A(x {s(-a)}) + B
+or: Put x = {a}: {A*a + B - A*a} = B
+a: B = [{B}]
+x: Put x = {a} to make the A term disappear.
+
+s: A repeated factor and a linear factor
+tier: exam
+let: a = rint(1, 3)
+let: b = nz(-3, 3)
+let: A = nz(-3, 3)
+let: B = nz(-3, 3)
+let: C = nz(-3, 3)
+where: b != -a
+let: n2 = A + B
+let: n1 = -2*A*b + B*(a-b) + C
+let: n0 = A*b*b - B*a*b + C*a
+q: ({poly((n2,2),(n1,1),(n0,0))})/((x {s(a)})(x {s(-b)})²) = A/(x {s(a)}) + B/(x {s(-b)}) + C/(x {s(-b)})². Find B.
+step: M1 | Multiply through: [{poly((n2,2),(n1,1),(n0,0))}] = A(x {s(-b)})² + B(x {s(a)})(x {s(-b)}) + C(x {s(a)})
+step: A1 | Put x = {-a}: A = [{A}] and put x = {b}: C = [{C}]
+step: M1 | Compare the coefficients of x²: A + B = [{n2}]
+or: Put x = 0: {n0} = {b*b}A {sc(-a*b)}B {sc(a)}C
+a: B = [{B}]
+x: Use two values of x for A and C, then compare coefficients for B.
+
+i: Non-monic linear factors :: Keep the factor as it is: (7x + 1)/((2x − 1)(x + 1)) = A/(2x − 1) + B/(x + 1). Then 7x + 1 = A(x + 1) + B(2x − 1); use x = 1/2, −1.
+d: flow (7x + 1)/((2x − 1)(x + 1)) | 7x + 1 = A(x + 1) + B(2x − 1) | x = 1/2: A = 3 | x = −1: B = 2
+s: A constant numerator over x(x + a)
+let: t = nz(-3, 3)
+let: a = nz(-4, 4)
+q: Express {t*a}/(x(x {s(a)})) in partial fractions.
+a: [{t}]/x − [{t}]/(x {s(a)})
+x: 1/x − 1/(x + a) = a/(x(x + a)).
+
+s: Non-monic factors
+tier: exam
+let: m = pick(2, 3)
+let: k = nz(-3, 3)
+let: l = nz(-3, 3)
+let: A = nz(-4, 4)
+let: B = nz(-4, 4)
+where: k != m*l and A + m*B != 0
+q: ({poly((A+m*B,1),(A*l+B*k,0))})/(({m}x {s(k)})(x {s(l)})) = A/({m}x {s(k)}) + B/(x {s(l)}). Find A.
+step: M1 | Multiply through: [{poly((A+m*B,1),(A*l+B*k,0))}] = A(x {s(l)}) + B({m}x {s(k)})
+or: Put x = {F(-k, m)}: the B term disappears
+a: A = [{A}]
+x: Put x = −k/{m} to make the B term disappear.
+
+s: Partial fractions of a difference of two squares
+tier: stretch
+let: a = rint(1, 6)
+let: c = rint(1, 4)
+q: {c}/(x² − {a*a}) = A/(x − {a}) + B/(x + {a}). Find A and B.
+step: M1 | {c} = A(x + {a}) + B(x − {a})
+step: A1 | Put x = {a}: {c} = {2*a}A, so A = [{F(c, 2*a)}]
+a: A = [{F(c, 2*a)}] and B = [{F(-c, 2*a)}]
+x: Put x = {a} and x = −{a} in turn.
+
+s: Partial fractions with x² in the denominator
+tier: stretch
+let: k = rint(1, 3)
+let: a = nz(-4, 4)
+q: {k}/(x²(x {s(a)})) = A/x + B/x² + C/(x {s(a)}). Find A.
+step: M1 | {k} = Ax(x {s(a)}) + B(x {s(a)}) + Cx²
+step: A1 | Put x = 0: B = [{F(k, a)}]
+step: A1 | Put x = {-a}: C = [{F(k, a*a)}]
+a: A = [{F(-k, a*a)}]
+x: The x² coefficients give A + C = 0.
+
+i: Checking and using partial fractions :: Check by substituting a value of x into both sides. Partial fractions make integration and binomial expansion possible, and let sums cancel in pairs (telescoping).
+d: flow 1/(n(n + 1)) | 1/n − 1/(n + 1) | terms cancel in pairs | sum to N = 1 − 1/(N + 1)
+s: Constant numerator over two linear factors
+tier: exam
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+let: t = nz(-3, 3)
+where: a != b
+q: Express {t*(b-a)}/((x {s(a)})(x {s(b)})) in partial fractions.
+step: M1 | {t*(b-a)} = A(x {s(b)}) + B(x {s(a)})
+step: A1 | Put x = {-a}: A = [{t}]
+a: [{t}]/(x {s(a)}) + [{-t}]/(x {s(b)})
+x: Put x = {-a} and x = {-b} in turn.
+
+s: A sum that telescopes
+tier: stretch
+let: m = rint(1, 5)
+let: N = m + rint(3, 12)
+q: Evaluate 1/({m}×{m+1}) + 1/({m+1}×{m+2}) + … + 1/({N}×{N+1}).
+step: M1 | 1/(n(n + 1)) = 1/n − 1/(n + 1), so the sum is [1/{m}] − [1/{N+1}]
+a: [{F(1,m) - F(1,N+1)}]
+x: Everything cancels except the first and last fractions.

@@ -1,0 +1,4872 @@
+{
+ "id": "h446-1-3-3-networks",
+ "subject": "Computer Science (H446)",
+ "name": "1.3.3 Networks",
+ "description": "Protocols and standards, TCP/IP stack, DNS, layering, LANs/WANs, switching, security, hardware, client-server/P2P",
+ "cards": [
+  {
+   "type": "info",
+   "text": "A protocol is an agreed set of rules for how devices communicate, like the rules of a phone call: greet, take turns, say goodbye. HTTP is the protocol a browser uses to ask for web pages.",
+   "title": "What is a protocol?",
+   "image": "images/t/60e35d615157.gif",
+   "id": "e9ba55165c"
+  },
+  {
+   "type": "question",
+   "question": "Why can a Windows laptop and a Linux web server exchange web pages?",
+   "choices": [
+    "Both follow the same protocol (HTTP), so they understand each other",
+    "Both run the same operating system",
+    "Both are joined by the same cable",
+    "The laptop translates the server's files"
+   ],
+   "answer": "Both follow the same protocol (HTTP), so they understand each other",
+   "explanation": "A shared protocol lets different devices understand each other's messages.",
+   "variants": [
+    {
+     "question": "In a phone call you say hello, take turns and say goodbye. What does this match in networking?",
+     "choices": [
+      "A protocol, an agreed set of rules for communicating",
+      "A packet, a chunk of data",
+      "A router, a device that forwards data",
+      "A firewall, a filter for traffic"
+     ],
+     "answer": "A protocol, an agreed set of rules for communicating",
+     "explanation": "Rules agreed in advance for communicating are a protocol."
+    }
+   ],
+   "id": "3dff651aa7"
+  },
+  {
+   "type": "info",
+   "text": "A protocol is a set of rules for communicating: data format, error checking, how to start and end. Standards (Wi-Fi, Ethernet, HTML) let products from different manufacturers work together.",
+   "title": "Protocols and standards",
+   "image": "images/t/c20dfba0fc90.gif",
+   "id": "9215d9fb8f"
+  },
+  {
+   "type": "question",
+   "question": "Why are standards important in networking?",
+   "choices": [
+    "They allow equipment from different manufacturers to work together",
+    "They make networks faster",
+    "They encrypt all data",
+    "They remove the need for protocols"
+   ],
+   "answer": "They allow equipment from different manufacturers to work together",
+   "variants": [
+    {
+     "question": "A laptop made by one company connects to a Wi-Fi router made by another. Why does this work?",
+     "choices": [
+      "Both follow the same Wi-Fi standard",
+      "All routers are built by the same manufacturer",
+      "Wi-Fi needs no protocol",
+      "Laptops always use the router maker's software"
+     ],
+     "answer": "Both follow the same Wi-Fi standard",
+     "explanation": "Standards let products from different manufacturers work together."
+    },
+    {
+     "question": "Which statement describes a network protocol?",
+     "choices": [
+      "A set of rules for communicating, such as data format and error checking",
+      "A type of network cable",
+      "A device that connects networks",
+      "A program that blocks malware"
+     ],
+     "answer": "A set of rules for communicating, such as data format and error checking",
+     "explanation": "Protocols are agreed rules for communication; standards make them interoperable."
+    }
+   ],
+   "id": "47ec290918"
+  },
+  {
+   "type": "info",
+   "text": "A network links devices to share data and resources. Bandwidth is the maximum data transferred per second. Latency is the delay before data arrives. Reliability and security also matter.",
+   "title": "Network characteristics",
+   "image": "images/t/1c204f8da7ff.gif",
+   "id": "29efd91ad0"
+  },
+  {
+   "type": "question",
+   "question": "What does the bandwidth of a network connection measure?",
+   "choices": [
+    "The maximum amount of data that can be transferred per second",
+    "The time taken for one packet to arrive",
+    "The number of devices connected",
+    "The length of the cable"
+   ],
+   "answer": "The maximum amount of data that can be transferred per second",
+   "variants": [
+    {
+     "question": "Which term means the maximum amount of data a connection can transfer per second?",
+     "choices": [
+      "Bandwidth",
+      "Latency",
+      "Reliability",
+      "Protocol"
+     ],
+     "answer": "Bandwidth",
+     "explanation": "Bandwidth is the maximum data per second; latency is the delay."
+    },
+    {
+     "question": "A broadband line is advertised as 50 Mbps. Which characteristic does this figure describe?",
+     "choices": [
+      "Bandwidth",
+      "Latency",
+      "Security",
+      "Topology"
+     ],
+     "answer": "Bandwidth",
+     "explanation": "Megabits per second measures how much data can be transferred each second."
+    }
+   ],
+   "id": "982715da50"
+  },
+  {
+   "type": "question",
+   "question": "What is the name for the delay between sending data and it arriving?",
+   "answer": [
+    "latency",
+    "delay"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What is the name for the maximum amount of data a connection can transfer each second?",
+     "answer": [
+      "bandwidth"
+     ],
+     "explanation": "Bandwidth is data per second; latency is delay."
+    },
+    {
+     "question": "What name is given to the time it takes a packet to travel from sender to receiver?",
+     "answer": [
+      "latency",
+      "delay"
+     ],
+     "explanation": "Latency is the delay before data arrives."
+    }
+   ],
+   "id": "b61ea9b3ce"
+  },
+  {
+   "type": "question",
+   "question": "A video call has a high bandwidth link but the picture is delayed by a second. Which characteristic is the problem?",
+   "choices": [
+    "High latency",
+    "Low bandwidth",
+    "Low reliability",
+    "Poor security"
+   ],
+   "answer": "High latency",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A video stream keeps pausing to buffer because the link can only carry 2 Mbps, although each packet arrives with almost no delay. Which characteristic is the problem?",
+     "choices": [
+      "Low bandwidth",
+      "High latency",
+      "Poor security",
+      "Too many ports"
+     ],
+     "answer": "Low bandwidth",
+     "explanation": "The link can't carry enough data per second."
+    },
+    {
+     "question": "A fast fibre connection has plenty of bandwidth, but a gamer sees a half-second pause between pressing a key and the game responding. Which characteristic is the problem?",
+     "choices": [
+      "High latency",
+      "Low bandwidth",
+      "Low reliability",
+      "Poor security"
+     ],
+     "answer": "High latency",
+     "explanation": "The delay before data arrives is too long."
+    }
+   ],
+   "id": "45ef4f79bd"
+  },
+  {
+   "type": "info",
+   "text": "HTTP/HTTPS: web pages. FTP: file transfer. SMTP: sending email. POP3 and IMAP: receiving email. HTTPS is HTTP encrypted with TLS.",
+   "title": "Application protocols",
+   "image": "images/t/ed8191b4405d.gif",
+   "id": "a77ce9c6d6"
+  },
+  {
+   "type": "question",
+   "question": "Which protocol is used to send an email from a client to a mail server?",
+   "choices": [
+    "SMTP",
+    "POP3",
+    "FTP",
+    "HTTP"
+   ],
+   "answer": "SMTP",
+   "variants": [
+    {
+     "question": "Which protocol is used to request and receive web pages?",
+     "choices": [
+      "HTTP",
+      "SMTP",
+      "POP3",
+      "FTP"
+     ],
+     "answer": "HTTP",
+     "explanation": "HTTP (or HTTPS when encrypted) is for web pages."
+    },
+    {
+     "question": "A user's email app sends a message to a mail server. Which protocol does it use?",
+     "choices": [
+      "SMTP",
+      "IMAP",
+      "POP3",
+      "HTTPS"
+     ],
+     "answer": "SMTP",
+     "explanation": "SMTP sends email; POP3 and IMAP receive it."
+    }
+   ],
+   "id": "f767101ce5"
+  },
+  {
+   "type": "question",
+   "question": "Which protocol is used to transfer files between computers, for example uploading a website?",
+   "answer": [
+    "FTP",
+    "file transfer protocol"
+   ],
+   "variants": [
+    {
+     "question": "Which protocol is used to request web pages securely, encrypted with TLS?",
+     "answer": [
+      "HTTPS",
+      "https"
+     ],
+     "explanation": "HTTPS is HTTP encrypted with TLS."
+    },
+    {
+     "question": "What does FTP stand for?",
+     "answer": [
+      "file transfer protocol"
+     ],
+     "explanation": "FTP transfers files between computers."
+    }
+   ],
+   "id": "917305bd1c"
+  },
+  {
+   "type": "question",
+   "question": "Which protocol keeps mail on the server so it can be read from several devices?",
+   "choices": [
+    "IMAP",
+    "SMTP",
+    "FTP",
+    "HTTPS"
+   ],
+   "answer": "IMAP",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A user reads the same mailbox on a phone and a laptop, with the messages staying on the server. Which protocol is used?",
+     "choices": [
+      "IMAP",
+      "SMTP",
+      "FTP",
+      "HTTPS"
+     ],
+     "answer": "IMAP",
+     "explanation": "IMAP keeps mail on the server."
+    },
+    {
+     "question": "Which of these is a protocol used for receiving email?",
+     "choices": [
+      "POP3",
+      "SMTP",
+      "FTP",
+      "HTTP"
+     ],
+     "answer": "POP3",
+     "explanation": "POP3 and IMAP receive email; SMTP sends it."
+    }
+   ],
+   "id": "0b8e972de2"
+  },
+  {
+   "type": "written",
+   "question": "Give two differences between HTTP and HTTPS.",
+   "points": [
+    {
+     "text": "HTTPS encrypts the data / HTTP sends it as plain text",
+     "keywords": [
+      "encrypt*",
+      "plain text",
+      "plaintext",
+      "secure",
+      "cipher*"
+     ]
+    },
+    {
+     "text": "HTTPS uses a certificate to confirm the server's identity",
+     "keywords": [
+      "certificate",
+      "identity",
+      "authentic*",
+      "verif*"
+     ]
+    },
+    {
+     "text": "HTTPS uses port 443, HTTP uses port 80",
+     "keywords": [
+      "443",
+      "80",
+      "port"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "HTTPS encrypts the data sent between browser and server (using TLS) whereas HTTP sends plain text, and HTTPS uses a digital certificate to verify the server's identity.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A shop changes its website from HTTP to HTTPS. Give two differences this makes.",
+     "points": [
+      {
+       "text": "Data sent between browser and server is encrypted rather than plain text",
+       "keywords": [
+        "encrypt*",
+        "plain text",
+        "plaintext",
+        "secure",
+        "cipher*"
+       ]
+      },
+      {
+       "text": "A certificate confirms the server's identity",
+       "keywords": [
+        "certificate",
+        "identity",
+        "authentic*",
+        "verif*"
+       ]
+      },
+      {
+       "text": "It uses port 443 instead of port 80",
+       "keywords": [
+        "443",
+        "80",
+        "port"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Data is now encrypted (using TLS) instead of being sent as plain text, and the shop's server uses a digital certificate to prove its identity."
+    },
+    {
+     "question": "State two differences between a website using HTTP and one using HTTPS.",
+     "points": [
+      {
+       "text": "HTTPS encrypts the data, HTTP sends plain text",
+       "keywords": [
+        "encrypt*",
+        "plain text",
+        "plaintext",
+        "secure",
+        "cipher*"
+       ]
+      },
+      {
+       "text": "HTTPS uses a certificate to verify the server",
+       "keywords": [
+        "certificate",
+        "identity",
+        "authentic*",
+        "verif*"
+       ]
+      },
+      {
+       "text": "HTTPS uses port 443 and HTTP uses port 80",
+       "keywords": [
+        "443",
+        "80",
+        "port"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "HTTPS encrypts the data whereas HTTP sends it as plain text, and HTTPS uses a digital certificate to verify the server's identity."
+    }
+   ],
+   "id": "df2a0392ef"
+  },
+  {
+   "type": "info",
+   "text": "A packet is a small chunk of a larger message, sent across a network separately, like one page of a long letter. Each has the destination address and a number, so the pages can be put back in order.",
+   "title": "What is a packet?",
+   "image": "images/t/92996f65e144.gif",
+   "id": "12dd5eae41"
+  },
+  {
+   "type": "question",
+   "question": "A file is split into packets that arrive in the order 3, 1, 2. How does the receiver rebuild the file?",
+   "choices": [
+    "It uses the packet numbers to put them back in order",
+    "It waits until the packets arrive in order",
+    "It asks the sender to send them in order",
+    "It uses the file's name to order them"
+   ],
+   "answer": "It uses the packet numbers to put them back in order",
+   "explanation": "Each packet carries a number showing where it fits.",
+   "variants": [
+    {
+     "question": "Why is each packet sent with a number as well as a destination address?",
+     "choices": [
+      "The address says where it is going and the number says where it fits",
+      "The number says where it is going and the address says where it fits",
+      "Both are only needed if the packet is lost",
+      "Neither is needed because packets always arrive in order"
+     ],
+     "answer": "The address says where it is going and the number says where it fits",
+     "explanation": "The address gets it there; the number lets the receiver reassemble the message."
+    }
+   ],
+   "id": "efa2d80be0"
+  },
+  {
+   "type": "info",
+   "text": "TCP/IP has four layers: application, transport, internet, link. Each layer adds its own header; the receiver works back up the layers.",
+   "title": "The TCP/IP stack",
+   "image": "images/tcpip.gif",
+   "id": "ce77926f3d"
+  },
+  {
+   "type": "question",
+   "question": "Which lists the TCP/IP layers from top to bottom?",
+   "choices": [
+    "Application, transport, internet, link",
+    "Transport, application, link, internet",
+    "Application, internet, transport, link",
+    "Link, internet, transport, application"
+   ],
+   "answer": "Application, transport, internet, link",
+   "variants": [
+    {
+     "question": "Which is the bottom layer of the TCP/IP stack?",
+     "choices": [
+      "Link",
+      "Application",
+      "Transport",
+      "Internet"
+     ],
+     "answer": "Link",
+     "explanation": "The order from top to bottom is application, transport, internet, link."
+    },
+    {
+     "question": "Which TCP/IP layer sits directly below the transport layer?",
+     "choices": [
+      "Internet",
+      "Application",
+      "Link",
+      "Session"
+     ],
+     "answer": "Internet",
+     "explanation": "The order from top to bottom is application, transport, internet, link."
+    }
+   ],
+   "id": "4026b382e0"
+  },
+  {
+   "type": "info",
+   "text": "A port number identifies the application or service on a device. Well-known ports: HTTP 80, HTTPS 443, FTP 21, SMTP 25. An IP address plus port number is a socket.",
+   "title": "Ports and sockets",
+   "image": "images/t/292abf93a258.gif",
+   "id": "a4e8e9b9de"
+  },
+  {
+   "type": "question",
+   "question": "What port number is normally used by HTTPS?",
+   "answer": [
+    "443"
+   ],
+   "variants": [
+    {
+     "question": "What port number is normally used by FTP?",
+     "answer": [
+      "21"
+     ],
+     "explanation": "FTP uses port 21."
+    },
+    {
+     "question": "What port number is normally used by SMTP?",
+     "answer": [
+      "25"
+     ],
+     "explanation": "SMTP uses port 25."
+    }
+   ],
+   "id": "299a6f5ddd"
+  },
+  {
+   "type": "question",
+   "question": "What port number is normally used by HTTP?",
+   "answer": [
+    "80"
+   ],
+   "variants": [
+    {
+     "question": "A firewall allows only traffic on port 80. Which protocol's traffic is allowed?",
+     "answer": [
+      "HTTP",
+      "http"
+     ],
+     "explanation": "Port 80 is the well-known port for HTTP."
+    },
+    {
+     "question": "Which protocol normally uses port 443?",
+     "answer": [
+      "HTTPS",
+      "https"
+     ],
+     "explanation": "Port 443 is the well-known port for HTTPS."
+    }
+   ],
+   "id": "aa5b601eeb"
+  },
+  {
+   "type": "question",
+   "question": "A packet's port number is used to identify…",
+   "choices": [
+    "Which application or service on the device should receive the data",
+    "Which network the device is on",
+    "The physical address of the NIC",
+    "The route the packet should take"
+   ],
+   "answer": "Which application or service on the device should receive the data",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A device receives one packet addressed to port 80 and another to port 25. What does the port number tell the device?",
+     "choices": [
+      "Which application or service should receive each packet",
+      "Which network each packet came from",
+      "The physical address of the sender",
+      "The route each packet should take"
+     ],
+     "answer": "Which application or service should receive each packet",
+     "explanation": "Port numbers identify the service on the device."
+    },
+    {
+     "question": "An IP address combined with a port number is called a…",
+     "choices": [
+      "Socket",
+      "MAC address",
+      "Protocol",
+      "Domain name"
+     ],
+     "answer": "Socket",
+     "explanation": "IP address plus port number identifies a service on a device: a socket."
+    }
+   ],
+   "id": "e622b30943"
+  },
+  {
+   "type": "info",
+   "text": "Application: network services for apps, with protocols like HTTP, FTP and SMTP. Transport: TCP splits data into numbered packets, adds port numbers and re-sends lost packets.",
+   "title": "Application and transport layers",
+   "image": "images/t/abf676b88745.gif",
+   "id": "72f4f0ad5c"
+  },
+  {
+   "type": "question",
+   "question": "Which TCP/IP layer splits data into packets, numbers them and adds port numbers?",
+   "choices": [
+    "Transport",
+    "Application",
+    "Internet",
+    "Link"
+   ],
+   "answer": "Transport",
+   "variants": [
+    {
+     "question": "Which TCP/IP layer provides network services to applications, using protocols such as HTTP, FTP and SMTP?",
+     "choices": [
+      "Application",
+      "Transport",
+      "Internet",
+      "Link"
+     ],
+     "answer": "Application",
+     "explanation": "The application layer is where the protocols used by apps work."
+    },
+    {
+     "question": "Which TCP/IP layer is responsible for re-sending lost packets?",
+     "choices": [
+      "Transport",
+      "Application",
+      "Internet",
+      "Link"
+     ],
+     "answer": "Transport",
+     "explanation": "TCP in the transport layer checks all packets arrive and re-sends lost ones."
+    }
+   ],
+   "id": "fe8d99aaf0"
+  },
+  {
+   "type": "info",
+   "text": "TCP is reliable: it numbers packets, checks they all arrive and re-sends lost ones. UDP is quicker but has no delivery guarantee, so suits live video or games where speed matters more.",
+   "title": "TCP and UDP",
+   "image": "images/t/9caf2b2cd33a.gif",
+   "id": "368ccb5544"
+  },
+  {
+   "type": "question",
+   "question": "Which transport protocol would be best for a live video stream where a lost frame is unimportant?",
+   "choices": [
+    "UDP, because it is faster and doesn't re-send",
+    "TCP, because it guarantees delivery",
+    "FTP, because it transfers files",
+    "SMTP, because it sends data"
+   ],
+   "answer": "UDP, because it is faster and doesn't re-send",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "An online game sends player positions many times a second, and an occasional lost update doesn't matter. Which transport protocol suits it best?",
+     "choices": [
+      "UDP, because it is faster and doesn't wait to re-send",
+      "TCP, because it guarantees delivery",
+      "FTP, because it transfers files",
+      "SMTP, because it sends email"
+     ],
+     "answer": "UDP, because it is faster and doesn't wait to re-send",
+     "explanation": "Speed matters more than guaranteed delivery."
+    },
+    {
+     "question": "Which transport protocol should be used to send a legal document where every packet must arrive?",
+     "choices": [
+      "TCP, because it checks packets arrive and re-sends lost ones",
+      "UDP, because it is faster",
+      "UDP, because it guarantees delivery",
+      "SMTP, because it sends documents"
+     ],
+     "answer": "TCP, because it checks packets arrive and re-sends lost ones",
+     "explanation": "TCP is reliable; UDP has no delivery guarantee."
+    }
+   ],
+   "id": "1814b742fb"
+  },
+  {
+   "type": "question",
+   "question": "Which transport protocol re-sends packets that are lost?",
+   "answer": [
+    "TCP",
+    "transmission control protocol"
+   ],
+   "variants": [
+    {
+     "question": "Which transport protocol has no delivery guarantee and is used for live video and games?",
+     "answer": [
+      "UDP",
+      "user datagram protocol"
+     ],
+     "explanation": "UDP is quicker but doesn't re-send lost packets."
+    },
+    {
+     "question": "Which transport protocol numbers packets and checks they all arrive?",
+     "answer": [
+      "TCP",
+      "transmission control protocol"
+     ],
+     "explanation": "TCP is reliable."
+    }
+   ],
+   "id": "d2c8230258"
+  },
+  {
+   "type": "info",
+   "text": "Internet (network) layer: IP adds source and destination IP addresses and routes packets. Link layer: sends data over the physical network, adding MAC addresses.",
+   "title": "Internet and link layers",
+   "image": "images/t/bf87e2794bc2.gif",
+   "id": "988601712c"
+  },
+  {
+   "type": "question",
+   "question": "Which layer adds IP addresses and routes packets?",
+   "choices": [
+    "Internet (network)",
+    "Transport",
+    "Application",
+    "Link"
+   ],
+   "answer": "Internet (network)",
+   "variants": [
+    {
+     "question": "Which TCP/IP layer adds MAC addresses and sends data over the physical network?",
+     "choices": [
+      "Link",
+      "Internet (network)",
+      "Transport",
+      "Application"
+     ],
+     "answer": "Link",
+     "explanation": "The link layer uses MAC addresses."
+    },
+    {
+     "question": "At which TCP/IP layer does the Internet Protocol (IP) work?",
+     "choices": [
+      "Internet (network)",
+      "Link",
+      "Transport",
+      "Application"
+     ],
+     "answer": "Internet (network)",
+     "explanation": "IP adds source and destination IP addresses and routes packets."
+    }
+   ],
+   "id": "b5abc6f0d9"
+  },
+  {
+   "type": "info",
+   "text": "An IP address identifies a device on a network and is used to route packets. IPv4 uses 32 bits, written as four decimal numbers like 192.168.1.1. IPv6 uses 128 bits, written in hexadecimal.",
+   "title": "IP addresses",
+   "image": "images/t/a10917341eec.gif",
+   "id": "4d03a02ee8"
+  },
+  {
+   "type": "question",
+   "question": "How many bits are in an IPv4 address?",
+   "answer": [
+    "32"
+   ],
+   "variants": [
+    {
+     "question": "An IPv4 address is written as four decimal numbers. How many bits does each number represent?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "32 bits ÷ 4 numbers = 8 bits each (0 to 255)."
+    },
+    {
+     "question": "How many bytes long is an IPv4 address?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "32 bits ÷ 8 = 4 bytes."
+    }
+   ],
+   "id": "f8cdf221d8"
+  },
+  {
+   "type": "question",
+   "question": "How many bits are in an IPv6 address?",
+   "answer": [
+    "128"
+   ],
+   "variants": [
+    {
+     "question": "An IPv6 address is 128 bits long. How many bytes is that?",
+     "answer": [
+      "16"
+     ],
+     "explanation": "128 ÷ 8 = 16 bytes."
+    },
+    {
+     "question": "Is an IPv6 address written in decimal or hexadecimal?",
+     "answer": [
+      "hexadecimal",
+      "hex"
+     ],
+     "explanation": "IPv6 uses hexadecimal."
+    }
+   ],
+   "id": "2be5f225e3"
+  },
+  {
+   "type": "question",
+   "question": "Why was IPv6 introduced?",
+   "choices": [
+    "IPv4 addresses were running out",
+    "IPv6 is shorter to type",
+    "IPv4 can't be used on the internet",
+    "IPv6 removes the need for routers"
+   ],
+   "answer": "IPv4 addresses were running out",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is the main reason the internet is moving from IPv4 to IPv6?",
+     "choices": [
+      "There aren't enough IPv4 addresses for all devices",
+      "IPv6 is faster to type",
+      "IPv4 doesn't work with routers",
+      "IPv6 encrypts all data"
+     ],
+     "answer": "There aren't enough IPv4 addresses for all devices",
+     "explanation": "IPv6's 128 bits give vastly more addresses."
+    },
+    {
+     "question": "What is the main advantage of IPv6's 128-bit addresses?",
+     "choices": [
+      "Many more unique addresses are available",
+      "Addresses are easier for people to remember",
+      "No router is needed",
+      "Every address is a fixed MAC address"
+     ],
+     "answer": "Many more unique addresses are available",
+     "explanation": "128 bits give vastly more addresses than IPv4's 32."
+    }
+   ],
+   "id": "f312e12aab"
+  },
+  {
+   "type": "info",
+   "text": "A MAC address identifies a NIC on a LAN and is fixed by the manufacturer. An IP address identifies the network location and can change. IP addresses route between networks; MAC addresses deliver within one.",
+   "title": "MAC and IP addresses",
+   "image": "images/t/399da88347fc.gif",
+   "id": "5773960540"
+  },
+  {
+   "type": "question",
+   "question": "Which address is built into a network interface card by its manufacturer?",
+   "choices": [
+    "MAC address",
+    "IP address",
+    "Port number",
+    "Domain name"
+   ],
+   "answer": "MAC address",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which address stays the same when a laptop moves from one network to another?",
+     "choices": [
+      "MAC address",
+      "IP address",
+      "Port number",
+      "Domain name"
+     ],
+     "answer": "MAC address",
+     "explanation": "A MAC address is fixed by the manufacturer; an IP address can change."
+    },
+    {
+     "question": "Which address do routers use to route packets between networks?",
+     "choices": [
+      "IP address",
+      "MAC address",
+      "Port number",
+      "Serial number"
+     ],
+     "answer": "IP address",
+     "explanation": "IP addresses route between networks; MAC addresses deliver within one."
+    }
+   ],
+   "id": "b520217469"
+  },
+  {
+   "type": "written",
+   "question": "Explain why both IP addresses and MAC addresses are needed to deliver a packet across the internet.",
+   "points": [
+    {
+     "text": "IP address identifies the destination network/device so routers can route the packet",
+     "keywords": [
+      "ip",
+      "route*",
+      "destination",
+      "network"
+     ]
+    },
+    {
+     "text": "MAC address is used to deliver the packet to the correct NIC on the local network",
+     "keywords": [
+      "mac",
+      "nic",
+      "local",
+      "lan",
+      "hardware",
+      "physical"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The IP address is used by routers to route the packet between networks to the destination, while the MAC address is used on each local network to deliver the frame to the correct device's NIC.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A packet travels from a laptop in London across several routers to a server in Paris. Explain the different roles of the IP address and the MAC address.",
+     "points": [
+      {
+       "text": "The IP address is used by routers to route the packet between networks to the destination",
+       "keywords": [
+        "ip",
+        "route*",
+        "destination",
+        "network"
+       ]
+      },
+      {
+       "text": "The MAC address is used on each local network to deliver the frame to the right NIC",
+       "keywords": [
+        "mac",
+        "nic",
+        "local",
+        "lan",
+        "hardware",
+        "physical"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Routers use the destination IP address to route the packet between networks to the server, whereas the MAC address is used on each local network to deliver the frame to the correct device's NIC."
+    },
+    {
+     "question": "Explain why a router cannot use MAC addresses alone to deliver a packet across the internet.",
+     "points": [
+      {
+       "text": "A MAC address only identifies a NIC on a local network, not where the network is",
+       "keywords": [
+        "mac",
+        "nic",
+        "local",
+        "lan",
+        "hardware",
+        "physical",
+        "fixed"
+       ]
+      },
+      {
+       "text": "IP addresses identify the network location, so routers use them to route between networks",
+       "keywords": [
+        "ip",
+        "route*",
+        "location",
+        "network"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A MAC address only identifies a particular NIC and says nothing about where its network is, so routers use IP addresses, which identify the network location, to route packets between networks."
+    }
+   ],
+   "id": "9842dbfee4"
+  },
+  {
+   "type": "info",
+   "text": "Networking is split into layers, each with its own job, talking only to the layers above and below. Layers can be changed independently, problems are easier to isolate, and products for one layer work with others.",
+   "title": "Protocol layering",
+   "image": "images/t/f48bf26bcc84.gif",
+   "id": "87406e0f88"
+  },
+  {
+   "type": "question",
+   "question": "Why is a fault easier to find in a layered protocol?",
+   "choices": [
+    "Each layer has its own job, so the problem can be isolated to one layer",
+    "All the layers do the same job",
+    "Layers must be changed together",
+    "The layers share one set of data"
+   ],
+   "answer": "Each layer has its own job, so the problem can be isolated to one layer",
+   "explanation": "Layers each do one job and talk only to their neighbours.",
+   "variants": [
+    {
+     "question": "A network layer is replaced with a better one. Why can the other layers still work?",
+     "choices": [
+      "Layers can be changed independently of each other",
+      "All layers share the same code",
+      "The other layers must be rewritten",
+      "Each layer controls every other layer"
+     ],
+     "answer": "Layers can be changed independently of each other",
+     "explanation": "Independence between layers lets one be changed without changing the rest."
+    }
+   ],
+   "id": "ce25db8cf3"
+  },
+  {
+   "type": "written",
+   "question": "Give two advantages of designing network protocols in layers.",
+   "points": [
+    {
+     "text": "Each layer can be changed/developed independently without affecting others",
+     "keywords": [
+      "independent*",
+      "without affecting",
+      "changed",
+      "modif*",
+      "separate*"
+     ]
+    },
+    {
+     "text": "Easier to understand/debug/isolate problems",
+     "keywords": [
+      "easier",
+      "debug*",
+      "isolat*",
+      "understand*",
+      "simpler",
+      "manage*"
+     ]
+    },
+    {
+     "text": "Different manufacturers can build products for one layer / interoperability",
+     "keywords": [
+      "manufacturer*",
+      "compatib*",
+      "interoperab*",
+      "standard*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Each layer can be developed or replaced independently without affecting the others, and splitting the problem into layers makes it easier to understand and to isolate faults.",
+   "variants": [
+    {
+     "question": "Explain two benefits of the TCP/IP protocols being split into layers.",
+     "points": [
+      {
+       "text": "Each layer can be changed/developed independently without affecting others",
+       "keywords": [
+        "independent*",
+        "without affecting",
+        "changed",
+        "modif*",
+        "separate*"
+       ]
+      },
+      {
+       "text": "Easier to understand/debug/isolate problems",
+       "keywords": [
+        "easier",
+        "debug*",
+        "isolat*",
+        "understand*",
+        "simpler",
+        "manage*"
+       ]
+      },
+      {
+       "text": "Different manufacturers can build products for one layer / interoperability",
+       "keywords": [
+        "manufacturer*",
+        "compatib*",
+        "interoperab*",
+        "standard*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A layer can be replaced or improved without affecting the others, and splitting the work into layers makes it easier to understand and to find faults."
+    },
+    {
+     "question": "Describe two reasons protocol layering helps network engineers.",
+     "points": [
+      {
+       "text": "A fault can be traced to one layer, so it is easier to isolate and fix",
+       "keywords": [
+        "easier",
+        "debug*",
+        "isolat*",
+        "fault*",
+        "simpler",
+        "manage*",
+        "trace*"
+       ]
+      },
+      {
+       "text": "One layer can be upgraded or replaced independently",
+       "keywords": [
+        "independent*",
+        "without affecting",
+        "changed",
+        "modif*",
+        "separate*",
+        "upgrade*",
+        "replace*"
+       ]
+      },
+      {
+       "text": "Different makers' products for a layer work together",
+       "keywords": [
+        "manufacturer*",
+        "compatib*",
+        "interoperab*",
+        "standard*",
+        "different makers"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A fault can be traced to a single layer, making it easier to isolate and fix, and a layer can be upgraded or replaced independently without affecting the other layers."
+    }
+   ],
+   "id": "671ae1ff35"
+  },
+  {
+   "type": "info",
+   "text": "Sending data passes down the stack and each layer wraps the data with its own header: application data, then TCP segment (port numbers), then IP packet (IP addresses), then link frame (MAC addresses). The receiver strips headers going up.",
+   "title": "Encapsulation",
+   "image": "images/t/6d266ed9eb79.gif",
+   "id": "ed7ec15653"
+  },
+  {
+   "type": "question",
+   "question": "A web page request travels down the TCP/IP stack. Which header is added last, just before it is put on the wire?",
+   "choices": [
+    "The link layer header (MAC addresses)",
+    "The transport header (port numbers)",
+    "The internet header (IP addresses)",
+    "The application header"
+   ],
+   "answer": "The link layer header (MAC addresses)",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A web page request travels down the TCP/IP stack. Which header is added first, immediately around the application data?",
+     "choices": [
+      "The transport header (port numbers)",
+      "The link layer header (MAC addresses)",
+      "The internet header (IP addresses)",
+      "None, the application adds nothing"
+     ],
+     "answer": "The transport header (port numbers)",
+     "explanation": "The transport layer (TCP) is the next layer below the application layer."
+    },
+    {
+     "question": "A frame arrives at a receiving computer. Which header is removed first as the data passes up the stack?",
+     "choices": [
+      "The link layer header (MAC addresses)",
+      "The transport header (port numbers)",
+      "The internet header (IP addresses)",
+      "The application header"
+     ],
+     "answer": "The link layer header (MAC addresses)",
+     "explanation": "The link header was added last, so it is removed first."
+    }
+   ],
+   "id": "55161bf449"
+  },
+  {
+   "type": "question",
+   "question": "What name is given to each layer wrapping the data with its own header as it passes down the stack?",
+   "answer": [
+    "encapsulation"
+   ],
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Data from an application is wrapped in a TCP segment, then an IP packet, then a link frame. What is this process called?",
+     "answer": [
+      "encapsulation"
+     ],
+     "explanation": "Each layer adds its own header around the data."
+    },
+    {
+     "question": "What term describes a layer adding its own header around the data it receives from the layer above?",
+     "answer": [
+      "encapsulation"
+     ],
+     "explanation": "Encapsulation."
+    }
+   ],
+   "id": "5040445ef1"
+  },
+  {
+   "type": "info",
+   "text": "The Domain Name System translates domain names (e.g. ocr.org.uk) into IP addresses.",
+   "title": "DNS",
+   "image": "images/t/0d6e22e212c8.gif",
+   "id": "54b8308e55"
+  },
+  {
+   "type": "question",
+   "question": "What does DNS do?",
+   "choices": [
+    "Converts domain names into IP addresses",
+    "Converts IP addresses into MAC addresses",
+    "Encrypts web pages",
+    "Splits data into packets"
+   ],
+   "answer": "Converts domain names into IP addresses",
+   "variants": [
+    {
+     "question": "Which system lets users type www.ocr.org.uk instead of an IP address?",
+     "choices": [
+      "DNS",
+      "DHCP",
+      "NIC",
+      "VPN"
+     ],
+     "answer": "DNS",
+     "explanation": "DNS translates domain names into IP addresses."
+    },
+    {
+     "question": "What does the Domain Name System return for a domain name?",
+     "choices": [
+      "Its IP address",
+      "Its MAC address",
+      "Its port number",
+      "Its web page"
+     ],
+     "answer": "Its IP address",
+     "explanation": "DNS converts domain names into IP addresses."
+    }
+   ],
+   "id": "93a5161cfb"
+  },
+  {
+   "type": "info",
+   "text": "A browser checks its cache, then asks the DNS resolver, which checks its own cache. If unknown, it asks a root server, which points to the top-level domain (.uk) server, which points to the authoritative server holding the IP.",
+   "title": "DNS lookup in detail",
+   "image": "images/t/a2a2c4285541.gif",
+   "id": "943a3c39f1"
+  },
+  {
+   "type": "question",
+   "question": "In which type of DNS server is the actual IP address of a domain name held?",
+   "answer": [
+    "authoritative",
+    "authoritative server"
+   ],
+   "variants": [
+    {
+     "question": "Which DNS server directs a resolver to the server for the top-level domain .uk?",
+     "answer": [
+      "root",
+      "root server"
+     ],
+     "explanation": "The root server points to the top-level domain servers."
+    },
+    {
+     "question": "Which DNS server holds the final IP address of a domain, managed by the domain's owner?",
+     "answer": [
+      "authoritative",
+      "authoritative server"
+     ],
+     "explanation": "The authoritative server holds the actual record."
+    }
+   ],
+   "id": "b6d752367d"
+  },
+  {
+   "type": "question",
+   "question": "In a DNS lookup for www.ocr.org.uk, which server directs the resolver to the .uk servers?",
+   "choices": [
+    "The root server",
+    "The browser",
+    "The authoritative server",
+    "The web server"
+   ],
+   "answer": "The root server",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In a DNS lookup for www.bbc.co.uk, which server holds the actual IP address?",
+     "choices": [
+      "The authoritative server",
+      "The root server",
+      "The browser",
+      "The resolver's cache only"
+     ],
+     "answer": "The authoritative server",
+     "explanation": "The authoritative server is the end of the lookup chain."
+    },
+    {
+     "question": "When a browser has no cached IP address for a site, which does it ask first?",
+     "choices": [
+      "The DNS resolver",
+      "The root server",
+      "The authoritative server",
+      "The web server"
+     ],
+     "answer": "The DNS resolver",
+     "explanation": "The browser asks the resolver, which then queries the hierarchy if needed."
+    }
+   ],
+   "id": "7458125598"
+  },
+  {
+   "type": "question",
+   "question": "Why do DNS resolvers cache the results of lookups?",
+   "choices": [
+    "So repeated requests are answered quickly without querying other servers",
+    "So the IP address can never change",
+    "So the domain name is hidden",
+    "So the website is encrypted"
+   ],
+   "answer": "So repeated requests are answered quickly without querying other servers",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A resolver answers a repeat request for a domain without asking the root server. What is the benefit?",
+     "choices": [
+      "The answer is returned faster and there is less DNS traffic",
+      "The IP address is now permanent",
+      "The domain name is encrypted",
+      "The website is made secure"
+     ],
+     "answer": "The answer is returned faster and there is less DNS traffic",
+     "explanation": "Cached results avoid repeating the full lookup."
+    },
+    {
+     "question": "Which is a benefit of a browser caching the IP address of a site?",
+     "choices": [
+      "Revisiting the site doesn't need a new DNS lookup",
+      "The site loads over HTTPS",
+      "The IP address can't change",
+      "The packets are numbered"
+     ],
+     "answer": "Revisiting the site doesn't need a new DNS lookup",
+     "explanation": "Repeat requests are answered from the cache."
+    }
+   ],
+   "id": "ede012de05"
+  },
+  {
+   "type": "info",
+   "text": "No single server could store or answer every lookup in the world. The hierarchy spreads the records and the load, and each domain's owner updates its own authoritative server, so there is no single point of failure.",
+   "title": "Why DNS is a hierarchy",
+   "image": "images/t/65c0fb5865b5.gif",
+   "tier": "stretch",
+   "id": "edbdd8294d"
+  },
+  {
+   "type": "question",
+   "question": "Why is DNS not a single server holding every address?",
+   "choices": [
+    "One server could not store or answer every lookup and would be a single point of failure",
+    "Domain names are too short for one server",
+    "Servers cannot store IP addresses",
+    "A hierarchy makes lookups slower on purpose"
+   ],
+   "answer": "One server could not store or answer every lookup and would be a single point of failure",
+   "tier": "stretch",
+   "explanation": "The hierarchy spreads records and load and removes a single point of failure.",
+   "variants": [
+    {
+     "question": "Who updates the records of a domain in the DNS hierarchy?",
+     "choices": [
+      "The owner of the domain, using its own authoritative server",
+      "The root server operator for every domain",
+      "The user's browser",
+      "The ISP of each visitor"
+     ],
+     "answer": "The owner of the domain, using its own authoritative server",
+     "explanation": "Each domain's owner updates its own authoritative server."
+    }
+   ],
+   "id": "56464ba183"
+  },
+  {
+   "type": "written",
+   "question": "Explain why DNS is organised as a hierarchy of servers rather than one server holding every address.",
+   "points": [
+    {
+     "text": "No single server could hold/handle all the names, so the load is spread",
+     "keywords": [
+      "load",
+      "spread",
+      "distribut*",
+      "too many",
+      "too large",
+      "millions"
+     ]
+    },
+    {
+     "text": "Updates managed locally by the domain's owner / no single point of failure",
+     "keywords": [
+      "single point",
+      "failure",
+      "local*",
+      "authoritative",
+      "update*",
+      "resilien*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A single server couldn't store or handle every lookup in the world, so the work is distributed across the hierarchy, and each domain's own authoritative server can be updated locally without a single point of failure.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Explain why each domain's own authoritative server holds its records, rather than one central list.",
+     "points": [
+      {
+       "text": "The owner can update its own records locally, so changes are quick and simple",
+       "keywords": [
+        "update*",
+        "local*",
+        "owner",
+        "own",
+        "change*"
+       ]
+      },
+      {
+       "text": "No central server has to store or manage all the names",
+       "keywords": [
+        "central",
+        "single",
+        "all",
+        "every",
+        "spread",
+        "distribut*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The domain's owner can update its own records on its own authoritative server, and no single central server has to store or manage every name in the world."
+    },
+    {
+     "question": "Explain one advantage of DNS being spread across many servers if one of them fails.",
+     "points": [
+      {
+       "text": "There is no single point of failure, so other servers still work",
+       "keywords": [
+        "single point",
+        "failure",
+        "fail*",
+        "resilien*",
+        "other server*"
+       ]
+      },
+      {
+       "text": "The load of lookups is spread across many servers",
+       "keywords": [
+        "load",
+        "spread",
+        "distribut*",
+        "many server*",
+        "traffic"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "There is no single point of failure, so other servers can keep answering when one fails, and the lookup load is spread across many servers."
+    }
+   ],
+   "id": "1339339bf6"
+  },
+  {
+   "type": "info",
+   "text": "A domain name is read right to left: .uk is the top-level domain, .org the second-level, ocr the domain, and www the subdomain (host). A URL adds the protocol and path: https://www.ocr.org.uk/page.",
+   "title": "Domain name structure",
+   "image": "images/t/636296ec93f6.gif",
+   "id": "7d266ed64c"
+  },
+  {
+   "type": "question",
+   "question": "In the URL https://www.ocr.org.uk/page, what is the protocol?",
+   "answer": [
+    "https",
+    "HTTPS"
+   ],
+   "variants": [
+    {
+     "question": "In the URL http://www.bbc.co.uk/news, what is the protocol?",
+     "answer": [
+      "http",
+      "HTTP"
+     ],
+     "explanation": "The protocol is the part before ://."
+    },
+    {
+     "question": "In the URL https://www.ocr.org.uk/page, what is the path?",
+     "answer": [
+      "/page",
+      "page"
+     ],
+     "explanation": "The path is the part after the domain name."
+    }
+   ],
+   "id": "dc8e1a4270"
+  },
+  {
+   "type": "question",
+   "question": "In www.ocr.org.uk, which part is the top-level domain?",
+   "choices": [
+    ".uk",
+    "www",
+    "ocr",
+    ".org"
+   ],
+   "answer": ".uk",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In www.example.com, which part is the top-level domain?",
+     "choices": [
+      ".com",
+      "www",
+      "example",
+      ".example"
+     ],
+     "answer": ".com",
+     "explanation": "The top-level domain is the last part."
+    },
+    {
+     "question": "In shop.example.org, which part is the top-level domain?",
+     "choices": [
+      ".org",
+      "shop",
+      "example",
+      ".example"
+     ],
+     "answer": ".org",
+     "explanation": "The domain name is read right to left; the top-level domain is the last part."
+    }
+   ],
+   "id": "c331b7ae0a"
+  },
+  {
+   "type": "info",
+   "text": "The browser asks a DNS resolver. If it doesn't know, the request goes up a hierarchy: root, then top-level domain, then authoritative server. The IP comes back and is cached.",
+   "title": "How DNS finds an address",
+   "image": "images/t/7672af6de4ce.gif",
+   "id": "4b6f1895a3"
+  },
+  {
+   "type": "question",
+   "question": "In what order are DNS servers asked if the resolver doesn't know the address?",
+   "choices": [
+    "Root, then top-level domain, then authoritative server",
+    "Authoritative, then top-level domain, then root",
+    "Top-level domain, then root, then authoritative",
+    "Root, then authoritative, then top-level domain"
+   ],
+   "answer": "Root, then top-level domain, then authoritative server",
+   "explanation": "The request goes down the hierarchy from the root to the authoritative server.",
+   "variants": [
+    {
+     "question": "Which server finally holds the IP address of \"example.co.uk\"?",
+     "choices": [
+      "The authoritative server",
+      "The root server",
+      "The .uk server",
+      "The browser"
+     ],
+     "answer": "The authoritative server",
+     "explanation": "The authoritative server holds the IP; the root and TLD servers only point onwards."
+    }
+   ],
+   "id": "c5fa54677e"
+  },
+  {
+   "type": "written",
+   "question": "Describe what happens when a user types a web address into a browser, up to the browser getting the IP address.",
+   "points": [
+    {
+     "text": "The browser sends the domain name to a DNS server/resolver",
+     "keywords": [
+      "dns",
+      "domain name server",
+      "resolver"
+     ]
+    },
+    {
+     "text": "The DNS server looks up the domain name to find the matching IP address",
+     "keywords": [
+      "look* up",
+      "lookup",
+      "search*",
+      "find*",
+      "match*"
+     ]
+    },
+    {
+     "text": "If it doesn't have it, the request is passed to another/higher DNS server",
+     "keywords": [
+      "another",
+      "other",
+      "higher",
+      "next",
+      "pass*",
+      "forward*",
+      "root"
+     ]
+    },
+    {
+     "text": "The IP address is returned to the browser (which then requests the page)",
+     "keywords": [
+      "return*",
+      "sent back",
+      "send* back",
+      "reply",
+      "browser"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The browser sends the domain name to a DNS resolver, which looks it up to find the matching IP address. If it doesn't have it, it passes the request up to other DNS servers until it's found. The IP address is sent back to the browser, which can then contact the web server.",
+   "variants": [
+    {
+     "question": "Describe how a browser gets the IP address for www.bbc.co.uk when it has not visited the site before.",
+     "points": [
+      {
+       "text": "The browser sends the domain name to a DNS server/resolver",
+       "keywords": [
+        "dns",
+        "domain name server",
+        "resolver"
+       ]
+      },
+      {
+       "text": "The DNS server looks up the domain name to find the matching IP address",
+       "keywords": [
+        "look* up",
+        "lookup",
+        "search*",
+        "find*",
+        "match*"
+       ]
+      },
+      {
+       "text": "If it doesn't have it, the request is passed to another/higher DNS server",
+       "keywords": [
+        "another",
+        "other",
+        "higher",
+        "next",
+        "pass*",
+        "forward*",
+        "root"
+       ]
+      },
+      {
+       "text": "The IP address is returned to the browser",
+       "keywords": [
+        "return*",
+        "sent back",
+        "send* back",
+        "reply",
+        "browser"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The browser sends the domain name to a DNS resolver, which looks for the matching IP address. If it doesn't know it, the request is passed to other DNS servers (root, then top-level, then authoritative) until found, and the IP address is returned to the browser."
+    },
+    {
+     "question": "A user types a domain name into a browser. Explain how DNS finds the IP address.",
+     "points": [
+      {
+       "text": "The browser asks a DNS server/resolver",
+       "keywords": [
+        "dns",
+        "domain name server",
+        "resolver"
+       ]
+      },
+      {
+       "text": "The resolver looks up the domain name to find its IP address",
+       "keywords": [
+        "look* up",
+        "lookup",
+        "search*",
+        "find*",
+        "match*"
+       ]
+      },
+      {
+       "text": "If unknown, the request goes to other (higher) DNS servers",
+       "keywords": [
+        "another",
+        "other",
+        "higher",
+        "next",
+        "pass*",
+        "forward*",
+        "root"
+       ]
+      },
+      {
+       "text": "The IP address is sent back to the browser",
+       "keywords": [
+        "return*",
+        "sent back",
+        "send* back",
+        "reply",
+        "browser"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The browser asks a DNS resolver, which looks up the domain name. If it doesn't know the address, it asks other, higher DNS servers until one has it, and the IP address is sent back to the browser."
+    }
+   ],
+   "id": "5eb2e93ae0"
+  },
+  {
+   "type": "info",
+   "text": "A LAN covers a small area such as one site, using hardware the organisation owns. A WAN covers a large area, connecting LANs, often over leased telecoms lines. The internet is the largest WAN.",
+   "title": "LANs and WANs",
+   "image": "images/t/ace7dc23b275.gif",
+   "id": "d18b8961e2"
+  },
+  {
+   "type": "question",
+   "question": "What usually distinguishes a WAN from a LAN?",
+   "choices": [
+    "A WAN covers a large area and often uses infrastructure owned by others",
+    "A WAN uses no cables",
+    "A LAN can't connect to the internet",
+    "A WAN only connects two computers"
+   ],
+   "answer": "A WAN covers a large area and often uses infrastructure owned by others",
+   "variants": [
+    {
+     "question": "Which is an example of a LAN?",
+     "choices": [
+      "The computers in one school building, using cabling the school owns",
+      "Offices in different countries linked by leased lines",
+      "The internet",
+      "A mobile phone network across the UK"
+     ],
+     "answer": "The computers in one school building, using cabling the school owns",
+     "explanation": "A LAN covers a small area using the organisation's own hardware."
+    },
+    {
+     "question": "Which is an example of a WAN?",
+     "choices": [
+      "A company linking offices in different countries using leased lines",
+      "The computers in one classroom",
+      "A home Wi-Fi network",
+      "Two laptops connected by a cable"
+     ],
+     "answer": "A company linking offices in different countries using leased lines",
+     "explanation": "A WAN covers a large area and often uses lines owned by others."
+    }
+   ],
+   "id": "0cc38be49b"
+  },
+  {
+   "type": "info",
+   "text": "Wired (Ethernet) is faster, more reliable and more secure but needs cables. Wireless (Wi-Fi) is flexible and cheap to extend, but slower, can suffer interference and is easier to intercept.",
+   "title": "Wired and wireless LANs",
+   "image": "images/t/b01467059b21.gif",
+   "id": "2d2be94d02"
+  },
+  {
+   "type": "question",
+   "question": "Which is an advantage of a wired LAN over a wireless LAN?",
+   "choices": [
+    "Generally faster, more reliable and harder to intercept",
+    "Devices can move freely",
+    "No cables needed",
+    "Cheaper to add more devices"
+   ],
+   "answer": "Generally faster, more reliable and harder to intercept",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is an advantage of Wi-Fi over a wired LAN?",
+     "choices": [
+      "Devices can move around freely within range",
+      "It is always faster",
+      "It is harder to intercept",
+      "It has no interference"
+     ],
+     "answer": "Devices can move around freely within range",
+     "explanation": "Wi-Fi is flexible but slower, and can suffer interference."
+    },
+    {
+     "question": "Why is a wired LAN usually more secure than Wi-Fi?",
+     "choices": [
+      "The data travels along cables, so it is harder to intercept",
+      "Cables encrypt the data",
+      "Wi-Fi has no passwords",
+      "Wired networks use no protocols"
+     ],
+     "answer": "The data travels along cables, so it is harder to intercept",
+     "explanation": "Wireless signals can be picked up by anyone in range."
+    }
+   ],
+   "id": "0f78fcac2f"
+  },
+  {
+   "type": "written",
+   "question": "Give two advantages of a school using Wi-Fi instead of cabling every room.",
+   "points": [
+    {
+     "text": "Devices can be used anywhere in range / mobility",
+     "keywords": [
+      "anywhere",
+      "mobil*",
+      "move*",
+      "portab*",
+      "flexib*"
+     ]
+    },
+    {
+     "text": "Cheaper / easier to add new devices without new cabling",
+     "keywords": [
+      "cheap*",
+      "cost*",
+      "easier",
+      "cabl*",
+      "install*",
+      "add*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Students and staff can use devices anywhere within range without being tied to a socket, and new devices can be added without the cost and disruption of installing more cabling.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Give two advantages of a hotel offering Wi-Fi instead of a network socket in every room.",
+     "points": [
+      {
+       "text": "Guests can use devices anywhere in range / mobility",
+       "keywords": [
+        "anywhere",
+        "mobil*",
+        "move*",
+        "portab*",
+        "flexib*"
+       ]
+      },
+      {
+       "text": "Cheaper / easier to provide for many rooms with no cabling",
+       "keywords": [
+        "cheap*",
+        "cost*",
+        "easier",
+        "cabl*",
+        "install*",
+        "add*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Guests can use their devices anywhere in range without being tied to a socket, and it is cheaper and easier than installing cabling to every room."
+    },
+    {
+     "question": "Give two advantages of a library offering wireless access to visitors' laptops instead of fixed network points.",
+     "points": [
+      {
+       "text": "Visitors can work anywhere in the building / mobility",
+       "keywords": [
+        "anywhere",
+        "mobil*",
+        "move*",
+        "portab*",
+        "flexib*"
+       ]
+      },
+      {
+       "text": "No need to install cabling or sockets, so cheaper and easier to add devices",
+       "keywords": [
+        "cheap*",
+        "cost*",
+        "easier",
+        "cabl*",
+        "install*",
+        "add*",
+        "sockets"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Visitors can work anywhere in the building rather than at fixed points, and no cabling or sockets need to be installed, so it is cheaper and easier to add more devices."
+    }
+   ],
+   "id": "06fa1e9206"
+  },
+  {
+   "type": "info",
+   "text": "In a star network every device connects to a central switch. A broken cable affects only that device, but the switch is a single point of failure and every device needs its own cable.",
+   "title": "Star topology",
+   "image": "images/t/672b963943a7.gif",
+   "id": "db846836b4"
+  },
+  {
+   "type": "question",
+   "question": "In a star network the central switch fails. What happens?",
+   "choices": [
+    "All devices lose their connection to the network",
+    "Only one device is affected",
+    "Nothing, data takes another route",
+    "The devices become peer-to-peer"
+   ],
+   "answer": "All devices lose their connection to the network",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In a star network the cable between one computer and the central switch is cut. What happens?",
+     "choices": [
+      "Only that computer loses its connection",
+      "All devices lose their connection",
+      "Data takes another route",
+      "The switch becomes a router"
+     ],
+     "answer": "Only that computer loses its connection",
+     "explanation": "Each device has its own link to the switch."
+    },
+    {
+     "question": "Which is a disadvantage of a star network?",
+     "choices": [
+      "The central switch is a single point of failure",
+      "It needs the most cabling of any topology",
+      "A broken cable stops every device",
+      "Devices can only be peers"
+     ],
+     "answer": "The central switch is a single point of failure",
+     "explanation": "If the switch fails, every device is cut off."
+    }
+   ],
+   "id": "3b943be2be"
+  },
+  {
+   "type": "info",
+   "text": "In a mesh, devices link to several others, so data has many routes and one broken link rarely matters. It is very reliable, but needs many links, so it is costly and complex.",
+   "title": "Mesh topology",
+   "image": "images/t/0541780e9c6e.gif",
+   "id": "43b7cb410b"
+  },
+  {
+   "type": "question",
+   "question": "What is an advantage of a mesh topology?",
+   "choices": [
+    "Data can take another route if a link fails",
+    "It uses the least cable",
+    "It needs only one switch",
+    "It is the cheapest to set up"
+   ],
+   "answer": "Data can take another route if a link fails",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Why is a mesh network more reliable than a star network?",
+     "choices": [
+      "Devices are linked to several others, so there are many routes",
+      "It has a central switch to manage traffic",
+      "It uses the least cabling",
+      "Only one route exists"
+     ],
+     "answer": "Devices are linked to several others, so there are many routes",
+     "explanation": "Many routes means data can avoid a failed link."
+    },
+    {
+     "question": "In a mesh network the link between two devices breaks. What happens?",
+     "choices": [
+      "Data can be sent by another route",
+      "All devices lose connection",
+      "Only the two devices are disconnected for ever",
+      "The network becomes a star"
+     ],
+     "answer": "Data can be sent by another route",
+     "explanation": "A mesh has many links, so alternative routes exist."
+    }
+   ],
+   "id": "8e56ea2b83"
+  },
+  {
+   "type": "info",
+   "text": "Choose a star for homes, schools and offices: cheap and simple. Choose a mesh where downtime is costly, such as the core of the internet, and the extra cost is worth it.",
+   "title": "Star or mesh?",
+   "image": "images/t/ea2c7298df07.gif",
+   "id": "a9a2af55e6"
+  },
+  {
+   "type": "question",
+   "question": "A small office wants a cheap, simple network. Which topology suits best, and why?",
+   "choices": [
+    "Star, because it needs fewer links and is easy to set up",
+    "Mesh, because it is the cheapest to cable",
+    "Mesh, because it has a single central switch",
+    "Star, because data can take many routes"
+   ],
+   "answer": "Star, because it needs fewer links and is easy to set up",
+   "explanation": "A star is cheap and simple; a mesh costs more for reliability the office doesn't need.",
+   "variants": [
+    {
+     "question": "An emergency-services network must keep working even if several links fail. Which topology suits, and why?",
+     "choices": [
+      "Mesh, because many routes let data avoid failed links",
+      "Star, because a switch failure only affects one device",
+      "Star, because it needs the most cabling",
+      "Mesh, because it has a central switch to manage traffic"
+     ],
+     "answer": "Mesh, because many routes let data avoid failed links",
+     "explanation": "Many routes mean the network survives failures."
+    }
+   ],
+   "id": "953fc8de1e"
+  },
+  {
+   "type": "info",
+   "text": "Data is split into packets, each with a header (source, destination, packet number). Packets travel independently by any route and are reassembled in order. Efficient and robust, but they may arrive out of order.",
+   "title": "Packet switching",
+   "image": "images/t/8d36f045029b.gif",
+   "id": "ab0d7a9fd7"
+  },
+  {
+   "type": "question",
+   "question": "In packet switching, packets from the same message…",
+   "choices": [
+    "May take different routes and are reassembled at the destination",
+    "Always take the same route in order",
+    "Need a dedicated line set up first",
+    "Are never numbered"
+   ],
+   "answer": "May take different routes and are reassembled at the destination",
+   "variants": [
+    {
+     "question": "Why might packets from one message arrive at their destination out of order?",
+     "choices": [
+      "They can travel by different routes",
+      "They are sent over a dedicated line",
+      "They have no headers",
+      "They are encrypted separately"
+     ],
+     "answer": "They can travel by different routes",
+     "explanation": "Each packet is routed independently."
+    },
+    {
+     "question": "In packet switching, what must the destination do with the packets it receives?",
+     "choices": [
+      "Reassemble them into the correct order",
+      "Send them back to the sender",
+      "Discard any that arrived early",
+      "Reply to each one with a new route"
+     ],
+     "answer": "Reassemble them into the correct order",
+     "explanation": "Packets are numbered so the message can be rebuilt."
+    }
+   ],
+   "id": "bb9c58bc7d"
+  },
+  {
+   "type": "info",
+   "text": "A packet has a header (source and destination IP address, packet number, time to live), the payload (the data) and error checking such as a checksum. Packets have a fixed maximum size.",
+   "title": "Packet structure",
+   "image": "images/t/c6c0e222f88e.gif",
+   "id": "c9e0bdfb9b"
+  },
+  {
+   "type": "question",
+   "question": "Which item in a packet allows the destination to put the packets back in the correct order?",
+   "choices": [
+    "The packet number (sequence number)",
+    "The payload",
+    "The checksum",
+    "The source MAC address"
+   ],
+   "answer": "The packet number (sequence number)",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which part of a packet lets the destination check that the data has not been corrupted?",
+     "choices": [
+      "The checksum (error checking)",
+      "The packet number",
+      "The destination address",
+      "The time to live"
+     ],
+     "answer": "The checksum (error checking)",
+     "explanation": "A checksum is used for error checking."
+    },
+    {
+     "question": "Which part of a packet header tells routers where the packet is going?",
+     "choices": [
+      "The destination IP address",
+      "The checksum",
+      "The packet number",
+      "The payload"
+     ],
+     "answer": "The destination IP address",
+     "explanation": "Routers read the destination IP address to forward the packet."
+    }
+   ],
+   "id": "6e4fb2f5e1"
+  },
+  {
+   "type": "question",
+   "question": "Which part of a packet carries the data being sent?",
+   "answer": [
+    "payload",
+    "data",
+    "body"
+   ],
+   "variants": [
+    {
+     "question": "What name is given to the data part of a packet, as opposed to its header?",
+     "answer": [
+      "payload",
+      "data",
+      "body"
+     ],
+     "explanation": "The payload is the data being sent."
+    },
+    {
+     "question": "Which part of a packet contains the source and destination addresses and the packet number?",
+     "answer": [
+      "header",
+      "packet header"
+     ],
+     "explanation": "The header holds addressing and numbering information."
+    }
+   ],
+   "id": "cc20ff38e5"
+  },
+  {
+   "type": "info",
+   "text": "Each router reduces a packet's time to live (hop limit) by 1. When it reaches 0 the packet is discarded, so packets caught in routing loops do not circulate for ever and clog the network.",
+   "title": "Time to live",
+   "image": "images/t/0a3b19ea0ca2.gif",
+   "tier": "stretch",
+   "id": "322c7e00fa"
+  },
+  {
+   "type": "question",
+   "question": "What is the purpose of the time to live (hop limit) in a packet header?",
+   "choices": [
+    "It stops packets circulating forever by discarding them after a set number of hops",
+    "It sets how long the user waits",
+    "It encrypts the packet",
+    "It counts the data bytes"
+   ],
+   "answer": "It stops packets circulating forever by discarding them after a set number of hops",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A router subtracts 1 from a packet's time to live and the result is 0. What does the router do with the packet?",
+     "choices": [
+      "Discards it",
+      "Forwards it as normal",
+      "Sends it back to the sender with a new number",
+      "Encrypts it"
+     ],
+     "answer": "Discards it",
+     "explanation": "At zero the packet is discarded, so it can't circulate for ever."
+    },
+    {
+     "question": "Why is time to live needed when packets may get caught in routing loops?",
+     "choices": [
+      "It stops packets circulating for ever and clogging the network",
+      "It speeds up the packets",
+      "It encrypts the packets",
+      "It numbers the packets"
+     ],
+     "answer": "It stops packets circulating for ever and clogging the network",
+     "explanation": "Packets are discarded after a set number of hops."
+    }
+   ],
+   "id": "a86fc9abcd"
+  },
+  {
+   "type": "info",
+   "text": "A router reads each packet's destination IP address and forwards it to the next router (a hop) along the best available route. Each packet is routed separately, so traffic avoids busy or broken links.",
+   "title": "Routing packets",
+   "image": "images/t/a9c5af66e99e.gif",
+   "id": "dfdd7ba91e"
+  },
+  {
+   "type": "written",
+   "question": "Describe how a message is sent across the internet using packet switching.",
+   "points": [
+    {
+     "text": "The message is split into packets, each given a header with destination address and packet number",
+     "keywords": [
+      "split*",
+      "divid*",
+      "packet*",
+      "header",
+      "number*"
+     ]
+    },
+    {
+     "text": "Routers forward each packet independently, possibly by different routes",
+     "keywords": [
+      "router*",
+      "independent*",
+      "different route*",
+      "best route",
+      "hop*"
+     ]
+    },
+    {
+     "text": "At the destination the packets are checked and reassembled into order",
+     "keywords": [
+      "reassembl*",
+      "reorder*",
+      "re-order*",
+      "put back",
+      "correct order",
+      "rebuilt"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The message is split into numbered packets with headers containing addresses. Routers forward each packet independently, possibly by different routes, and at the destination the packets are reassembled in order (lost packets are re-requested).",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe how an email attachment is sent across the internet using packet switching.",
+     "points": [
+      {
+       "text": "The file is split into packets, each with a header containing the destination address and packet number",
+       "keywords": [
+        "split*",
+        "divid*",
+        "packet*",
+        "header",
+        "number*"
+       ]
+      },
+      {
+       "text": "Routers forward each packet independently, possibly by different routes",
+       "keywords": [
+        "router*",
+        "independent*",
+        "different route*",
+        "best route",
+        "hop*"
+       ]
+      },
+      {
+       "text": "At the destination the packets are reassembled in order",
+       "keywords": [
+        "reassembl*",
+        "reorder*",
+        "re-order*",
+        "put back",
+        "correct order",
+        "rebuilt"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The attachment is split into numbered packets with headers containing addresses. Routers forward each packet independently, possibly by different routes, and at the destination the packets are reassembled in the correct order."
+    },
+    {
+     "question": "Explain how packets are sent and received when a video file is transferred across the internet.",
+     "points": [
+      {
+       "text": "The file is divided into packets with a header giving destination and packet number",
+       "keywords": [
+        "split*",
+        "divid*",
+        "packet*",
+        "header",
+        "number*"
+       ]
+      },
+      {
+       "text": "Each packet is routed independently by routers, so may take a different route",
+       "keywords": [
+        "router*",
+        "independent*",
+        "different route*",
+        "best route",
+        "hop*"
+       ]
+      },
+      {
+       "text": "The receiver uses the numbers to reassemble the file in the right order",
+       "keywords": [
+        "reassembl*",
+        "reorder*",
+        "re-order*",
+        "put back",
+        "correct order",
+        "rebuilt",
+        "numbers"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The video file is divided into numbered packets with headers giving the destination. Each packet is routed independently by routers, possibly by different routes, and the receiver uses the packet numbers to reassemble the file in the correct order."
+    }
+   ],
+   "id": "1e5f31e6fa"
+  },
+  {
+   "type": "question",
+   "question": "Packet 3 of a message arrives before packet 2. What should the receiving device do?",
+   "choices": [
+    "Use the packet numbers to reorder them",
+    "Discard the whole message",
+    "Ask for all packets again",
+    "Ignore packet 3"
+   ],
+   "answer": "Use the packet numbers to reorder them",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Packets of a message arrive in the order 2, 1, 3. How can the receiver put the message together correctly?",
+     "choices": [
+      "Use the packet numbers to reorder them",
+      "Discard the packets and ask for them to be sent again",
+      "Process them in the order they arrived",
+      "Use the checksums to reorder them"
+     ],
+     "answer": "Use the packet numbers to reorder them",
+     "explanation": "The packet numbers show the right order."
+    },
+    {
+     "question": "Packets 4 and 6 of a message have arrived but packet 5 has not. What does TCP do?",
+     "choices": [
+      "Requests packet 5 again",
+      "Discards packets 4 and 6",
+      "Carries on and ignores the missing packet",
+      "Reorders packet 6 before packet 4"
+     ],
+     "answer": "Requests packet 5 again",
+     "explanation": "TCP re-sends lost packets."
+    }
+   ],
+   "id": "b0fda0056d"
+  },
+  {
+   "type": "info",
+   "text": "Circuit switching sets up a dedicated path for the whole communication, like a phone call. Data arrives in order with no delays, but nobody else can use the line, even when it's idle.",
+   "title": "Circuit switching",
+   "image": "images/t/5b11d7a2d315.gif",
+   "id": "e59f76cb57"
+  },
+  {
+   "type": "question",
+   "question": "Which is true of circuit switching?",
+   "choices": [
+    "A dedicated path is reserved, so data arrives in order but the line is unused by others when idle",
+    "Data is split into packets sent by different routes",
+    "Packets can arrive out of order",
+    "The line is shared by many users at once"
+   ],
+   "answer": "A dedicated path is reserved, so data arrives in order but the line is unused by others when idle",
+   "explanation": "Circuit switching reserves one path for the whole communication.",
+   "variants": [
+    {
+     "question": "Why is circuit switching wasteful of a line?",
+     "choices": [
+      "Nobody else can use the line even when it is idle",
+      "The data is sent more than once",
+      "Packets must be reassembled",
+      "It cannot send data in order"
+     ],
+     "answer": "Nobody else can use the line even when it is idle",
+     "explanation": "The reserved path cannot be shared during pauses."
+    }
+   ],
+   "id": "8ae065401f"
+  },
+  {
+   "type": "written",
+   "question": "Give one advantage of packet switching over circuit switching.",
+   "points": [
+    {
+     "text": "More efficient use of network / lines shared, no dedicated line needed",
+     "keywords": [
+      "efficien*",
+      "share*",
+      "dedicated",
+      "not tied",
+      "others can use"
+     ]
+    },
+    {
+     "text": "If a route fails, packets can be re-routed / more robust",
+     "keywords": [
+      "reroute*",
+      "re-route*",
+      "another route",
+      "different route*",
+      "robust",
+      "reliab*",
+      "fail*"
+     ]
+    }
+   ],
+   "marks": 1,
+   "model_answer": "The network is used more efficiently because lines are shared rather than tied up by one connection, and packets can be re-routed if part of the network fails.",
+   "variants": [
+    {
+     "question": "Give one reason the internet uses packet switching rather than circuit switching.",
+     "points": [
+      {
+       "text": "Lines are shared, so the network is used more efficiently",
+       "keywords": [
+        "efficien*",
+        "share*",
+        "dedicated",
+        "not tied",
+        "others can use"
+       ]
+      },
+      {
+       "text": "Packets can be re-routed around a failure, so it is more robust",
+       "keywords": [
+        "reroute*",
+        "re-route*",
+        "another route",
+        "different route*",
+        "robust",
+        "reliab*",
+        "fail*"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "The network is used more efficiently because lines are shared rather than reserved by one connection, and packets can be re-routed if a link fails."
+    },
+    {
+     "question": "State one benefit of packet switching compared with setting up a dedicated line for each connection.",
+     "points": [
+      {
+       "text": "No line is tied up by one connection, so the network is used efficiently",
+       "keywords": [
+        "efficien*",
+        "share*",
+        "dedicated",
+        "not tied",
+        "others can use",
+        "idle",
+        "wast*"
+       ]
+      },
+      {
+       "text": "Packets can take another route if part of the network fails",
+       "keywords": [
+        "reroute*",
+        "re-route*",
+        "another route",
+        "different route*",
+        "robust",
+        "reliab*",
+        "fail*"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "Lines are shared instead of being reserved for one connection, so the network is used more efficiently, and packets can take another route if a link fails."
+    }
+   ],
+   "id": "73b480a09d"
+  },
+  {
+   "type": "info",
+   "text": "Circuit switching suits constant, real-time flows such as traditional phone calls: guaranteed bandwidth and no reordering. But the circuit is reserved even when silent, so it is inefficient, and a failure breaks the call.",
+   "title": "When circuit switching is used",
+   "image": "images/t/dd069b4275bb.gif",
+   "id": "f15e37a03c"
+  },
+  {
+   "type": "question",
+   "question": "Which is a disadvantage of circuit switching?",
+   "choices": [
+    "The line is reserved even when no data is sent",
+    "Packets arrive out of order",
+    "Packets can take different routes",
+    "Data must be split up"
+   ],
+   "answer": "The line is reserved even when no data is sent",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is an advantage of circuit switching?",
+     "choices": [
+      "Data arrives in order with a guaranteed bandwidth",
+      "The line can be shared by many connections",
+      "Packets can be re-routed around faults",
+      "It uses the network efficiently when idle"
+     ],
+     "answer": "Data arrives in order with a guaranteed bandwidth",
+     "explanation": "A dedicated circuit gives constant bandwidth and in-order delivery."
+    },
+    {
+     "question": "Why is circuit switching inefficient for a long call with many silences?",
+     "choices": [
+      "The line stays reserved even when no data is sent",
+      "Packets arrive in the wrong order",
+      "Each packet needs a header",
+      "The data is split up"
+     ],
+     "answer": "The line stays reserved even when no data is sent",
+     "explanation": "The circuit is reserved for the whole communication."
+    }
+   ],
+   "id": "cba48864f0"
+  },
+  {
+   "type": "written",
+   "question": "Compare packet switching and circuit switching in terms of reliability and efficiency.",
+   "points": [
+    {
+     "text": "Packet switching shares lines so makes efficient use of the network",
+     "keywords": [
+      "shar*",
+      "efficien*",
+      "better use"
+     ]
+    },
+    {
+     "text": "Packets can be re-routed around faults, circuits can't",
+     "keywords": [
+      "reroute*",
+      "re-rout*",
+      "fault*",
+      "fail*",
+      "robust"
+     ]
+    },
+    {
+     "text": "Circuit switching gives a guaranteed constant connection / bandwidth, with no delay variation",
+     "keywords": [
+      "guarantee*",
+      "constant",
+      "dedicated",
+      "consistent",
+      "no delay",
+      "in order"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Packet switching uses the network more efficiently because lines are shared, and packets can be re-routed if a link fails. Circuit switching reserves a dedicated line, giving guaranteed bandwidth and in-order delivery, but wastes capacity when idle.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Compare circuit switching and packet switching for a network that sometimes has link failures and idle periods.",
+     "points": [
+      {
+       "text": "Packet switching shares lines so makes efficient use when others are idle",
+       "keywords": [
+        "shar*",
+        "efficien*",
+        "better use",
+        "idle"
+       ]
+      },
+      {
+       "text": "Packets can be re-routed around failed links, circuits can't",
+       "keywords": [
+        "reroute*",
+        "re-rout*",
+        "fault*",
+        "fail*",
+        "robust"
+       ]
+      },
+      {
+       "text": "Circuit switching gives a guaranteed constant connection, with in-order data",
+       "keywords": [
+        "guarantee*",
+        "constant",
+        "dedicated",
+        "consistent",
+        "no delay",
+        "in order"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Packet switching shares lines so it makes better use of the network when connections are idle, and packets can be re-routed around failed links. Circuit switching reserves a dedicated line, giving a guaranteed constant connection with data in order, but wastes capacity."
+    },
+    {
+     "question": "A telecom company compares circuit switching and packet switching. Discuss their efficiency and reliability.",
+     "points": [
+      {
+       "text": "Packet switching is more efficient because lines are shared",
+       "keywords": [
+        "shar*",
+        "efficien*",
+        "better use"
+       ]
+      },
+      {
+       "text": "Packet switching is more robust: packets can be re-routed if a link fails",
+       "keywords": [
+        "reroute*",
+        "re-rout*",
+        "fault*",
+        "fail*",
+        "robust"
+       ]
+      },
+      {
+       "text": "Circuit switching guarantees bandwidth and in-order delivery, but wastes capacity when idle",
+       "keywords": [
+        "guarantee*",
+        "constant",
+        "dedicated",
+        "consistent",
+        "no delay",
+        "in order",
+        "wast*",
+        "idle"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Packet switching is more efficient because lines are shared, and more robust because packets can be re-routed if a link fails. Circuit switching guarantees bandwidth and in-order delivery but wastes capacity when the line is idle."
+    }
+   ],
+   "id": "990238c5a3"
+  },
+  {
+   "type": "info",
+   "text": "Packet switching shares the lines: efficient and robust, best for bursty data like the web. Circuit switching reserves a line: steady, in-order delivery for live calls, but wasteful when idle.",
+   "title": "Packet or circuit switching?",
+   "image": "images/t/8f8df344bf92.gif",
+   "id": "3805afab39"
+  },
+  {
+   "type": "question",
+   "question": "Many users share a network and send data in short bursts. Which switching suits, and why?",
+   "choices": [
+    "Packet switching, because shared lines are not left idle",
+    "Circuit switching, because each user gets a reserved line",
+    "Packet switching, because packets always arrive in order",
+    "Circuit switching, because it is best for bursts"
+   ],
+   "answer": "Packet switching, because shared lines are not left idle",
+   "explanation": "Packets share the lines, so capacity isn't wasted between bursts.",
+   "variants": [
+    {
+     "question": "A call needs a steady, reserved connection with no reordering. Which switching suits, and why?",
+     "choices": [
+      "Circuit switching, because the path is reserved for the whole call",
+      "Packet switching, because packets share the line",
+      "Circuit switching, because the line is shared when idle",
+      "Packet switching, because it guarantees order"
+     ],
+     "answer": "Circuit switching, because the path is reserved for the whole call",
+     "explanation": "A reserved circuit gives steady delivery in order."
+    }
+   ],
+   "id": "a25c78424b"
+  },
+  {
+   "type": "info",
+   "text": "Threats include hacking (unauthorised access), malware (viruses, worms, trojans, ransomware), phishing, denial of service attacks and interception of data.",
+   "title": "Network threats",
+   "image": "images/t/375d0c44e657.gif",
+   "id": "fafce974ea"
+  },
+  {
+   "type": "question",
+   "question": "What name is given to gaining unauthorised access to a computer system?",
+   "answer": [
+    "hacking",
+    "hack"
+   ],
+   "explanation": "Unauthorised access to a system is hacking.",
+   "variants": [
+    {
+     "question": "What general name covers viruses, worms, trojans and ransomware?",
+     "answer": [
+      "malware",
+      "malicious software"
+     ],
+     "explanation": "These are all kinds of malicious software, or malware."
+    }
+   ],
+   "id": "63beea8861"
+  },
+  {
+   "type": "info",
+   "text": "Virus: attaches to a file and spreads when it's run. Worm: self-replicates across networks without a host file. Trojan: pretends to be useful software. Ransomware: encrypts files and demands payment. Spyware: secretly records activity.",
+   "title": "Types of malware",
+   "image": "images/t/dbe06d9356a8.gif",
+   "id": "cfb7e375ae"
+  },
+  {
+   "type": "question",
+   "question": "Which malware spreads across a network by itself without needing to be attached to a file?",
+   "choices": [
+    "Worm",
+    "Virus",
+    "Trojan",
+    "Spyware"
+   ],
+   "answer": "Worm",
+   "variants": [
+    {
+     "question": "Which malware attaches itself to a file and spreads when that file is run?",
+     "choices": [
+      "Virus",
+      "Worm",
+      "Trojan",
+      "Spyware"
+     ],
+     "answer": "Virus",
+     "explanation": "A virus needs a host file; a worm does not."
+    },
+    {
+     "question": "A program copies itself from computer to computer across a network with no host file and no user action. This is a…",
+     "choices": [
+      "Worm",
+      "Virus",
+      "Trojan",
+      "Ransomware"
+     ],
+     "answer": "Worm",
+     "explanation": "Worms self-replicate across networks."
+    }
+   ],
+   "id": "20627ddb06"
+  },
+  {
+   "type": "question",
+   "question": "A free game also installs software that secretly steals passwords. This is a…",
+   "choices": [
+    "Trojan",
+    "Worm",
+    "Firewall",
+    "Proxy"
+   ],
+   "answer": "Trojan",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A free \"PDF converter\" also installs software that gives an attacker access to the computer. This is a…",
+     "choices": [
+      "Trojan",
+      "Worm",
+      "Firewall",
+      "Proxy"
+     ],
+     "answer": "Trojan",
+     "explanation": "A trojan pretends to be useful software."
+    },
+    {
+     "question": "Which malware pretends to be useful software but does something harmful?",
+     "choices": [
+      "Trojan",
+      "Worm",
+      "Virus",
+      "Proxy"
+     ],
+     "answer": "Trojan",
+     "explanation": "A trojan hides its harmful part inside useful-looking software."
+    }
+   ],
+   "id": "e24384d712"
+  },
+  {
+   "type": "question",
+   "question": "Files are encrypted and a message demands payment for the key. This is…",
+   "choices": [
+    "Ransomware",
+    "Spyware",
+    "A worm",
+    "A DDoS attack"
+   ],
+   "answer": "Ransomware",
+   "variants": [
+    {
+     "question": "A screen message says files are locked and demands payment to unlock them. This is…",
+     "choices": [
+      "Ransomware",
+      "Spyware",
+      "A virus",
+      "Phishing"
+     ],
+     "answer": "Ransomware",
+     "explanation": "Ransomware encrypts files and demands payment."
+    },
+    {
+     "question": "What does ransomware do?",
+     "choices": [
+      "Encrypts the victim's files and demands payment for the key",
+      "Secretly records what the user types",
+      "Floods a server with requests",
+      "Pretends to be a bank in an email"
+     ],
+     "answer": "Encrypts the victim's files and demands payment for the key",
+     "explanation": "Ransomware encrypts files and demands payment."
+    }
+   ],
+   "id": "540c1b96cc"
+  },
+  {
+   "type": "question",
+   "question": "Which type of malware secretly records what a user types, such as passwords?",
+   "answer": [
+    "spyware",
+    "keylogger",
+    "key logger"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which type of malware secretly records a user's activity?",
+     "answer": [
+      "spyware"
+     ],
+     "explanation": "Spyware monitors activity without the user knowing."
+    },
+    {
+     "question": "What name is given to software that records every key pressed to capture passwords?",
+     "answer": [
+      "keylogger",
+      "key logger",
+      "spyware"
+     ],
+     "explanation": "A keylogger is a type of spyware."
+    }
+   ],
+   "id": "1ac59cf783"
+  },
+  {
+   "type": "info",
+   "text": "A DoS attack floods a server with requests so genuine users can't be served. A DDoS (distributed denial of service) uses many compromised computers (a botnet), so it is hard to block.",
+   "title": "Denial of service",
+   "image": "images/t/b07bd9751f14.gif",
+   "id": "1850872f21"
+  },
+  {
+   "type": "question",
+   "question": "What does DDoS stand for?",
+   "answer": [
+    "distributed denial of service"
+   ],
+   "variants": [
+    {
+     "question": "What does DoS stand for?",
+     "answer": [
+      "denial of service"
+     ],
+     "explanation": "A DoS attack floods a server with requests."
+    },
+    {
+     "question": "Which attack uses a botnet of many compromised computers to flood a server with requests?",
+     "answer": [
+      "DDoS",
+      "distributed denial of service"
+     ],
+     "explanation": "A DDoS comes from many devices at once."
+    }
+   ],
+   "id": "d0b348d139"
+  },
+  {
+   "type": "question",
+   "question": "Why is a DDoS attack harder to block than a DoS attack from a single machine?",
+   "choices": [
+    "The requests come from many different devices and addresses",
+    "It uses a stronger virus",
+    "It encrypts the requests",
+    "It targets the firewall"
+   ],
+   "answer": "The requests come from many different devices and addresses",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Why can a firewall easily block a DoS attack from a single machine?",
+     "choices": [
+      "All the requests come from one address, which can be blocked",
+      "It encrypts the attacker's requests",
+      "DoS attacks use no network",
+      "The server blocks them automatically"
+     ],
+     "answer": "All the requests come from one address, which can be blocked",
+     "explanation": "A single source can be blocked; many sources cannot be easily."
+    },
+    {
+     "question": "What is a botnet?",
+     "choices": [
+      "A network of compromised computers controlled by an attacker",
+      "A firewall for a company network",
+      "A type of wireless access point",
+      "A group of web servers sharing load"
+     ],
+     "answer": "A network of compromised computers controlled by an attacker",
+     "explanation": "Botnets are used to send DDoS traffic."
+    }
+   ],
+   "id": "6c199631cc"
+  },
+  {
+   "type": "written",
+   "question": "Describe how a denial of service attack affects a website.",
+   "points": [
+    {
+     "text": "Many requests are sent to the web server at once",
+     "keywords": [
+      "many request*",
+      "flood*",
+      "overwhelm*",
+      "huge number",
+      "lots of"
+     ]
+    },
+    {
+     "text": "The server can't respond to genuine users, so the site is slow or unavailable",
+     "keywords": [
+      "genuine",
+      "legitimate",
+      "slow",
+      "unavailable",
+      "crash*",
+      "can't respond",
+      "cannot respond"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The attacker floods the server with a huge number of requests, so it is overwhelmed and cannot respond to genuine users, making the site slow or unavailable.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain why a denial of service attack on an online shop stops customers buying.",
+     "points": [
+      {
+       "text": "The attacker sends a flood of requests to the shop's server",
+       "keywords": [
+        "many request*",
+        "flood*",
+        "overwhelm*",
+        "huge number",
+        "lots of"
+       ]
+      },
+      {
+       "text": "The server can't respond to genuine customers, so the site is slow or unavailable",
+       "keywords": [
+        "genuine",
+        "legitimate",
+        "slow",
+        "unavailable",
+        "crash*",
+        "can't respond",
+        "cannot respond",
+        "customer*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The attacker floods the shop's server with requests, so it is overwhelmed and can't respond to genuine customers, making the site slow or unavailable."
+    },
+    {
+     "question": "Describe the effect a denial of service attack has on a school's website on exam results day.",
+     "points": [
+      {
+       "text": "A huge number of requests is sent to the server at once",
+       "keywords": [
+        "many request*",
+        "flood*",
+        "overwhelm*",
+        "huge number",
+        "lots of"
+       ]
+      },
+      {
+       "text": "Students can't load the site, which becomes slow or unavailable",
+       "keywords": [
+        "genuine",
+        "legitimate",
+        "slow",
+        "unavailable",
+        "crash*",
+        "can't",
+        "cannot",
+        "students"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A huge number of requests floods the web server, so it is overwhelmed and genuine students can't load the site, which becomes slow or unavailable."
+    }
+   ],
+   "id": "9439f1e40e"
+  },
+  {
+   "type": "info",
+   "text": "Phishing uses fake emails or sites, pretending to be a trusted organisation, to trick people into giving passwords or payment details. Social engineering manipulates people rather than computers.",
+   "title": "Phishing and social engineering",
+   "image": "images/t/0dd559087da1.gif",
+   "id": "6c3a9ee91b"
+  },
+  {
+   "type": "question",
+   "question": "An email appears to be from a bank and links to a fake login page. This is…",
+   "choices": [
+    "Phishing",
+    "A DoS attack",
+    "A worm",
+    "Interception"
+   ],
+   "answer": "Phishing",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "An email claims to be from a delivery company and asks you to enter your card details on a linked page. This is…",
+     "choices": [
+      "Phishing",
+      "A DoS attack",
+      "A worm",
+      "Interception"
+     ],
+     "answer": "Phishing",
+     "explanation": "Phishing tricks people into giving away details by pretending to be a trusted organisation."
+    },
+    {
+     "question": "Which attack tricks people into revealing passwords by pretending to be a trusted organisation?",
+     "choices": [
+      "Phishing",
+      "Brute force",
+      "A DDoS attack",
+      "A virus"
+     ],
+     "answer": "Phishing",
+     "explanation": "Phishing uses fake emails or websites."
+    }
+   ],
+   "id": "52cea9d4c6"
+  },
+  {
+   "type": "written",
+   "question": "State two ways users can protect themselves from phishing.",
+   "points": [
+    {
+     "text": "Check the sender/URL before clicking links",
+     "keywords": [
+      "sender*",
+      "url",
+      "check*",
+      "address",
+      "link*"
+     ]
+    },
+    {
+     "text": "Don't give personal details by email or enter them on unverified sites",
+     "keywords": [
+      "not give",
+      "don't",
+      "never",
+      "personal",
+      "details",
+      "verif*"
+     ]
+    },
+    {
+     "text": "Use spam filters / training / two-factor authentication",
+     "keywords": [
+      "spam",
+      "filter*",
+      "training",
+      "educat*",
+      "two-factor",
+      "2fa"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Check the sender's address and the web address of links before clicking, and never enter passwords or personal details on an unverified site or in response to an email.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe two things employees should do to avoid falling for phishing emails.",
+     "points": [
+      {
+       "text": "Check the sender's address and links before clicking",
+       "keywords": [
+        "sender*",
+        "url",
+        "check*",
+        "address",
+        "link*"
+       ]
+      },
+      {
+       "text": "Never enter passwords or personal details on an unverified site or in reply to an email",
+       "keywords": [
+        "not give",
+        "don't",
+        "never",
+        "personal",
+        "details",
+        "verif*"
+       ]
+      },
+      {
+       "text": "Use spam filters / training / two-factor authentication",
+       "keywords": [
+        "spam",
+        "filter*",
+        "training",
+        "educat*",
+        "two-factor",
+        "2fa"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Check the sender's address and where links lead before clicking, and never enter passwords or personal details on an unverified site or in reply to an email."
+    },
+    {
+     "question": "State two ways a student can avoid becoming a victim of phishing.",
+     "points": [
+      {
+       "text": "Check the sender and the link's web address before clicking",
+       "keywords": [
+        "sender*",
+        "url",
+        "check*",
+        "address",
+        "link*"
+       ]
+      },
+      {
+       "text": "Don't give personal details by email or on unverified sites",
+       "keywords": [
+        "not give",
+        "don't",
+        "never",
+        "personal",
+        "details",
+        "verif*"
+       ]
+      },
+      {
+       "text": "Use spam filters / two-factor authentication",
+       "keywords": [
+        "spam",
+        "filter*",
+        "training",
+        "educat*",
+        "two-factor",
+        "2fa"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Check who the email is really from and where its links lead before clicking, and never give passwords or personal details by email or on a site that hasn't been verified."
+    }
+   ],
+   "id": "47e722411e"
+  },
+  {
+   "type": "question",
+   "question": "Is phishing a technical attack on a system or an attack on people (technical or people)?",
+   "answer": [
+    "people"
+   ],
+   "tier": "stretch",
+   "explanation": "It exploits human trust, which is why it is called social engineering.",
+   "variants": [
+    {
+     "question": "Social engineering manipulates people rather than computers. Is it a technical attack or an attack on people (technical or people)?",
+     "answer": [
+      "people"
+     ],
+     "explanation": "It exploits human trust."
+    },
+    {
+     "question": "A virus exploits a flaw in software. Is it a technical attack or an attack on people (technical or people)?",
+     "answer": [
+      "technical"
+     ],
+     "explanation": "A virus attacks the system, not the person's trust."
+    }
+   ],
+   "id": "51a80d26ad"
+  },
+  {
+   "type": "info",
+   "text": "Packets can be intercepted (eavesdropping), especially on public Wi-Fi. In a man-in-the-middle attack the attacker sits between two parties, reading or altering messages. Encryption makes intercepted data unreadable.",
+   "title": "Interception and man-in-the-middle",
+   "image": "images/t/4dfc5aa05791.gif",
+   "id": "9a8b744e76"
+  },
+  {
+   "type": "question",
+   "question": "Which measure best protects data intercepted on a public Wi-Fi network?",
+   "choices": [
+    "Encrypting the data (e.g. HTTPS or a VPN)",
+    "Using a longer URL",
+    "Compressing the data",
+    "Using a hub instead of a switch"
+   ],
+   "answer": "Encrypting the data (e.g. HTTPS or a VPN)",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A traveller wants to send emails securely over a café's Wi-Fi. What should they use?",
+     "choices": [
+      "A VPN, which encrypts the connection",
+      "A longer password for the Wi-Fi",
+      "A hub",
+      "A faster connection"
+     ],
+     "answer": "A VPN, which encrypts the connection",
+     "explanation": "Encryption makes intercepted data unreadable."
+    },
+    {
+     "question": "Why does encrypting data help if it is intercepted?",
+     "choices": [
+      "Without the key the data can't be understood",
+      "The data can't be copied",
+      "The attacker's connection is cut",
+      "The data is deleted after being read"
+     ],
+     "answer": "Without the key the data can't be understood",
+     "explanation": "The attacker gets only ciphertext."
+    }
+   ],
+   "id": "fc948f18dc"
+  },
+  {
+   "type": "question",
+   "question": "Data is intercepted and then changed before reaching the recipient. Which type of attack is this?",
+   "choices": [
+    "Man-in-the-middle",
+    "Phishing",
+    "Ransomware",
+    "Denial of service"
+   ],
+   "answer": "Man-in-the-middle",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "An attacker sits between a user and their bank, reading and altering messages. Which type of attack is this?",
+     "choices": [
+      "Man-in-the-middle",
+      "Phishing",
+      "Brute force",
+      "Denial of service"
+     ],
+     "answer": "Man-in-the-middle",
+     "explanation": "The attacker is between the two parties."
+    },
+    {
+     "question": "Which attack involves reading data as it travels, without necessarily changing it?",
+     "choices": [
+      "Interception (eavesdropping)",
+      "Phishing",
+      "Ransomware",
+      "SQL injection"
+     ],
+     "answer": "Interception (eavesdropping)",
+     "explanation": "Interception means reading packets in transit."
+    }
+   ],
+   "id": "589d9b879b"
+  },
+  {
+   "type": "info",
+   "text": "Brute-force attacks try every password. SQL injection inserts SQL into an input box to read or damage a database. Weak passwords, unpatched software and unwanted USB devices are also vulnerabilities.",
+   "title": "Other network threats",
+   "image": "images/t/6c16c0eb3795.gif",
+   "id": "7eae503d21"
+  },
+  {
+   "type": "question",
+   "question": "An attacker types SQL code into a login box to read a database. What is this attack?",
+   "choices": [
+    "SQL injection",
+    "Brute force",
+    "Phishing",
+    "A denial of service"
+   ],
+   "answer": "SQL injection",
+   "explanation": "SQL injection inserts SQL into an input to read or damage a database.",
+   "variants": [
+    {
+     "question": "An attacker tries every possible password. What is this attack?",
+     "choices": [
+      "Brute force",
+      "SQL injection",
+      "Phishing",
+      "Shoulder surfing"
+     ],
+     "answer": "Brute force",
+     "explanation": "Brute force tries every possible combination until one works."
+    }
+   ],
+   "id": "b59e925236"
+  },
+  {
+   "type": "written",
+   "question": "Describe how a brute-force attack works and one way to defend against it.",
+   "points": [
+    {
+     "text": "The attacker tries every possible password/combination until one works",
+     "keywords": [
+      "every",
+      "all possible",
+      "combination*",
+      "guess*",
+      "try*",
+      "automat*"
+     ]
+    },
+    {
+     "text": "Defence: longer/complex passwords, lock account after failed attempts",
+     "keywords": [
+      "lock*",
+      "longer",
+      "complex*",
+      "limit*",
+      "two-factor",
+      "2fa",
+      "strong"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The attacker uses software to try every possible password until one works. Defences include long complex passwords and locking the account after several failed attempts.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A hacker uses software to guess the password of a user's online account. Describe how this attack works and one way to prevent it.",
+     "points": [
+      {
+       "text": "Software tries every possible password/combination until one works",
+       "keywords": [
+        "every",
+        "all possible",
+        "combination*",
+        "guess*",
+        "try*",
+        "automat*"
+       ]
+      },
+      {
+       "text": "Defence: long/complex passwords, or lock the account after failed attempts",
+       "keywords": [
+        "lock*",
+        "longer",
+        "complex*",
+        "limit*",
+        "two-factor",
+        "2fa",
+        "strong"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Software automatically tries every possible password until one works. This can be prevented by using long complex passwords or by locking the account after several failed attempts."
+    },
+    {
+     "question": "Explain what a brute-force attack on a password is and how an organisation can reduce the risk.",
+     "points": [
+      {
+       "text": "The attacker tries every possible combination until the password is found",
+       "keywords": [
+        "every",
+        "all possible",
+        "combination*",
+        "guess*",
+        "try*",
+        "automat*"
+       ]
+      },
+      {
+       "text": "Reduce risk with strong passwords, limits on attempts or two-factor authentication",
+       "keywords": [
+        "lock*",
+        "longer",
+        "complex*",
+        "limit*",
+        "two-factor",
+        "2fa",
+        "strong"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A brute-force attack tries every possible combination until the password is found. The risk is reduced with long complex passwords, a limit on login attempts (locking the account) or two-factor authentication."
+    }
+   ],
+   "id": "fa96a54963"
+  },
+  {
+   "type": "info",
+   "text": "Input such as ' OR 1=1 -- ends the string, adds an always-true condition and comments out the rest, so a login query matches every user. Defences are input validation and parameterised queries.",
+   "title": "SQL injection example",
+   "image": "images/t/c1d608d64211.gif",
+   "tier": "stretch",
+   "id": "fba04cb42d"
+  },
+  {
+   "type": "question",
+   "question": "A user types ' OR 1=1 -- into a login box to get past the password check. This is…",
+   "choices": [
+    "SQL injection",
+    "Phishing",
+    "A brute-force attack",
+    "A DDoS attack"
+   ],
+   "answer": "SQL injection",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "An attacker types '; DROP TABLE Users; -- into a website form field. This is…",
+     "choices": [
+      "SQL injection",
+      "Phishing",
+      "A brute-force attack",
+      "A DDoS attack"
+     ],
+     "answer": "SQL injection",
+     "explanation": "SQL typed into an input box is run by the database."
+    },
+    {
+     "question": "Which defence helps stop SQL injection?",
+     "choices": [
+      "Validating input and using parameterised queries",
+      "Using a longer URL",
+      "Compressing the database",
+      "Using a hub"
+     ],
+     "answer": "Validating input and using parameterised queries",
+     "explanation": "Input must never be run as SQL."
+    }
+   ],
+   "id": "b3395d98c6"
+  },
+  {
+   "type": "info",
+   "text": "A firewall inspects incoming and outgoing packets and blocks those that break set rules, e.g. by IP address or port. It separates a trusted network from the internet.",
+   "title": "Firewalls",
+   "image": "images/t/a2fa8534db88.gif",
+   "id": "bf3f110cc3"
+  },
+  {
+   "type": "question",
+   "question": "Which device or software filters packets based on rules about IP addresses and ports?",
+   "choices": [
+    "Firewall",
+    "Proxy server",
+    "Router only",
+    "DNS server"
+   ],
+   "answer": "Firewall",
+   "variants": [
+    {
+     "question": "Which device or software checks each packet against rules and blocks those that break them?",
+     "choices": [
+      "Firewall",
+      "Proxy server",
+      "Modem",
+      "Switch"
+     ],
+     "answer": "Firewall",
+     "explanation": "A firewall filters traffic using rules."
+    },
+    {
+     "question": "What does a firewall use to decide whether a packet is allowed?",
+     "choices": [
+      "A set of rules about IP addresses, ports and protocols",
+      "The packet's colour",
+      "The size of the payload only",
+      "The user's password"
+     ],
+     "answer": "A set of rules about IP addresses, ports and protocols",
+     "explanation": "Firewall rules look at source and destination IP addresses, ports and protocols."
+    }
+   ],
+   "id": "b189af2471"
+  },
+  {
+   "type": "info",
+   "text": "A firewall compares each packet with rules about source and destination IP addresses, port numbers and protocols, and allows or blocks it. It can be hardware or software and filters both incoming and outgoing traffic.",
+   "title": "Firewall rules",
+   "image": "images/t/0b29a58d69db.gif",
+   "id": "98c9746b42"
+  },
+  {
+   "type": "question",
+   "question": "A firewall rule blocks all packets addressed to port 21. Which service is blocked?",
+   "choices": [
+    "FTP",
+    "Web browsing (HTTPS)",
+    "Sending email",
+    "DNS lookups"
+   ],
+   "answer": "FTP",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A firewall rule blocks all packets addressed to port 25. Which service is blocked?",
+     "choices": [
+      "Sending email (SMTP)",
+      "Web browsing (HTTPS)",
+      "File transfer (FTP)",
+      "DNS lookups"
+     ],
+     "answer": "Sending email (SMTP)",
+     "explanation": "Port 25 is used by SMTP."
+    },
+    {
+     "question": "A firewall rule blocks all packets addressed to port 443. Which service is blocked?",
+     "choices": [
+      "Secure web browsing (HTTPS)",
+      "File transfer (FTP)",
+      "Sending email (SMTP)",
+      "DNS lookups"
+     ],
+     "answer": "Secure web browsing (HTTPS)",
+     "explanation": "Port 443 is used by HTTPS."
+    }
+   ],
+   "id": "ebcb304c74"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a firewall helps protect a school network.",
+   "points": [
+    {
+     "text": "It examines packets entering/leaving the network",
+     "keywords": [
+      "examin*",
+      "inspect*",
+      "check*",
+      "filter*",
+      "monitor*"
+     ]
+    },
+    {
+     "text": "Packets that break the rules (IP addresses, ports) are blocked",
+     "keywords": [
+      "block*",
+      "rule*",
+      "deny",
+      "denied",
+      "reject*",
+      "prevent*"
+     ]
+    },
+    {
+     "text": "Prevents unauthorised access / stops malware or attacks from entering",
+     "keywords": [
+      "unauthori*",
+      "hack*",
+      "malware",
+      "attack*",
+      "intrud*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The firewall checks every packet going into or out of the network against a set of rules, based on things like IP address and port, and blocks any that break the rules, preventing unauthorised access and attacks.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain how a firewall helps protect a hospital network.",
+     "points": [
+      {
+       "text": "It examines every packet entering and leaving the network",
+       "keywords": [
+        "examin*",
+        "inspect*",
+        "check*",
+        "filter*",
+        "monitor*"
+       ]
+      },
+      {
+       "text": "Packets that break the rules (such as IP address or port) are blocked",
+       "keywords": [
+        "block*",
+        "rule*",
+        "deny",
+        "denied",
+        "reject*",
+        "prevent*"
+       ]
+      },
+      {
+       "text": "This stops unauthorised access and attacks reaching patient data",
+       "keywords": [
+        "unauthori*",
+        "hack*",
+        "malware",
+        "attack*",
+        "intrud*",
+        "access"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The firewall checks every packet entering or leaving the hospital network against rules about IP addresses and ports, and blocks those that break the rules, which stops unauthorised access and attacks reaching patient data."
+    },
+    {
+     "question": "Describe how a firewall protects a company network from attack.",
+     "points": [
+      {
+       "text": "It inspects incoming and outgoing packets",
+       "keywords": [
+        "examin*",
+        "inspect*",
+        "check*",
+        "filter*",
+        "monitor*"
+       ]
+      },
+      {
+       "text": "It compares them with rules and blocks those that aren't allowed",
+       "keywords": [
+        "block*",
+        "rule*",
+        "deny",
+        "denied",
+        "reject*",
+        "prevent*"
+       ]
+      },
+      {
+       "text": "So hackers and malicious traffic can't get into the network",
+       "keywords": [
+        "unauthori*",
+        "hack*",
+        "malware",
+        "attack*",
+        "intrud*",
+        "malicious"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The firewall inspects incoming and outgoing packets and compares them with its rules, blocking those that aren't allowed, so hackers and malicious traffic can't get into the network."
+    }
+   ],
+   "id": "ddbf365b1c"
+  },
+  {
+   "type": "info",
+   "text": "A proxy server makes requests for users: it hides their IP addresses, filters content and caches pages. Encryption means intercepted data can't be understood.",
+   "title": "Proxy servers and encryption",
+   "image": "images/t/44829edabe6d.gif",
+   "id": "a24eb6235e"
+  },
+  {
+   "type": "question",
+   "question": "How does a proxy server protect a user's identity?",
+   "choices": [
+    "It makes requests for the user, so websites see the proxy's IP address",
+    "It encrypts the user's password",
+    "It deletes the user's cookies",
+    "It blocks all incoming packets"
+   ],
+   "answer": "It makes requests for the user, so websites see the proxy's IP address",
+   "explanation": "A proxy hides the user's IP address by making requests on their behalf.",
+   "variants": [
+    {
+     "question": "Why can't an attacker who intercepts encrypted data understand it?",
+     "choices": [
+      "Without the key the data cannot be read",
+      "Encrypted data is always deleted",
+      "The proxy changes the IP address",
+      "It is split into packets"
+     ],
+     "answer": "Without the key the data cannot be read",
+     "explanation": "Encryption makes intercepted data meaningless without the key."
+    }
+   ],
+   "id": "0900d899cf"
+  },
+  {
+   "type": "written",
+   "question": "Describe two functions of a proxy server.",
+   "points": [
+    {
+     "text": "Makes requests on the user's behalf / hides the user's IP address (anonymity)",
+     "keywords": [
+      "behalf",
+      "hide*",
+      "hidden",
+      "anonym*",
+      "ip address",
+      "intermediary",
+      "between"
+     ]
+    },
+    {
+     "text": "Filters/blocks content or websites",
+     "keywords": [
+      "filter*",
+      "block*",
+      "restrict*"
+     ]
+    },
+    {
+     "text": "Caches frequently requested pages to speed up access",
+     "keywords": [
+      "cach*",
+      "stor* pages",
+      "faster",
+      "speed"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A proxy server makes web requests on behalf of users, hiding their IP addresses from outside; it can filter or block unsuitable sites, and cache frequently visited pages so they load faster.",
+   "variants": [
+    {
+     "question": "State two uses of a proxy server in a school.",
+     "points": [
+      {
+       "text": "Makes web requests on behalf of pupils, hiding their IP addresses",
+       "keywords": [
+        "behalf",
+        "hide*",
+        "hidden",
+        "anonym*",
+        "ip address",
+        "intermediary",
+        "between"
+       ]
+      },
+      {
+       "text": "Filters/blocks unsuitable websites",
+       "keywords": [
+        "filter*",
+        "block*",
+        "restrict*"
+       ]
+      },
+      {
+       "text": "Caches popular pages so they load faster",
+       "keywords": [
+        "cach*",
+        "stor* pages",
+        "faster",
+        "speed"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The proxy makes web requests on behalf of pupils, hiding their IP addresses, and it can block unsuitable websites; it can also cache popular pages so they load faster."
+    },
+    {
+     "question": "Explain two reasons an organisation installs a proxy server.",
+     "points": [
+      {
+       "text": "To filter/block certain websites or content",
+       "keywords": [
+        "filter*",
+        "block*",
+        "restrict*"
+       ]
+      },
+      {
+       "text": "To hide users' IP addresses by requesting pages on their behalf",
+       "keywords": [
+        "behalf",
+        "hide*",
+        "hidden",
+        "anonym*",
+        "ip address",
+        "intermediary",
+        "between"
+       ]
+      },
+      {
+       "text": "To cache pages so repeat requests are faster",
+       "keywords": [
+        "cach*",
+        "stor* pages",
+        "faster",
+        "speed"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A proxy server can filter or block unsuitable websites, and it hides users' IP addresses by requesting pages on their behalf; it can also cache pages so repeat requests are faster."
+    }
+   ],
+   "id": "7c088469fa"
+  },
+  {
+   "type": "info",
+   "text": "Layers of protection: firewall, anti-malware, encryption (WPA2 for Wi-Fi, HTTPS, VPN), strong passwords, user access levels, and keeping software patched. No single measure is enough.",
+   "title": "Securing a network",
+   "image": "images/t/03e360cd609b.gif",
+   "id": "cd48bc4673"
+  },
+  {
+   "type": "question",
+   "question": "A company wants staff working from home to send data securely over the internet. Which is most suitable?",
+   "choices": [
+    "A VPN, which encrypts the connection",
+    "A hub",
+    "A larger bandwidth",
+    "A different domain name"
+   ],
+   "answer": "A VPN, which encrypts the connection",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A traveller needs to access company files securely over hotel Wi-Fi. Which is most suitable?",
+     "choices": [
+      "A VPN, which encrypts the connection",
+      "A hub",
+      "A larger bandwidth",
+      "A new domain name"
+     ],
+     "answer": "A VPN, which encrypts the connection",
+     "explanation": "A VPN encrypts the data in transit."
+    },
+    {
+     "question": "Which measure helps stop staff opening files they shouldn't be able to see?",
+     "choices": [
+      "User access levels",
+      "A faster router",
+      "A hub",
+      "Compressing the files"
+     ],
+     "answer": "User access levels",
+     "explanation": "Access levels limit what each user can do."
+    }
+   ],
+   "id": "9e8ac8c84f"
+  },
+  {
+   "type": "question",
+   "question": "Which standard is used to encrypt a Wi-Fi network: WPA2 or HTTP?",
+   "answer": [
+    "WPA2"
+   ],
+   "tier": "stretch",
+   "explanation": "WPA2 encrypts wireless traffic between devices and the access point; HTTP has no encryption.",
+   "variants": [
+    {
+     "question": "Which should be used to encrypt traffic between a browser and a website: HTTPS or FTP?",
+     "answer": [
+      "HTTPS",
+      "https"
+     ],
+     "explanation": "HTTPS is HTTP encrypted with TLS."
+    },
+    {
+     "question": "Does a VPN encrypt the connection it carries (yes or no)?",
+     "answer": [
+      "yes"
+     ],
+     "explanation": "A VPN encrypts data in transit."
+    }
+   ],
+   "id": "281f138039"
+  },
+  {
+   "type": "info",
+   "text": "A NIC connects a device to a network and has a unique MAC address. A switch sends data only to the addressed device on a LAN. A router forwards packets between networks using IP addresses.",
+   "title": "NICs, switches and routers",
+   "image": "images/t/6d5dc47a6d3a.gif",
+   "id": "d512669d5e"
+  },
+  {
+   "type": "question",
+   "question": "Which device forwards packets between different networks using IP addresses?",
+   "choices": [
+    "Router",
+    "Switch",
+    "NIC",
+    "Wireless access point"
+   ],
+   "answer": "Router",
+   "variants": [
+    {
+     "question": "Which device uses IP addresses to forward packets from a school LAN to the internet?",
+     "choices": [
+      "Router",
+      "Switch",
+      "NIC",
+      "Hub"
+     ],
+     "answer": "Router",
+     "explanation": "Routers forward packets between networks."
+    },
+    {
+     "question": "Which part gives a computer its connection to the network and has a unique MAC address?",
+     "choices": [
+      "NIC",
+      "Router",
+      "Modem",
+      "Firewall"
+     ],
+     "answer": "NIC",
+     "explanation": "A network interface card has a MAC address."
+    }
+   ],
+   "id": "0f6c1087d5"
+  },
+  {
+   "type": "question",
+   "question": "Which device sends data only to the intended device on a LAN, using its MAC address?",
+   "choices": [
+    "Switch",
+    "Router",
+    "Modem",
+    "Hub with broadcasting"
+   ],
+   "answer": "Switch",
+   "variants": [
+    {
+     "question": "Which device learns the MAC addresses of connected devices so it can send data only where needed?",
+     "choices": [
+      "Switch",
+      "Router",
+      "Modem",
+      "Hub"
+     ],
+     "answer": "Switch",
+     "explanation": "A switch uses MAC addresses."
+    },
+    {
+     "question": "A device reads the destination MAC address of a frame and sends it out of one port only. What is the device?",
+     "choices": [
+      "Switch",
+      "Hub",
+      "Router",
+      "Repeater"
+     ],
+     "answer": "Switch",
+     "explanation": "A switch forwards only to the addressed device."
+    }
+   ],
+   "id": "4ae28f12bd"
+  },
+  {
+   "type": "info",
+   "text": "A hub copies every packet to all connected devices, wasting bandwidth and letting anyone read the data. A switch learns each device's MAC address and sends data only to the intended one.",
+   "title": "Switch compared with hub",
+   "image": "images/t/d4ff4f55646e.gif",
+   "id": "a70773aee0"
+  },
+  {
+   "type": "question",
+   "question": "Why is a switch better than a hub?",
+   "choices": [
+    "It sends data only to the device it is addressed to",
+    "It connects different networks",
+    "It uses IP addresses to route",
+    "It converts analogue to digital"
+   ],
+   "answer": "It sends data only to the device it is addressed to",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Why is a hub a security risk?",
+     "choices": [
+      "It sends every packet to all devices, so anyone can read the data",
+      "It encrypts all data",
+      "It uses MAC addresses to route",
+      "It connects different networks"
+     ],
+     "answer": "It sends every packet to all devices, so anyone can read the data",
+     "explanation": "A hub copies packets to all connected devices."
+    },
+    {
+     "question": "Which is a disadvantage of a hub compared with a switch?",
+     "choices": [
+      "It wastes bandwidth by sending data to every device",
+      "It can't connect more than one device",
+      "It needs IP addresses",
+      "It routes between networks"
+     ],
+     "answer": "It wastes bandwidth by sending data to every device",
+     "explanation": "A hub broadcasts every packet."
+    }
+   ],
+   "id": "5290056369"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a switch improves network performance compared with a hub.",
+   "points": [
+    {
+     "text": "A switch sends packets only to the destination device",
+     "keywords": [
+      "only",
+      "destination",
+      "intended",
+      "specific",
+      "single"
+     ]
+    },
+    {
+     "text": "Using the MAC address so less traffic/fewer collisions on other cables",
+     "keywords": [
+      "mac",
+      "traffic",
+      "collision*",
+      "bandwidth",
+      "congest*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A switch uses MAC addresses to send each packet only to the intended device, so other devices aren't flooded with traffic and there are fewer collisions, whereas a hub copies every packet to every device.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Explain why a switch is more secure than a hub.",
+     "points": [
+      {
+       "text": "A switch sends each packet only to the intended device",
+       "keywords": [
+        "only",
+        "destination",
+        "intended",
+        "specific",
+        "single"
+       ]
+      },
+      {
+       "text": "So other devices don't receive the data, and can't read it",
+       "keywords": [
+        "other",
+        "not receive",
+        "can't read",
+        "cannot read",
+        "private",
+        "access"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A switch sends each packet only to the device it is addressed to, so other devices don't receive the data and can't read it, whereas a hub copies every packet to every device."
+    },
+    {
+     "question": "Explain why a network using hubs gets slower as more devices are added but one using switches does not.",
+     "points": [
+      {
+       "text": "A hub copies every packet to all devices, so traffic and collisions increase",
+       "keywords": [
+        "every",
+        "all",
+        "copies",
+        "traffic",
+        "collision*",
+        "congest*",
+        "bandwidth"
+       ]
+      },
+      {
+       "text": "A switch sends data only to the destination, using MAC addresses",
+       "keywords": [
+        "only",
+        "destination",
+        "intended",
+        "mac",
+        "specific"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A hub copies every packet to every device, so traffic and collisions grow with each device added, whereas a switch uses MAC addresses to send data only to its destination, so other links stay free."
+    }
+   ],
+   "id": "0fb010defb"
+  },
+  {
+   "type": "info",
+   "text": "A home router typically combines a router, switch, WAP, firewall and DHCP server. It forwards packets between the LAN and the internet using IP addresses, and gives each device a private IP address.",
+   "title": "Home router",
+   "image": "images/t/9c151ee0e486.gif",
+   "id": "00b05a7695"
+  },
+  {
+   "type": "question",
+   "question": "Which device connects a home network to the internet service provider's network?",
+   "choices": [
+    "Router",
+    "Hub",
+    "NIC",
+    "Repeater"
+   ],
+   "answer": "Router",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which device in a home gives each device a private IP address and connects the LAN to the internet?",
+     "choices": [
+      "Router",
+      "Hub",
+      "NIC",
+      "Repeater"
+     ],
+     "answer": "Router",
+     "explanation": "A home router combines these functions."
+    },
+    {
+     "question": "Which functions does a typical home router combine?",
+     "choices": [
+      "Router, switch, wireless access point, firewall and DHCP server",
+      "Modem, NIC, hub and repeater",
+      "DNS server, web server and mail server",
+      "Proxy, VPN and database server"
+     ],
+     "answer": "Router, switch, wireless access point, firewall and DHCP server",
+     "explanation": "A home router is several devices in one."
+    }
+   ],
+   "id": "4e4c87c10b"
+  },
+  {
+   "type": "info",
+   "text": "A wireless access point lets wireless devices join a wired network. A modem converts between digital and analogue signals for phone lines. Copper, fibre optic or wireless links carry the data.",
+   "title": "WAPs, modems and cables",
+   "image": "images/t/6c781a2329c9.gif",
+   "id": "ff1d99b1fa"
+  },
+  {
+   "type": "question",
+   "question": "Which device lets wireless laptops join a wired network?",
+   "answer": [
+    "wireless access point",
+    "WAP",
+    "access point"
+   ],
+   "explanation": "A wireless access point connects wireless devices to the wired network.",
+   "variants": [
+    {
+     "question": "Which device converts between digital data and the analogue signals of a phone line?",
+     "answer": [
+      "modem"
+     ],
+     "explanation": "A modem modulates and demodulates between digital and analogue."
+    }
+   ],
+   "id": "a04bdd4904"
+  },
+  {
+   "type": "info",
+   "text": "Twisted pair copper is cheap and common in LANs but loses signal over long runs. Fibre optic sends light pulses: fast, long range and immune to electrical interference, but costlier.",
+   "title": "Cable types",
+   "image": "images/t/69b3ebfefe7b.gif",
+   "id": "23c1f23fd2"
+  },
+  {
+   "type": "question",
+   "question": "Which cable gives the fastest, longest-distance connection and is not affected by electrical interference?",
+   "choices": [
+    "Fibre optic",
+    "Twisted pair copper",
+    "Coaxial copper",
+    "Telephone wire"
+   ],
+   "answer": "Fibre optic",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which cable is cheap and common in LANs but loses signal over long runs?",
+     "choices": [
+      "Twisted pair copper",
+      "Fibre optic",
+      "Wireless",
+      "Satellite"
+     ],
+     "answer": "Twisted pair copper",
+     "explanation": "Twisted pair is cheap but has limited range."
+    },
+    {
+     "question": "A company needs a high-speed link between two buildings 2 km apart. Which cable is most suitable?",
+     "choices": [
+      "Fibre optic",
+      "Twisted pair copper",
+      "Telephone wire",
+      "USB cable"
+     ],
+     "answer": "Fibre optic",
+     "explanation": "Fibre is fast, long range and immune to electrical interference."
+    }
+   ],
+   "id": "bab76d6afc"
+  },
+  {
+   "type": "written",
+   "question": "Give two advantages of fibre optic cable over copper cable.",
+   "points": [
+    {
+     "text": "Higher bandwidth / faster data transfer",
+     "keywords": [
+      "bandwidth",
+      "fast*",
+      "speed",
+      "higher"
+     ]
+    },
+    {
+     "text": "Not affected by electrical interference",
+     "keywords": [
+      "interference",
+      "emi",
+      "crosstalk",
+      "noise"
+     ]
+    },
+    {
+     "text": "Signal travels longer distances without loss",
+     "keywords": [
+      "distance*",
+      "longer",
+      "far*",
+      "range",
+      "attenuat*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Fibre optic cable carries data faster (higher bandwidth), is not affected by electrical interference and the signal can travel much further before it needs boosting.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Give two reasons a university uses fibre optic cable between its buildings.",
+     "points": [
+      {
+       "text": "Faster data transfer / higher bandwidth",
+       "keywords": [
+        "bandwidth",
+        "fast*",
+        "speed",
+        "higher"
+       ]
+      },
+      {
+       "text": "Not affected by electrical interference",
+       "keywords": [
+        "interference",
+        "emi",
+        "crosstalk",
+        "noise"
+       ]
+      },
+      {
+       "text": "The signal travels long distances without loss",
+       "keywords": [
+        "distance*",
+        "longer",
+        "far*",
+        "range",
+        "attenuat*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Fibre optic cable carries data faster (higher bandwidth) and the signal travels long distances between buildings without loss; it is also unaffected by electrical interference."
+    },
+    {
+     "question": "State two benefits of fibre optic cable compared with twisted pair copper.",
+     "points": [
+      {
+       "text": "Higher bandwidth / faster",
+       "keywords": [
+        "bandwidth",
+        "fast*",
+        "speed",
+        "higher"
+       ]
+      },
+      {
+       "text": "Immune to electrical interference",
+       "keywords": [
+        "interference",
+        "emi",
+        "crosstalk",
+        "noise"
+       ]
+      },
+      {
+       "text": "Longer distances without signal loss",
+       "keywords": [
+        "distance*",
+        "longer",
+        "far*",
+        "range",
+        "attenuat*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Fibre optic cable has a higher bandwidth, and the signal is not affected by electrical interference; it also works over much longer distances."
+    }
+   ],
+   "id": "4d70550b36"
+  },
+  {
+   "type": "question",
+   "question": "What does fibre optic cable use to carry data?",
+   "choices": [
+    "Pulses of light",
+    "Electrical voltages",
+    "Radio waves",
+    "Sound waves"
+   ],
+   "answer": "Pulses of light",
+   "variants": [
+    {
+     "question": "What does twisted pair copper cable use to carry data?",
+     "choices": [
+      "Electrical signals",
+      "Pulses of light",
+      "Sound waves",
+      "Magnetic fields"
+     ],
+     "answer": "Electrical signals",
+     "explanation": "Copper carries electrical voltages; fibre carries light."
+    },
+    {
+     "question": "What carries data over a Wi-Fi link?",
+     "choices": [
+      "Radio waves",
+      "Pulses of light",
+      "Electrical signals in a cable",
+      "Sound waves"
+     ],
+     "answer": "Radio waves",
+     "explanation": "Wireless links use radio waves."
+    }
+   ],
+   "id": "6604fd0497"
+  },
+  {
+   "type": "info",
+   "text": "A modem modulates digital data into an analogue signal to send down telephone or cable lines, and demodulates the incoming analogue signal back to digital. Fibre lines use an equivalent device.",
+   "title": "Modems and the internet connection",
+   "image": "images/t/6bad65687bdd.gif",
+   "id": "94539255eb"
+  },
+  {
+   "type": "question",
+   "question": "What does a modem do to a digital signal before sending it over an analogue telephone line?",
+   "answer": [
+    "converts it to analogue",
+    "modulates it",
+    "modulate",
+    "convert to analogue"
+   ],
+   "variants": [
+    {
+     "question": "What does a modem do to the analogue signal that arrives over a telephone line?",
+     "answer": [
+      "converts it to digital",
+      "demodulates it",
+      "demodulate",
+      "convert to digital"
+     ],
+     "explanation": "A modem demodulates incoming analogue signals back to digital."
+    },
+    {
+     "question": "What term describes a modem turning digital data into an analogue signal?",
+     "answer": [
+      "modulation",
+      "modulates",
+      "modulating",
+      "modulate"
+     ],
+     "explanation": "A modem modulates digital data into an analogue signal."
+    }
+   ],
+   "id": "a3741769ca"
+  },
+  {
+   "type": "question",
+   "question": "Which device converts between digital signals from a computer and analogue signals on a telephone line?",
+   "choices": [
+    "Modem",
+    "Switch",
+    "NIC",
+    "Router"
+   ],
+   "answer": "Modem",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which device is needed to connect a computer to the internet over a telephone line?",
+     "choices": [
+      "Modem",
+      "Switch",
+      "NIC",
+      "Hub"
+     ],
+     "answer": "Modem",
+     "explanation": "A modem converts between digital and analogue."
+    },
+    {
+     "question": "What does a modem convert?",
+     "choices": [
+      "Digital data to analogue signals, and back",
+      "IP addresses to MAC addresses",
+      "Domain names to IP addresses",
+      "Copper signals to light only"
+     ],
+     "answer": "Digital data to analogue signals, and back",
+     "explanation": "Modulation and demodulation."
+    }
+   ],
+   "id": "90bbc69d46"
+  },
+  {
+   "type": "question",
+   "question": "What is the main purpose of a wireless access point (WAP)?",
+   "answer": [
+    "to allow wireless devices to connect to a wired network",
+    "connect wireless devices to a wired network",
+    "wireless connection"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A school adds a device in a corridor so tablets can join the wired network. What is this device called?",
+     "answer": [
+      "wireless access point",
+      "wap"
+     ],
+     "explanation": "A WAP lets wireless devices join a wired network."
+    },
+    {
+     "question": "What does WAP stand for in networking?",
+     "answer": [
+      "wireless access point"
+     ],
+     "explanation": "A WAP lets wireless devices connect to a wired network."
+    }
+   ],
+   "id": "78379210c1"
+  },
+  {
+   "type": "info",
+   "text": "Clients request services (files, web pages, logins) from a central server. Easy to manage, back up and secure, but the server is costly and a single point of failure.",
+   "title": "Client-server networks",
+   "image": "images/t/602c21a9a980.gif",
+   "id": "2809f22452"
+  },
+  {
+   "type": "question",
+   "question": "Which is an advantage of a client-server network?",
+   "choices": [
+    "Security and backups can be managed centrally",
+    "No single point of failure",
+    "No server is needed so it's cheaper",
+    "Every computer is equal"
+   ],
+   "answer": "Security and backups can be managed centrally",
+   "variants": [
+    {
+     "question": "Which is a disadvantage of a client-server network?",
+     "choices": [
+      "If the server fails, everything stops",
+      "Security can't be managed centrally",
+      "Backups can't be taken",
+      "Every computer must act as a server"
+     ],
+     "answer": "If the server fails, everything stops",
+     "explanation": "The server is a single point of failure."
+    },
+    {
+     "question": "Why is a client-server network easier to secure than a peer-to-peer network?",
+     "choices": [
+      "Logins and access rights are managed centrally on the server",
+      "No passwords are needed",
+      "Every computer sets its own rules",
+      "There is no network traffic"
+     ],
+     "answer": "Logins and access rights are managed centrally on the server",
+     "explanation": "The server controls access centrally."
+    }
+   ],
+   "id": "58240aacf7"
+  },
+  {
+   "type": "info",
+   "text": "Server: stores files, shares resources, manages logins. Clients: request services. Centralised back-ups and security, easy to add users. Weaknesses: server cost, server failure stops everything, and heavy traffic slows the server.",
+   "title": "Client-server compared",
+   "image": "images/t/c69e035b6c2c.gif",
+   "id": "324ab413d8"
+  },
+  {
+   "type": "question",
+   "question": "A school network has all files stored on one central server. What is the main risk?",
+   "choices": [
+    "If the server fails, no one can access files",
+    "Files cannot be backed up",
+    "Every computer must be configured separately",
+    "Users cannot log in anywhere"
+   ],
+   "answer": "If the server fails, no one can access files",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A company's network runs from a single file server. What is the main weakness?",
+     "choices": [
+      "If the server fails, staff can't reach their files",
+      "Files can't be backed up",
+      "Each computer needs its own login system",
+      "The server can't be secured"
+     ],
+     "answer": "If the server fails, staff can't reach their files",
+     "explanation": "A single server is a single point of failure."
+    },
+    {
+     "question": "On a client-server network many clients request files at once. What is likely to happen?",
+     "choices": [
+      "The server slows down",
+      "The clients become servers",
+      "The network stops using IP",
+      "Files are deleted"
+     ],
+     "answer": "The server slows down",
+     "explanation": "Heavy traffic slows the server."
+    }
+   ],
+   "id": "7bf8a8e217"
+  },
+  {
+   "type": "written",
+   "question": "Give two reasons a school would choose a client-server network rather than peer-to-peer.",
+   "points": [
+    {
+     "text": "Centralised security / user logins and access rights",
+     "keywords": [
+      "secur*",
+      "login*",
+      "access",
+      "permission*",
+      "rights",
+      "central*"
+     ]
+    },
+    {
+     "text": "Centralised backup / files stored in one place",
+     "keywords": [
+      "backup",
+      "back up",
+      "central*",
+      "one place"
+     ]
+    },
+    {
+     "text": "Easier to manage and install updates",
+     "keywords": [
+      "manage*",
+      "admin*",
+      "update*",
+      "software"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Security, user logins and access rights can be managed centrally from the server, and all files can be backed up in one place, which is much easier to administer for hundreds of users.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A company with 200 staff must choose a network. Give two reasons it should use client-server rather than peer-to-peer.",
+     "points": [
+      {
+       "text": "Security, logins and access rights are managed centrally",
+       "keywords": [
+        "secur*",
+        "login*",
+        "access",
+        "permission*",
+        "rights",
+        "central*"
+       ]
+      },
+      {
+       "text": "Files are in one place, so can be backed up centrally",
+       "keywords": [
+        "backup",
+        "back up",
+        "central*",
+        "one place"
+       ]
+      },
+      {
+       "text": "Easier to manage, and updates can be installed centrally",
+       "keywords": [
+        "manage*",
+        "admin*",
+        "update*",
+        "software"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Security, logins and access rights can be managed centrally from the server, and all the files are in one place so they can be backed up easily."
+    },
+    {
+     "question": "Explain two advantages of client-server over peer-to-peer for a college network.",
+     "points": [
+      {
+       "text": "Central control of user logins and security",
+       "keywords": [
+        "secur*",
+        "login*",
+        "access",
+        "permission*",
+        "rights",
+        "central*"
+       ]
+      },
+      {
+       "text": "Central backup of the files held on the server",
+       "keywords": [
+        "backup",
+        "back up",
+        "central*",
+        "one place"
+       ]
+      },
+      {
+       "text": "Easier to administer many users and install updates",
+       "keywords": [
+        "manage*",
+        "admin*",
+        "update*",
+        "software"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "User logins and security are controlled centrally from the server, and the college's files are held in one place so they can be backed up easily."
+    }
+   ],
+   "id": "9cc68f0fb9"
+  },
+  {
+   "type": "info",
+   "text": "In peer-to-peer, all computers are equal and share resources directly. It's cheap with no single point of failure, but harder to manage and secure. Used for file sharing.",
+   "title": "Peer-to-peer networks",
+   "image": "images/t/95b04b744efe.gif",
+   "id": "00d05ebd6c"
+  },
+  {
+   "type": "question",
+   "question": "Which is an advantage of a peer-to-peer network over client-server?",
+   "choices": [
+    "No single point of failure",
+    "Easier to secure",
+    "Easier to manage centrally",
+    "Better for storing sensitive data"
+   ],
+   "answer": "No single point of failure",
+   "explanation": "All computers are equal so no one failure stops the network, though it is harder to secure.",
+   "variants": [
+    {
+     "question": "Which is a disadvantage of a peer-to-peer network?",
+     "choices": [
+      "It is harder to manage and secure",
+      "It has a single point of failure",
+      "It needs an expensive server",
+      "Computers cannot share files"
+     ],
+     "answer": "It is harder to manage and secure",
+     "explanation": "Without central control, management and security are harder."
+    }
+   ],
+   "id": "9aa0b3b95e"
+  },
+  {
+   "type": "written",
+   "question": "Give one advantage and one disadvantage of peer-to-peer networks.",
+   "points": [
+    {
+     "text": "Advantage: cheap (no server) / no single point of failure / easy to set up",
+     "keywords": [
+      "cheap*",
+      "no server",
+      "cost",
+      "single point",
+      "easy to set up",
+      "simple",
+      "resilien*"
+     ]
+    },
+    {
+     "text": "Disadvantage: harder to manage / secure / back up, or slower",
+     "keywords": [
+      "manage*",
+      "secur*",
+      "backup",
+      "back up",
+      "virus*",
+      "slow*",
+      "performance",
+      "organis*"
+     ]
+    }
+   ],
+   "model_answer": "It's cheap and easy to set up because no server is needed (and there's no single point of failure), but it's harder to manage security and backups because resources are spread across all the peers.",
+   "variants": [
+    {
+     "question": "Give one benefit and one drawback of a peer-to-peer network for a family at home.",
+     "points": [
+      {
+       "text": "Advantage: cheap, as no server is needed / easy to set up",
+       "keywords": [
+        "cheap*",
+        "no server",
+        "cost",
+        "single point",
+        "easy to set up",
+        "simple",
+        "resilien*"
+       ]
+      },
+      {
+       "text": "Disadvantage: harder to manage security and backups, or files unavailable if a computer is off",
+       "keywords": [
+        "manage*",
+        "secur*",
+        "backup",
+        "back up",
+        "virus*",
+        "slow*",
+        "performance",
+        "organis*",
+        "off",
+        "unavailable"
+       ]
+      }
+     ],
+     "model_answer": "It is cheap and easy to set up because no server is needed, but security and backups must be managed on each computer separately, which is harder."
+    },
+    {
+     "question": "State one advantage and one disadvantage of using peer-to-peer rather than client-server for a small office.",
+     "points": [
+      {
+       "text": "Advantage: no server to buy, so cheaper / no single point of failure",
+       "keywords": [
+        "cheap*",
+        "no server",
+        "cost",
+        "single point",
+        "easy to set up",
+        "simple",
+        "resilien*"
+       ]
+      },
+      {
+       "text": "Disadvantage: security and backups are not centralised / harder to manage",
+       "keywords": [
+        "manage*",
+        "secur*",
+        "backup",
+        "back up",
+        "virus*",
+        "slow*",
+        "performance",
+        "organis*",
+        "central*"
+       ]
+      }
+     ],
+     "model_answer": "It is cheaper because no server is needed and there is no single point of failure, but security and backups aren't centralised, so they are harder to manage."
+    }
+   ],
+   "id": "aa23f6f41b"
+  },
+  {
+   "type": "info",
+   "text": "Every peer can act as client and server, so no dedicated server is needed. Each peer manages its own security and files, so back-ups and updates are not centralised and files may be unavailable if a peer is off.",
+   "title": "Peer-to-peer compared",
+   "image": "images/t/951f78d637f8.gif",
+   "id": "50f830622e"
+  },
+  {
+   "type": "question",
+   "question": "Which scenario suits a peer-to-peer network?",
+   "choices": [
+    "Two or three home computers sharing files and a printer",
+    "A school with 1000 students needing central logins",
+    "A bank with strict central security",
+    "A website serving millions of pages"
+   ],
+   "answer": "Two or three home computers sharing files and a printer",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which setup is best suited to a peer-to-peer network?",
+     "choices": [
+      "Three friends sharing files directly between their laptops",
+      "A hospital with 5000 staff needing central logins",
+      "An online bank with strict central security",
+      "A company with a central back-up policy"
+     ],
+     "answer": "Three friends sharing files directly between their laptops",
+     "explanation": "P2P suits a few users with no need for central control."
+    },
+    {
+     "question": "Which organisation is least suited to a peer-to-peer network?",
+     "choices": [
+      "A bank with strict central security and back-up requirements",
+      "Two flatmates sharing a printer",
+      "Three friends sharing music files",
+      "Two home computers sharing photos"
+     ],
+     "answer": "A bank with strict central security and back-up requirements",
+     "explanation": "Security and backups must be centralised in a bank."
+    }
+   ],
+   "id": "2a7d4c6a76"
+  },
+  {
+   "type": "question",
+   "question": "In a peer-to-peer file-sharing network, what happens if the only peer holding a file goes offline?",
+   "choices": [
+    "The file cannot be downloaded until it is online again",
+    "The file is fetched from the central server",
+    "The file is automatically copied elsewhere",
+    "The network stops working"
+   ],
+   "answer": "The file cannot be downloaded until it is online again",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "In a peer-to-peer network, a computer holding a shared folder is switched off. What happens to other users' access to the folder?",
+     "choices": [
+      "They can't reach it until the computer is switched on again",
+      "It is automatically served by the central server",
+      "The folder is copied to every other peer",
+      "The network stops working for everyone"
+     ],
+     "answer": "They can't reach it until the computer is switched on again",
+     "explanation": "Each peer manages its own files, so they're unavailable while it is off."
+    },
+    {
+     "question": "Which is a weakness of peer-to-peer networks?",
+     "choices": [
+      "Files may be unavailable if the peer holding them is switched off",
+      "There is a single point of failure",
+      "A server must be bought",
+      "Every user has the same files"
+     ],
+     "answer": "Files may be unavailable if the peer holding them is switched off",
+     "explanation": "Files are held on individual peers, with no central copy."
+    }
+   ],
+   "id": "b74819729b"
+  },
+  {
+   "type": "info",
+   "text": "Choose client-server for many users needing central security, shared files and back-ups, accepting the server cost. Choose peer-to-peer for a few computers sharing cheaply, accepting weak security and no central back-up.",
+   "title": "Client-server or peer-to-peer?",
+   "image": "images/t/ecc471ef8254.gif",
+   "id": "6872e82edd"
+  },
+  {
+   "type": "question",
+   "question": "A company with 200 staff needs central log-ins and back-ups. Which network suits, and why?",
+   "choices": [
+    "Client-server, because a server manages security and back-ups centrally",
+    "Peer-to-peer, because each peer manages its own security",
+    "Peer-to-peer, because it needs no dedicated server",
+    "Client-server, because it has no single point of failure"
+   ],
+   "answer": "Client-server, because a server manages security and back-ups centrally",
+   "explanation": "Central management of many users needs a server.",
+   "variants": [
+    {
+     "question": "Three friends want to share files at home with no budget for a server. Which suits, and why?",
+     "choices": [
+      "Peer-to-peer, because no dedicated server is needed",
+      "Client-server, because it is the cheapest to set up",
+      "Peer-to-peer, because back-ups are centralised",
+      "Client-server, because each device manages itself"
+     ],
+     "answer": "Peer-to-peer, because no dedicated server is needed",
+     "explanation": "A few computers can share directly without paying for a server."
+    }
+   ],
+   "id": "a79427e7ae"
+  }
+ ]
+}

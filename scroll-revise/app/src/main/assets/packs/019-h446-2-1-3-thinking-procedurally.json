@@ -1,0 +1,1049 @@
+{
+ "id": "h446-2-1-3-thinking-procedurally",
+ "subject": "Computer Science (H446)",
+ "name": "2.1.3 Thinking procedurally",
+ "description": "Components of a problem and a solution, order of steps, sub-procedures",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Thinking procedurally means decomposing a problem into parts, each simple enough to solve on its own. Together, the parts' solutions solve the whole problem.",
+   "title": "Decomposition",
+   "image": "images/t/05c3d63e0c90.gif",
+   "id": "0d9c606b9b"
+  },
+  {
+   "type": "question",
+   "question": "A team splits \"build a quiz app\" into login, questions and scoring. What is this called?",
+   "choices": [
+    "Decomposition",
+    "Abstraction",
+    "Caching",
+    "Concurrency"
+   ],
+   "answer": "Decomposition",
+   "explanation": "Breaking a problem into smaller parts is decomposition.",
+   "variants": [
+    {
+     "question": "A programmer splits \"write a game\" into drawing the board, taking moves and checking for a winner. What is this called?",
+     "choices": [
+      "Decomposition",
+      "Information hiding",
+      "Prefetching",
+      "Encryption"
+     ],
+     "answer": "Decomposition",
+     "explanation": "Splitting a problem into parts is decomposition."
+    }
+   ],
+   "id": "3fb4d469dc"
+  },
+  {
+   "type": "info",
+   "text": "Top-down design (stepwise refinement) repeatedly splits a problem into smaller sub-problems until each can be coded as a subroutine. A structure diagram shows the hierarchy of parts.",
+   "title": "Top-down design",
+   "image": "images/t/642a446e09f7.gif",
+   "id": "1dd1295764"
+  },
+  {
+   "type": "question",
+   "question": "Repeatedly breaking a problem into smaller parts until each is simple is called...",
+   "choices": [
+    "Top-down design (stepwise refinement)",
+    "Caching",
+    "Generalisation",
+    "Concurrency"
+   ],
+   "answer": "Top-down design (stepwise refinement)",
+   "variants": [
+    {
+     "question": "A programmer splits an app into screens, then splits each screen into smaller tasks until each task is easy to code. This approach is called...",
+     "choices": [
+      "Top-down design (stepwise refinement)",
+      "Generalisation",
+      "Caching",
+      "Concurrency"
+     ],
+     "answer": "Top-down design (stepwise refinement)",
+     "explanation": "Splitting a problem into sub-problems until each is simple is top-down design."
+    },
+    {
+     "question": "What is stepwise refinement?",
+     "choices": [
+      "Repeatedly splitting a problem into smaller sub-problems until each can be coded",
+      "Combining several problems into one general solution",
+      "Running several tasks at the same time",
+      "Storing recent data for fast access"
+     ],
+     "answer": "Repeatedly splitting a problem into smaller sub-problems until each can be coded",
+     "explanation": "Stepwise refinement is another name for top-down design."
+    }
+   ],
+   "id": "3a06d3eaac"
+  },
+  {
+   "type": "question",
+   "question": "What is the name of the diagram showing how a problem is split into sub-problems? (two words)",
+   "answer": [
+    "structure diagram",
+    "hierarchy chart",
+    "hierarchy diagram"
+   ],
+   "variants": [
+    {
+     "question": "Which diagram has the main problem at the top and its sub-problems in boxes beneath? (two words)",
+     "answer": [
+      "structure diagram",
+      "hierarchy chart",
+      "hierarchy diagram"
+     ],
+     "explanation": "A structure diagram shows the hierarchy of parts."
+    },
+    {
+     "question": "What kind of diagram shows the hierarchy of sub-problems in a top-down design? (two words)",
+     "answer": [
+      "structure diagram",
+      "hierarchy chart",
+      "hierarchy diagram"
+     ],
+     "explanation": "A structure diagram."
+    }
+   ],
+   "id": "83b2e9ce05"
+  },
+  {
+   "type": "written",
+   "question": "A programmer is asked to write an online quiz. Identify three components (sub-problems).",
+   "points": [
+    {
+     "text": "Log in or register users",
+     "keywords": [
+      "login*",
+      "log in",
+      "register*",
+      "user*"
+     ]
+    },
+    {
+     "text": "Display the questions",
+     "keywords": [
+      "display*",
+      "question*",
+      "show*"
+     ]
+    },
+    {
+     "text": "Check answers and calculate the score",
+     "keywords": [
+      "check*",
+      "mark*",
+      "scor*",
+      "correct*"
+     ]
+    },
+    {
+     "text": "Store results or high scores",
+     "keywords": [
+      "stor*",
+      "save*",
+      "result*",
+      "high score*",
+      "leaderboard"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Logging in users, displaying each question, and checking the answers to calculate the score.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A programmer is asked to write a library book-loan system. Identify three components (sub-problems).",
+     "points": [
+      {
+       "text": "Search for or choose a book",
+       "keywords": [
+        "search*",
+        "find*",
+        "choose*",
+        "book*"
+       ]
+      },
+      {
+       "text": "Record a loan against a member",
+       "keywords": [
+        "loan*",
+        "record*",
+        "borrow*",
+        "check out",
+        "check-out",
+        "member*"
+       ]
+      },
+      {
+       "text": "Handle returns or calculate fines",
+       "keywords": [
+        "return*",
+        "fine*",
+        "overdue*"
+       ]
+      },
+      {
+       "text": "Register members",
+       "keywords": [
+        "register*",
+        "member*",
+        "user*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Searching for a book, recording a loan against a member, and handling the return of a book and any fine."
+    },
+    {
+     "question": "A programmer is asked to write a weather app. Identify three components (sub-problems).",
+     "points": [
+      {
+       "text": "Get the data from sensors or a server",
+       "keywords": [
+        "data",
+        "get*",
+        "download*",
+        "sensor*",
+        "fetch*"
+       ]
+      },
+      {
+       "text": "Calculate or process the forecast",
+       "keywords": [
+        "calculat*",
+        "process*",
+        "forecast*",
+        "analys*"
+       ]
+      },
+      {
+       "text": "Display the forecast to the user",
+       "keywords": [
+        "display*",
+        "show*",
+        "screen",
+        "present*"
+       ]
+      },
+      {
+       "text": "Store the user's chosen locations",
+       "keywords": [
+        "stor*",
+        "save*",
+        "location*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Getting the weather data from a server, processing it to make a forecast, and displaying the forecast."
+    }
+   ],
+   "id": "e0c1c7859b"
+  },
+  {
+   "type": "info",
+   "text": "Decomposition makes the work easier to manage, to test, and to share out within a team.",
+   "title": "Why decompose?",
+   "image": "images/t/b5acddc0b01e.gif",
+   "id": "69a7747e95"
+  },
+  {
+   "type": "question",
+   "question": "Which is a benefit of decomposition in a team project?",
+   "choices": [
+    "Sub-problems can be shared out between team members",
+    "The program needs less testing",
+    "Only one person can work at a time",
+    "The program has fewer features"
+   ],
+   "answer": "Sub-problems can be shared out between team members",
+   "explanation": "Smaller parts can be allocated to different people and tested separately.",
+   "variants": [
+    {
+     "question": "Why is a decomposed problem easier to test?",
+     "choices": [
+      "Each small part can be tested on its own",
+      "Only the whole program can be tested",
+      "It does not need testing",
+      "Tests run automatically"
+     ],
+     "answer": "Each small part can be tested on its own",
+     "explanation": "Small sub-problems can be tested individually."
+    }
+   ],
+   "id": "f596c7e74a"
+  },
+  {
+   "type": "written",
+   "question": "Explain two benefits of breaking a large problem into smaller sub-problems.",
+   "points": [
+    {
+     "text": "Each part is simpler / easier to understand and solve",
+     "keywords": [
+      "simpl*",
+      "easier",
+      "manageable",
+      "understand*"
+     ]
+    },
+    {
+     "text": "Parts can be worked on by different people/in parallel",
+     "keywords": [
+      "team",
+      "different people",
+      "different programmer*",
+      "parallel",
+      "split* the work",
+      "divide* the work"
+     ]
+    },
+    {
+     "text": "Each part can be tested separately / easier to debug",
+     "keywords": [
+      "test*",
+      "debug*"
+     ]
+    },
+    {
+     "text": "Parts can be reused",
+     "keywords": [
+      "reus*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Each sub-problem is simpler to understand and solve, and different programmers can work on different parts at the same time, which can then be tested separately.",
+   "variants": [
+    {
+     "question": "Explain two benefits of using decomposition when a team builds a large game.",
+     "points": [
+      {
+       "text": "Each part is simpler / easier to understand and solve",
+       "keywords": [
+        "simpl*",
+        "easier",
+        "manageable",
+        "understand*"
+       ]
+      },
+      {
+       "text": "Parts can be worked on by different people at the same time",
+       "keywords": [
+        "team",
+        "different people",
+        "different programmer*",
+        "parallel",
+        "split* the work",
+        "divide* the work",
+        "same time"
+       ]
+      },
+      {
+       "text": "Each part can be tested separately / easier to debug",
+       "keywords": [
+        "test*",
+        "debug*"
+       ]
+      },
+      {
+       "text": "Parts can be reused",
+       "keywords": [
+        "reus*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each part is simpler to solve, and different programmers in the team can work on different parts at the same time."
+    },
+    {
+     "question": "Describe two advantages of splitting a program into modules.",
+     "points": [
+      {
+       "text": "Each module is simpler / easier to understand",
+       "keywords": [
+        "simpl*",
+        "easier",
+        "manageable",
+        "understand*"
+       ]
+      },
+      {
+       "text": "Modules can be written by different people in parallel",
+       "keywords": [
+        "team",
+        "different people",
+        "different programmer*",
+        "parallel",
+        "split* the work",
+        "divide* the work"
+       ]
+      },
+      {
+       "text": "Each module can be tested separately",
+       "keywords": [
+        "test*",
+        "debug*"
+       ]
+      },
+      {
+       "text": "Modules can be reused in other programs",
+       "keywords": [
+        "reus*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each module can be tested separately, and modules can be reused in other programs."
+    }
+   ],
+   "id": "0599dc0910"
+  },
+  {
+   "type": "info",
+   "text": "Splitting a project lets parts be shared out to people with the right skills, worked on at the same time, and tested separately, so a fault is found in one small part.",
+   "title": "Decomposition in a team project",
+   "image": "images/t/d5c1650ae930.gif",
+   "id": "244060e83c"
+  },
+  {
+   "type": "question",
+   "question": "Why does decomposing a project help a team finish sooner?",
+   "choices": [
+    "Different people can work on different parts at the same time",
+    "The program needs less code",
+    "Testing is no longer needed",
+    "Every part must be written by one person"
+   ],
+   "answer": "Different people can work on different parts at the same time",
+   "explanation": "Separate parts can be developed in parallel.",
+   "variants": [
+    {
+     "question": "A fault appears in a decomposed program. Why is it easier to find?",
+     "choices": [
+      "Each part can be tested separately to see where it fails",
+      "The program has fewer lines",
+      "Faults cannot happen in parts",
+      "Only one part is ever written"
+     ],
+     "answer": "Each part can be tested separately to see where it fails",
+     "explanation": "Small parts can be tested on their own."
+    }
+   ],
+   "id": "c15d9c2283"
+  },
+  {
+   "type": "info",
+   "text": "Components of the problem are the data, inputs, outputs and tasks involved. Components of the solution are the subroutines or modules, each with defined inputs and outputs, that together solve it.",
+   "title": "Components of the problem and solution",
+   "image": "images/t/0b6b04d2df89.gif",
+   "id": "e4e71f6453"
+  },
+  {
+   "type": "question",
+   "question": "Which best describes the components of a solution?",
+   "choices": [
+    "The subroutines or modules that together solve the problem",
+    "The people who use the program",
+    "The hardware the program runs on",
+    "The errors found when testing"
+   ],
+   "answer": "The subroutines or modules that together solve the problem",
+   "variants": [
+    {
+     "question": "Which of these is a component of a solution?",
+     "choices": [
+      "A subroutine with defined inputs and outputs",
+      "The people who will use the program",
+      "The computer the program runs on",
+      "A list of bugs found"
+     ],
+     "answer": "A subroutine with defined inputs and outputs",
+     "explanation": "Components of the solution are the subroutines or modules that solve the problem."
+    },
+    {
+     "question": "Which describes the components of a problem rather than its solution?",
+     "choices": [
+      "The data, inputs, outputs and tasks involved",
+      "The finished modules of the program",
+      "The test results",
+      "The programming language chosen"
+     ],
+     "answer": "The data, inputs, outputs and tasks involved",
+     "explanation": "Components of the problem are the data, inputs, outputs and tasks."
+    }
+   ],
+   "id": "071a05e3a3"
+  },
+  {
+   "type": "info",
+   "text": "When parts are written by different people, each needs a clear interface: its name, parameters and return value. Parts can then be developed, tested and swapped independently.",
+   "title": "Agreeing interfaces",
+   "image": "images/t/8982ed941c88.gif",
+   "id": "9e5066ac95"
+  },
+  {
+   "type": "question",
+   "question": "Two programmers write separate parts of a program. What must they agree first?",
+   "choices": [
+    "The name, parameters and return value of each part",
+    "The variable names inside each part",
+    "The programming style of comments",
+    "The order in which parts are written"
+   ],
+   "answer": "The name, parameters and return value of each part",
+   "explanation": "A clear interface lets the parts fit together.",
+   "variants": [
+    {
+     "question": "What does an agreed interface allow?",
+     "choices": [
+      "Parts to be developed, tested and swapped independently",
+      "Parts to share local variables",
+      "Parts to be written in any order without testing",
+      "The whole program to be written by one person"
+     ],
+     "answer": "Parts to be developed, tested and swapped independently",
+     "explanation": "Independence between parts comes from agreeing the interface."
+    }
+   ],
+   "id": "5d98a207a4"
+  },
+  {
+   "type": "written",
+   "question": "Why must team members agree the inputs and outputs of each sub-procedure before they start?",
+   "points": [
+    {
+     "text": "So the parts will fit together when combined",
+     "keywords": [
+      "fit",
+      "integrat*",
+      "together",
+      "combin*",
+      "compatib*"
+     ]
+    },
+    {
+     "text": "So they can be developed independently or in parallel",
+     "keywords": [
+      "independen*",
+      "parallel",
+      "same time",
+      "separately"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "So that the separately written parts fit together when combined, and each programmer can work independently at the same time.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Two programmers write a module and the code that calls it. Explain why they agree the parameters and return value first.",
+     "points": [
+      {
+       "text": "So the parts will fit together when combined",
+       "keywords": [
+        "fit",
+        "integrat*",
+        "together",
+        "combin*",
+        "compatib*"
+       ]
+      },
+      {
+       "text": "So each can be developed and tested independently or in parallel",
+       "keywords": [
+        "independen*",
+        "parallel",
+        "same time",
+        "separately",
+        "test*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "So the module and the code calling it fit together when combined, and each programmer can work independently at the same time."
+    },
+    {
+     "question": "A team builds a program in separate modules. Why should the interface of each module be agreed first?",
+     "points": [
+      {
+       "text": "So the modules fit together when combined",
+       "keywords": [
+        "fit",
+        "integrat*",
+        "together",
+        "combin*",
+        "compatib*"
+       ]
+      },
+      {
+       "text": "So they can be written and swapped independently or in parallel",
+       "keywords": [
+        "independen*",
+        "parallel",
+        "same time",
+        "separately",
+        "swap*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "So the modules fit together when combined, and so they can be written independently by different people at the same time."
+    }
+   ],
+   "id": "062efbf7c3"
+  },
+  {
+   "type": "info",
+   "text": "Some steps depend on others — you must read data before processing it — so the order of steps has to be worked out.",
+   "title": "Order of steps",
+   "image": "images/t/cf65dd542ebe.gif",
+   "id": "3548cc843c"
+  },
+  {
+   "type": "question",
+   "question": "Why does the order of steps matter when solving a problem?",
+   "choices": [
+    "Some steps depend on the results of earlier steps",
+    "Computers can only run one step per second",
+    "Steps must always be done alphabetically",
+    "It doesn't matter, steps can be done in any order"
+   ],
+   "answer": "Some steps depend on the results of earlier steps",
+   "variants": [
+    {
+     "question": "A program must add up some numbers. Why must the numbers be read before they are added?",
+     "choices": [
+      "Adding depends on the values obtained by reading",
+      "Computers can only add after midnight",
+      "Steps must be in alphabetical order",
+      "The order never matters"
+     ],
+     "answer": "Adding depends on the values obtained by reading",
+     "explanation": "A step that needs another step's output must come after it."
+    },
+    {
+     "question": "Which statement about the order of steps is correct?",
+     "choices": [
+      "A step that needs another step's output must come after it",
+      "Every step can be done in any order",
+      "Steps must be done in alphabetical order",
+      "Steps may only be done one per second"
+     ],
+     "answer": "A step that needs another step's output must come after it",
+     "explanation": "Dependencies decide the order."
+    }
+   ],
+   "id": "ec430eb557"
+  },
+  {
+   "type": "info",
+   "text": "A step that needs another's output must come after it. Steps with no dependency can be reordered or done together. A flowchart or pseudocode records the chosen sequence.",
+   "title": "Dependencies and sequence",
+   "image": "images/t/2db015ed46aa.gif",
+   "id": "2bb56ade2b"
+  },
+  {
+   "type": "question",
+   "question": "Steps: A = display the average, B = read the marks, C = calculate the average. Give the correct order as letters.",
+   "answer": [
+    "BCA",
+    "B C A",
+    "B, C, A"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Steps: A = print the total, B = add up the prices, C = read the prices. Give the correct order as letters.",
+     "answer": [
+      "CBA",
+      "C B A",
+      "C, B, A"
+     ],
+     "explanation": "Read the prices, add them up, then print the total."
+    },
+    {
+     "question": "Steps: A = read the radius, B = display the area, C = calculate the area. Give the correct order as letters.",
+     "answer": [
+      "ACB",
+      "A C B",
+      "A, C, B"
+     ],
+     "explanation": "Read the radius, calculate the area, then display it."
+    }
+   ],
+   "id": "193a1d2680"
+  },
+  {
+   "type": "question",
+   "question": "Which is a sensible order for an ATM withdrawal?",
+   "choices": [
+    "Insert card, enter PIN, choose amount, check balance, dispense cash",
+    "Dispense cash, enter PIN, insert card, check balance",
+    "Check balance, insert card, dispense cash, enter PIN",
+    "Choose amount, dispense cash, insert card, enter PIN"
+   ],
+   "answer": "Insert card, enter PIN, choose amount, check balance, dispense cash",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is a sensible order for buying a ticket online?",
+     "choices": [
+      "Choose the journey, enter passenger details, pay, receive the ticket",
+      "Receive the ticket, pay, choose the journey, enter passenger details",
+      "Pay, receive the ticket, enter passenger details, choose the journey",
+      "Enter passenger details, receive the ticket, choose the journey, pay"
+     ],
+     "answer": "Choose the journey, enter passenger details, pay, receive the ticket",
+     "explanation": "Later steps depend on earlier ones."
+    },
+    {
+     "question": "Which is a sensible order for logging in to a website?",
+     "choices": [
+      "Enter username, enter password, check the details, show the account",
+      "Show the account, check the details, enter password, enter username",
+      "Check the details, show the account, enter username, enter password",
+      "Enter password, show the account, enter username, check the details"
+     ],
+     "answer": "Enter username, enter password, check the details, show the account",
+     "explanation": "The details must be entered before they are checked, and checked before access is given."
+    }
+   ],
+   "id": "d5e5b09884"
+  },
+  {
+   "type": "info",
+   "text": "Identify tasks that can be separate subroutines, especially ones needed more than once. A game might have sub-procedures to draw the board, get a move and check for a winner.",
+   "title": "Sub-procedures",
+   "image": "images/t/40b2442f2903.gif",
+   "id": "4bca2b33a4"
+  },
+  {
+   "type": "question",
+   "question": "In a quiz program, which task is most sensibly made into a sub-procedure?",
+   "choices": [
+    "Checking whether an answer is correct, as it is done for every question",
+    "Displaying the program's title once",
+    "Declaring one variable",
+    "Ending the program"
+   ],
+   "answer": "Checking whether an answer is correct, as it is done for every question",
+   "variants": [
+    {
+     "question": "In a game program, which task is most sensibly made into a sub-procedure?",
+     "choices": [
+      "Checking whether the player has hit an obstacle, as it is needed repeatedly",
+      "Displaying the title once",
+      "Declaring one variable",
+      "Closing the window"
+     ],
+     "answer": "Checking whether the player has hit an obstacle, as it is needed repeatedly",
+     "explanation": "A task needed more than once suits a sub-procedure."
+    },
+    {
+     "question": "In a till program, which task is most sensibly made into a sub-procedure?",
+     "choices": [
+      "Calculating the VAT on an item, as it is done for every item",
+      "Printing the shop name once",
+      "Declaring one variable",
+      "Ending the program"
+     ],
+     "answer": "Calculating the VAT on an item, as it is done for every item",
+     "explanation": "A repeated task suits a sub-procedure."
+    }
+   ],
+   "id": "9642863ff7"
+  },
+  {
+   "type": "info",
+   "text": "A procedure carries out a task; a function returns a value. Parameters pass data in. Named sub-procedures avoid repeated code, make programs readable and let each part be tested alone.",
+   "title": "Procedures and functions",
+   "image": "images/t/8fe9d0cee2c9.gif",
+   "id": "087ca8ba44"
+  },
+  {
+   "type": "question",
+   "question": "Which is a function rather than a procedure?",
+   "choices": [
+    "A subroutine that returns the area of a circle",
+    "A subroutine that prints a menu",
+    "A subroutine that clears the screen",
+    "A subroutine that plays a sound"
+   ],
+   "answer": "A subroutine that returns the area of a circle",
+   "variants": [
+    {
+     "question": "Which subroutine should be written as a function?",
+     "choices": [
+      "One that returns the larger of two numbers",
+      "One that draws a box on the screen",
+      "One that clears the screen",
+      "One that displays a welcome message"
+     ],
+     "answer": "One that returns the larger of two numbers",
+     "explanation": "A function returns a value."
+    },
+    {
+     "question": "Which of these returns a value to the code that called it?",
+     "choices": [
+      "A subroutine that calculates the VAT on a price",
+      "A subroutine that plays a tune",
+      "A subroutine that prints a menu",
+      "A subroutine that draws a border"
+     ],
+     "answer": "A subroutine that calculates the VAT on a price",
+     "explanation": "Functions return values; procedures carry out tasks."
+    }
+   ],
+   "id": "57b45cde14"
+  },
+  {
+   "type": "written",
+   "question": "State two benefits of using sub-procedures in a large program.",
+   "points": [
+    {
+     "text": "Avoids repeating code / reuse",
+     "keywords": [
+      "repeat*",
+      "reus*",
+      "duplicat*",
+      "once"
+     ]
+    },
+    {
+     "text": "Easier to test and debug",
+     "keywords": [
+      "test*",
+      "debug*"
+     ]
+    },
+    {
+     "text": "Easier to read and maintain",
+     "keywords": [
+      "read*",
+      "maintain*",
+      "understand*"
+     ]
+    },
+    {
+     "text": "Different programmers can write different parts",
+     "keywords": [
+      "team",
+      "different programmer*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Code written once can be reused instead of repeated, and each sub-procedure can be tested separately.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain two reasons why a programmer writes repeated code as a sub-procedure.",
+     "points": [
+      {
+       "text": "Avoids repeating code / reuse",
+       "keywords": [
+        "repeat*",
+        "reus*",
+        "duplicat*",
+        "once"
+       ]
+      },
+      {
+       "text": "Easier to test and debug",
+       "keywords": [
+        "test*",
+        "debug*"
+       ]
+      },
+      {
+       "text": "Easier to read and maintain",
+       "keywords": [
+        "read*",
+        "maintain*",
+        "understand*"
+       ]
+      },
+      {
+       "text": "Different programmers can write different parts",
+       "keywords": [
+        "team",
+        "different programmer*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The code is written once and reused rather than repeated, and it is easier to read and maintain."
+    },
+    {
+     "question": "Describe two advantages of using named sub-procedures in a program.",
+     "points": [
+      {
+       "text": "Avoids repeating code / reuse",
+       "keywords": [
+        "repeat*",
+        "reus*",
+        "duplicat*",
+        "once"
+       ]
+      },
+      {
+       "text": "Easier to test and debug",
+       "keywords": [
+        "test*",
+        "debug*"
+       ]
+      },
+      {
+       "text": "Easier to read and maintain",
+       "keywords": [
+        "read*",
+        "maintain*",
+        "understand*"
+       ]
+      },
+      {
+       "text": "Different programmers can write different parts",
+       "keywords": [
+        "team",
+        "different programmer*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each sub-procedure can be tested separately, and different programmers can write different parts."
+    }
+   ],
+   "id": "7123a8d483"
+  },
+  {
+   "type": "written",
+   "question": "A program draws a game board, asks players for moves, checks for a win and repeats. Identify three sub-procedures.",
+   "points": [
+    {
+     "text": "Draw the board",
+     "keywords": [
+      "draw*",
+      "display*",
+      "board",
+      "show*"
+     ]
+    },
+    {
+     "text": "Get a player's move",
+     "keywords": [
+      "move*",
+      "input*",
+      "get*"
+     ]
+    },
+    {
+     "text": "Check for a win",
+     "keywords": [
+      "win*",
+      "check*",
+      "winner"
+     ]
+    },
+    {
+     "text": "Validate the move or switch player",
+     "keywords": [
+      "switch*",
+      "player*",
+      "valid*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Draw the board, get the player's move, and check for a winner.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A quiz game shows a question, takes the player's answer, checks it and keeps a score. Identify three sub-procedures.",
+     "points": [
+      {
+       "text": "Display the question",
+       "keywords": [
+        "display*",
+        "show*",
+        "question*"
+       ]
+      },
+      {
+       "text": "Get the player's answer",
+       "keywords": [
+        "answer*",
+        "input*",
+        "get*"
+       ]
+      },
+      {
+       "text": "Check the answer",
+       "keywords": [
+        "check*",
+        "correct*",
+        "mark*"
+       ]
+      },
+      {
+       "text": "Update the score",
+       "keywords": [
+        "score*",
+        "update*",
+        "add*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Display the question, get the player's answer, and check the answer."
+    },
+    {
+     "question": "A hangman program shows the word with blanks, asks for a letter and checks whether the game is won. Identify three sub-procedures.",
+     "points": [
+      {
+       "text": "Display the word with blanks",
+       "keywords": [
+        "display*",
+        "show*",
+        "draw*",
+        "word",
+        "blank*"
+       ]
+      },
+      {
+       "text": "Get a letter from the player",
+       "keywords": [
+        "letter*",
+        "input*",
+        "get*"
+       ]
+      },
+      {
+       "text": "Check whether the game has been won",
+       "keywords": [
+        "win*",
+        "check*",
+        "won",
+        "winner"
+       ]
+      },
+      {
+       "text": "Check whether the letter is in the word",
+       "keywords": [
+        "check*",
+        "letter*",
+        "in the word"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Display the word with blanks, get a letter from the player, and check whether the game has been won."
+    }
+   ],
+   "id": "08e194f087"
+  }
+ ]
+}

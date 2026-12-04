@@ -1,0 +1,3903 @@
+{
+ "id": "h446-1-2-4-types-of-programming-language",
+ "subject": "Computer Science (H446)",
+ "name": "1.2.4 Types of programming language",
+ "description": "Paradigms, procedural, assembly and LMC, addressing modes, object-oriented",
+ "cards": [
+  {
+   "type": "info",
+   "text": "A paradigm is a style of programming, and different ones suit different problems: procedural, object-oriented, declarative and functional. Low-level languages give direct control of the hardware.",
+   "title": "Programming paradigms",
+   "image": "images/t/fe80e07ccc64.gif",
+   "id": "91fd30858e"
+  },
+  {
+   "type": "question",
+   "question": "Which paradigm is SQL an example of?",
+   "choices": [
+    "Declarative",
+    "Procedural",
+    "Functional",
+    "Object-oriented"
+   ],
+   "answer": "Declarative",
+   "explanation": "SQL describes what is wanted rather than how.",
+   "variants": [
+    {
+     "question": "Which paradigm is Java an example of?",
+     "choices": [
+      "Object-oriented",
+      "Declarative",
+      "Functional",
+      "Assembly"
+     ],
+     "answer": "Object-oriented",
+     "explanation": "Java is built around classes and objects."
+    }
+   ],
+   "id": "2b053040d5"
+  },
+  {
+   "type": "written",
+   "question": "Explain why different programming paradigms are needed.",
+   "points": [
+    {
+     "text": "Different problems are suited to different approaches",
+     "keywords": [
+      "different problem*",
+      "suit*",
+      "type* of problem",
+      "some problem*"
+     ]
+    },
+    {
+     "text": "An appropriate paradigm makes the solution easier/quicker to write/maintain/more efficient",
+     "keywords": [
+      "easier",
+      "simpler",
+      "quicker",
+      "efficien*",
+      "maintain*",
+      "natural"
+     ]
+    }
+   ],
+   "model_answer": "Different problems are best expressed in different ways — e.g. data queries suit declarative languages and modelling real-world things suits OOP — so using a suitable paradigm makes solutions simpler, quicker to write and easier to maintain.",
+   "variants": [
+    {
+     "question": "Explain why SQL, a declarative language, is used for database queries rather than a procedural language.",
+     "points": [
+      {
+       "text": "The programmer states what data is wanted, not how to find it",
+       "keywords": [
+        "what",
+        "not how",
+        "describe*",
+        "state*",
+        "declarative",
+        "result"
+       ]
+      },
+      {
+       "text": "The database system works out how to get it, so queries are shorter and simpler",
+       "keywords": [
+        "simpl*",
+        "shorter",
+        "easier",
+        "works out",
+        "system",
+        "quick*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "In a declarative language the programmer states what data is wanted, not how to find it. The database system works out how to get it, so queries are shorter and simpler to write."
+    },
+    {
+     "question": "A team is modelling a bank with customers, accounts and transactions. Explain why an object-oriented paradigm suits this.",
+     "points": [
+      {
+       "text": "Real-world things such as customers and accounts map naturally onto objects and classes",
+       "keywords": [
+        "real*",
+        "object*",
+        "class*",
+        "model*",
+        "customer*",
+        "account*"
+       ]
+      },
+      {
+       "text": "Data and methods are kept together, so the code is easier to maintain and reuse",
+       "keywords": [
+        "maintain*",
+        "reus*",
+        "together",
+        "easier",
+        "encapsul*",
+        "inherit*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Real-world things such as customers and accounts map naturally onto objects and classes, and keeping data and methods together makes the code easier to maintain and reuse."
+    }
+   ],
+   "id": "278c10cf51"
+  },
+  {
+   "type": "info",
+   "text": "High-level languages read like English and are portable: the same code can be translated for different processors. Programs are quicker to write and debug, but give less control of the hardware.",
+   "title": "High-level languages",
+   "image": "images/t/2442f0b404e0.gif",
+   "id": "5748038780"
+  },
+  {
+   "type": "question",
+   "question": "Why is a high-level language suited to an app that must run on both Windows and macOS?",
+   "choices": [
+    "It is portable: the same code can be translated for each system",
+    "It is written in machine code for each processor",
+    "It gives direct control of each processor",
+    "It never needs a translator"
+   ],
+   "answer": "It is portable: the same code can be translated for each system",
+   "explanation": "High-level code is not tied to one processor, so it can be translated for different systems.",
+   "variants": [
+    {
+     "question": "Which is a benefit of high-level languages over low-level languages?",
+     "choices": [
+      "Programs are quicker to write and easier to debug",
+      "They give direct control of the hardware",
+      "They always run faster",
+      "They are tied to one processor"
+     ],
+     "answer": "Programs are quicker to write and easier to debug",
+     "explanation": "High-level languages are easier to read, write and debug."
+    }
+   ],
+   "id": "a0e21f8afd"
+  },
+  {
+   "type": "info",
+   "text": "Low-level languages (machine code and assembly) are tied to one type of processor and hard to read and write. They give direct control of the hardware and can be very efficient.",
+   "title": "Low-level languages",
+   "image": "images/t/57a57a8a3588.gif",
+   "id": "7904b2b83a"
+  },
+  {
+   "type": "question",
+   "question": "Which is an advantage of a low-level language over a high-level one?",
+   "choices": [
+    "Direct control of the hardware and efficient use of memory and speed",
+    "Programs are portable between processors",
+    "Easier to read and maintain",
+    "One statement does many tasks"
+   ],
+   "answer": "Direct control of the hardware and efficient use of memory and speed",
+   "variants": [
+    {
+     "question": "Which is an advantage of a high-level language over a low-level one?",
+     "choices": [
+      "Programs are portable and easier to read and maintain",
+      "Direct control of the hardware",
+      "Programs are always smaller and faster",
+      "Each statement is one machine instruction"
+     ],
+     "answer": "Programs are portable and easier to read and maintain",
+     "explanation": "High-level languages are portable and easier to read and write."
+    },
+    {
+     "question": "Why might a programmer use assembly language for a tiny sensor with only 1 KB of memory?",
+     "choices": [
+      "It gives direct control and very efficient use of limited memory",
+      "It is portable to any processor",
+      "It is easier to read than a high-level language",
+      "One statement does many tasks"
+     ],
+     "answer": "It gives direct control and very efficient use of limited memory",
+     "explanation": "Low-level code is compact and gives direct hardware control."
+    }
+   ],
+   "id": "452bb8e565"
+  },
+  {
+   "type": "written",
+   "question": "Give two situations where a programmer might choose a low-level language.",
+   "points": [
+    {
+     "text": "Device drivers / embedded systems with very limited memory",
+     "keywords": [
+      "driver*",
+      "embedded",
+      "limited",
+      "small memory",
+      "memory"
+     ]
+    },
+    {
+     "text": "Time-critical code needing maximum speed, e.g. parts of a game or real-time control",
+     "keywords": [
+      "speed",
+      "fast",
+      "time-critical",
+      "real-time",
+      "game*",
+      "efficien*"
+     ]
+    },
+    {
+     "text": "Direct access to hardware is needed",
+     "keywords": [
+      "hardware",
+      "direct",
+      "control"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 2,
+   "model_answer": "Writing a device driver or embedded system with very limited memory, and time-critical code that needs maximum speed or direct control of the hardware.",
+   "variants": [
+    {
+     "question": "Give two reasons why most programs are written in a high-level language rather than assembly.",
+     "points": [
+      {
+       "text": "Easier to read, write and debug",
+       "keywords": [
+        "easier",
+        "simpler",
+        "read*",
+        "debug*",
+        "understand*"
+       ]
+      },
+      {
+       "text": "Portable between different processors",
+       "keywords": [
+        "portab*",
+        "different processor*",
+        "any",
+        "run on"
+       ]
+      },
+      {
+       "text": "Quicker to develop because one statement becomes many instructions",
+       "keywords": [
+        "quick*",
+        "faster",
+        "less time",
+        "many instructions"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "High-level languages are easier to read, write and debug, and programs are portable between different processors."
+    },
+    {
+     "question": "A games programmer optimises a loop that runs thousands of times per frame, and a manufacturer writes code for a 1 KB microcontroller. Explain why each might use a low-level language.",
+     "points": [
+      {
+       "text": "Speed-critical code needs maximum speed and efficiency",
+       "keywords": [
+        "speed",
+        "fast*",
+        "efficien*",
+        "quick*"
+       ]
+      },
+      {
+       "text": "A microcontroller has very limited memory, so compact code is needed",
+       "keywords": [
+        "limited",
+        "small",
+        "memory",
+        "compact",
+        "little"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The loop is speed-critical so it needs the maximum speed and efficiency, and the microcontroller has very limited memory so compact code is needed."
+    }
+   ],
+   "id": "6067bcbe0d"
+  },
+  {
+   "type": "info",
+   "text": "Machine code is the binary the CPU executes directly. Each instruction has an opcode (which operation to perform) and an operand (the data or address to use). Machine code is specific to a processor family.",
+   "title": "Machine code instructions",
+   "image": "images/t/45c79d36bbb9.gif",
+   "id": "8a699c7270"
+  },
+  {
+   "type": "question",
+   "question": "In a machine code instruction, which part specifies the operation to be carried out?",
+   "answer": [
+    "opcode",
+    "operation code",
+    "the opcode"
+   ],
+   "variants": [
+    {
+     "question": "In a machine code instruction, which part gives the data or address to be used?",
+     "answer": [
+      "operand",
+      "the operand"
+     ],
+     "explanation": "The operand holds the data or its address."
+    },
+    {
+     "question": "In machine code, the LMC instruction STA 15 is stored as a number. Which part of it represents the STA?",
+     "answer": [
+      "opcode",
+      "operation code",
+      "the opcode"
+     ],
+     "explanation": "The opcode says which operation to perform."
+    }
+   ],
+   "id": "44490a9e12"
+  },
+  {
+   "type": "question",
+   "question": "In a machine code instruction, what does the operand hold?",
+   "choices": [
+    "The data to use, or the address of the data",
+    "The operation to perform",
+    "The name of the programming language",
+    "The number of the next instruction"
+   ],
+   "answer": "The data to use, or the address of the data",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What does the opcode of an instruction specify?",
+     "choices": [
+      "The operation to be carried out",
+      "The data to use",
+      "The address of the next instruction",
+      "The name of the processor"
+     ],
+     "answer": "The operation to be carried out",
+     "explanation": "The opcode is the operation; the operand is the data or address."
+    },
+    {
+     "question": "In the instruction ADD 20, what does the 20 represent?",
+     "choices": [
+      "The operand, which is data or an address",
+      "The opcode",
+      "The number of times to add",
+      "The name of a register"
+     ],
+     "answer": "The operand, which is data or an address",
+     "explanation": "The number is the operand."
+    }
+   ],
+   "id": "4fd16f1e3d"
+  },
+  {
+   "type": "info",
+   "text": "Functional programs are built from functions that return a value and have no side effects (they change nothing outside themselves). Functions can be passed as arguments, and recursion (a function calling itself) replaces loops. Example: Haskell.",
+   "title": "Functional programming",
+   "image": "images/t/20150aab7138.gif",
+   "id": "0b40b377ba"
+  },
+  {
+   "type": "question",
+   "question": "Which paradigm builds programs from functions that return values without changing other data?",
+   "choices": [
+    "Functional",
+    "Procedural",
+    "Assembly",
+    "Event-driven"
+   ],
+   "answer": "Functional",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is a characteristic of functional programming?",
+     "choices": [
+      "Functions can be passed to other functions as arguments",
+      "Programs are made from classes and objects",
+      "Programs are facts and rules",
+      "Programs are written in mnemonics"
+     ],
+     "answer": "Functions can be passed to other functions as arguments",
+     "explanation": "Functional languages treat functions as values and use recursion."
+    },
+    {
+     "question": "A function always returns the same output for the same input and changes no other data. Which paradigm is this typical of?",
+     "choices": [
+      "Functional",
+      "Procedural",
+      "Assembly",
+      "Logic"
+     ],
+     "answer": "Functional",
+     "explanation": "No side effects is a feature of functional programming."
+    }
+   ],
+   "id": "384c3a9788"
+  },
+  {
+   "type": "info",
+   "text": "A function with the same inputs always gives the same output, so it is easy to test. But recursion can use a lot of memory, and input, output and changing state are awkward.",
+   "title": "Functional programming: benefits and drawbacks",
+   "image": "images/t/d04965be4a56.gif",
+   "id": "19179132c1"
+  },
+  {
+   "type": "question",
+   "question": "Why is a function without side effects easy to test?",
+   "choices": [
+    "The same inputs always give the same output",
+    "It can change any variable in the program",
+    "It never returns a value",
+    "It only runs once"
+   ],
+   "answer": "The same inputs always give the same output",
+   "explanation": "Nothing outside the function changes the result, so tests are predictable.",
+   "variants": [
+    {
+     "question": "Which is a drawback of functional programming?",
+     "choices": [
+      "Input, output and changing state are awkward",
+      "Functions cannot be passed as arguments",
+      "It cannot use recursion",
+      "Programs are very hard to test"
+     ],
+     "answer": "Input, output and changing state are awkward",
+     "explanation": "Functional programs avoid changing state, which makes things like input and output awkward."
+    }
+   ],
+   "id": "6b9999abde"
+  },
+  {
+   "type": "info",
+   "text": "A Prolog program is facts and rules. For example parent(tom, bob). is a fact. A query such as parent(tom, X). asks the system to find X; the language works out how, so it's declarative.",
+   "title": "Logic programming",
+   "image": "images/t/129d9609e54a.gif",
+   "id": "7b35d13bec"
+  },
+  {
+   "type": "question",
+   "question": "In Prolog, what is parent(tom, bob). ?",
+   "choices": [
+    "A fact",
+    "A loop",
+    "A query that returns bob",
+    "A class definition"
+   ],
+   "answer": "A fact",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In Prolog, what is parent(tom, X). ?",
+     "choices": [
+      "A query asking the system to find X",
+      "A fact",
+      "A loop",
+      "A class definition"
+     ],
+     "answer": "A query asking the system to find X",
+     "explanation": "A query with a variable asks the system to find its value."
+    },
+    {
+     "question": "In Prolog, which of these is a fact?",
+     "choices": [
+      "likes(mary, chess).",
+      "likes(mary, X).",
+      "for i = 1 to 5",
+      "class Player"
+     ],
+     "answer": "likes(mary, chess).",
+     "explanation": "A fact states something that is true; a variable makes it a query."
+    }
+   ],
+   "id": "22fdbdd632"
+  },
+  {
+   "type": "info",
+   "text": "Declarative languages describe what result is wanted, not how to get it, e.g. SQL and Prolog.",
+   "title": "Declarative languages",
+   "image": "images/t/8d70498736ab.gif",
+   "id": "f3bb14d294"
+  },
+  {
+   "type": "question",
+   "question": "Which paradigm describes WHAT result is wanted rather than HOW to get it, as in SQL?",
+   "choices": [
+    "Declarative",
+    "Procedural",
+    "Object-oriented",
+    "Assembly"
+   ],
+   "answer": "Declarative",
+   "variants": [
+    {
+     "question": "Which of these is an example of a declarative language?",
+     "choices": [
+      "SQL",
+      "Python",
+      "Assembly",
+      "Java"
+     ],
+     "answer": "SQL",
+     "explanation": "SQL and Prolog are declarative."
+    },
+    {
+     "question": "In a declarative language, what does the programmer describe?",
+     "choices": [
+      "The result that is wanted",
+      "The step-by-step method",
+      "The machine instructions",
+      "The memory addresses used"
+     ],
+     "answer": "The result that is wanted",
+     "explanation": "Declarative code states what is wanted, not how."
+    }
+   ],
+   "id": "64ee025e93"
+  },
+  {
+   "type": "info",
+   "text": "You state what you want, not how, so programs can be short and the system works out the method. But you have less control over how it runs, and it suits fewer kinds of task.",
+   "title": "Declarative languages: benefits and drawbacks",
+   "image": "images/t/6d404f76f1ef.gif",
+   "id": "07872e5ae7"
+  },
+  {
+   "type": "question",
+   "question": "Why can a declarative program be shorter than a procedural one?",
+   "choices": [
+    "It states what result is wanted, and the system works out how",
+    "It lists every step in order",
+    "It avoids using any data",
+    "It is translated into machine code by hand"
+   ],
+   "answer": "It states what result is wanted, and the system works out how",
+   "explanation": "The programmer does not write the steps; the language does that.",
+   "variants": [
+    {
+     "question": "Which is a drawback of declarative languages?",
+     "choices": [
+      "The programmer has less control over how the task is carried out",
+      "Every program must be very long",
+      "They cannot be used for databases",
+      "They need the programmer to list every step"
+     ],
+     "answer": "The programmer has less control over how the task is carried out",
+     "explanation": "The language decides the method, so the programmer cannot control it closely."
+    }
+   ],
+   "id": "0648f338aa"
+  },
+  {
+   "type": "info",
+   "text": "Procedural programs are a sequence of instructions using sequence, selection and iteration, organised into reusable procedures and functions that change data in variables. Examples: Python, C, Pascal.",
+   "title": "Procedural languages",
+   "image": "images/t/1e8e92763894.gif",
+   "id": "5ce24ff1ee"
+  },
+  {
+   "type": "question",
+   "question": "Which is a characteristic of procedural languages?",
+   "choices": [
+    "Programs are a series of instructions organised into procedures/functions",
+    "Programs are built entirely from objects and classes",
+    "Programs only state facts and rules",
+    "Programs are written directly in binary",
+    "Programs can't use variables"
+   ],
+   "answer": "Programs are a series of instructions organised into procedures/functions",
+   "variants": [
+    {
+     "question": "Which of these is an example of a procedural language?",
+     "choices": [
+      "C",
+      "SQL",
+      "Prolog",
+      "Haskell"
+     ],
+     "answer": "C",
+     "explanation": "C, Python and Pascal are procedural."
+    },
+    {
+     "question": "Which three constructs do procedural programs use?",
+     "choices": [
+      "Sequence, selection and iteration",
+      "Facts, rules and queries",
+      "Classes, objects and inheritance",
+      "Mnemonics, opcodes and operands"
+     ],
+     "answer": "Sequence, selection and iteration",
+     "explanation": "Procedural programs are built from sequence, selection and iteration."
+    }
+   ],
+   "id": "8b6ce11b5e"
+  },
+  {
+   "type": "info",
+   "text": "Procedural code is simple to follow, because it runs step by step, and it suits many tasks. But large programs get hard to manage, and any code can change global data.",
+   "title": "Procedural languages: benefits and drawbacks",
+   "image": "images/t/8d98c9bdae0f.gif",
+   "id": "9932bc4167"
+  },
+  {
+   "type": "question",
+   "question": "Why do large procedural programs become hard to manage?",
+   "choices": [
+    "Any part of the code can change shared data, so faults are hard to trace",
+    "Procedures cannot call other procedures",
+    "They can only use one variable",
+    "They cannot be written in pseudocode"
+   ],
+   "answer": "Any part of the code can change shared data, so faults are hard to trace",
+   "explanation": "Without objects to protect data, changes can come from anywhere in the program.",
+   "variants": [
+    {
+     "question": "Which is a benefit of the procedural paradigm?",
+     "choices": [
+      "Programs run step by step, so they are simple to follow",
+      "Data is always hidden inside objects",
+      "The language works out how to solve the task",
+      "Functions can have no inputs"
+     ],
+     "answer": "Programs run step by step, so they are simple to follow",
+     "explanation": "Sequence, selection and iteration are easy to follow."
+    }
+   ],
+   "id": "b055d13055"
+  },
+  {
+   "type": "info",
+   "text": "A variable declared inside a subroutine is local: it exists only while the subroutine runs. A global variable can be used anywhere. Using local variables keeps subroutines independent and easier to test.",
+   "title": "Local and global variables",
+   "image": "images/t/0855bbe0086f.gif",
+   "id": "1b3170e5b3"
+  },
+  {
+   "type": "question",
+   "question": "x = 5\nprocedure change()\n   x = 10\n   print(x)\nendprocedure\nchange()\nprint(x)\nThe variable x in the main program is not declared global. What is printed by the last line? (assume x inside change is a new local variable)",
+   "answer": [
+    "5"
+   ],
+   "tier": "exam",
+   "explanation": "The x inside the procedure is local, so the main program's x is unchanged.",
+   "variants": [
+    {
+     "question": "x = 20\nprocedure change()\n   x = 7\n   print(x)\nendprocedure\nchange()\nprint(x)\nThe variable x in the main program is not declared global. What is printed by the last line? (assume x inside change is a new local variable)",
+     "answer": [
+      "20"
+     ],
+     "explanation": "The x inside the procedure is local, so the main program's x stays 20."
+    },
+    {
+     "question": "global x = 3\nprocedure change()\n   x = 8\nendprocedure\nchange()\nprint(x)\nx is declared global in the main program, so the procedure changes it. What is printed?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "A global variable is changed by the procedure, so x is 8."
+    }
+   ],
+   "id": "33905ae3d9"
+  },
+  {
+   "type": "question",
+   "question": "Why are local variables preferred to global variables?",
+   "choices": [
+    "They stop subroutines accidentally changing each other's data",
+    "They use no memory",
+    "They can be seen by every subroutine",
+    "They make programs run faster"
+   ],
+   "answer": "They stop subroutines accidentally changing each other's data",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What is a benefit of using local variables inside a subroutine?",
+     "choices": [
+      "The subroutine can be tested independently of the rest of the program",
+      "They keep their value for the whole program",
+      "They can be seen by every subroutine",
+      "They run faster"
+     ],
+     "answer": "The subroutine can be tested independently of the rest of the program",
+     "explanation": "Local variables keep subroutines independent."
+    },
+    {
+     "question": "A global variable total is changed by two different subroutines. What problem could this cause?",
+     "choices": [
+      "One subroutine may change the value unexpectedly and break the other",
+      "It would use no memory",
+      "The program would run faster",
+      "It would not compile"
+     ],
+     "answer": "One subroutine may change the value unexpectedly and break the other",
+     "explanation": "Global variables can be changed by any subroutine, causing hard-to-find errors."
+    }
+   ],
+   "id": "2f308fc08c"
+  },
+  {
+   "type": "info",
+   "text": "Assembly language uses mnemonics that map mostly one-to-one onto one processor's machine code. LDA loads the ACC from memory; STA stores the ACC in memory; ADD and SUB add and subtract. Labels name addresses.",
+   "title": "Assembly language",
+   "image": "images/t/3b8309dd1b4a.gif",
+   "id": "eefb6b9b95"
+  },
+  {
+   "type": "question",
+   "question": "Which LMC instruction copies the value in the accumulator into memory?",
+   "choices": [
+    "STA",
+    "LDA",
+    "OUT",
+    "DAT"
+   ],
+   "answer": "STA",
+   "variants": [
+    {
+     "question": "Which LMC instruction loads a value from memory into the accumulator?",
+     "choices": [
+      "LDA",
+      "STA",
+      "OUT",
+      "DAT"
+     ],
+     "answer": "LDA",
+     "explanation": "LDA loads the ACC from memory."
+    },
+    {
+     "question": "Which LMC instruction outputs the value in the accumulator?",
+     "choices": [
+      "OUT",
+      "STA",
+      "LDA",
+      "HLT"
+     ],
+     "answer": "OUT",
+     "explanation": "OUT outputs the ACC."
+    }
+   ],
+   "id": "fba3e6704b"
+  },
+  {
+   "type": "written",
+   "question": "Explain the difference between LDA and STA in the Little Man Computer.",
+   "points": [
+    {
+     "text": "LDA loads a value from memory into the accumulator",
+     "keywords": [
+      "lda load*",
+      "load* into the accumulator",
+      "from memory into",
+      "into acc*"
+     ]
+    },
+    {
+     "text": "STA stores the value in the accumulator into memory",
+     "keywords": [
+      "sta stor*",
+      "stor*",
+      "save*",
+      "into memory",
+      "to memory"
+     ]
+    }
+   ],
+   "model_answer": "LDA copies the value from a memory location into the accumulator; STA copies the value in the accumulator into a memory location.",
+   "variants": [
+    {
+     "question": "Explain the difference between INP and LDA in the Little Man Computer.",
+     "points": [
+      {
+       "text": "INP takes a value typed by the user into the accumulator",
+       "keywords": [
+        "input*",
+        "user",
+        "typed",
+        "keyboard",
+        "enter*"
+       ]
+      },
+      {
+       "text": "LDA copies a value from a memory location into the accumulator",
+       "keywords": [
+        "lda",
+        "memory",
+        "mailbox",
+        "location",
+        "address"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "INP takes a value entered by the user into the accumulator, whereas LDA copies a value from a memory location into the accumulator."
+    },
+    {
+     "question": "Explain the difference between OUT and STA in the Little Man Computer.",
+     "points": [
+      {
+       "text": "OUT outputs the value in the accumulator",
+       "keywords": [
+        "output*",
+        "display*",
+        "print*",
+        "shown"
+       ]
+      },
+      {
+       "text": "STA stores the value in the accumulator in a memory location",
+       "keywords": [
+        "stor*",
+        "memory",
+        "mailbox",
+        "location",
+        "save*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "OUT outputs the value in the accumulator, whereas STA stores it in a memory location."
+    }
+   ],
+   "id": "4d928a53ca"
+  },
+  {
+   "type": "info",
+   "text": "Assembly gives direct control and small, fast programs, so it's used in drivers, embedded systems and speed-critical code. But it's hard to write and debug, takes longer, and isn't portable between processors.",
+   "title": "Assembly: uses and drawbacks",
+   "image": "images/t/caa17bb8f5f3.gif",
+   "id": "07bd379e0b"
+  },
+  {
+   "type": "question",
+   "question": "Which is a drawback of assembly language?",
+   "choices": [
+    "It is not portable between processors",
+    "It is slow to run",
+    "It cannot control hardware",
+    "It is easy to debug"
+   ],
+   "answer": "It is not portable between processors",
+   "explanation": "Assembly is hardware-specific and hard to write.",
+   "variants": [
+    {
+     "question": "Which is a use of assembly language?",
+     "choices": [
+      "Writing device drivers",
+      "Writing web pages",
+      "Writing spreadsheets",
+      "Writing reports"
+     ],
+     "answer": "Writing device drivers",
+     "explanation": "Direct hardware control suits drivers and embedded systems."
+    }
+   ],
+   "id": "a9c6ad2ed6"
+  },
+  {
+   "type": "written",
+   "question": "Give two drawbacks of writing a program in assembly language rather than a high-level language.",
+   "points": [
+    {
+     "text": "Harder/slower to write, read and debug",
+     "keywords": [
+      "hard*",
+      "difficult",
+      "slow*",
+      "debug*",
+      "complex",
+      "time"
+     ]
+    },
+    {
+     "text": "Not portable: only runs on one type of processor",
+     "keywords": [
+      "portab*",
+      "one processor",
+      "specific",
+      "different processor*",
+      "architecture"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 2,
+   "model_answer": "It is harder and slower to write, read and debug, and the program only works on one type of processor, so it has to be rewritten for another.",
+   "variants": [
+    {
+     "question": "Explain why a company might avoid assembly language for a large business application.",
+     "points": [
+      {
+       "text": "It is hard and slow to write, debug and maintain",
+       "keywords": [
+        "hard*",
+        "difficult",
+        "slow*",
+        "debug*",
+        "maintain*",
+        "complex",
+        "time"
+       ]
+      },
+      {
+       "text": "It is not portable, so it has to be rewritten for another processor",
+       "keywords": [
+        "portab*",
+        "processor",
+        "rewrit*",
+        "different",
+        "specific"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Assembly is hard and slow to write, debug and maintain, and it is not portable, so it has to be rewritten for another processor."
+    },
+    {
+     "question": "A program written in assembly for one processor is to run on a different processor. Explain why this is a problem.",
+     "points": [
+      {
+       "text": "Assembly is specific to one processor's instruction set",
+       "keywords": [
+        "specific",
+        "one processor",
+        "instruction set",
+        "architecture",
+        "particular"
+       ]
+      },
+      {
+       "text": "So it has to be rewritten, not just recompiled",
+       "keywords": [
+        "rewrit*",
+        "new",
+        "again",
+        "different instructions"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Assembly is specific to one processor's instruction set, so the program has to be rewritten for the other processor rather than just recompiled."
+    }
+   ],
+   "id": "d15ed0302b"
+  },
+  {
+   "type": "info",
+   "text": "The LMC has 100 mailboxes (addresses 0 to 99), each holding a number, one accumulator (ACC), a program counter, and input and output. Instructions and data share the same memory. It models a simple von Neumann processor.",
+   "title": "The Little Man Computer",
+   "image": "images/t/35ecfd242cea.gif",
+   "id": "d36706a249"
+  },
+  {
+   "type": "question",
+   "question": "How many memory locations (mailboxes) does the Little Man Computer have?",
+   "answer": [
+    "100"
+   ],
+   "variants": [
+    {
+     "question": "What is the highest mailbox address in the Little Man Computer?",
+     "answer": [
+      "99"
+     ],
+     "explanation": "Addresses run from 0 to 99."
+    },
+    {
+     "question": "How many accumulators does the Little Man Computer have?",
+     "answer": [
+      "1",
+      "one"
+     ],
+     "explanation": "The LMC has a single accumulator."
+    }
+   ],
+   "id": "9e9bb1912d"
+  },
+  {
+   "type": "question",
+   "question": "In the Little Man Computer, where are instructions and data stored?",
+   "choices": [
+    "In the same set of 100 mailboxes",
+    "Instructions in ROM and data in the accumulator",
+    "Instructions in the accumulator only",
+    "In two separate memories"
+   ],
+   "answer": "In the same set of 100 mailboxes",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which statement about the LMC's mailboxes is correct?",
+     "choices": [
+      "Each holds a number and can hold either an instruction or data",
+      "They hold instructions only",
+      "They hold data only",
+      "They hold text only"
+     ],
+     "answer": "Each holds a number and can hold either an instruction or data",
+     "explanation": "Instructions and data share the same memory."
+    },
+    {
+     "question": "Which statement about the LMC's memory is correct?",
+     "choices": [
+      "Programs and their data share the same mailboxes",
+      "Programs and data are in separate memories",
+      "There are 1000 mailboxes",
+      "Only data is held in memory"
+     ],
+     "answer": "Programs and their data share the same mailboxes",
+     "explanation": "The LMC models a von Neumann processor with one memory."
+    }
+   ],
+   "id": "4e14c161c5"
+  },
+  {
+   "type": "info",
+   "text": "ADD x: ACC = ACC + contents of x. SUB x: ACC = ACC − contents of x. LDA x: ACC = contents of x. STA x: contents of x = ACC. ADD and SUB change only the ACC.",
+   "title": "LMC arithmetic and memory",
+   "image": "images/t/db41e3a4dd46.gif",
+   "id": "abcf4cc930"
+  },
+  {
+   "type": "question",
+   "question": "In the LMC, what does ADD first do?",
+   "choices": [
+    "Adds the number in mailbox first to the accumulator",
+    "Adds the number in the accumulator to mailbox first",
+    "Adds 1 to the address first",
+    "Adds the input to mailbox first"
+   ],
+   "answer": "Adds the number in mailbox first to the accumulator",
+   "variants": [
+    {
+     "question": "In the LMC, what does SUB first do?",
+     "choices": [
+      "Subtracts the number in mailbox first from the accumulator",
+      "Subtracts the accumulator from mailbox first",
+      "Subtracts 1 from the address first",
+      "Subtracts the input from mailbox first"
+     ],
+     "answer": "Subtracts the number in mailbox first from the accumulator",
+     "explanation": "SUB x gives ACC = ACC − contents of x."
+    },
+    {
+     "question": "In the LMC, which instruction changes the contents of a mailbox?",
+     "choices": [
+      "STA",
+      "ADD",
+      "SUB",
+      "LDA"
+     ],
+     "answer": "STA",
+     "explanation": "ADD, SUB and LDA only change the ACC."
+    }
+   ],
+   "id": "0ae5cff1e3"
+  },
+  {
+   "type": "question",
+   "question": "The accumulator holds 12 and mailbox total holds 5. What does the accumulator hold after SUB total?",
+   "answer": [
+    "7"
+   ],
+   "explanation": "SUB total subtracts the contents of mailbox total from the ACC: 12 − 5 = 7.",
+   "variants": [
+    {
+     "question": "The accumulator holds 20 and mailbox count holds 8. What does the accumulator hold after SUB count?",
+     "answer": [
+      "12"
+     ],
+     "explanation": "20 − 8 = 12."
+    },
+    {
+     "question": "The accumulator holds 15 and mailbox cost holds 6. What does the accumulator hold after ADD cost?",
+     "answer": [
+      "21"
+     ],
+     "explanation": "15 + 6 = 21."
+    }
+   ],
+   "id": "4c1dad27a1"
+  },
+  {
+   "type": "question",
+   "question": "The accumulator holds 12 and mailbox total holds 5. After SUB total and then STA total, what does mailbox total hold?",
+   "answer": [
+    "7"
+   ],
+   "tier": "exam",
+   "explanation": "STA copies the ACC (7) into mailbox total, overwriting the 5.",
+   "variants": [
+    {
+     "question": "The accumulator holds 20 and mailbox count holds 8. After SUB count and then STA count, what does mailbox count hold?",
+     "answer": [
+      "12"
+     ],
+     "explanation": "The ACC becomes 12 and STA copies it into count."
+    },
+    {
+     "question": "The accumulator holds 9 and mailbox a holds 4. After ADD a and then STA b, where b held 1, what does mailbox b hold?",
+     "answer": [
+      "13"
+     ],
+     "explanation": "The ACC becomes 13 and STA copies it into b, overwriting the 1."
+    }
+   ],
+   "id": "4397fb7e19"
+  },
+  {
+   "type": "info",
+   "text": "Little Man Computer: INP inputs a value into the ACC, OUT outputs the ACC, HLT stops, and DAT labels a memory location for data.",
+   "title": "LMC input, output and data",
+   "image": "images/t/32a64c1cc675.gif",
+   "id": "408d9ca960"
+  },
+  {
+   "type": "question",
+   "question": "This LMC program inputs two numbers. What does it output if the inputs are 7 then 4?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
+   "answer": [
+    "-3"
+   ],
+   "explanation": "It outputs second − first = 4 − 7 = −3.",
+   "variants": [
+    {
+     "question": "This LMC program inputs two numbers. What does it output if the inputs are 9 then 2?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
+     "answer": [
+      "-7"
+     ],
+     "explanation": "second − first = 2 − 9 = −7."
+    },
+    {
+     "question": "This LMC program inputs two numbers. What does it output if the inputs are 3 then 10?\nINP\nSTA first\nINP\nSUB first\nOUT\nHLT\nfirst DAT",
+     "answer": [
+      "7"
+     ],
+     "explanation": "second − first = 10 − 3 = 7."
+    }
+   ],
+   "id": "9d7576a1b3"
+  },
+  {
+   "type": "question",
+   "question": "Which LMC instruction labels a memory location used to hold data?",
+   "choices": [
+    "DAT",
+    "STA",
+    "HLT",
+    "BRA"
+   ],
+   "answer": "DAT",
+   "variants": [
+    {
+     "question": "Which LMC instruction stops the program?",
+     "choices": [
+      "HLT",
+      "DAT",
+      "OUT",
+      "BRA"
+     ],
+     "answer": "HLT",
+     "explanation": "HLT halts the program."
+    },
+    {
+     "question": "Which LMC instruction takes a number typed by the user and puts it in the accumulator?",
+     "choices": [
+      "INP",
+      "OUT",
+      "LDA",
+      "DAT"
+     ],
+     "answer": "INP",
+     "explanation": "INP inputs a value to the ACC."
+    }
+   ],
+   "id": "8482e06328"
+  },
+  {
+   "type": "info",
+   "text": "BRA always branches. BRZ branches only if the ACC is zero. BRP branches only if the ACC is zero or positive.",
+   "title": "LMC branches",
+   "image": "images/t/d0f0028174ca.gif",
+   "id": "016a89a8cd"
+  },
+  {
+   "type": "question",
+   "question": "BRZ loop will jump to the label \"loop\" only if…",
+   "choices": [
+    "The accumulator is zero",
+    "The accumulator is positive",
+    "The input was zero",
+    "Always"
+   ],
+   "answer": "The accumulator is zero",
+   "variants": [
+    {
+     "question": "BRP loop will jump to the label \"loop\" only if…",
+     "choices": [
+      "The accumulator is zero or positive",
+      "The accumulator is zero",
+      "The accumulator is negative",
+      "Always"
+     ],
+     "answer": "The accumulator is zero or positive",
+     "explanation": "BRP branches when the ACC is 0 or positive."
+    },
+    {
+     "question": "BRA loop will jump to the label \"loop\"…",
+     "choices": [
+      "Always",
+      "Only if the accumulator is zero",
+      "Only if the accumulator is positive",
+      "Never"
+     ],
+     "answer": "Always",
+     "explanation": "BRA is unconditional."
+    }
+   ],
+   "id": "105ef03066"
+  },
+  {
+   "type": "info",
+   "text": "Exams give the standard LMC mnemonics but accept alternatives: STO for STA, LOAD for LDA, BR, BZ and BP for BRA, BRZ and BRP, IN or INPUT for INP, and COB or END for HLT.",
+   "title": "Alternative LMC mnemonics",
+   "image": "images/t/d68718cb6f14.gif",
+   "tier": "stretch",
+   "id": "6ff9fe7f3b"
+  },
+  {
+   "type": "question",
+   "question": "Which pair of alternative mnemonics are also accepted in OCR exams for Load and Store?",
+   "choices": [
+    "LOAD and STO",
+    "LD and ST",
+    "MOV and PUT",
+    "GET and SAVE"
+   ],
+   "answer": "LOAD and STO",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which alternative mnemonic is also accepted in OCR exams for INP?",
+     "choices": [
+      "IN or INPUT",
+      "READ",
+      "GET",
+      "KEY"
+     ],
+     "answer": "IN or INPUT",
+     "explanation": "IN and INPUT are accepted alternatives."
+    },
+    {
+     "question": "Which alternative mnemonics are also accepted for BRA, BRZ and BRP?",
+     "choices": [
+      "BR, BZ and BP",
+      "JMP, JZ and JP",
+      "GO, GZ and GP",
+      "B, BE and BN"
+     ],
+     "answer": "BR, BZ and BP",
+     "explanation": "BR, BZ and BP are accepted."
+    }
+   ],
+   "id": "15e1e4d972"
+  },
+  {
+   "type": "info",
+   "text": "A label is a name for a line's address, so branches and data can be referred to by name instead of by number.",
+   "title": "Labels",
+   "image": "images/t/217287080454.gif",
+   "id": "9e3e66589d"
+  },
+  {
+   "type": "question",
+   "question": "What does the label n refer to in: n DAT 3?",
+   "answer": [
+    "the address of the mailbox holding 3",
+    "a mailbox",
+    "address",
+    "the mailbox",
+    "memory location"
+   ],
+   "variants": [
+    {
+     "question": "In the line count DAT 5, what does the label count refer to?",
+     "answer": [
+      "the address of the mailbox holding 5",
+      "a mailbox",
+      "address",
+      "the mailbox",
+      "memory location"
+     ],
+     "explanation": "A label names an address."
+    },
+    {
+     "question": "A mailbox is declared with the line total DAT, with no number. What value does it hold when the program starts?",
+     "answer": [
+      "0",
+      "zero"
+     ],
+     "explanation": "DAT with no value starts at 0."
+    }
+   ],
+   "id": "b4dd5cdf68"
+  },
+  {
+   "type": "info",
+   "text": "DAT reserves a mailbox for data. It can give a starting value (count DAT 5), and with no value the mailbox starts at 0.",
+   "title": "DAT",
+   "image": "images/t/ee61442f0610.gif",
+   "id": "2ef7a7c71e"
+  },
+  {
+   "type": "question",
+   "question": "Where is the DAT instruction placed in a typical LMC program?",
+   "choices": [
+    "After HLT, so it is never executed as an instruction",
+    "At the very start, before INP",
+    "Between every pair of instructions",
+    "Inside every loop"
+   ],
+   "answer": "After HLT, so it is never executed as an instruction",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Why is DAT normally placed after HLT?",
+     "choices": [
+      "Otherwise the processor would try to execute the data as an instruction",
+      "DAT runs faster there",
+      "DAT must be last alphabetically",
+      "HLT needs the data first"
+     ],
+     "answer": "Otherwise the processor would try to execute the data as an instruction",
+     "explanation": "The program stops at HLT so the data is never executed."
+    },
+    {
+     "question": "Which line is normally the last instruction executed in an LMC program that has data labels?",
+     "choices": [
+      "HLT",
+      "DAT",
+      "INP",
+      "STA"
+     ],
+     "answer": "HLT",
+     "explanation": "The program ends at HLT; DAT lines come after it."
+    }
+   ],
+   "id": "12de7b67d3"
+  },
+  {
+   "type": "info",
+   "text": "INP, STA x, ADD x, OUT, HLT, with x DAT. The input is stored in x then added to itself, so the output is double the input.",
+   "title": "LMC program: double a number",
+   "image": "images/t/efe9c01e0d36.gif",
+   "id": "7b81dc39e9"
+  },
+  {
+   "type": "question",
+   "question": "The program INP, STA x, ADD x, OUT, HLT, x DAT is run with input 6. What is output?",
+   "answer": [
+    "12"
+   ],
+   "variants": [
+    {
+     "question": "The program INP, STA x, ADD x, ADD x, OUT, HLT, x DAT is run with input 4. What is output?",
+     "answer": [
+      "12"
+     ],
+     "explanation": "The ACC holds 4, then 8, then 12."
+    },
+    {
+     "question": "The program INP, STA x, ADD x, OUT, HLT, x DAT is run with input 25. What is output?",
+     "answer": [
+      "50"
+     ],
+     "explanation": "25 + 25 = 50."
+    }
+   ],
+   "id": "5a837a6f0f"
+  },
+  {
+   "type": "written",
+   "question": "Write an LMC program that inputs a number and outputs three times that number.",
+   "points": [
+    {
+     "text": "INP then STA to store the input",
+     "keywords": [
+      "inp",
+      "sta"
+     ]
+    },
+    {
+     "text": "ADD the stored value twice",
+     "keywords": [
+      "add",
+      "twice",
+      "two"
+     ]
+    },
+    {
+     "text": "OUT, HLT and a DAT location for the stored value",
+     "keywords": [
+      "out",
+      "hlt",
+      "dat"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 3,
+   "model_answer": "INP\nSTA x\nADD x\nADD x\nOUT\nHLT\nx DAT",
+   "variants": [
+    {
+     "question": "Write an LMC program that inputs two numbers and outputs their sum.",
+     "points": [
+      {
+       "text": "INP and STA to store the first number",
+       "keywords": [
+        "inp",
+        "sta"
+       ]
+      },
+      {
+       "text": "A second INP then ADD of the stored number",
+       "keywords": [
+        "add",
+        "inp"
+       ]
+      },
+      {
+       "text": "OUT, HLT and a DAT location",
+       "keywords": [
+        "out",
+        "hlt",
+        "dat"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "INP\nSTA a\nINP\nADD a\nOUT\nHLT\na DAT"
+    },
+    {
+     "question": "Write an LMC program that inputs a number and outputs four times that number.",
+     "points": [
+      {
+       "text": "INP and STA to store the input",
+       "keywords": [
+        "inp",
+        "sta"
+       ]
+      },
+      {
+       "text": "ADD to double it and store it, then ADD again",
+       "keywords": [
+        "add",
+        "sta",
+        "double",
+        "twice"
+       ]
+      },
+      {
+       "text": "OUT, HLT and a DAT location",
+       "keywords": [
+        "out",
+        "hlt",
+        "dat"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "INP\nSTA x\nADD x\nSTA x\nADD x\nOUT\nHLT\nx DAT"
+    }
+   ],
+   "id": "600bf55f89"
+  },
+  {
+   "type": "written",
+   "question": "Write an LMC program that inputs two numbers and outputs the first minus the second.",
+   "points": [
+    {
+     "text": "INP and STA to store the first number",
+     "keywords": [
+      "inp",
+      "sta"
+     ]
+    },
+    {
+     "text": "INP then SUB so the second is subtracted from the first, or LDA first then SUB second",
+     "keywords": [
+      "sub",
+      "lda"
+     ]
+    },
+    {
+     "text": "OUT, HLT and DAT locations for the stored values",
+     "keywords": [
+      "out",
+      "hlt",
+      "dat"
+     ]
+    }
+   ],
+   "tier": "stretch",
+   "marks": 3,
+   "model_answer": "INP\nSTA a\nINP\nSTA b\nLDA a\nSUB b\nOUT\nHLT\na DAT\nb DAT",
+   "variants": [
+    {
+     "question": "Write an LMC program that inputs two numbers and outputs the second minus the first.",
+     "points": [
+      {
+       "text": "INP and STA to store the first number",
+       "keywords": [
+        "inp",
+        "sta"
+       ]
+      },
+      {
+       "text": "A second INP then SUB of the stored first number",
+       "keywords": [
+        "sub",
+        "inp"
+       ]
+      },
+      {
+       "text": "OUT, HLT and a DAT location",
+       "keywords": [
+        "out",
+        "hlt",
+        "dat"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "INP\nSTA a\nINP\nSUB a\nOUT\nHLT\na DAT"
+    },
+    {
+     "question": "Write an LMC program that inputs three numbers and outputs their total.",
+     "points": [
+      {
+       "text": "INP and STA to store the first number",
+       "keywords": [
+        "inp",
+        "sta"
+       ]
+      },
+      {
+       "text": "Further INPs each followed by ADD, with the running total stored",
+       "keywords": [
+        "add",
+        "inp",
+        "sta"
+       ]
+      },
+      {
+       "text": "OUT, HLT and a DAT location",
+       "keywords": [
+        "out",
+        "hlt",
+        "dat"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "INP\nSTA a\nINP\nADD a\nSTA a\nINP\nADD a\nOUT\nHLT\na DAT"
+    }
+   ],
+   "id": "654d05e8a9"
+  },
+  {
+   "type": "info",
+   "text": "After storing a and b, SUB a leaves b − a. BRP jumps to big if b ≥ a, and b is output; otherwise a is output. Inputs 9 then 4 give −5, so 9 is output.",
+   "title": "LMC program: larger of two numbers",
+   "image": "images/t/17fc0f52e9d0.gif",
+   "id": "ffd20c1668"
+  },
+  {
+   "type": "question",
+   "question": "This LMC program is run with inputs 4 then 9. What is output?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT",
+   "answer": [
+    "9"
+   ],
+   "explanation": "b − a = 9 − 4 = 5, which is positive so it branches to big and outputs b = 9.",
+   "variants": [
+    {
+     "question": "This LMC program is run with inputs 15 then 6. What is output?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT",
+     "answer": [
+      "15"
+     ],
+     "explanation": "b − a = 6 − 15 = −9, which is negative, so there is no branch and a = 15 is output."
+    },
+    {
+     "question": "This LMC program is run with inputs 2 then 11. What is output?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT",
+     "answer": [
+      "11"
+     ],
+     "explanation": "b − a = 9, which is positive, so it branches to big and outputs b = 11."
+    }
+   ],
+   "id": "06773f25cc"
+  },
+  {
+   "type": "question",
+   "question": "This LMC program is run with inputs 7 then 7. What is output?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT",
+   "answer": [
+    "7"
+   ],
+   "tier": "exam",
+   "explanation": "b − a = 0, and BRP branches when the ACC is zero or positive, so it outputs b = 7. Either value is 7 anyway.",
+   "variants": [
+    {
+     "question": "This LMC program is run with inputs 8 then 8. What is output?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT",
+     "answer": [
+      "8"
+     ],
+     "explanation": "b − a = 0, and BRP branches when the ACC is zero, so b = 8 is output."
+    },
+    {
+     "question": "This LMC program is run with inputs 0 then 0. What is output?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT",
+     "answer": [
+      "0"
+     ],
+     "explanation": "b − a = 0, so it branches to big and outputs b = 0."
+    }
+   ],
+   "id": "6ba56698bb"
+  },
+  {
+   "type": "question",
+   "question": "In this LMC program, which outputs the larger of two inputs, what is the purpose of BRP big?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT",
+   "choices": [
+    "To jump to the code that outputs b when b − a is zero or positive",
+    "To stop the program when a is larger",
+    "To store b in memory",
+    "To subtract a again"
+   ],
+   "answer": "To jump to the code that outputs b when b − a is zero or positive",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In this LMC program, which outputs the larger of two inputs, what is the purpose of SUB a?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT",
+     "choices": [
+      "To work out b − a, so its sign shows which input is larger",
+      "To store a in memory",
+      "To output the difference",
+      "To stop the program"
+     ],
+     "answer": "To work out b − a, so its sign shows which input is larger",
+     "explanation": "BRP then tests the sign of b − a."
+    },
+    {
+     "question": "In this LMC program, which outputs the larger of two inputs, what is output if the first input is larger than the second?\nINP\nSTA a\nINP\nSTA b\nSUB a\nBRP big\nLDA a\nOUT\nHLT\nbig LDA b\nOUT\nHLT\na DAT\nb DAT",
+     "choices": [
+      "The first input, a",
+      "The second input, b",
+      "The difference between them",
+      "Nothing"
+     ],
+     "answer": "The first input, a",
+     "explanation": "b − a is negative so there is no branch and a is output."
+    }
+   ],
+   "id": "0a33a22bd7"
+  },
+  {
+   "type": "info",
+   "text": "A loop: LDA n, BRZ end, OUT, SUB one, STA n, BRA loop. It outputs n, n−1, ... down to 1, then BRZ jumps to end when the ACC reaches 0.",
+   "title": "LMC program: countdown loop",
+   "image": "images/t/b20622504e23.gif",
+   "id": "a58a4fbd9b"
+  },
+  {
+   "type": "question",
+   "question": "This LMC program is run with input 3. What is the third value output?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1",
+   "answer": [
+    "1"
+   ],
+   "explanation": "The outputs are 3, 2, 1. Then n = 0, so BRZ jumps to end.",
+   "variants": [
+    {
+     "question": "This LMC program is run with input 4. What is the second value output?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1",
+     "answer": [
+      "3"
+     ],
+     "explanation": "The outputs are 4, 3, 2, 1."
+    },
+    {
+     "question": "This LMC program is run with input 6. What is the fifth value output?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1",
+     "answer": [
+      "2"
+     ],
+     "explanation": "The outputs are 6, 5, 4, 3, 2, 1."
+    }
+   ],
+   "id": "f26ac902b7"
+  },
+  {
+   "type": "question",
+   "question": "This LMC program is run with input 5. How many values are output?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1",
+   "answer": [
+    "5"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "This LMC program is run with input 8. How many values are output?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1",
+     "answer": [
+      "8"
+     ],
+     "explanation": "It outputs 8, 7, ... 1."
+    },
+    {
+     "question": "This LMC program is run with input 0. How many values are output?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1",
+     "answer": [
+      "0"
+     ],
+     "explanation": "n is 0 so BRZ jumps to end straight away and nothing is output."
+    }
+   ],
+   "id": "bacad22571"
+  },
+  {
+   "type": "question",
+   "question": "In this LMC countdown program, what would happen if BRA loop were missing?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1",
+   "choices": [
+    "It would output the first number once, then stop at end",
+    "It would loop forever",
+    "It would output the numbers in reverse",
+    "It would not output anything"
+   ],
+   "answer": "It would output the first number once, then stop at end",
+   "tier": "stretch",
+   "explanation": "Without BRA the program falls through to end HLT after one pass.",
+   "variants": [
+    {
+     "question": "In this LMC countdown program, what is output when the input is 0?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1",
+     "choices": [
+      "Nothing",
+      "0",
+      "An endless list of 0s",
+      "−1"
+     ],
+     "answer": "Nothing",
+     "explanation": "BRZ jumps to end immediately."
+    },
+    {
+     "question": "In this LMC countdown program, what would happen if STA n (the second one) were missing?\nINP\nSTA n\nloop LDA n\nBRZ end\nOUT\nSUB one\nSTA n\nBRA loop\nend HLT\nn DAT\none DAT 1",
+     "choices": [
+      "It would loop for ever, outputting the same number",
+      "It would count down as normal",
+      "It would output nothing",
+      "It would stop after one output"
+     ],
+     "answer": "It would loop for ever, outputting the same number",
+     "explanation": "n would never change, so BRZ would never jump."
+    }
+   ],
+   "id": "798d336fe0"
+  },
+  {
+   "type": "info",
+   "text": "INP; BRZ end (stop on 0); ADD total; STA total; BRA loop back to INP. After end, LDA total and OUT. Inputs 4, 5 then 0 give 9.",
+   "title": "LMC program: running total",
+   "image": "images/t/fc67e8e89088.gif",
+   "id": "32898c2a06"
+  },
+  {
+   "type": "question",
+   "question": "This LMC program is run with inputs 4, 5, 3 then 0. What is output?\nloop INP\nBRZ end\nADD total\nSTA total\nBRA loop\nend LDA total\nOUT\nHLT\ntotal DAT 0",
+   "answer": [
+    "12"
+   ],
+   "tier": "exam",
+   "explanation": "4 + 5 + 3 = 12; the 0 stops the loop and isn't added.",
+   "variants": [
+    {
+     "question": "This LMC program is run with inputs 7, 2, 6 then 0. What is output?\nloop INP\nBRZ end\nADD total\nSTA total\nBRA loop\nend LDA total\nOUT\nHLT\ntotal DAT 0",
+     "answer": [
+      "15"
+     ],
+     "explanation": "7 + 2 + 6 = 15."
+    },
+    {
+     "question": "This LMC program is run with inputs 9, 9, 9, 9 then 0. What is output?\nloop INP\nBRZ end\nADD total\nSTA total\nBRA loop\nend LDA total\nOUT\nHLT\ntotal DAT 0",
+     "answer": [
+      "36"
+     ],
+     "explanation": "4 × 9 = 36."
+    }
+   ],
+   "id": "445a5eb7c5"
+  },
+  {
+   "type": "info",
+   "text": "To multiply a by b, the loop (after storing a and b) adds a to total, b times, reducing the counter b by 1 each pass. When b reaches 0, BRZ jumps out and total is output.",
+   "title": "LMC program: multiplication",
+   "image": "images/t/25e753718067.gif",
+   "id": "729430958c"
+  },
+  {
+   "type": "question",
+   "question": "This LMC program is run with inputs 4 then 3. How many times is ADD a executed?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "explanation": "The loop runs once for each unit of b, which is 3 times.",
+   "variants": [
+    {
+     "question": "This LMC program is run with inputs 5 then 2. How many times is ADD a executed?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1",
+     "answer": [
+      "2"
+     ],
+     "explanation": "The loop runs once for each unit of b, which is 2."
+    },
+    {
+     "question": "This LMC program is run with inputs 6 then 7. How many times is ADD a executed?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1",
+     "answer": [
+      "7"
+     ],
+     "explanation": "The loop runs 7 times, once for each unit of b."
+    }
+   ],
+   "id": "07a882383a"
+  },
+  {
+   "type": "question",
+   "question": "This LMC program is run with inputs 4 then 3. What is output?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1",
+   "answer": [
+    "12"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "This LMC program is run with inputs 5 then 2. What is output?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1",
+     "answer": [
+      "10"
+     ],
+     "explanation": "5 is added twice: 10."
+    },
+    {
+     "question": "This LMC program is run with inputs 6 then 7. What is output?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1",
+     "answer": [
+      "42"
+     ],
+     "explanation": "6 × 7 = 42."
+    }
+   ],
+   "id": "b0b4b1be2b"
+  },
+  {
+   "type": "question",
+   "question": "If the second input to this LMC multiplication program is 0, what is output?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1",
+   "choices": [
+    "0",
+    "The first input",
+    "Nothing: the program never stops",
+    "An error"
+   ],
+   "answer": "0",
+   "tier": "stretch",
+   "explanation": "b = 0, so BRZ jumps to done immediately and total is still 0.",
+   "variants": [
+    {
+     "question": "If the first input to this LMC multiplication program is 0 and the second is 5, what is output?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1",
+     "choices": [
+      "0",
+      "5",
+      "Nothing: the program never stops",
+      "An error"
+     ],
+     "answer": "0",
+     "explanation": "0 is added 5 times, so total stays 0."
+    },
+    {
+     "question": "If the inputs to this LMC multiplication program are 1 and 6, what is output?\nINP\nSTA a\nINP\nSTA b\nloop LDA b\nBRZ done\nSUB one\nSTA b\nLDA total\nADD a\nSTA total\nBRA loop\ndone LDA total\nOUT\nHLT\na DAT\nb DAT\ntotal DAT 0\none DAT 1",
+     "choices": [
+      "6",
+      "1",
+      "7",
+      "0"
+     ],
+     "answer": "6",
+     "explanation": "1 is added 6 times, giving 6."
+    }
+   ],
+   "id": "ffb0237649"
+  },
+  {
+   "type": "info",
+   "text": "BRZ and BRP test the value currently in the accumulator, not the last input. BRP is true when the ACC is 0 or positive, so BRP does branch on zero. BRA ignores the ACC.",
+   "title": "LMC branch traps",
+   "image": "images/t/2b8a2a607772.gif",
+   "id": "d7b844053b"
+  },
+  {
+   "type": "question",
+   "question": "The ACC holds 0 when BRP loop is executed. What happens?",
+   "choices": [
+    "The program branches to loop",
+    "The program continues with the next instruction",
+    "The program stops",
+    "The ACC is set to 1"
+   ],
+   "answer": "The program branches to loop",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "The ACC holds 0 when BRZ end is executed. What happens?",
+     "choices": [
+      "The program branches to end",
+      "The program continues with the next instruction",
+      "The program stops",
+      "The ACC is set to 1"
+     ],
+     "answer": "The program branches to end",
+     "explanation": "BRZ branches when the ACC is zero."
+    },
+    {
+     "question": "The ACC holds −2 when BRP loop is executed. What happens?",
+     "choices": [
+      "The program continues with the next instruction",
+      "The program branches to loop",
+      "The program stops",
+      "The ACC is set to 0"
+     ],
+     "answer": "The program continues with the next instruction",
+     "explanation": "BRP only branches when the ACC is zero or positive."
+    }
+   ],
+   "id": "d5c4503733"
+  },
+  {
+   "type": "question",
+   "question": "INP\nBRP pos\nLDA zero\nOUT\nHLT\npos LDA one\nOUT\nHLT\nzero DAT 0\none DAT 1\nWhat is output when the input is 0?",
+   "answer": [
+    "1"
+   ],
+   "tier": "stretch",
+   "explanation": "The ACC holds 0, and BRP branches when the ACC is zero or positive, so the program goes to pos and outputs 1.",
+   "variants": [
+    {
+     "question": "INP\nSUB five\nBRP pos\nLDA zero\nOUT\nHLT\npos LDA one\nOUT\nHLT\nzero DAT 0\none DAT 1\nfive DAT 5\nWhat is output when the input is 5?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "The ACC becomes 0, and BRP branches on zero, so pos outputs 1."
+    },
+    {
+     "question": "INP\nSUB five\nBRP pos\nLDA zero\nOUT\nHLT\npos LDA one\nOUT\nHLT\nzero DAT 0\none DAT 1\nfive DAT 5\nWhat is output when the input is 3?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "The ACC becomes −2, so BRP does not branch and zero is output."
+    }
+   ],
+   "id": "3392ddeceb"
+  },
+  {
+   "type": "question",
+   "question": "In the LMC, a program subtracts and wants to detect a negative result. Which instruction lets it do this?",
+   "choices": [
+    "BRP: if it does not branch, the ACC was negative",
+    "BRZ: it branches when the ACC is negative",
+    "BRA: it branches only if negative",
+    "HLT: it stops if negative"
+   ],
+   "answer": "BRP: if it does not branch, the ACC was negative",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which LMC instruction jumps only when the accumulator is exactly zero?",
+     "choices": [
+      "BRZ",
+      "BRP",
+      "BRA",
+      "HLT"
+     ],
+     "answer": "BRZ",
+     "explanation": "BRZ branches only if the ACC is zero."
+    },
+    {
+     "question": "Which LMC instruction always jumps, whatever the accumulator holds?",
+     "choices": [
+      "BRA",
+      "BRZ",
+      "BRP",
+      "INP"
+     ],
+     "answer": "BRA",
+     "explanation": "BRA is an unconditional branch."
+    }
+   ],
+   "id": "91d7f97654"
+  },
+  {
+   "type": "info",
+   "text": "The operand of an instruction can be used in different ways, called addressing modes. The mode says whether the operand is the data itself or tells the CPU where to find it.",
+   "title": "Addressing modes",
+   "image": "images/t/668d110df024.gif",
+   "id": "f6874d602c"
+  },
+  {
+   "type": "question",
+   "question": "In ADD 5, whether 5 is the value itself or an address to look up is decided by the…",
+   "choices": [
+    "Addressing mode",
+    "Program counter",
+    "Operating system",
+    "Compiler"
+   ],
+   "answer": "Addressing mode",
+   "explanation": "The addressing mode says how the operand is used.",
+   "variants": [
+    {
+     "question": "What does an addressing mode tell the CPU?",
+     "choices": [
+      "How to use the operand to find the data",
+      "Which processor made the program",
+      "How many mailboxes exist",
+      "When the next interrupt will occur"
+     ],
+     "answer": "How to use the operand to find the data",
+     "explanation": "The mode says whether the operand is the data or where the data is."
+    }
+   ],
+   "id": "aa4ac7ee35"
+  },
+  {
+   "type": "info",
+   "text": "Immediate: the operand is the actual value (ADD #5 adds 5). Direct: the operand is the address of the value (ADD 5 adds the value stored at address 5).",
+   "title": "Immediate and direct addressing",
+   "image": "images/t/1829754a6ffb.gif",
+   "id": "f7f199a6c3"
+  },
+  {
+   "type": "question",
+   "question": "In immediate addressing, the operand is…",
+   "choices": [
+    "The actual value to be used",
+    "The address of the value",
+    "The address of the address of the value",
+    "Added to the index register"
+   ],
+   "answer": "The actual value to be used",
+   "variants": [
+    {
+     "question": "In direct addressing, the operand is…",
+     "choices": [
+      "The address of the value to be used",
+      "The actual value to be used",
+      "The address of the address of the value",
+      "Added to the index register"
+     ],
+     "answer": "The address of the value to be used",
+     "explanation": "Direct addressing uses the operand as an address."
+    },
+    {
+     "question": "In indirect addressing, the operand is…",
+     "choices": [
+      "The address of a location that holds the address of the data",
+      "The actual value to be used",
+      "The address of the data itself",
+      "Added to the program counter"
+     ],
+     "answer": "The address of a location that holds the address of the data",
+     "explanation": "Indirect addressing adds a level of pointer."
+    }
+   ],
+   "id": "1301156c06"
+  },
+  {
+   "type": "question",
+   "question": "Address 20 holds 30 and address 30 holds 40. Using direct addressing, what does LDA 20 load?",
+   "answer": [
+    "30"
+   ],
+   "variants": [
+    {
+     "question": "Address 50 holds 8 and address 8 holds 90. Using direct addressing, what does LDA 50 load?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "Direct: the contents of address 50 are 8."
+    },
+    {
+     "question": "Address 12 holds 7 and address 7 holds 99. Using direct addressing, what does LDA 7 load?",
+     "answer": [
+      "99"
+     ],
+     "explanation": "Direct: the contents of address 7 are 99."
+    }
+   ],
+   "id": "2cc5e9813d"
+  },
+  {
+   "type": "question",
+   "question": "Memory address 20 holds 30. With the ACC holding 5, what does ADD 20 (direct addressing) leave in the ACC?",
+   "answer": [
+    "35"
+   ],
+   "tier": "exam",
+   "explanation": "Direct: add the contents of address 20: 5 + 30 = 35.",
+   "variants": [
+    {
+     "question": "Memory address 40 holds 15. With the ACC holding 10, what does ADD 40 (direct addressing) leave in the ACC?",
+     "answer": [
+      "25"
+     ],
+     "explanation": "10 + 15 = 25."
+    },
+    {
+     "question": "Memory address 8 holds 21. With the ACC holding 7, what does ADD 8 (direct addressing) leave in the ACC?",
+     "answer": [
+      "28"
+     ],
+     "explanation": "7 + 21 = 28."
+    }
+   ],
+   "id": "73f18b0a5d"
+  },
+  {
+   "type": "question",
+   "question": "With the ACC holding 5, what does ADD #20 (immediate addressing) leave in the ACC?",
+   "answer": [
+    "25"
+   ],
+   "tier": "exam",
+   "explanation": "Immediate: the operand 20 is the value itself.",
+   "variants": [
+    {
+     "question": "With the ACC holding 10, what does ADD #40 (immediate addressing) leave in the ACC?",
+     "answer": [
+      "50"
+     ],
+     "explanation": "Immediate: 10 + 40 = 50."
+    },
+    {
+     "question": "With the ACC holding 3, what does ADD #9 (immediate addressing) leave in the ACC?",
+     "answer": [
+      "12"
+     ],
+     "explanation": "Immediate: 3 + 9 = 12."
+    }
+   ],
+   "id": "26f44cbf5f"
+  },
+  {
+   "type": "info",
+   "text": "In indirect addressing the operand is an address that holds the address of the value. The CPU follows two steps to reach the data.",
+   "title": "Indirect addressing",
+   "image": "images/t/adecf8e199ec.gif",
+   "id": "b15994b392"
+  },
+  {
+   "type": "question",
+   "question": "Address 20 holds 30, address 30 holds 40. Using indirect addressing, LDA 20 loads which value into the accumulator?",
+   "answer": [
+    "40"
+   ],
+   "explanation": "Indirect: address 20 holds the address (30) of the data, and address 30 holds 40.",
+   "variants": [
+    {
+     "question": "Address 15 holds 25 and address 25 holds 60. Using indirect addressing, LDA 15 loads which value into the accumulator?",
+     "answer": [
+      "60"
+     ],
+     "explanation": "Address 15 holds 25, the address of the data, and address 25 holds 60."
+    },
+    {
+     "question": "Address 5 holds 9 and address 9 holds 31. Using indirect addressing, LDA 5 loads which value into the accumulator?",
+     "answer": [
+      "31"
+     ],
+     "explanation": "Address 5 holds 9, and address 9 holds 31."
+    }
+   ],
+   "id": "a77757fa48"
+  },
+  {
+   "type": "info",
+   "text": "In indexed addressing the address used is the operand plus the number in the index register. Adding 1 to the register steps through an array.",
+   "title": "Indexed addressing",
+   "image": "images/t/644c85bb392e.gif",
+   "id": "5ef1b07ea2"
+  },
+  {
+   "type": "question",
+   "question": "Which addressing mode is most useful for accessing consecutive items in an array?",
+   "choices": [
+    "Indexed",
+    "Immediate",
+    "Direct",
+    "Indirect"
+   ],
+   "answer": "Indexed",
+   "variants": [
+    {
+     "question": "Which addressing mode treats the operand as the data itself?",
+     "choices": [
+      "Immediate",
+      "Indexed",
+      "Direct",
+      "Indirect"
+     ],
+     "answer": "Immediate",
+     "explanation": "In immediate addressing the operand is the value."
+    },
+    {
+     "question": "Which addressing mode follows a pointer: the operand is an address that holds the address of the data?",
+     "choices": [
+      "Indirect",
+      "Immediate",
+      "Direct",
+      "Indexed"
+     ],
+     "answer": "Indirect",
+     "explanation": "That is indirect addressing."
+    }
+   ],
+   "id": "704b2ed4d5"
+  },
+  {
+   "type": "info",
+   "text": "Memory: address 20 holds 30, 30 holds 40, 40 holds 50. Immediate 20 gives 20. Direct 20 gives 30. Indirect 20 gives 40. Indexed 20 with index register 10 gives the contents of address 30, which is 40.",
+   "title": "Worked example: four modes",
+   "image": "images/t/83d90bca7914.gif",
+   "id": "60f1f2dd0d"
+  },
+  {
+   "type": "question",
+   "question": "Memory: address 20 holds 30, 30 holds 40, 40 holds 50. With index register = 20, what does indexed addressing with operand 20 load?",
+   "answer": [
+    "50"
+   ],
+   "tier": "exam",
+   "explanation": "The effective address is 20 + 20 = 40, and address 40 holds 50.",
+   "variants": [
+    {
+     "question": "Memory: address 20 holds 30, 30 holds 40, 40 holds 50. With index register = 10, what does indexed addressing with operand 20 load?",
+     "answer": [
+      "40"
+     ],
+     "explanation": "The effective address is 20 + 10 = 30, and address 30 holds 40."
+    },
+    {
+     "question": "Memory: address 100 holds 5, 101 holds 6, 102 holds 7, 103 holds 8. With index register = 2, what does indexed addressing with operand 100 load?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "The effective address is 100 + 2 = 102, which holds 7."
+    }
+   ],
+   "id": "22dd3dee3b"
+  },
+  {
+   "type": "question",
+   "question": "Memory: address 20 holds 30, 30 holds 40, 40 holds 50. What does indirect addressing with operand 30 load?",
+   "answer": [
+    "50"
+   ],
+   "tier": "exam",
+   "explanation": "Address 30 holds 40, so the data is at address 40, which holds 50.",
+   "variants": [
+    {
+     "question": "Memory: address 10 holds 25, 25 holds 6, 6 holds 77. What does indirect addressing with operand 25 load?",
+     "answer": [
+      "77"
+     ],
+     "explanation": "Address 25 holds 6, so the data is at address 6, which holds 77."
+    },
+    {
+     "question": "Memory: address 3 holds 8, 8 holds 12, 12 holds 5. What does indirect addressing with operand 3 load?",
+     "answer": [
+      "12"
+     ],
+     "explanation": "Address 3 holds 8, so the data is at address 8, which holds 12."
+    }
+   ],
+   "id": "73fde23065"
+  },
+  {
+   "type": "question",
+   "question": "With indexed addressing, how is the address of the data found?",
+   "choices": [
+    "Operand plus the contents of the index register",
+    "Operand minus the program counter",
+    "Operand only",
+    "The contents of the accumulator"
+   ],
+   "answer": "Operand plus the contents of the index register",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Indexed addressing is used with operand 200 and the index register holds 5. Which address is accessed?",
+     "choices": [
+      "205",
+      "200",
+      "195",
+      "5"
+     ],
+     "answer": "205",
+     "explanation": "Operand plus index register: 200 + 5."
+    },
+    {
+     "question": "Why does changing the index register let one instruction step through an array?",
+     "choices": [
+      "The address used changes each time while the operand stays the same",
+      "The operand changes itself",
+      "The program counter is reset",
+      "The ACC is cleared"
+     ],
+     "answer": "The address used changes each time while the operand stays the same",
+     "explanation": "The effective address is operand plus index register."
+    }
+   ],
+   "id": "af38eb288b"
+  },
+  {
+   "type": "question",
+   "question": "Indexed addressing is used with operand 100. The index register starts at 0 and is increased by 1 after each access. Which address is accessed on the 4th pass?",
+   "answer": [
+    "103"
+   ],
+   "tier": "stretch",
+   "explanation": "On the 4th pass the index register is 3, so the address is 100 + 3 = 103.",
+   "variants": [
+    {
+     "question": "Indexed addressing is used with operand 200. The index register starts at 0 and is increased by 1 after each access. Which address is accessed on the 6th pass?",
+     "answer": [
+      "205"
+     ],
+     "explanation": "On the 6th pass the index register is 5, so the address is 205."
+    },
+    {
+     "question": "Indexed addressing is used with operand 50. The index register starts at 0 and is increased by 2 after each access. Which address is accessed on the 3rd pass?",
+     "answer": [
+      "54"
+     ],
+     "explanation": "On the 3rd pass the index register is 4, so the address is 54."
+    }
+   ],
+   "id": "5739f80423"
+  },
+  {
+   "type": "info",
+   "text": "Immediate suits constants and needs no memory read. Direct suits simple variables. Indirect suits pointers and tables of addresses, but needs an extra memory access. Indexed suits arrays: change the index register to step through them.",
+   "title": "Choosing an addressing mode",
+   "image": "images/t/f66f5a5f7733.gif",
+   "id": "f7a81666eb"
+  },
+  {
+   "type": "question",
+   "question": "Which addressing mode is fastest because no memory access is needed to fetch the operand?",
+   "choices": [
+    "Immediate",
+    "Direct",
+    "Indirect",
+    "Indexed"
+   ],
+   "answer": "Immediate",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which addressing mode needs two memory accesses to get the data: one for a pointer and one for the data?",
+     "choices": [
+      "Indirect",
+      "Immediate",
+      "Direct",
+      "Indexed"
+     ],
+     "answer": "Indirect",
+     "explanation": "Indirect addressing needs an extra memory access."
+    },
+    {
+     "question": "Which addressing mode is best suited to a constant such as the number 10?",
+     "choices": [
+      "Immediate",
+      "Indirect",
+      "Indexed",
+      "Direct"
+     ],
+     "answer": "Immediate",
+     "explanation": "Immediate addressing needs no memory read."
+    }
+   ],
+   "id": "d08ea08f1c"
+  },
+  {
+   "type": "written",
+   "question": "Explain why indexed addressing is useful for processing an array.",
+   "points": [
+    {
+     "text": "The array elements are in consecutive memory locations",
+     "keywords": [
+      "consecutive",
+      "adjacent",
+      "contiguous",
+      "together",
+      "locations"
+     ]
+    },
+    {
+     "text": "Changing/incrementing the index register steps through the elements with the same instruction",
+     "keywords": [
+      "index",
+      "increment*",
+      "change*",
+      "same instruction",
+      "loop"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 2,
+   "model_answer": "The array elements are stored in consecutive locations, so the same instruction can be reused in a loop while the index register is incremented to reach each element in turn.",
+   "variants": [
+    {
+     "question": "A program adds up 100 numbers stored in consecutive memory locations. Explain why indexed addressing suits this.",
+     "points": [
+      {
+       "text": "The numbers are in consecutive locations",
+       "keywords": [
+        "consecutive",
+        "adjacent",
+        "contiguous",
+        "together",
+        "locations"
+       ]
+      },
+      {
+       "text": "Increasing the index register each time lets one instruction reach each number in a loop",
+       "keywords": [
+        "index",
+        "increment*",
+        "increas*",
+        "same instruction",
+        "loop",
+        "change*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The numbers are in consecutive locations, so increasing the index register each time lets the same instruction in a loop reach each number in turn."
+    },
+    {
+     "question": "Explain how indexed addressing lets one ADD instruction read every element of an array in a loop.",
+     "points": [
+      {
+       "text": "The operand holds the address of the first element",
+       "keywords": [
+        "first",
+        "start",
+        "base",
+        "operand"
+       ]
+      },
+      {
+       "text": "The index register is increased on each pass so the next element is accessed",
+       "keywords": [
+        "index",
+        "increment*",
+        "increas*",
+        "each pass",
+        "next"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The operand holds the address of the first element, and the index register is increased on each pass so the next element is accessed."
+    }
+   ],
+   "id": "f25a57c8fb"
+  },
+  {
+   "type": "written",
+   "question": "Give one disadvantage of indirect addressing compared with direct addressing.",
+   "points": [
+    {
+     "text": "Needs an extra memory access to find the data, so it is slower",
+     "keywords": [
+      "extra",
+      "additional",
+      "two",
+      "slower",
+      "more memory"
+     ]
+    }
+   ],
+   "tier": "stretch",
+   "marks": 1,
+   "model_answer": "It needs an extra memory access to read the address before the data can be read, so it is slower.",
+   "variants": [
+    {
+     "question": "Explain why indirect addressing takes longer to execute than direct addressing.",
+     "points": [
+      {
+       "text": "An extra memory access is needed to find the address of the data",
+       "keywords": [
+        "extra",
+        "additional",
+        "two",
+        "second",
+        "more memory",
+        "pointer"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "An extra memory access is needed to read the address before the data can be read."
+    },
+    {
+     "question": "Give one disadvantage of indirect addressing compared with immediate addressing.",
+     "points": [
+      {
+       "text": "It needs extra memory accesses to get the data, so it is slower",
+       "keywords": [
+        "extra",
+        "additional",
+        "two",
+        "slower",
+        "more memory"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "It needs extra memory accesses to reach the data, so it is slower."
+    }
+   ],
+   "id": "e6813b4145"
+  },
+  {
+   "type": "info",
+   "text": "A class is a template defining attributes (data) and methods (subroutines). An object is an instance of a class, made by its constructor (a method that sets it up): myDog = new Dog(\"Fido\").",
+   "title": "Classes and objects",
+   "image": "images/t/d6e3e662d02d.gif",
+   "id": "aefeebd3c0"
+  },
+  {
+   "type": "question",
+   "question": "An object is…",
+   "choices": [
+    "An instance of a class",
+    "A template for a class",
+    "A private attribute",
+    "A type of loop"
+   ],
+   "answer": "An instance of a class",
+   "variants": [
+    {
+     "question": "What is a class?",
+     "choices": [
+      "A template that defines the attributes and methods of objects",
+      "An instance of an object",
+      "A type of loop",
+      "A private attribute"
+     ],
+     "answer": "A template that defines the attributes and methods of objects",
+     "explanation": "A class is the template; objects are instances."
+    },
+    {
+     "question": "In myDog = new Dog(\"Fido\"), what is myDog?",
+     "choices": [
+      "An object, an instance of the class Dog",
+      "A class",
+      "A method",
+      "A constructor"
+     ],
+     "answer": "An object, an instance of the class Dog",
+     "explanation": "new creates an object from the class."
+    }
+   ],
+   "id": "4c91da6dfd"
+  },
+  {
+   "type": "info",
+   "text": "Attributes are the data held by an object. Methods are the subroutines belonging to a class: a procedure does a job, and a function returns a value. Methods are called with object.method().",
+   "title": "Attributes and methods",
+   "image": "images/t/e230618b61d2.gif",
+   "id": "a898c5e43d"
+  },
+  {
+   "type": "question",
+   "question": "In a class Player with name, score and addScore(), which is a method?",
+   "choices": [
+    "addScore()",
+    "name",
+    "score",
+    "Player"
+   ],
+   "answer": "addScore()",
+   "variants": [
+    {
+     "question": "In a class Book with title, author and getTitle(), which is a method?",
+     "choices": [
+      "getTitle()",
+      "title",
+      "author",
+      "Book"
+     ],
+     "answer": "getTitle()",
+     "explanation": "A method is a subroutine of the class."
+    },
+    {
+     "question": "In a class Car with colour, speed and accelerate(), which is an attribute?",
+     "choices": [
+      "colour",
+      "accelerate()",
+      "Car",
+      "new"
+     ],
+     "answer": "colour",
+     "explanation": "Attributes hold data."
+    }
+   ],
+   "id": "ad808675f5"
+  },
+  {
+   "type": "question",
+   "question": "What name is given to the variables that hold the data of an object?",
+   "answer": [
+    "attributes",
+    "attribute",
+    "properties",
+    "fields"
+   ],
+   "variants": [
+    {
+     "question": "What name is given to the subroutines that belong to a class?",
+     "answer": [
+      "methods",
+      "method"
+     ],
+     "explanation": "Methods are the subroutines of a class."
+    },
+    {
+     "question": "What do we call the template from which objects are created?",
+     "answer": [
+      "class",
+      "a class"
+     ],
+     "explanation": "A class is the template for objects."
+    }
+   ],
+   "id": "0ba8042b5d"
+  },
+  {
+   "type": "info",
+   "text": "Each object made from a class has its own copy of the attributes. Changing an attribute of one object leaves the others unchanged.",
+   "title": "Objects are independent",
+   "image": "images/t/474b997df536.gif",
+   "id": "0d5aa65132"
+  },
+  {
+   "type": "question",
+   "question": "a = new Dog(\"Fido\")\nb = new Dog(\"Rex\")\na.setName(\"Max\")\nprint(b.getName())\nWhat is printed? (Dog has a constructor that sets name, and setName/getName methods)",
+   "answer": [
+    "Rex"
+   ],
+   "tier": "exam",
+   "explanation": "a and b are separate objects, so changing a's name doesn't affect b.",
+   "variants": [
+    {
+     "question": "a = new Dog(\"Fido\")\nb = new Dog(\"Rex\")\nb.setName(\"Max\")\nprint(a.getName())\nWhat is printed? (Dog has a constructor that sets name, and setName/getName methods)",
+     "answer": [
+      "Fido"
+     ],
+     "explanation": "a and b are separate objects, so a's name is unchanged."
+    },
+    {
+     "question": "a = new Dog(\"Fido\")\nb = new Dog(\"Rex\")\na.setName(\"Max\")\nprint(a.getName())\nWhat is printed? (Dog has a constructor that sets name, and setName/getName methods)",
+     "answer": [
+      "Max"
+     ],
+     "explanation": "setName changed a's name."
+    }
+   ],
+   "id": "e72e56c0a7"
+  },
+  {
+   "type": "info",
+   "text": "Public means code anywhere in the program can use it. Private means only code inside the same class can use it.",
+   "title": "Public and private",
+   "image": "images/t/97629dea7ff4.gif",
+   "id": "bc801054c6"
+  },
+  {
+   "type": "question",
+   "question": "A private attribute can be used by…",
+   "choices": [
+    "Code inside the same class only",
+    "Any code in the program",
+    "Only the operating system",
+    "Only code in subclasses and other classes"
+   ],
+   "answer": "Code inside the same class only",
+   "explanation": "Private means only the class itself can use it.",
+   "variants": [
+    {
+     "question": "Which keyword means code anywhere can use a method?",
+     "choices": [
+      "public",
+      "private",
+      "global",
+      "class"
+     ],
+     "answer": "public",
+     "explanation": "Public members can be used from anywhere."
+    }
+   ],
+   "id": "336a895c87"
+  },
+  {
+   "type": "info",
+   "text": "A class is written between class and endclass. Attributes are declared with public or private. The constructor is a procedure called new. Objects are made with objectName = new ClassName(parameters).",
+   "title": "A class in OCR pseudocode",
+   "image": "images/t/ab6c91be9c0a.gif",
+   "id": "96b9392c27"
+  },
+  {
+   "type": "question",
+   "question": "class Pet has a private attribute name, a constructor new(givenName) that sets it, and function getName() returning name.\nmyPet = new Pet(\"Tilly\")\nprint(myPet.getName())\nWhat is printed?",
+   "answer": [
+    "Tilly"
+   ],
+   "variants": [
+    {
+     "question": "class Pet has a private attribute name, a constructor new(givenName) that sets it, and function getName() returning name.\nmyPet = new Pet(\"Biscuit\")\nprint(myPet.getName())\nWhat is printed?",
+     "answer": [
+      "Biscuit"
+     ],
+     "explanation": "The constructor stores \"Biscuit\" and getName returns it."
+    },
+    {
+     "question": "class Pet has a private attribute name, a constructor new(givenName) that sets it, and function getName() returning name.\npet1 = new Pet(\"Coco\")\npet2 = new Pet(\"Bella\")\nprint(pet2.getName())\nWhat is printed?",
+     "answer": [
+      "Bella"
+     ],
+     "explanation": "pet2 has its own name attribute, \"Bella\"."
+    }
+   ],
+   "id": "04b39447d2"
+  },
+  {
+   "type": "question",
+   "question": "In OCR pseudocode, what is the name of a class's constructor?",
+   "choices": [
+    "new",
+    "init",
+    "constructor",
+    "create"
+   ],
+   "answer": "new",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In OCR pseudocode, which line creates an object of class Dog?",
+     "choices": [
+      "myDog = new Dog(\"Fido\")",
+      "myDog = Dog(\"Fido\")",
+      "myDog = create Dog(\"Fido\")",
+      "new myDog = Dog(\"Fido\")"
+     ],
+     "answer": "myDog = new Dog(\"Fido\")",
+     "explanation": "Objects are made with new ClassName(parameters)."
+    },
+    {
+     "question": "In OCR pseudocode, which keyword declares an attribute that can't be accessed from outside the class?",
+     "choices": [
+      "private",
+      "public",
+      "global",
+      "hidden"
+     ],
+     "answer": "private",
+     "explanation": "Private attributes are only available inside the class."
+    }
+   ],
+   "id": "793b744eca"
+  },
+  {
+   "type": "info",
+   "text": "Encapsulation makes attributes private (usable only inside the class), so they can only be reached through public methods (getters and setters). This protects the data from being changed incorrectly.",
+   "title": "Encapsulation",
+   "image": "images/t/68d58b9e3ed3.gif",
+   "id": "a1932d596a"
+  },
+  {
+   "type": "question",
+   "question": "Making attributes private and only accessible through public methods is called…",
+   "choices": [
+    "Encapsulation",
+    "Inheritance",
+    "Polymorphism",
+    "Instantiation"
+   ],
+   "answer": "Encapsulation",
+   "variants": [
+    {
+     "question": "A class makes all its attributes private and provides getName() and setName(). Which OOP principle is this?",
+     "choices": [
+      "Encapsulation",
+      "Inheritance",
+      "Polymorphism",
+      "Overriding"
+     ],
+     "answer": "Encapsulation",
+     "explanation": "Hiding attributes behind public methods is encapsulation."
+    },
+    {
+     "question": "What is the purpose of encapsulation?",
+     "choices": [
+      "To protect data from being changed incorrectly",
+      "To reuse code in a subclass",
+      "To give one method name several behaviours",
+      "To create objects"
+     ],
+     "answer": "To protect data from being changed incorrectly",
+     "explanation": "Encapsulation protects an object's data."
+    }
+   ],
+   "id": "1e07bf7533"
+  },
+  {
+   "type": "written",
+   "question": "Explain how encapsulation helps to protect data.",
+   "points": [
+    {
+     "text": "Attributes are private / can't be accessed directly from outside",
+     "keywords": [
+      "private",
+      "directly",
+      "outside",
+      "hidden",
+      "hide"
+     ]
+    },
+    {
+     "text": "Changes only via public methods (setters) which can validate the data",
+     "keywords": [
+      "method*",
+      "setter*",
+      "getter*",
+      "valid*",
+      "control*"
+     ]
+    }
+   ],
+   "model_answer": "Attributes are made private so other code can't change them directly; they can only be accessed through public methods such as setters, which can check (validate) any new value.",
+   "variants": [
+    {
+     "question": "Explain why a bank account class should keep its balance attribute private.",
+     "points": [
+      {
+       "text": "Other code can't change the balance directly",
+       "keywords": [
+        "directly",
+        "outside",
+        "can't",
+        "cannot",
+        "private",
+        "access"
+       ]
+      },
+      {
+       "text": "Changes can only be made through methods such as deposit(), which can check the value",
+       "keywords": [
+        "method*",
+        "deposit",
+        "validat*",
+        "check*",
+        "control*",
+        "rules"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Other code can't change the balance directly; it can only be changed through methods such as deposit(), which can check the value first."
+    },
+    {
+     "question": "Describe how getters and setters protect an object's data.",
+     "points": [
+      {
+       "text": "The attribute is private so it can only be reached through them",
+       "keywords": [
+        "private",
+        "only",
+        "through",
+        "access",
+        "hidden"
+       ]
+      },
+      {
+       "text": "A setter can validate the new value before it is stored",
+       "keywords": [
+        "validat*",
+        "check*",
+        "verify*",
+        "reject*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The attribute is private so it can only be reached through the getter and setter, and the setter can validate the new value before it is stored."
+    }
+   ],
+   "id": "1f4c396691"
+  },
+  {
+   "type": "info",
+   "text": "A getter is a public method that returns a private attribute. A setter is a public method that changes it, and can validate the new value first. Code outside the class can only use these methods.",
+   "title": "Getters and setters",
+   "image": "images/t/a69d00302bb7.gif",
+   "id": "9b24ce200d"
+  },
+  {
+   "type": "question",
+   "question": "player.attempts = 10 is written in code outside the class, and attempts is private. What happens?",
+   "choices": [
+    "It is not allowed: private attributes can only be accessed within the class",
+    "It sets attempts to 10",
+    "It creates a new attribute",
+    "It calls setAttempts(10)"
+   ],
+   "answer": "It is not allowed: private attributes can only be accessed within the class",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A class has a private attribute score. Code outside the class tries to read score directly. What happens?",
+     "choices": [
+      "It is not allowed: it must use a public getter method",
+      "It returns the value as normal",
+      "It creates a new attribute called score",
+      "It changes score to 0"
+     ],
+     "answer": "It is not allowed: it must use a public getter method",
+     "explanation": "Private attributes are only accessible within the class."
+    },
+    {
+     "question": "How should code outside a class change the value of one of its private attributes?",
+     "choices": [
+      "By calling a public setter method",
+      "By assigning to it directly",
+      "By redeclaring it",
+      "By deleting the class"
+     ],
+     "answer": "By calling a public setter method",
+     "explanation": "Setters are the controlled way to change private attributes."
+    }
+   ],
+   "id": "e461806c3f"
+  },
+  {
+   "type": "written",
+   "question": "Give one benefit of using a setter rather than letting code change an attribute directly.",
+   "points": [
+    {
+     "text": "The setter can validate the value before it is stored",
+     "keywords": [
+      "valid*",
+      "check*",
+      "verify*",
+      "reject*",
+      "control*"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 1,
+   "model_answer": "The setter can check (validate) the new value before it's stored, so the object can't be put into an invalid state.",
+   "variants": [
+    {
+     "question": "A setter for age rejects negative values. Explain why this is useful.",
+     "points": [
+      {
+       "text": "It prevents invalid data being stored in the object",
+       "keywords": [
+        "invalid",
+        "valid*",
+        "prevent*",
+        "incorrect",
+        "wrong",
+        "reject*"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "It prevents invalid data, such as a negative age, being stored in the object."
+    },
+    {
+     "question": "Give one benefit of using a getter rather than making an attribute public.",
+     "points": [
+      {
+       "text": "The attribute cannot be changed accidentally from outside the class",
+       "keywords": [
+        "accident*",
+        "protect*",
+        "read",
+        "only",
+        "private",
+        "can't be",
+        "cannot be",
+        "change*"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "Code outside the class can read the value but cannot change it accidentally."
+    }
+   ],
+   "id": "4cd93b4349"
+  },
+  {
+   "type": "info",
+   "text": "Other code only uses a class's public methods, so how the class stores its data can change without affecting the rest of the program. Faults are localised to the class, so a large program is easier to maintain.",
+   "title": "Encapsulation and maintenance",
+   "image": "images/t/dfbd2f926e54.gif",
+   "tier": "stretch",
+   "id": "fc9bbc356e"
+  },
+  {
+   "type": "question",
+   "question": "Why can a class's internal storage change without affecting the rest of the program?",
+   "choices": [
+    "Other code only uses its public methods",
+    "Other code reads its private data",
+    "The class is never used",
+    "All attributes are public"
+   ],
+   "answer": "Other code only uses its public methods",
+   "tier": "stretch",
+   "explanation": "Hiding internals localises changes.",
+   "variants": [
+    {
+     "question": "Why does encapsulation localise faults?",
+     "choices": [
+      "Data is changed only through the class's own methods",
+      "Every part can change any data",
+      "Classes are not tested",
+      "Attributes are global"
+     ],
+     "answer": "Data is changed only through the class's own methods",
+     "explanation": "Faults can only come from the class's own code."
+    }
+   ],
+   "id": "fabb1a8cd0"
+  },
+  {
+   "type": "written",
+   "question": "Explain why encapsulation makes a large program easier to maintain.",
+   "points": [
+    {
+     "text": "How a class stores its data can be changed without affecting other code",
+     "keywords": [
+      "change*",
+      "without",
+      "internal",
+      "implementation",
+      "independent"
+     ]
+    },
+    {
+     "text": "Other code only uses the public methods, so faults and changes are localised to the class",
+     "keywords": [
+      "public method*",
+      "local*",
+      "only",
+      "class",
+      "contained"
+     ]
+    }
+   ],
+   "tier": "stretch",
+   "marks": 2,
+   "model_answer": "Other code only uses the public methods, so the way the class stores its data can be changed without affecting the rest of the program, and faults are localised to the class.",
+   "variants": [
+    {
+     "question": "Explain why faults are easier to find in a program that uses encapsulation.",
+     "points": [
+      {
+       "text": "An attribute can only be changed by the class's own methods",
+       "keywords": [
+        "only",
+        "own",
+        "methods",
+        "class",
+        "public"
+       ]
+      },
+      {
+       "text": "So the cause of a fault must be inside that class",
+       "keywords": [
+        "local*",
+        "inside",
+        "within",
+        "narrow*",
+        "class",
+        "contained"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "An attribute can only be changed by the class's own methods, so the cause of a fault must be inside that class."
+    },
+    {
+     "question": "Explain why encapsulation lets a programmer change how a class stores its data without breaking other code.",
+     "points": [
+      {
+       "text": "Other code only uses the public methods",
+       "keywords": [
+        "public method*",
+        "only",
+        "methods"
+       ]
+      },
+      {
+       "text": "So the internal storage can change without affecting the rest of the program",
+       "keywords": [
+        "change*",
+        "without",
+        "internal",
+        "implementation",
+        "independent",
+        "unaffected"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Other code only uses the public methods, so the internal storage can change without affecting the rest of the program."
+    }
+   ],
+   "id": "15d396e449"
+  },
+  {
+   "type": "info",
+   "text": "A subclass (class Dog inherits Pet) gets the superclass's attributes and methods and can add its own. super.new() calls the parent's constructor.",
+   "title": "Inheritance",
+   "image": "images/t/69df7fa611c6.gif",
+   "id": "a435a2b75c"
+  },
+  {
+   "type": "question",
+   "question": "Dog inherits from Pet. What does Dog get?",
+   "choices": [
+    "The attributes and methods of Pet",
+    "Nothing from Pet",
+    "Only the constructor",
+    "Only Pet's private data"
+   ],
+   "answer": "The attributes and methods of Pet",
+   "explanation": "A subclass inherits its superclass's attributes and methods.",
+   "variants": [
+    {
+     "question": "What does super.new() do in a subclass constructor?",
+     "choices": [
+      "Calls the parent class's constructor",
+      "Creates a new class",
+      "Deletes the parent",
+      "Overrides all methods"
+     ],
+     "answer": "Calls the parent class's constructor",
+     "explanation": "It runs the superclass constructor."
+    }
+   ],
+   "id": "53cff48997"
+  },
+  {
+   "type": "written",
+   "question": "Explain the benefit of inheritance in object-oriented programming.",
+   "points": [
+    {
+     "text": "A subclass gets the attributes and methods of the parent/superclass",
+     "keywords": [
+      "attribute*",
+      "method*",
+      "parent",
+      "superclass",
+      "base class",
+      "inherit*"
+     ]
+    },
+    {
+     "text": "So code doesn't have to be rewritten / reuse / less duplication",
+     "keywords": [
+      "reus*",
+      "rewrit*",
+      "duplicat*",
+      "again",
+      "less code",
+      "repeat*"
+     ]
+    },
+    {
+     "text": "Subclasses can add or override features to specialise",
+     "keywords": [
+      "add*",
+      "override*",
+      "extend*",
+      "own",
+      "special*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A subclass automatically has the attributes and methods of its superclass, so shared code is written once and reused, while the subclass can add or override features of its own.",
+   "variants": [
+    {
+     "question": "A game has Enemy, Dragon and Goblin classes. Dragon and Goblin inherit from Enemy. Explain the benefits of this.",
+     "points": [
+      {
+       "text": "Dragon and Goblin automatically get the attributes and methods of Enemy",
+       "keywords": [
+        "attribute*",
+        "method*",
+        "parent",
+        "superclass",
+        "base class",
+        "inherit*",
+        "enemy"
+       ]
+      },
+      {
+       "text": "The shared code is written once and reused",
+       "keywords": [
+        "reus*",
+        "rewrit*",
+        "duplicat*",
+        "once",
+        "less code",
+        "repeat*"
+       ]
+      },
+      {
+       "text": "Each can add or override its own features",
+       "keywords": [
+        "add*",
+        "override*",
+        "extend*",
+        "own",
+        "special*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Dragon and Goblin automatically get the attributes and methods of Enemy, so the shared code is written once and reused, and each can add its own features."
+    },
+    {
+     "question": "Explain how inheritance reduces the amount of code to write when a new, similar class is needed.",
+     "points": [
+      {
+       "text": "The new class inherits attributes and methods from the existing class",
+       "keywords": [
+        "inherit*",
+        "attribute*",
+        "method*",
+        "parent",
+        "superclass",
+        "existing"
+       ]
+      },
+      {
+       "text": "It only needs to add what is different",
+       "keywords": [
+        "only",
+        "add*",
+        "new",
+        "different",
+        "extra",
+        "own",
+        "override*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The new class inherits the attributes and methods of the existing class, so it only needs to add what is different."
+    }
+   ],
+   "id": "6de65dbed3"
+  },
+  {
+   "type": "info",
+   "text": "class Dog inherits Pet gives Dog everything public in Pet. A subclass constructor calls super.new(givenName) to set inherited attributes. A private attribute of Pet can't be used directly in Dog: use Pet's methods.",
+   "title": "Inheritance in OCR pseudocode",
+   "image": "images/t/9de9bb34cccc.gif",
+   "id": "23c81e1fc2"
+  },
+  {
+   "type": "question",
+   "question": "Which statement in a subclass constructor calls the superclass constructor?",
+   "choices": [
+    "super.new(givenName)",
+    "Pet.new(givenName)",
+    "inherits.new(givenName)",
+    "parent(givenName)"
+   ],
+   "answer": "super.new(givenName)",
+   "variants": [
+    {
+     "question": "In OCR pseudocode, which line makes Dog a subclass of Pet?",
+     "choices": [
+      "class Dog inherits Pet",
+      "class Dog extends Pet",
+      "class Dog : Pet",
+      "class Dog from Pet"
+     ],
+     "answer": "class Dog inherits Pet",
+     "explanation": "OCR pseudocode uses inherits."
+    },
+    {
+     "question": "What does super.new(givenName) do?",
+     "choices": [
+      "Calls the constructor of the superclass",
+      "Creates a new object of the subclass",
+      "Declares a new variable",
+      "Deletes the parent class"
+     ],
+     "answer": "Calls the constructor of the superclass",
+     "explanation": "super.new calls the parent's constructor."
+    }
+   ],
+   "id": "c915717735"
+  },
+  {
+   "type": "question",
+   "question": "In class Dog inherits Pet, what is the name of the class Pet?",
+   "answer": [
+    "superclass",
+    "super class",
+    "parent class",
+    "parent",
+    "base class"
+   ],
+   "variants": [
+    {
+     "question": "In class Cat inherits Pet, what is the name for the class Cat?",
+     "answer": [
+      "subclass",
+      "sub class",
+      "child class",
+      "child",
+      "derived class"
+     ],
+     "explanation": "Cat is a subclass of Pet."
+    },
+    {
+     "question": "What name is given to a class that inherits from a parent class?",
+     "answer": [
+      "subclass",
+      "sub class",
+      "child class",
+      "child",
+      "derived class"
+     ],
+     "explanation": "It is a subclass."
+    }
+   ],
+   "id": "40ac1be5c7"
+  },
+  {
+   "type": "question",
+   "question": "Pet has a private attribute name. A Dog method tries to print name directly. What is the correct approach?",
+   "choices": [
+    "Call a public method of Pet such as getName(), because private attributes are only accessible inside Pet",
+    "Use name directly, because Dog inherits it",
+    "Make name global",
+    "Declare name again as static"
+   ],
+   "answer": "Call a public method of Pet such as getName(), because private attributes are only accessible inside Pet",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Why can't the Dog class use Pet's private attribute name directly?",
+     "choices": [
+      "Private attributes are only accessible within the class that declares them",
+      "Dog doesn't inherit anything from Pet",
+      "name is a global variable",
+      "Dog has no constructor"
+     ],
+     "answer": "Private attributes are only accessible within the class that declares them",
+     "explanation": "Use Pet's public methods instead."
+    },
+    {
+     "question": "Pet has a private attribute age. A Dog method wants to print the age. What should it do?",
+     "choices": [
+      "Call a public method of Pet such as getAge()",
+      "Use age directly because Dog inherits it",
+      "Make age global",
+      "Declare age again"
+     ],
+     "answer": "Call a public method of Pet such as getAge()",
+     "explanation": "Private attributes are reached through public methods."
+    }
+   ],
+   "id": "b88fd1e03b"
+  },
+  {
+   "type": "question",
+   "question": "Pet has private name, constructor new(givenName) and public function getName(). Dog inherits Pet, has private breed, a constructor new(givenName, givenBreed) that calls super.new(givenName), and a public function getBreed().\nd = new Dog(\"Rex\", \"Collie\")\nprint(d.getName() + d.getBreed())\nWhat is printed?",
+   "answer": [
+    "RexCollie"
+   ],
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Pet has private name, constructor new(givenName) and public function getName(). Dog inherits Pet, has private breed, a constructor new(givenName, givenBreed) that calls super.new(givenName), and a public function getBreed().\nd = new Dog(\"Bella\", \"Poodle\")\nprint(d.getBreed() + d.getName())\nWhat is printed?",
+     "answer": [
+      "PoodleBella"
+     ],
+     "explanation": "getBreed() gives Poodle and getName() gives Bella."
+    },
+    {
+     "question": "Pet has private name, constructor new(givenName) and public function getName(). Dog inherits Pet, has private breed, a constructor new(givenName, givenBreed) that calls super.new(givenName), and a public function getBreed().\nd = new Dog(\"Max\", \"Husky\")\nprint(d.getName())\nWhat is printed?",
+     "answer": [
+      "Max"
+     ],
+     "explanation": "super.new sets the inherited name to Max."
+    }
+   ],
+   "id": "6917d3c5dc"
+  },
+  {
+   "type": "info",
+   "text": "Polymorphism means the same method name can behave differently in different classes, e.g. by overriding an inherited method.",
+   "title": "Polymorphism",
+   "image": "images/t/5cd77fdbcc41.gif",
+   "id": "d9d2498043"
+  },
+  {
+   "type": "question",
+   "question": "A Car class and a Bike class both have a method called move(), which works differently in each. This is…",
+   "choices": [
+    "Polymorphism",
+    "Encapsulation",
+    "Instantiation",
+    "A constructor"
+   ],
+   "answer": "Polymorphism",
+   "variants": [
+    {
+     "question": "Circle and Square classes both have a draw() method, and each draws a different shape. This is…",
+     "choices": [
+      "Polymorphism",
+      "Encapsulation",
+      "Instantiation",
+      "A constructor"
+     ],
+     "answer": "Polymorphism",
+     "explanation": "The same method name behaves differently in different classes."
+    },
+    {
+     "question": "What is polymorphism?",
+     "choices": [
+      "The same method name behaving differently in different classes",
+      "Hiding attributes behind public methods",
+      "A subclass gaining its parent's methods",
+      "Making an object from a class"
+     ],
+     "answer": "The same method name behaving differently in different classes",
+     "explanation": "That is polymorphism."
+    }
+   ],
+   "id": "47b294150a"
+  },
+  {
+   "type": "info",
+   "text": "A subclass can override an inherited method by defining a method with the same name. The version in the object's own class runs. Animal's speak() returns \"...\", Dog's returns \"Woof\" and Cat's returns \"Meow\".",
+   "title": "Overriding in pseudocode",
+   "image": "images/t/ab99508a43f9.gif",
+   "id": "e8b98cc63c"
+  },
+  {
+   "type": "question",
+   "question": "Dog and Cat both inherit Animal and override speak() to return \"Woof\" and \"Meow\". (Constructors omitted.)\na = new Dog()\nb = new Cat()\nprint(a.speak() + b.speak())\nWhat is printed?",
+   "answer": [
+    "WoofMeow"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Dog and Cat both inherit Animal and override speak() to return \"Woof\" and \"Meow\". (Constructors omitted.)\na = new Cat()\nb = new Dog()\nprint(a.speak() + b.speak())\nWhat is printed?",
+     "answer": [
+      "MeowWoof"
+     ],
+     "explanation": "a is a Cat and b is a Dog."
+    },
+    {
+     "question": "Dog and Cat both inherit Animal and override speak() to return \"Woof\" and \"Meow\". (Constructors omitted.)\na = new Dog()\nprint(a.speak() + a.speak())\nWhat is printed?",
+     "answer": [
+      "WoofWoof"
+     ],
+     "explanation": "The Dog's speak() runs twice."
+    }
+   ],
+   "id": "62bc9d5114"
+  },
+  {
+   "type": "question",
+   "question": "What is method overriding?",
+   "choices": [
+    "A subclass provides its own version of a method inherited from its superclass",
+    "Two objects sharing one attribute",
+    "A private method being made public",
+    "A method being deleted"
+   ],
+   "answer": "A subclass provides its own version of a method inherited from its superclass",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Animal has speak() returning \"...\". Dog defines its own speak() returning \"Woof\". What is this called?",
+     "choices": [
+      "Overriding",
+      "Encapsulation",
+      "Instantiation",
+      "Refactoring"
+     ],
+     "answer": "Overriding",
+     "explanation": "A subclass supplies its own version of an inherited method."
+    },
+    {
+     "question": "Both Animal and Dog define speak(). When a Dog object calls speak(), which version runs?",
+     "choices": [
+      "Dog's own version",
+      "Animal's version",
+      "Both versions",
+      "Neither version"
+     ],
+     "answer": "Dog's own version",
+     "explanation": "The version in the object's own class runs."
+    }
+   ],
+   "id": "a4f70a3510"
+  },
+  {
+   "type": "written",
+   "question": "Explain how polymorphism could be used in a program that draws many different shapes.",
+   "points": [
+    {
+     "text": "Each shape class has a method with the same name, such as draw()",
+     "keywords": [
+      "same name",
+      "draw",
+      "method"
+     ]
+    },
+    {
+     "text": "Each class implements it differently so calling draw() on each object draws the right shape",
+     "keywords": [
+      "different*",
+      "own",
+      "override*",
+      "each",
+      "correct",
+      "appropriate"
+     ]
+    }
+   ],
+   "tier": "stretch",
+   "marks": 2,
+   "model_answer": "Each shape class has its own draw() method with the same name, so the program can call draw() on every object and each draws the correct shape in its own way.",
+   "variants": [
+    {
+     "question": "Explain how polymorphism could be used in a program with Cat, Dog and Cow classes that each make a sound.",
+     "points": [
+      {
+       "text": "Each class has a method with the same name, such as speak()",
+       "keywords": [
+        "same name",
+        "speak",
+        "sound",
+        "method"
+       ]
+      },
+      {
+       "text": "Each implements it differently, so calling it on each object gives that animal's own sound",
+       "keywords": [
+        "different*",
+        "own",
+        "override*",
+        "each",
+        "correct",
+        "appropriate"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each class has a method with the same name, such as speak(), and each implements it differently, so calling speak() on each object gives that animal's own sound."
+    },
+    {
+     "question": "Explain how polymorphism lets a program treat different types of employee in the same way when calculating pay.",
+     "points": [
+      {
+       "text": "Each employee class has a method with the same name, such as calculatePay()",
+       "keywords": [
+        "same name",
+        "calculatepay",
+        "pay",
+        "method"
+       ]
+      },
+      {
+       "text": "Each class calculates pay differently, but the program just calls the same method on each object",
+       "keywords": [
+        "different*",
+        "own",
+        "override*",
+        "each",
+        "correct",
+        "appropriate",
+        "same method"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each employee class has a method with the same name, such as calculatePay(), and each class calculates pay differently, but the program just calls the same method on each object."
+    }
+   ],
+   "id": "86b1025e90"
+  },
+  {
+   "type": "info",
+   "text": "OOP models real-world things. Inheritance reuses code, encapsulation protects data, and classes can be tested separately and shared between team members.",
+   "title": "OOP: benefits",
+   "image": "images/t/ab0bd703338e.gif",
+   "id": "362637872b"
+  },
+  {
+   "type": "question",
+   "question": "How does inheritance help a large project?",
+   "choices": [
+    "Code is reused instead of rewritten",
+    "Classes can never be changed",
+    "All data is public",
+    "Only one class is needed"
+   ],
+   "answer": "Code is reused instead of rewritten",
+   "explanation": "Subclasses reuse the code in the superclass.",
+   "variants": [
+    {
+     "question": "Why can classes be developed by different team members?",
+     "choices": [
+      "Each class can be tested separately",
+      "They share one file",
+      "They need no interface",
+      "They cannot be reused"
+     ],
+     "answer": "Each class can be tested separately",
+     "explanation": "Classes are separate units."
+    }
+   ],
+   "id": "413f16cc41"
+  },
+  {
+   "type": "written",
+   "question": "Give two benefits of using object-oriented programming for a large project.",
+   "points": [
+    {
+     "text": "Inheritance allows code to be reused, reducing duplication",
+     "keywords": [
+      "reus*",
+      "inherit*",
+      "duplicat*",
+      "less code"
+     ]
+    },
+    {
+     "text": "Encapsulation protects data/ classes can be tested and maintained separately",
+     "keywords": [
+      "encapsulat*",
+      "protect*",
+      "separate*",
+      "maintain*",
+      "modular",
+      "test*"
+     ]
+    },
+    {
+     "text": "Several programmers can work on different classes at once",
+     "keywords": [
+      "team*",
+      "several",
+      "different class*",
+      "programmers"
+     ]
+    }
+   ],
+   "tier": "exam",
+   "marks": 2,
+   "model_answer": "Inheritance lets common code be reused rather than rewritten, and classes are self-contained and encapsulated, so they can be developed, tested and maintained separately by different team members.",
+   "variants": [
+    {
+     "question": "Explain two reasons why classes make teamwork easier on a large project.",
+     "points": [
+      {
+       "text": "Different programmers can write different classes at the same time",
+       "keywords": [
+        "different",
+        "several",
+        "team*",
+        "programmers",
+        "at the same time",
+        "separate*"
+       ]
+      },
+      {
+       "text": "Each class can be tested on its own",
+       "keywords": [
+        "test*",
+        "separate*",
+        "own",
+        "independent*",
+        "alone"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Different programmers can write different classes at the same time, and each class can be tested on its own."
+    },
+    {
+     "question": "Explain how inheritance and encapsulation each benefit a large project.",
+     "points": [
+      {
+       "text": "Inheritance lets code be written once and reused",
+       "keywords": [
+        "reus*",
+        "inherit*",
+        "duplicat*",
+        "once",
+        "less code"
+       ]
+      },
+      {
+       "text": "Encapsulation protects data and lets classes be maintained separately",
+       "keywords": [
+        "encapsulat*",
+        "protect*",
+        "separate*",
+        "maintain*",
+        "private"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Inheritance lets code be written once and reused, and encapsulation protects data and lets classes be maintained separately."
+    }
+   ],
+   "id": "3187fb0e1b"
+  },
+  {
+   "type": "info",
+   "text": "It needs more planning and design effort, is harder to learn, and objects may use more memory.",
+   "title": "OOP: drawbacks",
+   "image": "images/t/90fb608b5974.gif",
+   "id": "acd6ad6807"
+  },
+  {
+   "type": "question",
+   "question": "Which is a drawback of OOP?",
+   "choices": [
+    "It needs more planning and design effort",
+    "It cannot reuse code",
+    "It has no classes",
+    "It is simpler to learn"
+   ],
+   "answer": "It needs more planning and design effort",
+   "explanation": "OOP is harder to learn and needs design effort.",
+   "variants": [
+    {
+     "question": "Which is a possible drawback of objects?",
+     "choices": [
+      "They may use more memory",
+      "They use no memory",
+      "They cannot be tested",
+      "They are always faster"
+     ],
+     "answer": "They may use more memory",
+     "explanation": "Objects carry extra overhead."
+    }
+   ],
+   "id": "6b74afdb1a"
+  },
+  {
+   "type": "written",
+   "question": "Give one drawback of object-oriented programming.",
+   "points": [
+    {
+     "text": "More planning/design effort needed, and it can be harder to learn",
+     "keywords": [
+      "planning",
+      "design",
+      "learn*",
+      "complex*",
+      "effort"
+     ]
+    },
+    {
+     "text": "Objects may use more memory and processing time than simple procedural code",
+     "keywords": [
+      "memory",
+      "slower",
+      "process*",
+      "overhead"
+     ]
+    }
+   ],
+   "tier": "stretch",
+   "marks": 1,
+   "model_answer": "It needs more up-front planning and design and can be harder to learn, and objects may use more memory than simple procedural code.",
+   "variants": [
+    {
+     "question": "Explain why a small, simple program may not benefit from an object-oriented style.",
+     "points": [
+      {
+       "text": "It needs extra planning and design effort that isn't worth it for a small program",
+       "keywords": [
+        "planning",
+        "design",
+        "overhead",
+        "effort",
+        "complex*",
+        "more",
+        "not worth"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "It needs extra planning and design effort that isn't worth it for a small program."
+    },
+    {
+     "question": "Give one reason why object-oriented programs might use more memory than simple procedural ones.",
+     "points": [
+      {
+       "text": "Objects hold attributes and methods, which take extra memory and processing",
+       "keywords": [
+        "memory",
+        "slower",
+        "process*",
+        "overhead",
+        "extra"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "Objects hold attributes and methods, which take extra memory and processing."
+    }
+   ],
+   "id": "03c4498e6e"
+  },
+  {
+   "type": "info",
+   "text": "Procedural suits step-by-step tasks. OOP suits large programs with many real-world things. Declarative suits queries and rules. Functional suits calculations on data.",
+   "title": "Choosing a programming paradigm",
+   "image": "images/t/40d79a1029c0.gif",
+   "id": "68f8ee3500"
+  },
+  {
+   "type": "question",
+   "question": "A team is writing a large game with players, enemies and items, each with their own data and actions. Which paradigm suits best?",
+   "choices": [
+    "Object-oriented",
+    "Declarative",
+    "Functional",
+    "Machine code only"
+   ],
+   "answer": "Object-oriented",
+   "explanation": "OOP models real-world things as objects with their own data and methods.",
+   "variants": [
+    {
+     "question": "A user wants to search a database by stating what records they need, not how to find them. Which paradigm is this?",
+     "choices": [
+      "Declarative",
+      "Procedural",
+      "Object-oriented",
+      "Low-level"
+     ],
+     "answer": "Declarative",
+     "explanation": "SQL queries describe what is wanted, not how to get it."
+    }
+   ],
+   "id": "360c200af2"
+  }
+ ]
+}

@@ -1,0 +1,1237 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Algebra and equations
+>> Vocabulary, linear and quadratic equations, discriminant, simultaneous equations, intersections, inequalities (Ma1–a9)
+
+i: Terms, coefficients and constants :: A term is a part of an expression that is added or subtracted. A coefficient is the number multiplying a variable; a constant term is a number on its own.
+d: grid Word ; In 3x² − 5x + 2 | terms ; 3x², −5x, 2 | coefficient of x² ; 3 | coefficient of x ; −5 | constant term ; 2
+
+s: Coefficient of x
+let: a = nz(-9, 9)
+let: k = nz(-9, 9)
+let: d = nz(-9, 9)
+let: n = rint(2, 5)
+let: form = rint(0, 2)
+let: ex = [poly((a, n), (k, 1), (d, 0)), poly((d, 0), (k, 1), (a, n)), poly((k, 1), (a, n), (d, 0))][form]
+q: In {ex}, what is the coefficient of x?
+a: [{k}]
+slip: {a} :: That is the coefficient of x^{n}. Look for the term in x on its own.
+
+i: Equations and identities :: An equation is true only for some values of x; solving it finds them. An identity, written ≡, is true for every value of x, e.g. (x + 1)² ≡ x² + 2x + 1.
+d: vs Equation | 2x + 1 = 7 | true only for x = 3 || Identity (≡) | (x + 1)² ≡ x² + 2x + 1 | true for all x
+mc: Which of these is an identity?
+* 2(x + 3) ≡ 2x + 6
+- 2x + 3 = 7
+- x² = 9
+- x + 1 = 2x
+alt: Which of the following is an identity?
+* (x + 1)² ≡ x² + 2x + 1
+- x² + 1 = 5
+- 3x − 1 = x + 5
+- x² = 2x
+x: An identity is true for every x. The others hold only for certain values of x.
+alt: Which one of these statements is true for all values of x?
+* x² − 9 ≡ (x − 3)(x + 3)
+- x² − 9 = 0
+- x − 9 = 3
+- x² = 9x
+x: The difference of two squares is an identity. The other statements are equations true for only some x.
+
+s: Matching coefficients
+tier: exam
+let: a = nz(-9, 9)
+q: (x {s(a)})² ≡ x² + px + q for all x. Find the values of p and q.
+a: p = [{2*a}] and q = [{a*a}]
+slip: {2*a + a*a} :: p and q are separate values: p is the coefficient of x and q the constant term.
+x: Expanding gives x² {s(2*a)}x {s(a*a)}, and matching coefficients gives p = {2*a} and q = {a*a}.
+
+i: Solving linear equations :: Clear fractions by multiplying every term by the lowest common denominator, expand brackets, collect x terms on one side and solve. Check by substituting back.
+d: flow (x + 1)/2 + (x − 2)/3 = 4 | 3(x + 1) + 2(x − 2) = 24 | 5x − 1 = 24 | x = 5
+
+s: Linear equation with brackets
+let: x0 = rint(-6, 8)
+let: m = rint(2, 5)
+let: b = nz(-3, 3)
+let: k = nz(-6, 6)
+let: d = nz(-4, 6)
+let: r = m*(b*x0 + k) - d*x0
+where: m*b != d and r != 0
+q: Solve {m}({c(b)}x {s(k)}) = {c(d)}x {s(r)}.
+step: M1 | Expand the bracket: [{poly((m*b, 1), (m*k, 0))}] = {c(d)}x {s(r)}
+step: M1 | Collect the x terms: [{term(m*b - d, 'x', 1)}] = [{r - m*k}]
+a: x = [{x0}]
+slip: {F(r + m*k, m*b - d)} :: Take {m*k} from both sides, not add it.
+x: Multiply out the bracket, collect the x terms on one side and the numbers on the other, then divide by {m*b - d}.
+
+s: Linear equation with a fraction on each side
+tier: exam
+let: x0 = rint(-5, 8)
+let: m = pick(2, 3, 4, 5)
+let: n = pick(2, 3, 4, 5)
+let: a = nz(-3, 4)
+let: d = nz(-3, 4)
+let: t = rint(-3, 6)
+let: b = m*t - a*x0
+let: f = n*t - d*x0
+let: L = m*n//gcd(m, n)
+where: m != n and a*n != d*m and b != 0 and f != 0
+q: Solve ({c(a)}x {s(b)})/{m} = ({c(d)}x {s(f)})/{n}.
+step: M1 | Multiply both sides by {L}: [{L//m}]({c(a)}x {s(b)}) = [{L//n}]({c(d)}x {s(f)})
+or: Cross-multiply: {n}({c(a)}x {s(b)}) = {m}({c(d)}x {s(f)})
+step: A1 | Expand: [{poly(((L//m)*a, 1), ((L//m)*b, 0))}] = [{poly(((L//n)*d, 1), ((L//n)*f, 0))}]
+step: M1 | Collect the x terms: [{term((L//m)*a - (L//n)*d, 'x', 1)}] = [{(L//n)*f - (L//m)*b}]
+a: x = [{x0}]
+x: Multiply both sides by {L}, expand, then collect the x terms on one side.
+
+s: Linear equation with two fractions
+tier: exam
+let: x0 = rint(-6, 9)
+let: m = pick(2, 3, 4)
+let: n = pick(3, 4, 5, 6)
+let: u = rint(-3, 4)
+let: v = rint(-3, 4)
+let: a = m*u - x0
+let: b = n*v - x0
+let: k = u - v
+let: L = m*n//gcd(m, n)
+let: A = '(x ' + s(a) + ')' if a != 0 else 'x'
+let: B = '(x ' + s(b) + ')'
+where: m != n and b != 0
+q: Solve {A}/{m} − {B}/{n} = {k}.
+step: M1 | Multiply through by {L}: {L//m}{A} − {L//n}{B} = [{L*k}]
+step: M1 | Expand the brackets: [{poly((L//m - L//n, 1), ((L//m)*a - (L//n)*b, 0))}] = {L*k}
+step: A1 | Collect: [{term(L//m - L//n, 'x', 1)}] = [{L*k - (L//m)*a + (L//n)*b}]
+a: x = [{x0}]
+x: Multiply every term by the lowest common denominator {L}, expand, then collect the x terms.
+
+s: Equation with algebraic fractions
+tier: exam
+let: p = nz(-4, 4)
+let: q0 = nz(-4, 4)
+let: a = rint(2, 6)
+let: b = rint(1, 6)
+let: x0 = F(b*p - a*q0, a - b)
+where: a != b and p != q0 and x0.denominator == 1 and x0 + p != 0 and x0 + q0 != 0
+q: Solve {a}/(x {s(p)}) = {b}/(x {s(q0)}).
+step: M1 | Cross-multiply: {a}(x {s(q0)}) = {b}(x {s(p)})
+step: M1 | Expand: [{poly((a, 1), (a*q0, 0))}] = [{poly((b, 1), (b*p, 0))}]
+step: M1 | Collect the x terms: [{term(a - b, 'x', 1)}] = [{b*p - a*q0}]
+a: x = [{x0}]
+slip: {F(a*q0 - b*p, a - b)} :: Check the signs when you collect the terms.
+x: Cross-multiplying gives {a}(x {s(q0)}) = {b}(x {s(p)}), so {a - b}x = {b*p - a*q0}.
+
+i: Changing the subject :: Collect every term containing the new subject on one side, factorise it out, then divide. If the subject appears twice, e.g. y = (x + 1)/(x − 2), clear the fraction first.
+d: flow y = (x + 1)/(x − 2) | y(x − 2) = x + 1 | yx − x = 2y + 1 | x = (2y + 1)/(y − 1)
+
+s: Making x the subject of a square root
+let: b = pick(1, 1, 2, 3, 4)
+let: k = nz(-6, 6)
+let: ans = 'y² ' + s(-k) if b == 1 else '(y² ' + s(-k) + ')/' + str(b)
+q: Make x the subject of y = √({c(b)}x {s(k)}).
+a: x = [{ans}]
+slip: {'y ' + s(-k) if b == 1 else '(y ' + s(-k) + ')/' + str(b)} :: Square both sides first: the root disappears and y becomes y².
+x: Squaring removes the root: y² = {c(b)}x {s(k)}, so x = {ans}.
+
+s: Making r the subject of a geometry formula
+let: i = rint(0, 3)
+let: k = pick(2, 4, 5, 7, 8)
+let: fq = ['A = ' + c(k) + 'πr²', 'V = ' + c(k) + 'πr²h', 'V = (' + str(k) + '/3)πr³', 'V = (' + str(k) + '/3)πr²h'][i]
+let: pw = ['r²', 'r²', 'r³', 'r²'][i]
+let: mid = ['A/(' + c(k) + 'π)', 'V/(' + c(k) + 'πh)', '3V/(' + c(k) + 'π)', '3V/(' + c(k) + 'πh)'][i]
+let: ans = ['√(' + mid + ')', '√(' + mid + ')', '(' + mid + ')^(1/3)', '√(' + mid + ')'][i]
+q: Make r the subject of {fq}.
+a: r = [{ans}]
+x: Get {pw} on its own: {pw} = {mid}. Then take the {'square' if pw == 'r²' else 'cube'} root of both sides.
+
+s: Making x the subject when x appears twice
+tier: exam
+let: p = nz(-3, 3)
+let: a = nz(-6, 6)
+let: b = nz(-5, 5)
+where: a - p*b != 0
+q: Make x the subject of y = ({c(p)}x {s(a)})/(x {s(b)}).
+step: M1 | Multiply by the denominator: y(x {s(b)}) = [{term(p, 'x', 1)} {s(a)}]
+step: A1 | Expand: [xy {sc(b)}y] = {term(p, 'x', 1)} {s(a)}
+step: M1 | Collect the x terms and factorise: x(y {s(-p)}) = [{poly((-b, 1), (a, 0), var='y')}]
+a: x = [({poly((-b, 1), (a, 0), var='y')})/(y {s(-p)})]
+slip: ({poly((b, 1), (a, 0), var='y')})/(y {s(-p)}) :: Watch the sign when you move {c(b)}y across.
+x: Multiply out y(x {s(b)}), collect the x terms on one side, factorise out x and divide by (y {s(-p)}).
+
+s: Making a subject of the reciprocal formula
+tier: exam
+let: L = pick('f', 'R', 'C', 'k')
+let: P = pick(('u', 'v'), ('v', 'u'), ('a', 'b'), ('b', 'a'), ('p', 'q'), ('q', 'p'))
+let: A = P[0]
+let: B = P[1]
+q: Make {A} the subject of 1/{L} = 1/{A} + 1/{B}.
+step: M1 | Isolate 1/{A}: 1/{A} = [1/{L} − 1/{B}]
+step: M1 | Combine the fractions: 1/{A} = [({B} − {L})/({L} {B})]
+a: {A} = [{L} {B}/({B} − {L})]
+slip: {B} − {L} :: Turn both sides upside down: {A} = {L}{B}/({B} − {L}).
+x: 1/{A} = 1/{L} − 1/{B} = ({B} − {L})/({L}{B}), so {A} = {L}{B}/({B} − {L}).
+
+s: Using T = 2π√(l/g)
+tier: exam
+let: g = pick(9.8, 9.81)
+let: T = rdec(0.5, 3, 1)
+let: l = g*T**2/(4*pi**2)
+q: The time T seconds for one swing of a pendulum of length l metres is given by T = 2π√(l/g), where g = {g}. Find l when T = {T}. Give your answer to 3 significant figures.
+step: M1 | Rearrange for l: l = [g T²/(4π²)]
+or: (T/(2π))² = l/g, so l = g(T/(2π))²
+a: l = [{l} ; 3sf] m
+x: Square both sides of T = 2π√(l/g) to get T² = 4π²l/g, so l = gT²/(4π²) = {sf(l, 3)}.
+
+s: Making x the subject when it is on both sides
+tier: stretch
+let: i = rint(0, 3)
+let: LS = pick(('a', 'b', 'c', 'd'), ('p', 'q', 'r', 's'), ('k', 'm', 'n', 't'), ('h', 'j', 'l', 'w'))
+let: A = LS[0]
+let: B = LS[1]
+let: C = LS[2]
+let: D = LS[3]
+let: eq = [A + 'x + ' + B + ' = ' + C + 'x + ' + D, A + 'x − ' + B + ' = ' + C + 'x + ' + D, A + 'x + ' + B + ' = ' + D + ' − ' + C + 'x', A + 'x − ' + B + ' = ' + D + ' − ' + C + 'x'][i]
+let: b1 = [A + 'x − ' + C + 'x', A + 'x − ' + C + 'x', A + 'x + ' + C + 'x', A + 'x + ' + C + 'x'][i]
+let: b2 = [D + ' − ' + B, B + ' + ' + D, D + ' − ' + B, B + ' + ' + D][i]
+let: b3 = [A + ' − ' + C, A + ' − ' + C, A + ' + ' + C, A + ' + ' + C][i]
+q: Make x the subject of {eq}.
+step: M1 | Collect the x terms on one side: [{b1}] = [{b2}]
+step: M1 | Factorise: x([{b3}]) = {b2}
+a: x = [({b2})/({b3})]
+x: Get all the x terms on one side, factorise out x, then divide by its bracket.
+
+s: Making a letter the subject of a longer formula
+tier: stretch
+let: i = rint(0, 6)
+let: eq = ['s = ut + ½at²', 's = ut + ½at²', 'A = 2πr² + 2πrh', 'v² = u² + 2as', 'v² = u² + 2as', 'A = πr² + πrl', 'E = ½mv² + mgh'][i]
+let: tg = ['a', 'u', 'h', 'a', 's', 'l', 'h'][i]
+let: t1 = ['at²/2', 'ut', '2πrh', '2as', '2as', 'πrl', 'mgh'][i]
+let: t2 = ['s − ut', 's − at²/2', 'A − 2πr²', 'v² − u²', 'v² − u²', 'A − πr²', 'E − mv²/2'][i]
+let: t3 = ['t²/2', 't', '2πr', '2s', '2a', 'πr', 'mg'][i]
+let: an = ['2(s − ut)/t²', '(2s − at²)/(2t)', '(A − 2πr²)/(2πr)', '(v² − u²)/(2s)', '(v² − u²)/(2a)', '(A − πr²)/(πr)', '(E − mv²/2)/(mg)'][i]
+q: Make {tg} the subject of {eq}.
+step: M1 | Get the term with {tg} on its own: [{t1}] = [{t2}]
+step: M1 | Divide both sides by the coefficient of {tg}, [{t3}]
+a: {tg} = [{an}]
+x: Subtract the other term from both sides, then divide to leave {tg} on its own.
+
+i: Squaring a bracket :: (a + b)² means (a + b)(a + b), which gives a² + 2ab + b². Likewise (a − b)² = a² − 2ab + b². Note (a + b)² ≠ a² + b²: don't forget the middle term.
+d: grid Identity ; Example | (a + b)² = a² + 2ab + b² ; (x + 3)² = x² + 6x + 9 | (a − b)² = a² − 2ab + b² ; (x − 2)² = x² − 4x + 4
+
+s: Expanding a squared bracket
+let: a = nz(-5, 5)
+let: b = nz(-7, 7)
+q: Expand ({c(a)}x {s(b)})².
+a: [{poly((a*a, 2), (2*a*b, 1), (b*b, 0))}]
+slip: {poly((a*a, 2), (b*b, 0))} :: Don't forget the middle term: (p + q)² = p² + 2pq + q².
+x: Square the first and last terms and add twice their product: {poly((a*a, 2), (2*a*b, 1), (b*b, 0))}.
+
+i: The difference of two squares :: One square minus another factorises as a² − b² = (a − b)(a + b). For example x² − 25 = (x − 5)(x + 5).
+d: flow x² − 25 | x² − 5² | (x − 5)(x + 5)
+
+s: Factorising a difference of two squares
+let: a = rint(1, 7)
+let: b = rint(1, 9)
+where: gcd(a, b) == 1
+q: Factorise {c(a*a)}x² − {b*b}.
+a: [({c(a)}x - {b})({c(a)}x + {b}) ; factorised]
+x: {c(a*a)}x² is the square of {c(a)}x and {b*b} = {b}², so a² − b² = (a − b)(a + b) gives ({c(a)}x − {b})({c(a)}x + {b}).
+
+s: Evaluating with a difference of two squares
+tier: exam
+let: sm = pick(50, 60, 80, 100, 120, 200)
+let: d = 2*rint(1, 12)
+let: m = (sm + d)//2
+let: n = (sm - d)//2
+q: Use a difference of two squares to evaluate {m}² − {n}².
+a: [{d*sm}]
+x: a² − b² = (a − b)(a + b), so {m}² − {n}² = {d} × {sm} = {d*sm}.
+
+i: A sum of two squares does not factorise :: x² + 4 has no real factors, since x² + 4 ≥ 4 > 0 means it is never 0. So x⁴ − 16 = (x − 2)(x + 2)(x² + 4) is fully factorised over the real numbers.
+d: flow x⁴ − 16 | (x² − 4)(x² + 4) :: difference of squares | (x − 2)(x + 2)(x² + 4) :: x² + 4 stays
+tier: stretch
+
+s: Factorising x⁴ − a⁴ fully
+tier: stretch
+let: k = rint(1, 5)
+q: Factorise x⁴ − {k**4} fully over the real numbers.
+a: [(x - {k})(x + {k})(x^2 + {k*k}) ; factorised]
+x: x⁴ − {k**4} = (x² − {k*k})(x² + {k*k}), and x² − {k*k} = (x − {k})(x + {k}). The factor x² + {k*k} has no real factors.
+
+i: Factorising quadratics :: Solve a quadratic by factorising: x² − 5x + 6 = 0 ⇒ (x − 2)(x − 3) = 0 ⇒ x = 2 or x = 3.
+d: graph x^2 - 5*x + 6 :: y = x² − 5x + 6 ; pt 2,0 :: x = 2 ; pt 3,0 :: x = 3 @ -0.5 5.5 -1 6 @ x @ y
+
+s: Solving a quadratic by factorising
+let: r1 = nz(-7, 7)
+let: r2 = nz(-7, 7)
+where: r1 < r2
+q: Solve {poly((1, 2), (-(r1 + r2), 1), (r1*r2, 0))} = 0. Give the smaller solution first.
+a: x = [{r1}] or x = [{r2}]
+x: Factorise as (x {s(-r1)})(x {s(-r2)}) = 0, so x = {r1} or x = {r2}.
+
+i: Factorising when the coefficient of x² isn't 1 :: For 2x² + 7x + 3, find two numbers that multiply to 2 × 3 = 6 and add to 7 (1 and 6), split the middle term, then factorise in pairs: (2x + 1)(x + 3).
+d: flow 2x² + 7x + 3 | 2x² + x + 6x + 3 | x(2x + 1) + 3(2x + 1) | (2x + 1)(x + 3)
+
+s: Factorising when the coefficient of x² isn't 1
+let: a = rint(1, 4)
+let: c1 = rint(1, 4)
+let: b = nz(-5, 5)
+let: d = nz(-5, 5)
+where: a*c1 > 1 and gcd(a, b) == 1 and gcd(c1, d) == 1 and a*d + b*c1 != 0
+q: Factorise {poly((a*c1, 2), (a*d + b*c1, 1), (b*d, 0))}.
+a: [({c(a)}x {s(b)})({c(c1)}x {s(d)}) ; factorised]
+x: Split the middle term using {a*d} and {b*c1}, then factorise in pairs: ({c(a)}x {s(b)})({c(c1)}x {s(d)}).
+
+s: Solving a quadratic with leading coefficient greater than 1
+let: a = rint(1, 4)
+let: c1 = rint(1, 4)
+let: b = nz(-5, 5)
+let: d = nz(-5, 5)
+let: ra = F(-b, a)
+let: rb = F(-d, c1)
+let: hi = max(ra, rb)
+where: a*c1 > 1 and gcd(a, b) == 1 and gcd(c1, d) == 1 and a*d + b*c1 != 0 and ra != rb
+q: Solve {poly((a*c1, 2), (a*d + b*c1, 1), (b*d, 0))} = 0. Give the larger root.
+step: M1 | Factorise: ({c(a)}x {s(b)})({c(c1)}x {s(d)}) = 0
+or: x = ({-(a*d + b*c1)} ± √{(a*d + b*c1)**2 - 4*a*c1*b*d})/{2*a*c1} using the quadratic formula
+a: x = [{hi} ; exact]
+x: Factorise as ({c(a)}x {s(b)})({c(c1)}x {s(d)}) = 0, so x = {num(ra)} or x = {num(rb)}.
+
+mc: A student solves x² = 3x by dividing both sides by x and gets x = 3. What is wrong?
+* The solution x = 0 is lost
+- Nothing, x = 3 is the only root
+- x = −3 is missed
+- The equation has no real roots
+tier: exam
+x: Rearrange: x² − 3x = 0, x(x − 3) = 0, so x = 0 or 3.
+alt: A student solves x² = 7x by dividing both sides by x and gets x = 7. What is the error?
+* The solution x = 0 is lost
+- Nothing is wrong, x = 7 is the only root
+- x = −7 is missed
+- The equation has no real roots
+tier: exam
+x: Rearrange: x² − 7x = 0, x(x − 7) = 0, so x = 0 or 7.
+alt: A student solves (x − 1)(x − 2) = 2(x − 1) by dividing both sides by (x − 1) and gets x = 4. What is wrong?
+* The solution x = 1 is lost
+- x = 4 is not a root
+- x = −1 is missed
+- Nothing is wrong
+tier: exam
+x: Rearrange: (x − 1)(x − 2) − 2(x − 1) = 0, so (x − 1)(x − 4) = 0 and x = 1 or 4.
+
+i: Completing the square :: Completing the square rewrites x² + bx + c as a squared bracket plus a number: (x + b/2)² − b²/4 + c. It also shows the turning point.
+d: flow x² + 8x + 5 | (x + 4)² − 16 + 5 | (x + 4)² − 11
+
+s: Completing the square
+let: p = nz(-6, 6)
+let: k = nz(-12, 12)
+where: k != p*p
+q: Write {poly((1, 2), (2*p, 1), (k, 0))} in the form (x + p)² + q.
+step: M1 | Half the coefficient of x: p = [{p}]
+a: [(x {s(p)})^2 {s(k - p*p)} ; square form]
+x: Half of {2*p} is {p}, so (x {s(p)})² = {poly((1, 2), (2*p, 1), (p*p, 0))}. Subtract the extra {p*p} to get (x {s(p)})² {s(k - p*p)}.
+
+i: Turning point from completed square form :: y = a(x + p)² + q has turning point (−p, q) and axis of symmetry x = −p. If a > 0 it is a minimum with value q; if a < 0 it is a maximum.
+d: graph (x - 2)^2 + 1 :: y = (x − 2)² + 1 ; pt 2,1 :: minimum (2, 1) @ -1 5 -1 8 @ x @ y
+
+s: Turning point from completed square form
+let: p = nz(-8, 8)
+let: k = nz(-9, 9)
+q: Write down the coordinates of the turning point of y = (x {s(p)})² {s(k)}.
+a: ( [{-p}] , [{k}] )
+x: y = (x + p)² + q has its turning point at (−p, q) = ({-p}, {k}).
+
+s: Minimum value of a quadratic
+let: h = nz(-6, 6)
+let: k = nz(-9, 9)
+where: k != h
+q: Find the minimum value of y = {poly((1, 2), (-2*h, 1), (h*h + k, 0))}.
+a: [{k}]
+slip: {h} :: {h} is the x-value of the minimum. The minimum value of y is the number added on after completing the square.
+x: y = (x {s(-h)})² {s(k)} and a square is never negative, so the least value of y is {k}.
+
+s: Maximum value of a quadratic
+tier: exam
+let: m = nz(-5, 5)
+let: c0 = nz(-9, 9)
+q: Find the maximum value of {c0} {sc(2*m)}x − x².
+a: [{c0 + m*m}]
+slip: {c0} :: Complete the square: −x² {sc(2*m)}x = {m*m} − (x {s(-m)})².
+x: −x² {sc(2*m)}x = −(x {s(-m)})² {s(m*m)}, so the expression is {c0 + m*m} − (x {s(-m)})², with greatest value {c0 + m*m}.
+
+s: Finding c from the minimum point
+tier: exam
+let: h = nz(-6, 6)
+let: k = nz(-9, 9)
+q: The curve y = x² + bx + c has its minimum point at ({h}, {k}). Find the value of c.
+a: c = [{h*h + k}]
+slip: {k} :: {k} is the y-coordinate of the minimum, not the constant c. Multiply out (x {s(-h)})² {s(k)}.
+x: y = (x {s(-h)})² {s(k)} = {poly((1, 2), (-2*h, 1), (h*h + k, 0))}, so c = {h*h + k}.
+
+s: Maximum point of an inverted quadratic
+tier: exam
+let: m = rint(1, 6)
+let: k = rint(-8, 8)
+where: k != m*m
+q: Find the coordinates of the maximum point of y = −x² {sc(2*m)}x {s(k - m*m)}.
+a: ( [{m}] , [{k}] )
+x: −x² {sc(2*m)}x {s(k - m*m)} = −(x {s(-m)})² {s(k)}, so the maximum is at x = {m}, where y = {k}.
+
+i: Completing the square when a ≠ 1 :: Take out the factor a from the x² and x terms first: 3x² + 12x + 5 = 3(x² + 4x) + 5 = 3[(x + 2)² − 4] + 5 = 3(x + 2)² − 7.
+d: flow 3x² + 12x + 5 | 3(x² + 4x) + 5 | 3[(x + 2)² − 4] + 5 | 3(x + 2)² − 7
+
+s: Completing the square when the coefficient of x² isn't 1
+tier: exam
+let: a = pick(2, 3, 4, 5, -2, -3)
+let: p = nz(-4, 4)
+let: k = nz(-9, 9)
+let: c0 = k + a*p*p
+q: Write {poly((a, 2), (2*a*p, 1), (c0, 0))} in the form a(x + p)² + q.
+step: M1 | Take out the factor {a}: {a}(x² {sc(2*p)}x) {s(c0)}
+step: M1 | Complete the square: {a}((x {s(p)})² − [{p*p}]) {s(c0)}
+step: A1 | Multiply out the bracket: {a}(x {s(p)})² {s(c0)} − {a*p*p} = {a}(x {s(p)})² + [{k}]
+a: [{c(a)}(x {s(p)})^2 {s(k)} ; square form]
+x: Take out {a}, complete the square inside the bracket, then multiply the −{p*p} by {a} and add it to {c0}.
+
+s: Finding q in a completed square
+tier: exam
+let: p = nz(-7, 7)
+let: k = nz(-12, 12)
+where: k != 0
+q: x² {sc(2*p)}x {s(k + p*p)} ≡ (x + p)² + q, where p and q are constants. Find the value of q.
+a: q = [{k}]
+slip: {k + p*p} :: Don't forget to take away {p*p}, the square of p.
+x: (x {s(p)})² = {poly((1, 2), (2*p, 1), (p*p, 0))}, so q = {k + p*p} − {p*p} = {k}.
+
+s: Minimum value when the coefficient of x² isn't 1
+tier: stretch
+let: a = pick(2, 3, 4, 5)
+let: p = nz(-5, 5)
+let: k = nz(-12, 12)
+q: Find the minimum value of {poly((a, 2), (2*a*p, 1), (k + a*p*p, 0))}.
+a: [{k}]
+slip: {-p} :: {-p} is where the minimum is. The minimum value is the number added on after completing the square.
+x: {poly((a, 2), (2*a*p, 1), (k + a*p*p, 0))} = {a}(x {s(p)})² {s(k)}, so the least value is {k}.
+
+i: Solving by completing the square :: x² + 4x − 7 = 0 ⇒ (x + 2)² = 11 ⇒ x = −2 ± √11. Give exact answers with ± unless told to round.
+d: flow x² + 4x − 7 = 0 | (x + 2)² − 11 = 0 | x + 2 = ±√11 | x = −2 ± √11
+
+s: Solving a quadratic by completing the square
+let: p = nz(-5, 5)
+let: n = rint(2, 14)
+let: root = -p + sqrt(n)
+where: int(sqrt(n))**2 != n
+q: Find the larger root of {poly((1, 2), (2*p, 1), (p*p - n, 0))} = 0, giving your answer to 3 significant figures.
+step: M1 | Complete the square: (x {s(p)})² = [{n}]
+step: M1 | Take the square root: x = [{-p}] ± √{n}
+or: x = ({-2*p} ± √{4*n})/2 using the quadratic formula
+a: x = [{root} ; 3sf]
+x: (x {s(p)})² = {n}, so x = {-p} ± √{n}. The larger root is {-p} + √{n} = {sf(root, 3)}.
+
+s: Solving by completing the square (exact answers)
+let: p = nz(-6, 6)
+let: n = pick(2, 3, 5, 6, 7, 10, 11, 13)
+q: Solve {poly((1, 2), (2*p, 1), (p*p - n, 0))} = 0. Give your answers exactly.
+a: x = [{-p}] ± √[{n}]
+x: (x {s(p)})² = {n}, so x {s(p)} = ±√{n} and x = {-p} ± √{n}.
+
+s: Solving by completing the square (surd simplified)
+tier: exam
+let: p = nz(-6, 6)
+let: m = rint(2, 3)
+let: k0 = pick(2, 3, 5)
+let: N = m*m*k0
+where: p*p != N
+q: Solve {poly((1, 2), (2*p, 1), (p*p - N, 0))} = 0. Give your answers in the form a ± b√c, where c is an integer.
+step: M1 | Complete the square: (x {s(p)})² = [{N}]
+step: A1 | √{N} = [{m}]√{k0}, so x {s(p)} = ±{m}√{k0}
+or: x = ({-2*p} ± √{4*N})/2 using the quadratic formula, then simplify the surd
+a: x = [{-p} - {m}√{k0} ; exact] or x = [{-p} + {m}√{k0} ; exact]
+x: (x {s(p)})² = {N}, and √{N} = {m}√{k0}, so x = {-p} ± {m}√{k0}.
+
+i: The quadratic formula :: The quadratic formula solves any quadratic ax² + bx + c = 0: x = (−b ± √(b² − 4ac)) / 2a.
+d: eq x = (−b ± √(b² − 4ac)) / 2a | a :: coefficient of x² | b :: coefficient of x | c :: constant term
+
+s: Using the quadratic formula
+let: a = rint(1, 4)
+let: b = nz(-7, 7)
+let: k = rint(-6, -1)
+let: D = b*b - 4*a*k
+let: root = (-b + sqrt(D))/(2*a)
+where: int(sqrt(D))**2 != D
+q: Use the quadratic formula to solve {poly((a, 2), (b, 1), (k, 0))} = 0. Give the positive root to 3 significant figures.
+step: M1 | b² − 4ac = {br(b)}² − 4 × {a} × {br(k)} = [{D}]
+a: x = [{root} ; 3sf]
+x: x = ({-b} ± √{D})/{2*a}, and the positive root is ({-b} + √{D})/{2*a} = {sf(root, 3)}.
+
+i: Naming an expression f(x) :: f(x) is just a name for an expression in x. If f(x) = x² − 5x + 6, then f(2) means "replace x with 2": 4 − 10 + 6 = 0.
+d: flow f(x) = x² − 5x + 6 | f(2) :: replace x with 2 | 4 − 10 + 6 | = 0
+
+s: Evaluating f(x)
+let: a = nz(-3, 4)
+let: b = nz(-6, 6)
+let: k = nz(-8, 8)
+let: p = nz(-4, 5)
+q: f(x) = {poly((a, 2), (b, 1), (k, 0))}. Find f({p}).
+a: f({p}) = [{a*p*p + b*p + k}]
+slip: {a*p*p + b*p} :: Don't forget the constant term, {k}.
+x: Replace every x with {br(p)}: {a}({br(p)})² {sc(b)}({br(p)}) {s(k)} = {a*p*p + b*p + k}.
+
+i: Quadratics in a function of x :: A quadratic in disguise, like x⁴ − 5x² + 4 = 0, is quadratic in u = x². Substitute u = f(x), solve for u, then solve f(x) = each u. Reject impossible u, e.g. a negative square.
+d: flow x⁴ − 13x² + 36 = 0 | u = x²: u² − 13u + 36 = 0 | u = 4 or u = 9 | x = ±2 or ±3
+
+s: Counting real solutions of a quadratic in x²
+let: u1 = nz(-6, 9)
+let: u2 = nz(-6, 9)
+let: cnt = 2*(1 if u1 > 0 else 0) + 2*(1 if u2 > 0 else 0)
+where: u1 < u2
+q: How many real solutions does {poly((1, 4), (-(u1 + u2), 2), (u1*u2, 0))} = 0 have?
+a: [{cnt}]
+x: Let u = x². Then u = {u1} or u = {u2}. Each positive u gives two values of x, and a negative u gives none, so there are {cnt} real solutions.
+
+s: Counting real solutions of x⁴ + bx² + c = 0
+tier: exam
+let: b = nz(-6, 6)
+let: k = nz(-6, 8)
+let: D = b*b - 4*k
+let: cnt = 0 if D < 0 else (2 if k < 0 else (4 if b < 0 else 0))
+where: D != 0
+q: How many real solutions does {poly((1, 4), (b, 2), (k, 0))} = 0 have?
+a: [{cnt}]
+x: With u = x², the quadratic in u has discriminant {D}. {'There are no real values of u' if D < 0 else 'The values of u are real'}{'' if D < 0 else (': one positive and one negative, so 2 solutions for x.' if k < 0 else (': both positive, so 4 solutions for x.' if b < 0 else ': both negative, so no solutions for x.'))}
+
+s: Solving a quadratic in √x
+tier: exam
+let: r = rint(2, 6)
+let: t = rint(1, 5)
+where: r != t
+q: Solve x {sc(t - r)}√x − {r*t} = 0.
+step: M1 | Let u = √x: [{poly((1, 2), (t - r, 1), (-r*t, 0), var='u')}] = 0
+step: M1 | Factorise: (u {s(-r)})(u {s(t)}) = 0, so u = [{r}] or u = [{-t}]
+step: - | √x can't be negative, so u = {r}.
+a: x = [{r*r}]
+slip: {-t} :: Check the answer: √x can't be negative.
+x: With u = √x, the quadratic has u = {r} or u = {-t}. Only u = {r} is possible, so x = {r}² = {r*r}.
+
+s: A quadratic in x^(1/3)
+tier: stretch
+let: u1 = rint(1, 4)
+let: u2 = rint(2, 5)
+where: u1 < u2
+q: x^(2/3) {sc(-(u1 + u2))}x^(1/3) {s(u1*u2)} = 0 has two solutions. Find their sum.
+step: M1 | Let u = x^(1/3): [{poly((1, 2), (-(u1 + u2), 1), (u1*u2, 0), var='u')}] = 0
+step: M1 | Solve for u: u = [{u1}] or u = [{u2}]
+step: A1 | Cube each value: x = [{u1**3}] or x = [{u2**3}]
+a: [{u1**3 + u2**3}]
+x: With u = x^(1/3) the equation is (u {s(-u1)})(u {s(-u2)}) = 0, so x = {u1}³ or {u2}³, with sum {u1**3 + u2**3}.
+
+s: A quadratic in x² − kx
+tier: stretch
+let: k = pick(-1, 1, 2, 3)
+let: m1 = rint(-2, 5)
+let: m2 = rint(-2, 5)
+let: u1 = m1*(m1 - k)
+let: u2 = m2*(m2 - k)
+let: S = u1 + u2
+let: P = u1*u2
+let: G = 'x² ' + sc(-k) + 'x'
+let: big = max(m1, k - m1, m2, k - m2)
+where: u1 < u2 and S != 0 and P != 0 and 2*m1 != k and 2*m2 != k
+q: Solve ({G})² {sc(-S)}({G}) {s(P)} = 0. What is the largest solution?
+step: M1 | Let u = {G}: u² {sc(-S)}u {s(P)} = 0, so u = [{u1}] or u = [{u2}]
+step: M1 | Solve {G} = {u1} and {G} = {u2}: the solutions are x = {m1}, {k - m1}, {m2} and {k - m2}
+a: x = [{big}]
+x: Let u = {G}. Then u = {u1} or u = {u2}. Solving each of these quadratics gives x = {m1}, {k - m1}, {m2} and {k - m2}, and the largest is {big}.
+
+i: Roots and the x-axis :: A root of f(x) = 0 is a solution: an x-value where the graph y = f(x) crosses the x-axis. A graph that just touches the axis there means a repeated root.
+d: graph x^2 - 1 :: y = f(x) ; pt -1,0 :: root ; pt 1,0 :: root @ -2.5 2.5 -2 3 @ x @ y
+
+s: Number of real roots of a quadratic
+let: t = rint(0, 2)
+let: h = nz(-4, 4)
+let: j = rint(1, 6)
+let: k = h*h - j if t == 2 else (h*h if t == 1 else h*h + j)
+where: k != 0
+q: How many real solutions does {poly((1, 2), (2*h, 1), (k, 0))} = 0 have?
+a: [{t}]
+x: The discriminant is {(2*h)**2 - 4*k}, which is {'positive' if t == 2 else ('zero' if t == 1 else 'negative')}, so there {'are 2 real solutions' if t == 2 else ('is 1 real solution' if t == 1 else 'are no real solutions')}.
+
+i: Solving f(x) = g(x) graphically :: To solve f(x) = g(x), draw both graphs y = f(x) and y = g(x). The x-coordinates of their intersection points are the solutions.
+d: graph x^2 :: y = x² ; x + 2 :: y = x + 2 ; pt -1,1 :: x = −1 ; pt 2,4 :: x = 2 @ -3 3 -1 6 @ x @ y
+mc: Using the graph of y = x², which line gives the solutions of x² − x − 2 = 0?
+* y = x + 2
+- y = x − 2
+- y = 2 − x
+- y = x
+alt: Using the graph of y = x², which line gives the solutions of x² − 3x + 1 = 0?
+* y = 3x − 1
+- y = 3x + 1
+- y = 1 − 3x
+- y = x − 1
+x: Rearrange x² − 3x + 1 = 0 to x² = 3x − 1.
+alt: Which line, drawn with y = x², gives the solutions of x² + 2x − 3 = 0?
+* y = 3 − 2x
+- y = 2x − 3
+- y = 2x + 3
+- y = −2x − 3
+x: Rearrange x² + 2x − 3 = 0 to x² = 3 − 2x.
+
+i: Counting roots of a cubic :: Find one root a by trying values (f(a) = 0), divide by (x − a), then count the roots of the quadratic factor using its discriminant b² − 4ac. Check they differ from a.
+d: flow x³ − 2x − 1 :: f(−1) = 0 | (x + 1)(x² − x − 1) | Discriminant 5 > 0 | 3 real roots
+tier: stretch
+
+s: Counting the real roots of a cubic
+tier: stretch
+let: a = nz(-3, 3)
+let: b = nz(-3, 3)
+let: k = nz(-4, 4)
+let: D = b*b - 4*k
+let: cnt = 1 + (2 if D > 0 else (1 if D == 0 else 0))
+where: a*a + a*b + k != 0
+q: How many real solutions does {poly((1, 3), (b - a, 2), (k - a*b, 1), (-a*k, 0))} = 0 have?
+step: M1 | x = {a} is a root, so (x {s(-a)}) is a factor. The other factor is [{poly((1, 2), (b, 1), (k, 0))}]
+step: M1 | Discriminant of this quadratic factor: [{D}]
+a: [{cnt}]
+x: The quadratic factor has discriminant {D}, which gives {'2 more roots' if D > 0 else ('1 more root' if D == 0 else 'no more roots')} besides x = {a}, so {cnt} real solutions in total.
+
+i: The discriminant :: For ax² + bx + c = 0, the discriminant is b² − 4ac. Positive: two distinct real roots. Zero: one repeated root. Negative: no real roots.
+d: graph x^2 - 1 :: b² − 4ac > 0 ; x^2 :: = 0 ; x^2 + 1 :: < 0 @ -2.5 2.5 -1.5 4 @ x @ y
+
+s: The discriminant
+let: a = nz(-5, 5)
+let: b = nz(-8, 8)
+let: k = nz(-6, 6)
+q: Find the discriminant of {poly((a, 2), (b, 1), (k, 0))}.
+a: [{b*b - 4*a*k}]
+slip: {b*b + 4*a*k} :: The discriminant is b² − 4ac: take care with the signs of a and c.
+x: b² − 4ac = {br(b)}² − 4({br(a)})({br(k)}) = {b*b - 4*a*k}.
+
+s: Repeated root: finding k
+let: a = pick(1, 1, 2, 3, 4)
+let: t = rint(1, 4)
+let: c1 = a*t*t
+let: kk = 2*a*t
+q: {c(a)}x² + kx + {c1} = 0 has a repeated root. Find the possible values of k. Give the negative value first.
+a: k = [{-kk}] or k = [{kk}]
+x: A repeated root means b² − 4ac = 0, so k² = {4*a*c1} and k = ±{kk}.
+
+w: Find the range of values of k for which x² + 4x + k = 0 has two distinct real roots.
+marks: 2
++ Use b² − 4ac > 0: 16 − 4k > 0 {16 - 4k | 16 − 4k | b2 - 4ac | b² − 4ac | discriminant}
++ k < 4 {k < 4 | k<4 | less than 4}
+model: For two distinct real roots, b² − 4ac > 0: 4² − 4(1)(k) > 0, so 16 − 4k > 0, giving k < 4.
+alt: Find the range of values of k for which x² − 6x + k = 0 has two distinct real roots.
+marks: 2
++ Use b² − 4ac > 0: 36 − 4k > 0 {36 - 4k | 36 − 4k | b2 - 4ac | b² − 4ac | discriminant}
++ k < 9 {k < 9 | k<9 | less than 9}
+model: For two distinct real roots, b² − 4ac > 0: (−6)² − 4(1)(k) > 0, so 36 − 4k > 0, giving k < 9.
+alt: Find the values of k for which 3x² − 12x + k = 0 has two different real roots.
+marks: 2
++ Use b² − 4ac > 0: 144 − 12k > 0 {144 - 12k | 144 − 12k | b2 - 4ac | b² − 4ac | discriminant}
++ k < 12 {k < 12 | k<12 | less than 12}
+model: For two different real roots, b² − 4ac > 0: (−12)² − 4(3)(k) > 0, so 144 − 12k > 0, giving k < 12.
+
+i: Conditions on a parameter :: Write the discriminant in terms of k and use > 0, = 0 or < 0. Remember the coefficient of x² cannot be 0. A quadratic is always positive if a > 0 and the discriminant < 0.
+d: flow x² + kx + 4 > 0 for all x | b² − 4ac < 0 | k² − 16 < 0 | −4 < k < 4
+
+s: Equal roots with a surd value of k
+let: ak = pick(2, 3, 5, 6, 7, 10)
+let: a = pick(*[d for d in (1, 2, 3) if ak % d == 0])
+let: c1 = ak//a
+q: {c(a)}x² + kx + {c1} = 0 has equal roots. Find the possible values of k, giving your answers as surds. Give the negative value first.
+a: k = [-2√{ak}] or k = [2√{ak}]
+x: Equal roots mean b² − 4ac = 0, so k² = {4*ak} and k = ±√{4*ak} = ±2√{ak}.
+
+s: No real roots: the smallest integer k
+tier: exam
+let: b = nz(-12, 12)
+q: x² {sc(b)}x + k = 0 has no real roots. What is the smallest integer value of k?
+a: [{b*b//4 + 1}]
+x: No real roots means b² − 4ac < 0, so k > {num(F(b*b, 4))}. The smallest integer is {b*b//4 + 1}.
+
+s: Quadratic that is always positive
+tier: exam
+let: b = nz(-9, 9)
+q: x² {sc(b)}x + k > 0 for all real x. Find the range of values of k.
+a: [k > {F(b*b, 4)} ; inequality]
+x: The graph must stay above the x-axis, so the discriminant is negative: {b*b} − 4k < 0 and k > {num(F(b*b, 4))}.
+
+s: Two distinct roots when the x² coefficient is k
+tier: stretch
+let: b = nz(-6, 6)
+let: c1 = nz(-4, 4)
+q: kx² {sc(b)}x {s(c1)} = 0 has two distinct real roots. Given that k ≠ 0, find the range of values of k.
+step: M1 | b² − 4ac > 0 gives {b*b} − 4 × k × {br(c1)} > 0
+step: M1 | Rearrange: [{term(-4*c1, 'k', 1)}] > [{-b*b}]
+a: [k {'<' if c1 > 0 else '>'} {F(b*b, 4*c1)} ; inequality]
+x: Two distinct roots need b² − 4ac > 0, so {b*b} − {4*c1}k > 0. Dividing by {-4*c1} gives k {'<' if c1 > 0 else '>'} {num(F(b*b, 4*c1))}.
+
+s: Equal roots: a quadratic in k
+tier: stretch
+let: k1 = rint(-5, 5)
+let: k2 = rint(-5, 5)
+let: m = k1 + k2
+let: n = -k1*k2
+where: k1 < k2 and m != 0 and n != 0
+q: x² + 2kx + ({c(m)}k {s(n)}) = 0 has equal roots. What is the larger possible value of k?
+step: M1 | b² − 4ac = 0: (2k)² − 4({c(m)}k {s(n)}) = 0, so [{poly((1, 2), (-m, 1), (-n, 0), var='k')}] = 0
+step: M1 | Factorise: k = [{k1}] or k = [{k2}]
+a: k = [{k2}]
+x: Equal roots mean b² − 4ac = 0, which gives k² {sc(-m)}k {s(-n)} = 0, so k = {k1} or k = {k2}.
+
+i: Linear simultaneous equations :: For two linear equations, eliminate one variable (multiply, then add or subtract) or substitute one into the other.
+d: flow 2x + y = 7, x − y = 2 | Add: 3x = 9 | x = 3, y = 1
+
+s: Solving simultaneous equations
+let: x0 = rint(-4, 6)
+let: y0 = rint(-4, 6)
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+let: m = nz(-3, 3)
+let: c1 = a*x0 + b*y0
+let: c2 = x0 + m*y0
+where: b - a*m != 0
+q: Solve the simultaneous equations {c(a)}x {sc(b)}y = {c1} and x {sc(m)}y = {c2}.
+step: M1 | Eliminate x (take {a} times the second equation from the first): [{term(b - a*m, 'y', 1)}] = [{c1 - a*c2}]
+or: Substitute x = {poly((-m, 1), (c2, 0), var='y')} into the first equation
+a: x = [{x0}] and y = [{y0}]
+x: From the second equation x = {poly((-m, 1), (c2, 0), var='y')}. Put this into the first equation to find y = {y0}, then x = {x0}.
+
+i: No solution or infinitely many :: Parallel lines never meet, so there is no solution. Two equations of the same line, one a multiple of the other, have infinitely many solutions. Otherwise the lines meet at one point.
+d: vs No solution | x + 2y = 4 | 2x + 4y = 9 :: parallel || Infinitely many | x + 2y = 4 | 2x + 4y = 8 :: same line
+mc: How many solutions do 3x − y = 2 and 6x − 2y = 4 have?
+* Infinitely many
+- None
+- One
+- Two
+alt: How many solutions do x + 2y = 3 and 3x + 6y = 9 have?
+* Infinitely many
+- None
+- One
+- Two
+x: The second equation is 3 times the first, so they are the same line.
+alt: How many solutions do 2x − 3y = 1 and 4x − 6y = 7 have?
+* None
+- Infinitely many
+- One
+- Two
+x: The left sides are proportional but the right sides are not, so the lines are parallel and never meet.
+mc: x + 2y = 4 and 2x + 4y = 9 are solved simultaneously. What happens?
+* There is no solution, because the lines are parallel
+- x = 1 and y = 1.5
+- There are infinitely many solutions
+- There are two solutions
+tier: exam
+alt: 2x + y = 5 and 6x + 3y = 20 are solved simultaneously. What happens?
+* There is no solution, because the lines are parallel
+- x = 2 and y = 1
+- There are infinitely many solutions
+- There are two solutions
+tier: exam
+x: The second left side is 3 times the first, but 3 × 5 = 15 ≠ 20, so the lines are parallel.
+alt: x + y = 4 and 2x − y = 2 are solved simultaneously. What happens?
+* There is exactly one solution, x = 2 and y = 2
+- There is no solution
+- There are infinitely many solutions
+- There are two solutions
+tier: exam
+x: Adding gives 3x = 6, so x = 2 and y = 2. The lines have different gradients, so they meet once.
+
+s: Simultaneous equations needing two multiplications
+tier: exam
+let: x0 = rint(-5, 5)
+let: y0 = rint(-5, 5)
+let: a1 = nz(-5, 5)
+let: b1 = nz(-5, 5)
+let: a2 = nz(-5, 5)
+let: b2 = nz(-5, 5)
+let: c1 = a1*x0 + b1*y0
+let: c2 = a2*x0 + b2*y0
+where: a1*b2 - a2*b1 != 0 and abs(b1) != abs(b2) and c1 != 0 and c2 != 0
+q: Solve the simultaneous equations {c(a1)}x {sc(b1)}y = {c1} and {c(a2)}x {sc(b2)}y = {c2}.
+step: M1 | Eliminate y: multiply the first equation by {br(b2)} and the second by {br(b1)}, then subtract: [{term(a1*b2 - a2*b1, 'x', 1)}] = [{c1*b2 - c2*b1}]
+or: Eliminate x: multiply the first equation by {br(a2)} and the second by {br(a1)}, then subtract, to get y = {y0}
+step: A1 | x = [{x0}]
+step: M1 | Substitute into the first equation: {b1}y = [{c1 - a1*x0}]
+a: x = [{x0}] and y = [{y0}]
+x: Multiply to match the coefficients of y, subtract to find x = {x0}, then substitute back to get y = {y0}.
+
+s: Simultaneous equations needing one multiplication
+tier: exam
+let: x0 = rint(-5, 5)
+let: y0 = rint(-5, 5)
+let: a1 = nz(-5, 5)
+let: b1 = nz(-4, 4)
+let: m = pick(2, 3, -2, -3)
+let: a2 = nz(-5, 5)
+let: c1 = a1*x0 + b1*y0
+let: c2 = a2*x0 + m*b1*y0
+where: m*a1 - a2 != 0 and c1 != 0 and c2 != 0
+q: Solve the simultaneous equations {c(a1)}x {sc(b1)}y = {c1} and {c(a2)}x {sc(m*b1)}y = {c2}.
+step: M1 | Multiply the first equation by {br(m)} and subtract the second: [{term(m*a1 - a2, 'x', 1)}] = [{m*c1 - c2}]
+step: A1 | x = [{x0}]
+step: M1 | Substitute into the first equation: {b1}y = [{c1 - a1*x0}]
+a: x = [{x0}] and y = [{y0}]
+x: Multiplying the first equation by {br(m)} makes the y coefficients match. Subtracting gives x = {x0}, and then y = {y0}.
+
+s: Simultaneous equations from a context
+tier: exam
+let: pa = rint(3, 12)
+let: pb = rint(1, 9)
+let: p1 = rint(1, 5)
+let: q1 = rint(1, 5)
+let: p2 = rint(1, 5)
+let: q2 = rint(1, 5)
+let: T1 = p1*pa + q1*pb
+let: T2 = p2*pa + q2*pb
+let: it = pick(('adult ticket', 'child ticket'), ('notebook', 'pen'), ('muffin', 'coffee'), ('sandwich', 'drink'))
+let: A = it[0]
+let: B = it[1]
+where: p1*q2 - p2*q1 != 0 and pa != pb
+q: {p1} {A}{'s' if p1 > 1 else ''} and {q1} {B}{'s' if q1 > 1 else ''} cost £{T1}. {p2} {A}{'s' if p2 > 1 else ''} and {q2} {B}{'s' if q2 > 1 else ''} cost £{T2}. What is the cost of one {A}, in £?
+step: M1 | Let the cost of one {A} be £a and of one {B} be £b: {p1}a + {q1}b = [{T1}] and {p2}a + {q2}b = [{T2}]
+step: M1 | Eliminate b: [{p1*q2 - p2*q1}]a = [{T1*q2 - T2*q1}]
+a: £[{pa}]
+x: Form two equations, {p1}a + {q1}b = {T1} and {p2}a + {q2}b = {T2}, and eliminate b to find a = {pa}.
+
+s: No solution: finding a
+tier: stretch
+let: u0 = nz(-5, 5)
+let: b = nz(-4, 4)
+let: m = pick(2, 3, 4, -2)
+let: c1 = nz(-6, 6)
+let: c2 = m*c1 + nz(-3, 3)
+let: pos = rint(0, 1)
+let: e1 = ('ax ' + sc(b) + 'y = ' + str(c1)) if pos == 0 else (c(b) + 'x + ay = ' + str(c1))
+let: e2 = (c(m*u0) + 'x ' + sc(m*b) + 'y = ' + str(c2)) if pos == 0 else (c(m*b) + 'x ' + sc(m*u0) + 'y = ' + str(c2))
+q: {e1} and {e2} have no solution. Find the value of a.
+step: M1 | The equations are parallel, so the second is {br(m)} times the first on the left: {br(m)} × {br(b)} = [{m*b}]
+a: a = [{u0}]
+x: For no solution the left-hand sides must be multiples of each other. The second is {br(m)} times the first, so a = {u0}.
+
+i: One linear, one quadratic :: Rearrange the linear equation, substitute it into the quadratic and solve. Solutions are the points where the graphs meet: two, one or none. One repeated solution means a tangent (the line just touches).
+d: graph x^2 :: y = x² ; x + 2 :: y = x + 2 ; pt -1,1 ; pt 2,4 @ -3 3 -1 6 @ x @ y
+
+s: Where a line meets a curve
+let: m = nz(-3, 3)
+let: c0 = nz(-5, 5)
+let: r1 = rint(-4, 3)
+let: r2 = r1 + rint(1, 5)
+let: b = m - (r1 + r2)
+let: k = c0 + r1*r2
+let: which = pick('larger', 'smaller')
+let: ans = r2 if which == 'larger' else r1
+where: r1 != 0 and r2 != 0
+q: The line y = {poly((m, 1), (c0, 0))} meets the curve y = {poly((1, 2), (b, 1), (k, 0))}. Find the {which} x-coordinate of the points of intersection.
+step: M1 | Eliminate y: [{poly((1, 2), (b - m, 1), (k - c0, 0))}] = 0
+step: M1 | Factorise: (x {s(-r1)})(x {s(-r2)}) = 0, so x = [{r1}] or x = [{r2}]
+or: x = ({-(b - m)} ± √{(b - m)**2 - 4*(k - c0)})/2 using the quadratic formula
+a: x = [{ans}]
+x: Equate the two expressions for y: {poly((1, 2), (b - m, 1), (k - c0, 0))} = 0, which gives x = {r1} or x = {r2}.
+
+mc: When solving y = 2x + k and y = x² simultaneously gives a repeated root, the line is…
+* A tangent to the curve
+- Parallel to the curve
+- Not touching the curve
+- Cutting the curve twice
+alt: When solving y = 3x + c and y = x² simultaneously gives a quadratic with a negative discriminant, the line…
+* Does not meet the curve
+- Is a tangent to the curve
+- Cuts the curve twice
+- Is perpendicular to the curve
+x: Discriminant < 0 means no real solutions, so there are no intersection points.
+alt: Solving a line and a curve simultaneously gives a quadratic with a positive discriminant. The line…
+* Cuts the curve at two points
+- Is a tangent to the curve
+- Misses the curve
+- Meets the curve at one point only
+x: Discriminant > 0 means two distinct real solutions, so two intersection points.
+
+i: The tangent condition :: Substitute the line into the curve to get a quadratic in x. Discriminant > 0: two intersections; = 0: tangent, one point; < 0: no intersection.
+d: flow y = 2x + k meets y = x² + 3 | x² − 2x + 3 − k = 0 | 4 − 4(3 − k) = 0 | tangent when k = 2
+
+s: Number of intersections of a line and a curve
+let: t = rint(0, 2)
+let: h = nz(-3, 3)
+let: j = rint(1, 5)
+let: r = 2*h
+let: u = h*h - j if t == 2 else (h*h if t == 1 else h*h + j)
+let: b = nz(-4, 4)
+let: m = b - r
+let: c0 = nz(-5, 5)
+let: k = c0 + u
+where: m != 0
+q: How many points of intersection are there between the line y = {poly((m, 1), (c0, 0))} and the curve y = {poly((1, 2), (b, 1), (k, 0))}?
+a: [{t}]
+x: The discriminant of {poly((1, 2), (r, 1), (u, 0))} is {r*r - 4*u}, which is {'positive' if t == 2 else ('zero' if t == 1 else 'negative')}, so the number of intersections is {t}.
+
+s: Line tangent to a curve: finding k
+tier: exam
+let: m = nz(-6, 6)
+let: b = rint(-4, 4)
+let: c0 = nz(-6, 6)
+let: r = b - m
+where: r != 0 and r % 2 == 0
+q: The line y = {c(m)}x + k is a tangent to the curve y = {poly((1, 2), (b, 1), (c0, 0))}. Find the value of k.
+step: M1 | Equate: [{poly((1, 2), (r, 1), (c0, 0))} − k] = 0
+step: M1 | A tangent means one repeated root, so b² − 4ac = 0: {br(r)}² − 4({c0} − k) = 0
+step: A1 | Simplify: [{r*r - 4*c0}] + 4k = 0
+a: k = [{c0 - r*r//4}]
+x: Setting the expressions equal gives {poly((1, 2), (r, 1), (c0, 0))} − k = 0. The discriminant is {r*r} − 4({c0} − k) = 0, so k = {c0 - r*r//4}.
+
+s: Where a line meets a circle
+tier: exam
+let: a = rint(-3, 6)
+let: b = rint(-3, 6)
+let: sm = a + b
+where: a < b and a*b != 0
+q: The line x + y = {sm} meets the circle x² + y² = {a*a + b*b}. Find the larger x-coordinate of the points of intersection.
+step: M1 | Substitute y = {sm} − x and simplify: [{poly((1, 2), (-sm, 1), (a*b, 0))}] = 0
+step: M1 | Factorise: (x {s(-a)})(x {s(-b)}) = 0, so x = [{a}] or x = [{b}]
+or: x = ({sm} ± √{sm*sm - 4*a*b})/2 using the quadratic formula
+a: x = [{b}]
+x: Replace y by {sm} − x in the circle equation to get {poly((1, 2), (-sm, 1), (a*b, 0))} = 0, so x = {a} or x = {b}.
+
+s: Tangent condition with an unknown gradient
+tier: stretch
+let: t = rint(2, 8)
+q: The line y = mx − {t*t} is a tangent to the curve y = x², where m is positive. Find the value of m.
+step: M1 | Equate: x² − mx + {t*t} = 0 has b² − 4ac = [m² − {4*t*t}]
+step: M1 | Tangent, so the discriminant is 0: m² = [{4*t*t}]
+a: m = [{2*t}]
+x: Setting x² = mx − {t*t} gives x² − mx + {t*t} = 0. A tangent needs m² − {4*t*t} = 0, so m = {2*t} (positive).
+
+i: Distance between intersection points :: Solve the simultaneous equations to find both points, then d = √((x₂ − x₁)² + (y₂ − y₁)²). For (0, 1) and (3, 5): d = √(9 + 16) = 5.
+d: eq d = √((x₂ − x₁)² + (y₂ − y₁)²) | d :: distance between the points | (x₁, y₁), (x₂, y₂) :: the two intersections
+tier: stretch
+
+s: Distance between two intersection points
+tier: stretch
+let: m = nz(-3, 3)
+let: c0 = nz(-5, 5)
+let: r1 = rint(-4, 3)
+let: r2 = r1 + rint(1, 5)
+let: b = m - (r1 + r2)
+let: k = c0 + r1*r2
+let: dx = r2 - r1
+let: dy = m*dx
+let: d = sqrt(dx*dx + dy*dy)
+q: The line y = {poly((m, 1), (c0, 0))} meets the curve y = {poly((1, 2), (b, 1), (k, 0))} at two points. Find the distance between the two points, giving your answer to 3 significant figures.
+step: M1 | Eliminate y and solve: x = [{r1}] or x = [{r2}]
+step: A1 | The points are ({r1}, [{m*r1 + c0}]) and ({r2}, [{m*r2 + c0}])
+step: M1 | The points differ by {dx} in x and {br(dy)} in y: d² = {dx}² + {br(dy)}² = [{dx*dx + dy*dy}]
+a: d = [{d} ; 3sf]
+x: The x-coordinates are {r1} and {r2}, and the points differ by {dx} across and {br(dy)} up. Then d = √({dx}² + {br(dy)}²) = {sf(d, 3)}.
+
+i: Linear inequalities :: Solve linear inequalities like equations, but reverse the sign when multiplying or dividing by a negative number.
+d: flow −2x < 6 | Divide by −2 | Flip the sign: x > −3
+
+s: Linear inequality with a negative coefficient of x
+let: a = rint(2, 5)
+let: bnd = nz(-6, 6)
+let: b = nz(-6, 8)
+let: op = pick('≥', '≤', '>', '<')
+let: fl = {'≥': '≤', '≤': '≥', '>': '<', '<': '>'}[op]
+let: cc = b - a*bnd
+let: lhs = poly((-a, 1), (b, 0)) if rint(0, 1) == 0 else str(b) + ' − ' + c(a) + 'x'
+q: Solve {lhs} {op} {cc}.
+step: M1 | Subtract {br(b)} from both sides: {term(-a, 'x', 1)} {op} [{cc - b}]
+a: [x {fl} {bnd} ; inequality]
+slip: {-bnd} :: Dividing by −{a} reverses the sign of the number as well as the inequality.
+x: Subtract {b}, then divide by −{a}, which reverses the inequality: x {fl} {bnd}.
+
+s: Largest integer satisfying an inequality
+tier: exam
+let: a = rint(2, 5)
+let: b = rint(-3, 9)
+let: cc = rint(-12, -1)
+let: bound = F(b - cc, a)
+let: ans = math.ceil(bound) - 1
+q: What is the largest integer x satisfying {b} − {c(a)}x > {cc}?
+a: [{ans}]
+x: {b} − {c(a)}x > {cc} gives {c(a)}x < {b - cc}, so x < {num(bound)}. The largest integer less than {num(bound)} is {ans}.
+
+s: Smallest integer satisfying an inequality
+tier: exam
+let: a = rint(2, 5)
+let: p = nz(-4, 5)
+let: cc = nz(-12, 12)
+let: bound = p - F(cc, a)
+let: ans = math.ceil(bound)
+q: What is the smallest integer x satisfying −{a}(x {s(-p)}) ≤ {cc}?
+a: [{ans}]
+x: Dividing by −{a} reverses the inequality: x {s(-p)} ≥ {num(F(-cc, a))}, so x ≥ {num(bound)}. The smallest integer is {ans}.
+
+s: Linear inequality with fractions
+tier: exam
+let: m = pick(2, 3, 4, 5)
+let: n = pick(2, 3, 4, 5)
+let: a = nz(-4, 5)
+let: b = nz(-4, 5)
+let: op = pick('≥', '≤', '>', '<')
+let: L = m*n//gcd(m, n)
+let: den = L//m - L//n
+let: rhs = (L//n)*b - (L//m)*a
+let: fl = op if den > 0 else {'≥': '≤', '≤': '≥', '>': '<', '<': '>'}[op]
+where: m != n and rhs % den == 0
+let: v = rhs//den
+q: Solve (x {s(a)})/{m} {op} (x {s(b)})/{n}.
+step: M1 | Multiply both sides by {L}: {L//m}(x {s(a)}) {op} {L//n}(x {s(b)})
+step: A1 | Expand: [{poly((L//m, 1), ((L//m)*a, 0))}] {op} [{poly((L//n, 1), ((L//n)*b, 0))}]
+step: M1 | Collect the x terms: [{term(den, 'x', 1)}] {op} [{rhs}]
+a: [x {fl} {v} ; inequality]
+x: Multiply by {L} (positive, so the sign stays), collect the x terms, then divide by {den}{' and reverse the sign' if den < 0 else ''}: x {fl} {v}.
+
+s: Linear inequality with brackets and x on both sides
+tier: exam
+let: a = rint(2, 5)
+let: p = nz(-4, 6)
+let: c1 = rint(2, 6)
+let: d = nz(-6, 6)
+let: op = pick('>', '<', '≥', '≤')
+let: fl = {'≥': '≤', '≤': '≥', '>': '<', '<': '>'}[op]
+let: bound = F(a*p - d, a + c1)
+q: Solve {a}({p} − x) {op} {c1}x {s(d)}.
+step: M1 | Expand the bracket: {a*p} − {a}x {op} {c1}x {s(d)}
+step: M1 | Collect the x terms: [{a*p - d}] {op} [{a + c1}]x
+a: [x {fl} {bound} ; inequality]
+x: Expand, then collect the x terms on the side where they are positive: {a*p - d} {op} {a + c1}x, which means x {fl} {num(bound)}.
+
+i: Graphical linear inequalities :: y > x + 1 is the region above the line y = x + 1. Use a dashed line for < or >, a solid line for ≤ or ≥, and state which region you mean.
+d: graph x + 1 :: y > x + 1 (dashed) ; 3 - x :: y ≤ 3 − x (solid) @ -3 4 -2 5 @ x @ y
+mc: Which point satisfies y < 2x + 1?
+* (1, 2)
+- (0, 2)
+- (1, 3)
+- (−1, 0)
+x: At (1, 2): 2 < 3. At (−1, 0): 0 < −1 is false.
+alt: Which point satisfies y > 3x − 2?
+* (2, 5)
+- (1, 0)
+- (0, −3)
+- (2, 3)
+x: At (2, 5): 5 > 4. At (2, 3): 3 > 4 is false.
+alt: Which of these points satisfies y ≤ 1 − x?
+* (2, −3)
+- (1, 1)
+- (−1, 3)
+- (0, 2)
+x: At (2, −3): −3 ≤ −1. At (1, 1): 1 ≤ 0 is false.
+mc: How should the boundary y = x² − 1 be drawn for y ≥ x² − 1?
+* A solid curve, with the region on or above it
+- A dashed curve, with the region above it
+- A solid curve, with the region below it
+- A dashed curve, with the region below it
+alt: How should the boundary y = x² − 4 be drawn for y < x² − 4?
+* A dashed curve, with the region below it
+- A solid curve, with the region below it
+- A dashed curve, with the region above it
+- A solid curve, with the region above it
+alt: Which describes the boundary and region for y ≤ x² + 2?
+* A solid curve, with the region on or below it
+- A dashed curve, with the region below it
+- A solid curve, with the region above it
+- A dashed curve, with the region above it
+w: Describe the region defined by y ≥ x² − 4 and y < 5.
+tier: exam
+marks: 2
++ On or above the parabola y = x² − 4, with the curve included {on or above | above | solid | included}
++ Below the line y = 5, which is not included {below | dashed | not included | excluded}
+model: The region on or above the parabola y = x² − 4 (curve included) and below the line y = 5 (line not included).
+alt: Describe the region defined by y > x² − 1 and y ≤ 3.
+tier: exam
+marks: 2
++ Above the parabola y = x² − 1, with the curve not included {above | dashed | not included | excluded}
++ On or below the line y = 3, with the line included {on or below | below | solid | included}
+model: The region above the parabola y = x² − 1 (curve not included) and on or below the line y = 3 (line included).
+alt: Describe the region defined by y ≤ 9 − x² and y ≥ −2.
+tier: exam
+marks: 2
++ On or below the parabola y = 9 − x², with the curve included {on or below | below | solid | included}
++ On or above the line y = −2, with the line included {on or above | above | solid | included}
+model: The region on or below the parabola y = 9 − x² (curve included) and on or above the line y = −2 (line included).
+
+s: Counting lattice points
+tier: stretch
+let: n = rint(3, 8)
+let: strict = rint(0, 1)
+let: N = n*(n + 1)//2 if strict else (n + 1)*(n + 2)//2
+q: How many points with non-negative integer coordinates satisfy x + y {'<' if strict else '≤'} {n}?
+a: [{N}]
+x: Count the points for each value of x from 0 upwards: there are {N} in total.
+
+i: Quadratic inequalities :: Find the critical values (where it equals 0), sketch the graph and read off the region. x² − x − 6 < 0 ⇒ (x − 3)(x + 2) < 0 ⇒ −2 < x < 3.
+d: graph x^2 - x - 6 :: y = x² − x − 6 ; pt -2,0 ; pt 3,0 @ -4 5 -7 8 @ x @ y
+
+s: Solving a quadratic inequality (outside the roots)
+let: r1 = rint(-6, 3)
+let: r2 = r1 + rint(2, 7)
+let: strict = rint(0, 1)
+let: lo = '<' if strict else '≤'
+let: hi = '>' if strict else '≥'
+where: r1 != 0 and r2 != 0
+q: Solve {poly((1, 2), (-(r1 + r2), 1), (r1*r2, 0))} {hi} 0.
+a: [x {lo} {r1} or x {hi} {r2} ; inequality]
+x: The graph is ∪-shaped and crosses the axis at x = {r1} and x = {r2}, so it is {'above' if strict else 'on or above'} the axis outside these values.
+
+i: Squared inequalities :: x² > 9 means x < −3 or x > 3, not x > ±3. x² < 9 means −3 < x < 3. If a quadratic doesn't factorise, use the formula for the critical values.
+d: vs x² < 9 | −3 < x < 3 | one interval || x² > 9 | x < −3 or x > 3 | two intervals
+
+s: Solving x² > k²
+let: k = rint(2, 9)
+let: strict = rint(0, 1)
+let: lo = '<' if strict else '≤'
+let: hi = '>' if strict else '≥'
+q: Solve x² {hi} {k*k}.
+a: [x {lo} {-k} or x {hi} {k} ; inequality]
+x: x² {hi} {k*k} means x is at least {k} away from 0: x {lo} {-k} or x {hi} {k}.
+
+s: Solving x² < k²
+let: k = rint(2, 9)
+let: strict = rint(0, 1)
+let: lo = '<' if strict else '≤'
+q: Solve x² {lo} {k*k}.
+a: [{-k} {lo} x {lo} {k} ; inequality]
+x: x² {lo} {k*k} means x is within {k} of 0: {-k} {lo} x {lo} {k}.
+
+s: Counting integers satisfying a quadratic inequality
+tier: exam
+let: r1 = rint(-5, 2)
+let: r2 = r1 + rint(2, 8)
+let: strict = rint(0, 1)
+let: op = '<' if strict else '≤'
+let: cnt = r2 - r1 - 1 if strict else r2 - r1 + 1
+where: r1 != 0 and r2 != 0
+q: How many integers satisfy {poly((1, 2), (-(r1 + r2), 1), (r1*r2, 0))} {op} 0?
+a: [{cnt}]
+x: The solution is {r1} {op} x {op} {r2}, which contains {cnt} integers.
+
+s: Quadratic inequality with leading coefficient greater than 1
+tier: exam
+let: a = rint(1, 4)
+let: c1 = rint(1, 4)
+let: b = nz(-5, 5)
+let: d = nz(-5, 5)
+let: ra = F(-b, a)
+let: rb = F(-d, c1)
+let: lo = min(ra, rb)
+let: hi = max(ra, rb)
+where: a*c1 > 1 and gcd(a, b) == 1 and gcd(c1, d) == 1 and a*d + b*c1 != 0 and ra != rb
+q: Solve {poly((a*c1, 2), (a*d + b*c1, 1), (b*d, 0))} ≤ 0.
+step: M1 | Critical values: ({c(a)}x {s(b)})({c(c1)}x {s(d)}) = 0, so x = [{lo} ; exact] and x = [{hi} ; exact]
+or: x = ({-(a*d + b*c1)} ± √{(a*d + b*c1)**2 - 4*a*c1*b*d})/{2*a*c1} using the quadratic formula
+a: [{lo} ; exact] ≤ x ≤ [{hi} ; exact]
+x: The graph is ∪-shaped, so the expression is negative or zero between the roots {num(lo)} and {num(hi)}.
+
+s: Quadratic inequality with no constant term
+tier: exam
+let: k = nz(-8, 8)
+q: Solve {poly((1, 2), (-k, 1))} > 0.
+a: [x < {min(0, k)} or x > {max(0, k)} ; inequality]
+x: Factorise as x(x {s(-k)}). The graph is ∪-shaped, so it is positive outside the roots {min(0, k)} and {max(0, k)}.
+
+s: Quadratic inequality with a negative x² term
+tier: exam
+let: r1 = rint(-5, 2)
+let: r2 = r1 + rint(2, 8)
+let: ex = poly((-1, 2), (r1 + r2, 1), (-r1*r2, 0)) if rint(0, 1) == 0 else poly((-r1*r2, 0), (r1 + r2, 1), (-1, 2))
+q: Solve {ex} > 0.
+a: [{r1}] < x < [{r2}]
+x: Multiplying by −1 gives {poly((1, 2), (-(r1 + r2), 1), (r1*r2, 0))} < 0, which is (x {s(-r1)})(x {s(-r2)}) < 0, so {r1} < x < {r2}.
+
+s: Quadratic inequality with irrational critical values
+tier: stretch
+let: b = nz(-6, 6)
+let: c0 = nz(-6, 6)
+let: D = b*b - 4*c0
+let: lower = (-b - sqrt(D))/2
+let: upper = (-b + sqrt(D))/2
+where: D > 0 and int(sqrt(D))**2 != D
+q: {poly((1, 2), (b, 1), (c0, 0))} > 0 gives x < p or x > q. Find the value of q, giving your answer to 3 significant figures.
+step: M1 | Solve the equation: the discriminant is [{D}]
+step: A1 | The smaller root is p = [{lower} ; 3sf]
+a: q = [{upper} ; 3sf]
+x: The roots are x = ({-b} ± √{D})/2, so p = {sf(lower, 3)} and q = {sf(upper, 3)}.
+
+i: Quadratic regions :: y > x² − 2x − 3 is the region above the parabola; y ≤ x² − 2x − 3 is on or below it. Draw the curve dashed for strict inequalities and solid for ≤ or ≥.
+d: graph x^2 - 2*x - 3 :: y = x² − 2x − 3 ; pt 1,-4 :: vertex @ -2 4 -5 6 @ x @ y
+mc: Which region contains (1, 0)?
+* y > x² − 2x − 3
+- y < x² − 2x − 3
+- y = x² − 2x − 3
+- None of these
+x: At x = 1 the curve is at y = −4, and 0 > −4, so the point is above the curve.
+alt: Which region contains (0, −5)?
+* y < x² − 2x − 3
+- y > x² − 2x − 3
+- y = x² − 2x − 3
+- None of these
+x: At x = 0 the curve is at y = −3, and −5 < −3, so the point is below the curve.
+alt: Which of these describes the position of (3, 0)?
+* y = x² − 2x − 3
+- y > x² − 2x − 3
+- y < x² − 2x − 3
+- None of these
+x: At x = 3 the curve is at y = 9 − 6 − 3 = 0, so the point lies on the curve.
+
+i: Set notation and regions :: {x : −2 < x < 3} reads "the set of x such that −2 < x < 3". ∪ means "or": {x : x < −2} ∪ {x : x > 3}. Strict inequalities use dashed lines on graphs.
+d: grid Words ; Set notation | −2 < x < 3 ; {x : −2 < x < 3} | x < −2 or x > 3 ; {x : x < −2} ∪ {x : x > 3}
+mc: Which set notation means "x < 1 or x > 4"?
+* {x : x < 1} ∪ {x : x > 4}
+- {x : x < 1} ∩ {x : x > 4}
+- {x : 1 < x < 4}
+- {x : x > 1} ∪ {x : x < 4}
+alt: Which set notation means "x < −2 or x > 5"?
+* {x : x < −2} ∪ {x : x > 5}
+- {x : x < −2} ∩ {x : x > 5}
+- {x : −2 < x < 5}
+- {x : x > −2} ∪ {x : x < 5}
+alt: Which set notation means −1 < x < 6?
+* {x : −1 < x < 6}
+- {x : x < −1} ∪ {x : x > 6}
+- {x : x < −1} ∩ {x : x > 6}
+- {x : x > −1} ∪ {x : x < 6}
+
+i: "And" and "or" in solutions :: "And" means both conditions hold (overlap, ∩); "or" means either holds (union, ∪). x > 2 and x < 5 is 2 < x < 5; x < 1 or x > 4 is not 4 < x < 1.
+d: vs and (∩) | x > 2 and x < 5 | 2 < x < 5 || or (∪) | x < 1 or x > 4 | two separate regions
+mc: Which is NOT a correct way to write x < 1 or x > 4?
+* 4 < x < 1
+- {x : x < 1} ∪ {x : x > 4}
+- x < 1 or x > 4
+- x > 4 or x < 1
+alt: Which of these is an incorrect way to write x < −2 or x > 3?
+* 3 < x < −2
+- {x : x < −2} ∪ {x : x > 3}
+- x < −2 or x > 3
+- x > 3 or x < −2
+alt: Which one is NOT a correct way to write x ≤ 0 or x ≥ 5?
+* 5 ≤ x ≤ 0
+- {x : x ≤ 0} ∪ {x : x ≥ 5}
+- x ≤ 0 or x ≥ 5
+- x ≥ 5 or x ≤ 0
+
+s: Combining a linear and a quadratic inequality
+tier: exam
+let: k = rint(3, 8)
+let: L = rint(0, k - 2)
+let: a = rint(2, 4)
+let: b = rint(1, 5)
+let: opL = pick('>', '≥')
+let: opR = pick('<', '≤')
+let: ll = '<' if opL == '>' else '≤'
+q: Find the values of x that satisfy both {a}x − {b} {opL} {a*L - b} and x² {opR} {k*k}.
+step: M1 | The linear inequality gives x {opL} [{L}]
+step: M1 | The quadratic gives [{-k}] {opR} x {opR} [{k}]
+a: [{L} {ll} x {opR} {k} ; inequality]
+x: The first inequality gives x {opL} {L} and the second gives {-k} {opR} x {opR} {k}. Both hold when {L} {ll} x {opR} {k}.
+
+s: Largest integer satisfying two inequalities
+tier: exam
+let: r1 = rint(-4, 3)
+let: r2 = r1 + rint(2, 6)
+let: t = rint(r1 + 1, r2)
+q: Find the largest integer satisfying both {poly((1, 2), (-(r1 + r2), 1), (r1*r2, 0))} > 0 and x < {t}.
+step: M1 | Solve the quadratic inequality: x < [{r1}] or x > [{r2}]
+step: M1 | Since x < {t} and {t} ≤ {r2}, only x < [{r1}] is possible
+a: [{r1 - 1}]
+x: The quadratic is positive for x < {r1} or x > {r2}. As x < {t} rules out x > {r2}, we need x < {r1}, and the largest such integer is {r1 - 1}.

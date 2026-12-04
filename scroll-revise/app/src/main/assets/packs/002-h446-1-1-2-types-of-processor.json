@@ -1,0 +1,2705 @@
+{
+ "id": "h446-1-1-2-types-of-processor",
+ "subject": "Computer Science (H446)",
+ "name": "1.1.2 Types of processor",
+ "description": "CISC and RISC, GPUs, multicore and parallel systems",
+ "cards": [
+  {
+   "type": "info",
+   "text": "An instruction set is the complete list of basic instructions a processor understands, such as ADD, LOAD and STORE. Programs in any language are turned into instructions from this list before they run.",
+   "title": "What an instruction set is",
+   "image": "images/t/d8e8d38fc9c7.gif",
+   "id": "f551d747ec"
+  },
+  {
+   "type": "question",
+   "question": "Which best describes an instruction set?",
+   "choices": [
+    "The list of basic instructions a processor can carry out",
+    "The group of registers inside the CPU",
+    "The programs installed on a computer",
+    "The wires joining the CPU to memory"
+   ],
+   "answer": "The list of basic instructions a processor can carry out",
+   "explanation": "The instruction set is the processor's own list of basic instructions.",
+   "variants": [
+    {
+     "question": "A program written in Python is run. What must it be turned into so the CPU can carry it out?",
+     "choices": [
+      "Instructions from the processor's instruction set",
+      "A set of extra buses",
+      "A list of cache entries",
+      "A table of memory addresses"
+     ],
+     "answer": "Instructions from the processor's instruction set",
+     "explanation": "The CPU can only carry out instructions from its own instruction set."
+    }
+   ],
+   "id": "56223c2180"
+  },
+  {
+   "type": "info",
+   "text": "CISC (Complex Instruction Set Computer) has many complex instructions, some taking several clock cycles. Programs are shorter, so they need less RAM and simpler compilers, but the circuitry is complex.",
+   "title": "CISC",
+   "image": "images/t/7269f103e93f.gif",
+   "id": "fbe5e5c48c"
+  },
+  {
+   "type": "question",
+   "question": "Which is a feature of a CISC processor?",
+   "choices": [
+    "Many complex instructions, some taking several clock cycles",
+    "Only simple instructions that each take one cycle",
+    "Very simple circuitry",
+    "Easy pipelining because all instructions are the same length"
+   ],
+   "answer": "Many complex instructions, some taking several clock cycles",
+   "variants": [
+    {
+     "question": "Which statement about CISC programs is true?",
+     "choices": [
+      "They are shorter than the same program on RISC, so they need less RAM",
+      "They are longer than the same program on RISC",
+      "Every instruction takes exactly one clock cycle",
+      "They use only load and store to access memory"
+     ],
+     "answer": "They are shorter than the same program on RISC, so they need less RAM"
+    },
+    {
+     "question": "Which is a disadvantage of a CISC processor?",
+     "choices": [
+      "Its circuitry is more complex",
+      "Its programs need more RAM",
+      "It has too few instructions",
+      "Every instruction takes one clock cycle"
+     ],
+     "answer": "Its circuitry is more complex"
+    }
+   ],
+   "id": "c4e3011bb4"
+  },
+  {
+   "type": "question",
+   "question": "What does the C in CISC stand for?",
+   "answer": [
+    "complex"
+   ],
+   "variants": [
+    {
+     "question": "What does the R in RISC stand for?",
+     "answer": [
+      "reduced"
+     ]
+    },
+    {
+     "question": "What does the I in CISC stand for?",
+     "answer": [
+      "instruction"
+     ]
+    }
+   ],
+   "id": "efb7fb41f6"
+  },
+  {
+   "type": "written",
+   "question": "Explain why programs for a CISC processor are shorter than for a RISC processor.",
+   "points": [
+    {
+     "text": "A single CISC instruction can carry out several steps/a complex operation",
+     "keywords": [
+      "single instruction",
+      "one instruction",
+      "several steps",
+      "complex",
+      "multi*"
+     ]
+    },
+    {
+     "text": "So fewer instructions are needed for the same task",
+     "keywords": [
+      "fewer",
+      "less",
+      "shorter",
+      "smaller"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "One CISC instruction can carry out several steps, such as loading, calculating and storing. So fewer instructions are needed to do the same job.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A task needs 12 RISC instructions but only 3 CISC instructions. Explain why the CISC program is shorter.",
+     "points": [
+      {
+       "text": "One CISC instruction can carry out several steps / a complex operation",
+       "keywords": [
+        "single instruction",
+        "one instruction",
+        "several steps",
+        "complex",
+        "multi*"
+       ]
+      },
+      {
+       "text": "So fewer instructions are needed for the same task",
+       "keywords": [
+        "fewer",
+        "less",
+        "shorter",
+        "smaller"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A single CISC instruction can carry out several steps, such as loading, calculating and storing, so fewer instructions are needed for the same task."
+    },
+    {
+     "question": "Explain why a CISC program needs less RAM than the equivalent RISC program.",
+     "points": [
+      {
+       "text": "Each complex CISC instruction does the work of several simple instructions",
+       "keywords": [
+        "complex",
+        "several",
+        "single instruction",
+        "one instruction",
+        "multi*"
+       ]
+      },
+      {
+       "text": "So the program contains fewer instructions and takes up less memory",
+       "keywords": [
+        "fewer",
+        "less",
+        "shorter",
+        "smaller"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A complex CISC instruction does the work of several simple RISC instructions, so the program has fewer instructions and takes up less memory."
+    }
+   ],
+   "id": "150b341288"
+  },
+  {
+   "type": "info",
+   "text": "RISC (Reduced Instruction Set Computer) has a small set of simple instructions, each taking one clock cycle. Programs are longer, but the hardware is simpler, easy to pipeline, and uses less power.",
+   "title": "RISC",
+   "image": "images/t/b14c6cd862ec.gif",
+   "id": "769bcb5d07"
+  },
+  {
+   "type": "question",
+   "question": "Which is a feature of RISC processors?",
+   "choices": [
+    "Each instruction takes one clock cycle",
+    "Instructions can take many clock cycles",
+    "Programs need fewer instructions",
+    "They need more complex circuitry"
+   ],
+   "answer": "Each instruction takes one clock cycle",
+   "variants": [
+    {
+     "question": "Which is true of a RISC processor?",
+     "choices": [
+      "It has a small set of simple instructions",
+      "It has a large set of complex instructions",
+      "Its instructions can take many clock cycles",
+      "Its programs are shorter than CISC programs"
+     ],
+     "answer": "It has a small set of simple instructions"
+    },
+    {
+     "question": "Which is a benefit of RISC over CISC?",
+     "choices": [
+      "Simpler circuitry that uses less power",
+      "Shorter programs",
+      "More complex instructions",
+      "Instructions that take several cycles"
+     ],
+     "answer": "Simpler circuitry that uses less power"
+    }
+   ],
+   "id": "8e530fcdbc"
+  },
+  {
+   "type": "written",
+   "question": "Explain why RISC processors are easier to pipeline than CISC processors.",
+   "points": [
+    {
+     "text": "RISC instructions are all the same length/simple",
+     "keywords": [
+      "same length",
+      "simple",
+      "uniform",
+      "fixed"
+     ]
+    },
+    {
+     "text": "Each takes one clock cycle so stages line up / are predictable",
+     "keywords": [
+      "one cycle",
+      "one clock",
+      "single cycle",
+      "single clock",
+      "same time",
+      "predictable"
+     ]
+    }
+   ],
+   "model_answer": "RISC instructions are simple and of similar length, each completing in one clock cycle, so the fetch, decode and execute stages line up neatly. CISC instructions take varying numbers of cycles, which makes overlapping them harder.",
+   "variants": [
+    {
+     "question": "A RISC and a CISC processor both use a three-stage pipeline. Explain why it is easier to keep the RISC pipeline busy.",
+     "points": [
+      {
+       "text": "RISC instructions are simple / the same length",
+       "keywords": [
+        "same length",
+        "simple",
+        "uniform",
+        "fixed"
+       ]
+      },
+      {
+       "text": "Each takes one clock cycle, so the stages line up and are predictable",
+       "keywords": [
+        "one cycle",
+        "one clock",
+        "single cycle",
+        "single clock",
+        "same time",
+        "predictable",
+        "line up"
+       ]
+      }
+     ],
+     "model_answer": "RISC instructions are simple and the same length, and each takes one clock cycle. The stages therefore line up and are predictable, so a new instruction can start every cycle."
+    },
+    {
+     "question": "Explain why having every instruction take one clock cycle suits a pipeline.",
+     "points": [
+      {
+       "text": "Every instruction finishes each stage in the same time",
+       "keywords": [
+        "one cycle",
+        "one clock",
+        "single cycle",
+        "single clock",
+        "same time",
+        "same length"
+       ]
+      },
+      {
+       "text": "So the stages line up and the pipeline stays full / no waiting",
+       "keywords": [
+        "line up",
+        "predictable",
+        "full",
+        "no waiting",
+        "smooth*",
+        "busy",
+        "overlap*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "When every instruction takes one clock cycle, each stage takes the same time, so the stages of different instructions line up and the pipeline stays full without waiting."
+    }
+   ],
+   "id": "d047cfb406"
+  },
+  {
+   "type": "info",
+   "text": "RISC is a load/store design: only LOAD and STORE access memory, and arithmetic works on registers. RISC chips have many registers and fixed-length instructions, which keeps decoding simple and fast.",
+   "title": "RISC details",
+   "image": "images/t/f0b5e8085dba.gif",
+   "id": "8557cf5975"
+  },
+  {
+   "type": "question",
+   "question": "In a RISC processor, which two instructions are the only ones that access memory?",
+   "answer": [
+    "load and store",
+    "load, store",
+    "store and load"
+   ],
+   "variants": [
+    {
+     "question": "In a RISC processor, arithmetic instructions work on values held in what? (one word)",
+     "answer": [
+      "registers",
+      "register"
+     ]
+    },
+    {
+     "question": "Which RISC instruction copies a value from memory into a register?",
+     "answer": [
+      "load"
+     ]
+    }
+   ],
+   "id": "6a376667d3"
+  },
+  {
+   "type": "question",
+   "question": "Which is true of most RISC instructions?",
+   "choices": [
+    "They are a fixed length, which makes them simple to decode",
+    "They vary in length to save memory",
+    "They each carry out several memory transfers",
+    "They need more complex circuitry than CISC instructions"
+   ],
+   "answer": "They are a fixed length, which makes them simple to decode",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Why is decoding simple in a RISC processor?",
+     "choices": [
+      "Instructions are a fixed length",
+      "Instructions vary in length",
+      "Each instruction carries out several memory transfers",
+      "There are many different instruction formats"
+     ],
+     "answer": "Instructions are a fixed length"
+    },
+    {
+     "question": "Which is true of the registers in a RISC processor?",
+     "choices": [
+      "There are many, because arithmetic works on registers",
+      "There are very few, because arithmetic works on memory",
+      "There are none, as registers are not used",
+      "They are used only by the CU"
+     ],
+     "answer": "There are many, because arithmetic works on registers"
+    }
+   ],
+   "id": "d0aaeebb03"
+  },
+  {
+   "type": "info",
+   "text": "To multiply two memory values, a CISC processor may use one instruction, say MUL A, B. A RISC processor needs LOAD, LOAD, MULT, STORE: more instructions, but each is simple and takes one cycle.",
+   "title": "One task, two instruction sets",
+   "image": "images/t/e2e4f8e7a845.gif",
+   "id": "24bfd3b6ef"
+  },
+  {
+   "type": "question",
+   "question": "A RISC program is likely to contain (more or fewer) instructions than the same CISC program?",
+   "answer": [
+    "more"
+   ],
+   "variants": [
+    {
+     "question": "A CISC program is likely to contain (more or fewer) instructions than the same RISC program?",
+     "answer": [
+      "fewer"
+     ]
+    },
+    {
+     "question": "A task needs LOAD, LOAD, MULT and STORE on a RISC processor but a single instruction on a CISC processor. Which type of processor has the shorter program for this task? (RISC or CISC)",
+     "answer": [
+      "CISC"
+     ]
+    }
+   ],
+   "id": "5bb2348ec9"
+  },
+  {
+   "type": "question",
+   "question": "Which is a disadvantage of RISC compared with CISC?",
+   "choices": [
+    "Programs are longer, so they need more RAM",
+    "Circuitry is more complex",
+    "Each instruction takes several cycles",
+    "It uses more power"
+   ],
+   "answer": "Programs are longer, so they need more RAM",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is an advantage of CISC compared with RISC?",
+     "choices": [
+      "Programs are shorter, so they need less RAM",
+      "Circuitry is simpler",
+      "Instructions are all one cycle",
+      "It uses less power"
+     ],
+     "answer": "Programs are shorter, so they need less RAM"
+    },
+    {
+     "question": "Why might a RISC program need more RAM than the CISC equivalent?",
+     "choices": [
+      "It uses more instructions to do the same task",
+      "Its instructions are always longer",
+      "It has no registers",
+      "It stores programs in cache only"
+     ],
+     "answer": "It uses more instructions to do the same task"
+    }
+   ],
+   "id": "2d258d7c67"
+  },
+  {
+   "type": "info",
+   "text": "A RISC compiler turns each task into a longer sequence of simple instructions and must allocate the many registers well. It is therefore more complex than a CISC compiler, which can use one complex instruction.",
+   "title": "RISC compilers",
+   "image": "images/t/de8b1416ca68.gif",
+   "tier": "stretch",
+   "id": "9bb29b936d"
+  },
+  {
+   "type": "question",
+   "question": "Why is a compiler for a RISC processor more complex than one for CISC?",
+   "choices": [
+    "It must build tasks from many simple instructions and allocate many registers well",
+    "It must translate each task into one very complex instruction",
+    "It has no registers to manage",
+    "It produces shorter programs that are easier to optimise"
+   ],
+   "answer": "It must build tasks from many simple instructions and allocate many registers well",
+   "tier": "stretch",
+   "explanation": "Without complex instructions, RISC code is longer and needs careful use of the many registers.",
+   "variants": [
+    {
+     "question": "Which job is a RISC compiler especially responsible for?",
+     "choices": [
+      "Making good use of the large number of registers",
+      "Choosing a single complex instruction for each task",
+      "Removing the need to decode instructions",
+      "Converting simple instructions into microcode"
+     ],
+     "answer": "Making good use of the large number of registers",
+     "explanation": "RISC has many registers and the compiler must allocate them well."
+    }
+   ],
+   "id": "a34f1dabb6"
+  },
+  {
+   "type": "written",
+   "question": "Explain why a RISC compiler has to do more work than a CISC compiler.",
+   "points": [
+    {
+     "text": "Each task needs more simple instructions to be chosen/generated",
+     "keywords": [
+      "more instructions",
+      "simple instructions",
+      "several",
+      "combine",
+      "sequence"
+     ]
+    },
+    {
+     "text": "The compiler must optimise the use of registers / order of instructions",
+     "keywords": [
+      "optimis*",
+      "register*",
+      "order",
+      "efficient*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A RISC compiler has to turn each task into a sequence of several simple instructions and manage the registers carefully. A CISC compiler can use one complex instruction.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Explain why compilers for RISC processors are more complex than compilers for CISC processors.",
+     "points": [
+      {
+       "text": "Each task needs more simple instructions to be generated",
+       "keywords": [
+        "more instructions",
+        "simple instructions",
+        "several",
+        "combine",
+        "sequence"
+       ]
+      },
+      {
+       "text": "Registers must be well managed / optimised",
+       "keywords": [
+        "optimis*",
+        "register*",
+        "order",
+        "efficient*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A RISC compiler must generate a sequence of several simple instructions for each task, and manage the many registers well. A CISC compiler can use a single complex instruction."
+    },
+    {
+     "question": "A CISC compiler can use one complex instruction where a RISC compiler needs several. Describe two extra jobs the RISC compiler has to do.",
+     "points": [
+      {
+       "text": "Choose/generate a sequence of simple instructions for the task",
+       "keywords": [
+        "sequence",
+        "simple instructions",
+        "several",
+        "generate*",
+        "combine",
+        "more instructions"
+       ]
+      },
+      {
+       "text": "Allocate/optimise the use of the registers",
+       "keywords": [
+        "register*",
+        "optimis*",
+        "allocat*",
+        "efficient*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The RISC compiler has to generate a sequence of simple instructions for each task, and it has to allocate and optimise the use of the many registers."
+    }
+   ],
+   "id": "c2cc902b10"
+  },
+  {
+   "type": "info",
+   "text": "One CISC instruction does the work of several RISC ones, so programs are shorter and need less RAM, and the compiler has an easier job. That suits devices where memory is limited.",
+   "title": "Benefits of CISC",
+   "image": "images/t/c25002a4313f.gif",
+   "id": "a39582cb47"
+  },
+  {
+   "type": "question",
+   "question": "A device has very little memory to hold its programs. Which CISC feature helps most?",
+   "choices": [
+    "Programs need fewer instructions, so take up less memory",
+    "Every instruction takes exactly one clock cycle",
+    "The circuitry is simpler and cheaper",
+    "It has many registers for arithmetic"
+   ],
+   "answer": "Programs need fewer instructions, so take up less memory",
+   "explanation": "One complex CISC instruction replaces several simple ones, so the program is shorter and uses less memory.",
+   "variants": [
+    {
+     "question": "Why is a compiler's job easier for a CISC processor?",
+     "choices": [
+      "One complex instruction can carry out a whole task",
+      "All instructions are the same length",
+      "Arithmetic can only use registers",
+      "Programs must be longer"
+     ],
+     "answer": "One complex instruction can carry out a whole task",
+     "explanation": "A compiler can pick one complex instruction instead of building a sequence of simple ones."
+    }
+   ],
+   "id": "4c1834cf31"
+  },
+  {
+   "type": "info",
+   "text": "Complex instructions need complex circuitry, which costs more and uses more power and heat. Instructions that take different numbers of cycles make pipelining harder, and some complex instructions are rarely used.",
+   "title": "Drawbacks of CISC",
+   "image": "images/t/324f86c3d49c.gif",
+   "id": "42f14eb621"
+  },
+  {
+   "type": "question",
+   "question": "Why is it harder to pipeline a CISC processor than a RISC one?",
+   "choices": [
+    "Its instructions take different numbers of cycles",
+    "Its programs are shorter",
+    "It has more registers",
+    "It uses less power"
+   ],
+   "answer": "Its instructions take different numbers of cycles",
+   "explanation": "Uneven instruction lengths and cycle counts stop the pipeline stages lining up.",
+   "variants": [
+    {
+     "question": "Which is a drawback of CISC compared with RISC?",
+     "choices": [
+      "More complex circuitry, so more power and heat",
+      "Longer programs that need more RAM",
+      "A smaller instruction set",
+      "Every instruction takes one cycle"
+     ],
+     "answer": "More complex circuitry, so more power and heat",
+     "explanation": "Complex instructions need complex circuitry, which uses more power and gives off more heat."
+    }
+   ],
+   "id": "5c08f86f79"
+  },
+  {
+   "type": "info",
+   "text": "Simple instructions need simpler circuitry, so RISC chips cost less and use less power and heat. One-cycle, fixed-length instructions suit pipelining, so a new instruction can finish almost every cycle.",
+   "title": "Benefits of RISC",
+   "image": "images/t/c35992f43358.gif",
+   "id": "15835af7fd"
+  },
+  {
+   "type": "question",
+   "question": "Because RISC instructions are simple and the same length, which speed-up technique is easier to use?",
+   "choices": [
+    "Pipelining",
+    "Virtual memory",
+    "Wear levelling",
+    "Cloud storage"
+   ],
+   "answer": "Pipelining",
+   "explanation": "Same-length, one-cycle instructions line up neatly in a pipeline.",
+   "variants": [
+    {
+     "question": "Why does a RISC chip use less power than a CISC chip?",
+     "choices": [
+      "Its circuitry is simpler",
+      "Its programs are longer",
+      "It has fewer registers",
+      "It runs only one program"
+     ],
+     "answer": "Its circuitry is simpler",
+     "explanation": "Simpler circuitry needs less power and gives off less heat."
+    }
+   ],
+   "id": "280cf10a03"
+  },
+  {
+   "type": "info",
+   "text": "A task needs more simple instructions, so RISC programs are longer, take more RAM and need more instructions fetched. The compiler must work harder, and the many registers must be used well.",
+   "title": "Drawbacks of RISC",
+   "image": "images/t/4d20a34129eb.gif",
+   "id": "b9cc07f5c2"
+  },
+  {
+   "type": "question",
+   "question": "A task needs 1 CISC instruction or 4 RISC instructions. How many more instructions does the RISC program need?",
+   "answer": [
+    "3",
+    "three"
+   ],
+   "explanation": "4 − 1 = 3 extra instructions, so the RISC program is longer.",
+   "variants": [
+    {
+     "question": "A task needs 2 CISC instructions or 7 RISC instructions. How many more instructions does the RISC program need?",
+     "answer": [
+      "5",
+      "five"
+     ],
+     "explanation": "7 − 2 = 5 extra instructions."
+    }
+   ],
+   "id": "e59c725611"
+  },
+  {
+   "type": "info",
+   "text": "CISC (such as x86 from Intel and AMD) is common in desktops, laptops and servers. RISC (such as ARM) is common in phones, tablets and embedded devices, where low power and heat matter.",
+   "title": "Where CISC and RISC are used",
+   "image": "images/t/b5a641277a8b.gif",
+   "id": "64e6d678f0"
+  },
+  {
+   "type": "question",
+   "question": "A battery-powered fitness tracker needs a processor. Which type is most suitable?",
+   "choices": [
+    "RISC, because it uses less power",
+    "CISC, because programs are longer",
+    "CISC, because its circuitry is simpler",
+    "RISC, because it has the largest instruction set"
+   ],
+   "answer": "RISC, because it uses less power",
+   "variants": [
+    {
+     "question": "A tablet needs a processor that stays cool and gives long battery life. Which type is most suitable?",
+     "choices": [
+      "RISC, because its simpler circuitry uses less power",
+      "CISC, because its programs are shorter",
+      "CISC, because it uses less power",
+      "RISC, because it has the largest instruction set"
+     ],
+     "answer": "RISC, because its simpler circuitry uses less power"
+    },
+    {
+     "question": "Which type of processor, such as x86, is common in desktop computers and servers?",
+     "choices": [
+      "CISC",
+      "RISC",
+      "GPU only",
+      "ARM"
+     ],
+     "answer": "CISC"
+    }
+   ],
+   "id": "2bef37cecd"
+  },
+  {
+   "type": "written",
+   "question": "A company is choosing a processor for a battery-powered sensor. Justify choosing RISC.",
+   "points": [
+    {
+     "text": "Simpler circuitry, so lower power/less heat",
+     "keywords": [
+      "simple*",
+      "less power",
+      "low power",
+      "lower power",
+      "less heat",
+      "heat"
+     ]
+    },
+    {
+     "text": "So the battery lasts longer",
+     "keywords": [
+      "battery",
+      "longer",
+      "last*",
+      "efficient"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "RISC processors have simpler circuitry, so they use less power and give off less heat. That makes the battery last longer in a small sensor.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A company is choosing a processor for a smartwatch. Justify choosing RISC.",
+     "points": [
+      {
+       "text": "Simpler circuitry, so it uses less power/gives off less heat",
+       "keywords": [
+        "simple*",
+        "less power",
+        "low power",
+        "lower power",
+        "less heat",
+        "heat"
+       ]
+      },
+      {
+       "text": "So the battery lasts longer",
+       "keywords": [
+        "battery",
+        "longer",
+        "last*",
+        "efficient"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A RISC processor has simpler circuitry, so it uses less power and produces less heat. That makes the smartwatch battery last longer."
+    },
+    {
+     "question": "Explain why RISC processors suit embedded devices such as a smart thermostat.",
+     "points": [
+      {
+       "text": "RISC has simpler circuitry, so less power and heat",
+       "keywords": [
+        "simple*",
+        "less power",
+        "low power",
+        "lower power",
+        "less heat",
+        "heat"
+       ]
+      },
+      {
+       "text": "So it can run for long periods / on batteries without overheating",
+       "keywords": [
+        "battery",
+        "longer",
+        "last*",
+        "efficient",
+        "cheap*",
+        "small"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A RISC processor has simpler circuitry, so it uses little power and produces little heat. This lets an embedded device run for a long time on a battery without overheating."
+    }
+   ],
+   "id": "c2bb34eb7b"
+  },
+  {
+   "type": "info",
+   "text": "Choose CISC when RAM is limited or programs must stay short, and power use matters less, as in desktops and servers. Compatibility with existing x86 software is another reason to choose it.",
+   "title": "Choose CISC when…",
+   "image": "images/t/f59fa223e38d.gif",
+   "id": "83ce2e2f94"
+  },
+  {
+   "type": "question",
+   "question": "A mains-powered office server must run existing x86 software. Which processor type suits best?",
+   "choices": [
+    "CISC, as power use matters little and x86 software is needed",
+    "RISC, because it has the largest instruction set",
+    "CISC, because every instruction takes one cycle",
+    "RISC, because its programs are shorter"
+   ],
+   "answer": "CISC, as power use matters little and x86 software is needed",
+   "explanation": "x86 chips are CISC, and a mains-powered server need not worry about battery life.",
+   "variants": [
+    {
+     "question": "A desktop PC must run years of existing x86 programs and is always plugged in. Which processor type suits best?",
+     "choices": [
+      "CISC, because x86 software needs it and power is not a worry",
+      "RISC, because x86 software only runs on RISC",
+      "CISC, because its circuitry is the simplest",
+      "RISC, because every instruction is longer"
+     ],
+     "answer": "CISC, because x86 software needs it and power is not a worry",
+     "explanation": "x86 is a CISC family, and a plugged-in desktop does not need the lowest power use."
+    }
+   ],
+   "id": "abf2a4121b"
+  },
+  {
+   "type": "info",
+   "text": "Choose RISC when battery life, heat or cost matter most, as in phones, tablets and embedded devices. The price is longer programs that need more memory and a more complex compiler.",
+   "title": "Choose RISC when…",
+   "image": "images/t/b3e8236c90a3.gif",
+   "id": "69e0a1464a"
+  },
+  {
+   "type": "question",
+   "question": "A designer picks RISC for a battery-powered sensor. What trade-off do they accept?",
+   "choices": [
+    "Longer programs that need more memory",
+    "A hotter chip that drains the battery faster",
+    "A larger instruction set to learn",
+    "Instructions that take several cycles"
+   ],
+   "answer": "Longer programs that need more memory",
+   "explanation": "RISC saves power and heat, but each task needs more simple instructions.",
+   "variants": [
+    {
+     "question": "A phone uses a RISC chip. What extra job does this give the compiler?",
+     "choices": [
+      "It must produce longer sequences of simple instructions",
+      "It must use fewer registers",
+      "It must produce one instruction per task",
+      "It must remove the clock"
+     ],
+     "answer": "It must produce longer sequences of simple instructions",
+     "explanation": "A RISC compiler turns each task into several simple instructions and manages the registers."
+    }
+   ],
+   "id": "270e8278cd"
+  },
+  {
+   "type": "info",
+   "text": "CISC has a large instruction set, multi-cycle instructions, short programs, complex hardware and harder pipelining. RISC has a small instruction set, one-cycle instructions, long programs, simple hardware, easy pipelining and lower power.",
+   "title": "CISC and RISC compared",
+   "image": "images/t/1fee9185b810.gif",
+   "id": "fa6dbef9f7"
+  },
+  {
+   "type": "question",
+   "question": "Which row correctly compares RISC with CISC?",
+   "choices": [
+    "RISC: longer programs, simpler hardware",
+    "RISC: shorter programs, simpler hardware",
+    "RISC: longer programs, more complex hardware",
+    "RISC: shorter programs, more complex hardware"
+   ],
+   "answer": "RISC: longer programs, simpler hardware",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which row correctly compares CISC with RISC?",
+     "choices": [
+      "CISC: shorter programs, more complex hardware",
+      "CISC: longer programs, simpler hardware",
+      "CISC: shorter programs, simpler hardware",
+      "CISC: longer programs, more complex hardware"
+     ],
+     "answer": "CISC: shorter programs, more complex hardware"
+    },
+    {
+     "question": "Which row is correct?",
+     "choices": [
+      "CISC: instructions take several cycles, harder to pipeline",
+      "CISC: instructions take one cycle, harder to pipeline",
+      "CISC: instructions take several cycles, easier to pipeline",
+      "CISC: instructions take one cycle, easier to pipeline"
+     ],
+     "answer": "CISC: instructions take several cycles, harder to pipeline"
+    }
+   ],
+   "id": "602f5810db"
+  },
+  {
+   "type": "written",
+   "question": "Compare CISC and RISC processors.",
+   "points": [
+    {
+     "text": "CISC has many/complex instructions, RISC has few/simple ones",
+     "keywords": [
+      "many",
+      "complex",
+      "few",
+      "simple",
+      "small set",
+      "large set"
+     ]
+    },
+    {
+     "text": "CISC instructions may take several cycles, RISC one cycle each",
+     "keywords": [
+      "several",
+      "one cycle",
+      "one clock",
+      "multiple cycles",
+      "single cycle"
+     ]
+    },
+    {
+     "text": "CISC programs are shorter, RISC programs are longer",
+     "keywords": [
+      "shorter",
+      "longer",
+      "fewer instructions",
+      "more instructions"
+     ]
+    },
+    {
+     "text": "RISC is easier to pipeline / uses less power / has simpler hardware",
+     "keywords": [
+      "pipelin*",
+      "less power",
+      "simpler",
+      "cheaper",
+      "heat"
+     ]
+    }
+   ],
+   "marks": 4,
+   "model_answer": "CISC has a large set of complex instructions that can take several cycles, so programs are shorter but the hardware is complex. RISC has a small set of simple one-cycle instructions, so programs are longer but the hardware is simpler, easier to pipeline and uses less power.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe four differences between RISC and CISC processors.",
+     "points": [
+      {
+       "text": "RISC has a small/simple instruction set, CISC has a large/complex one",
+       "keywords": [
+        "many",
+        "complex",
+        "few",
+        "simple",
+        "small set",
+        "large set"
+       ]
+      },
+      {
+       "text": "RISC instructions take one cycle, CISC instructions may take several",
+       "keywords": [
+        "several",
+        "one cycle",
+        "one clock",
+        "multiple cycles",
+        "single cycle"
+       ]
+      },
+      {
+       "text": "RISC programs are longer, CISC programs are shorter",
+       "keywords": [
+        "shorter",
+        "longer",
+        "fewer instructions",
+        "more instructions"
+       ]
+      },
+      {
+       "text": "RISC hardware is simpler, easier to pipeline and uses less power",
+       "keywords": [
+        "pipelin*",
+        "less power",
+        "simpler",
+        "cheaper",
+        "heat"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "RISC has a small set of simple instructions, CISC has a large set of complex ones. RISC instructions take one cycle while CISC ones may take several. RISC programs are longer, CISC programs are shorter. RISC hardware is simpler, easier to pipeline and uses less power."
+    },
+    {
+     "question": "A student says \"CISC and RISC only differ in speed\". Describe four ways in which they actually differ.",
+     "points": [
+      {
+       "text": "CISC has many complex instructions, RISC has a few simple ones",
+       "keywords": [
+        "many",
+        "complex",
+        "few",
+        "simple",
+        "small set",
+        "large set"
+       ]
+      },
+      {
+       "text": "CISC instructions can take several cycles, RISC ones take one",
+       "keywords": [
+        "several",
+        "one cycle",
+        "one clock",
+        "multiple cycles",
+        "single cycle"
+       ]
+      },
+      {
+       "text": "CISC programs are shorter but RISC programs are longer",
+       "keywords": [
+        "shorter",
+        "longer",
+        "fewer instructions",
+        "more instructions"
+       ]
+      },
+      {
+       "text": "RISC has simpler circuitry and is easier to pipeline, while CISC hardware is more complex",
+       "keywords": [
+        "pipelin*",
+        "less power",
+        "simpler",
+        "cheaper",
+        "heat",
+        "complex hardware",
+        "complex circuit*"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "CISC has many complex instructions while RISC has a few simple ones. CISC instructions can take several cycles while RISC ones take one. CISC programs are shorter but RISC programs are longer. RISC circuitry is simpler and easier to pipeline, while CISC hardware is more complex."
+    }
+   ],
+   "id": "8547fc977b"
+  },
+  {
+   "type": "info",
+   "text": "RISC processors use less power and make less heat because their circuitry is simpler. That's why they are common in phones and tablets.",
+   "title": "RISC in phones",
+   "image": "images/t/d9665f98767e.gif",
+   "id": "4eb634d4b1"
+  },
+  {
+   "type": "question",
+   "question": "Why are RISC processors popular in mobile phones?",
+   "choices": [
+    "Simpler circuitry uses less power and gives off less heat",
+    "They need less RAM for programs",
+    "They have more instructions available",
+    "Compilers for them are simpler"
+   ],
+   "answer": "Simpler circuitry uses less power and gives off less heat",
+   "variants": [
+    {
+     "question": "A phone manufacturer wants a longer battery life. Which processor feature helps most?",
+     "choices": [
+      "Simpler circuitry that uses less power",
+      "A larger instruction set",
+      "Shorter programs",
+      "Instructions that take several cycles"
+     ],
+     "answer": "Simpler circuitry that uses less power"
+    },
+    {
+     "question": "Why do many phones with RISC processors not need a cooling fan?",
+     "choices": [
+      "Simpler circuitry gives off less heat",
+      "RISC programs are shorter",
+      "RISC processors have no clock",
+      "RISC instructions take several cycles"
+     ],
+     "answer": "Simpler circuitry gives off less heat"
+    }
+   ],
+   "id": "6e871897f7"
+  },
+  {
+   "type": "info",
+   "text": "Modern x86 CISC chips decode complex instructions into simpler internal micro-operations that are pipelined, while RISC designs have gained extra instructions. So the pure RISC/CISC split is less clear today.",
+   "title": "CISC and RISC are blurring",
+   "image": "images/t/cc960fc7fa37.gif",
+   "id": "f390fc13c8"
+  },
+  {
+   "type": "question",
+   "question": "Why is the difference between CISC and RISC less clear in modern processors?",
+   "choices": [
+    "CISC chips break complex instructions into simpler internal operations",
+    "RISC chips now take many cycles per instruction",
+    "CISC chips no longer use pipelines",
+    "RISC chips have no registers"
+   ],
+   "answer": "CISC chips break complex instructions into simpler internal operations",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "How do modern x86 processors make use of RISC ideas?",
+     "choices": [
+      "They decode complex instructions into simpler internal operations that are pipelined",
+      "They have removed all registers",
+      "They only run one instruction at a time",
+      "They no longer use a clock"
+     ],
+     "answer": "They decode complex instructions into simpler internal operations that are pipelined"
+    },
+    {
+     "question": "Which change to RISC designs has made the CISC/RISC split less clear?",
+     "choices": [
+      "RISC designs have gained extra instructions",
+      "RISC designs now have no registers",
+      "RISC designs now use only memory operations",
+      "RISC designs have stopped using pipelines"
+     ],
+     "answer": "RISC designs have gained extra instructions"
+    }
+   ],
+   "id": "febcb22f23"
+  },
+  {
+   "type": "info",
+   "text": "A screen has millions of pixels, each needing a similar calculation many times a second. A few CPU cores would be too slow, so a GPU uses thousands of simple cores to do many at once.",
+   "title": "Why graphics needs a GPU",
+   "image": "images/t/66542b650f8f.gif",
+   "id": "7973168099"
+  },
+  {
+   "type": "question",
+   "question": "Why is a GPU good at drawing the millions of pixels in a game scene?",
+   "choices": [
+    "Thousands of simple cores work on many pixels at once",
+    "It has one very fast core that does pixels in turn",
+    "It stores the whole game in ROM",
+    "Its clock runs a thousand times faster than a CPU's"
+   ],
+   "answer": "Thousands of simple cores work on many pixels at once",
+   "explanation": "Each pixel needs a similar calculation, so thousands of cores can share the work.",
+   "variants": [
+    {
+     "question": "A GPU draws a frame much faster than a four-core CPU. What is the main reason?",
+     "choices": [
+      "Thousands of cores handle many pixels at the same time",
+      "Its single core has a far higher clock speed",
+      "It uses a much larger instruction set",
+      "Pixels are stored in its registers"
+     ],
+     "answer": "Thousands of cores handle many pixels at the same time",
+     "explanation": "Doing the same calculation on many pixels at once is what a GPU's many cores are for."
+    }
+   ],
+   "id": "929e07790c"
+  },
+  {
+   "type": "info",
+   "text": "A Graphics Processing Unit has thousands of simple cores that do the same operation on lots of data at once: SIMD (single instruction, multiple data).",
+   "title": "GPUs",
+   "image": "images/t/39606cfc4d35.gif",
+   "id": "7d9ca388dd"
+  },
+  {
+   "type": "question",
+   "question": "GPUs are good at tasks that…",
+   "choices": [
+    "Apply the same operation to lots of data in parallel",
+    "Need lots of decisions and branching",
+    "Must be done strictly one step at a time",
+    "Use very little data"
+   ],
+   "answer": "Apply the same operation to lots of data in parallel",
+   "variants": [
+    {
+     "question": "Which task is a GPU best suited to?",
+     "choices": [
+      "Calculating the colour of every pixel in a frame",
+      "Running a long chain of dependent calculations",
+      "Making many unpredictable decisions",
+      "Reading one small file"
+     ],
+     "answer": "Calculating the colour of every pixel in a frame"
+    },
+    {
+     "question": "Why does a GPU suit tasks that apply the same operation to lots of data?",
+     "choices": [
+      "Its thousands of simple cores can work at the same time",
+      "It has one very powerful core",
+      "It can run each step before the one that comes before",
+      "It uses a much higher clock speed than a CPU"
+     ],
+     "answer": "Its thousands of simple cores can work at the same time"
+    }
+   ],
+   "id": "4818a9fabc"
+  },
+  {
+   "type": "info",
+   "text": "A CPU has a few powerful, general-purpose cores that suit varied, branching or sequential tasks. A GPU has thousands of simpler cores that suit one operation on lots of data at once.",
+   "title": "CPU and GPU compared",
+   "image": "images/t/680e4e2d3ca8.gif",
+   "id": "fb42d185de"
+  },
+  {
+   "type": "question",
+   "question": "Which task is better suited to a CPU than a GPU?",
+   "choices": [
+    "Running a program with many decisions where each step depends on the last",
+    "Changing the brightness of every pixel in an image",
+    "Training a neural network",
+    "Calculating thousands of independent particle positions"
+   ],
+   "answer": "Running a program with many decisions where each step depends on the last",
+   "variants": [
+    {
+     "question": "Which task is better suited to a CPU than to a GPU?",
+     "choices": [
+      "Running an operating system's scheduler, which makes many decisions",
+      "Applying a blur to every pixel of a photo",
+      "Calculating the colour of millions of pixels",
+      "Adding two very long lists element by element"
+     ],
+     "answer": "Running an operating system's scheduler, which makes many decisions"
+    },
+    {
+     "question": "Which task suits a CPU better than a GPU?",
+     "choices": [
+      "Parsing a document where each step depends on the one before",
+      "Brightening every pixel of an image",
+      "Training a large neural network",
+      "Simulating thousands of independent particles"
+     ],
+     "answer": "Parsing a document where each step depends on the one before"
+    }
+   ],
+   "id": "6a0ed85b3c"
+  },
+  {
+   "type": "question",
+   "question": "Does a GPU have more or fewer cores than a typical CPU?",
+   "answer": [
+    "more"
+   ],
+   "variants": [
+    {
+     "question": "Does a typical CPU have more or fewer cores than a GPU?",
+     "answer": [
+      "fewer"
+     ]
+    },
+    {
+     "question": "Which has thousands of simple cores: a CPU or a GPU?",
+     "answer": [
+      "GPU",
+      "a gpu"
+     ]
+    }
+   ],
+   "id": "ab9b633a43"
+  },
+  {
+   "type": "info",
+   "text": "SIMD (single instruction, multiple data) applies one instruction to many data items at once. For example, adding 20 to the brightness of every pixel in an image can be done in parallel.",
+   "title": "SIMD",
+   "image": "images/t/e294fa7765f8.gif",
+   "id": "1c3d5d2950"
+  },
+  {
+   "type": "question",
+   "question": "What does SIMD stand for?",
+   "answer": [
+    "single instruction multiple data",
+    "single instruction, multiple data"
+   ],
+   "variants": [
+    {
+     "question": "In the abbreviation SIMD, what does the D stand for?",
+     "answer": [
+      "data"
+     ]
+    },
+    {
+     "question": "Which type of processing applies a single instruction to multiple data items at once? (give the abbreviation)",
+     "answer": [
+      "SIMD"
+     ]
+    }
+   ],
+   "id": "8fbe83af44"
+  },
+  {
+   "type": "question",
+   "question": "Which task suits SIMD best?",
+   "choices": [
+    "Adding the same value to every pixel in a photograph",
+    "Following a long chain of dependent calculations",
+    "Reading one file from a disk",
+    "Running a program with many unpredictable branches"
+   ],
+   "answer": "Adding the same value to every pixel in a photograph",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which of these tasks would a SIMD processor handle best?",
+     "choices": [
+      "Doubling the volume of every sample in an audio file",
+      "Following a long chain of dependent calculations",
+      "Reading one record from a file",
+      "Running a program with many unpredictable branches"
+     ],
+     "answer": "Doubling the volume of every sample in an audio file"
+    },
+    {
+     "question": "Which task is best suited to SIMD?",
+     "choices": [
+      "Converting every temperature in a long list from Celsius to Kelvin",
+      "Deciding which menu option a user chose",
+      "A loop where each pass needs the previous result",
+      "Opening a network connection"
+     ],
+     "answer": "Converting every temperature in a long list from Celsius to Kelvin"
+    }
+   ],
+   "id": "1d6867288c"
+  },
+  {
+   "type": "written",
+   "question": "Explain what is meant by SIMD and why it suits graphics processing.",
+   "points": [
+    {
+     "text": "One instruction is applied to many data items at once",
+     "keywords": [
+      "one instruction",
+      "single instruction",
+      "same instruction",
+      "same operation"
+     ]
+    },
+    {
+     "text": "Graphics needs the same calculation on millions of pixels/vertices",
+     "keywords": [
+      "pixel*",
+      "vertices",
+      "vertex",
+      "image*",
+      "graphics",
+      "same calculation"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "SIMD means a single instruction is carried out on many data items at the same time. Graphics needs the same calculation for each of millions of pixels or vertices, so it can be done in parallel.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain what is meant by SIMD and why it suits applying a filter to a photograph.",
+     "points": [
+      {
+       "text": "One instruction is applied to many data items at once",
+       "keywords": [
+        "one instruction",
+        "single instruction",
+        "same instruction",
+        "same operation"
+       ]
+      },
+      {
+       "text": "The same calculation is needed on millions of pixels",
+       "keywords": [
+        "pixel*",
+        "image*",
+        "photo*",
+        "same calculation",
+        "every*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "SIMD means a single instruction is carried out on many data items at once. A filter needs the same calculation on each of millions of pixels, so they can be processed in parallel."
+    },
+    {
+     "question": "Describe SIMD and explain why it is useful for updating the positions of thousands of particles in a game.",
+     "points": [
+      {
+       "text": "A single instruction is carried out on many data items at the same time",
+       "keywords": [
+        "one instruction",
+        "single instruction",
+        "same instruction",
+        "same operation"
+       ]
+      },
+      {
+       "text": "Each particle needs the same calculation, so they can be done in parallel",
+       "keywords": [
+        "same calculation",
+        "same operation",
+        "every particle",
+        "each particle",
+        "parallel",
+        "same time"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "SIMD applies a single instruction to many data items at the same time. Each particle needs the same calculation, so the positions can all be updated in parallel."
+    }
+   ],
+   "id": "83e6c5559e"
+  },
+  {
+   "type": "info",
+   "text": "Besides graphics, GPUs do other highly parallel jobs: training AI, scientific modelling, video encoding, data analysis and cryptocurrency mining.",
+   "title": "Uses of GPUs",
+   "image": "images/t/9164e2828e76.gif",
+   "id": "7cfa4fa408"
+  },
+  {
+   "type": "written",
+   "question": "Give two uses of GPUs other than displaying graphics, and explain why a GPU suits them.",
+   "points": [
+    {
+     "text": "A suitable non-graphics use",
+     "keywords": [
+      "machine learning",
+      "ai",
+      "neural",
+      "artificial intelligence",
+      "deep learning",
+      "scientific",
+      "simulation",
+      "model*",
+      "crypto*",
+      "mining",
+      "bitcoin",
+      "video encod*",
+      "data analys*",
+      "password crack*",
+      "weather",
+      "medical"
+     ]
+    },
+    {
+     "text": "A second suitable use (ML/AI, simulation, crypto mining, encoding...)",
+     "keywords": [
+      "machine learning",
+      "ai",
+      "neural",
+      "scientific",
+      "simulation",
+      "crypto*",
+      "mining",
+      "encod*",
+      "data analys*",
+      "crack*",
+      "weather"
+     ]
+    },
+    {
+     "text": "They involve the same operation on lots of data, which the many cores do in parallel",
+     "keywords": [
+      "parallel",
+      "same time",
+      "simultaneous*",
+      "many cores",
+      "lots of cores",
+      "thousands",
+      "simd",
+      "same operation",
+      "same instruction"
+     ]
+    }
+   ],
+   "model_answer": "Machine learning and scientific simulations both apply the same calculations to huge amounts of data. A GPU's thousands of cores can carry these out in parallel (SIMD), much faster than a CPU.",
+   "variants": [
+    {
+     "question": "Describe two tasks other than graphics that GPUs are used for, and explain why a GPU is a good choice.",
+     "points": [
+      {
+       "text": "A suitable non-graphics use",
+       "keywords": [
+        "machine learning",
+        "ai",
+        "neural",
+        "artificial intelligence",
+        "deep learning",
+        "scientific",
+        "simulation",
+        "model*",
+        "crypto*",
+        "mining",
+        "bitcoin",
+        "video encod*",
+        "data analys*",
+        "password crack*",
+        "weather",
+        "medical"
+       ]
+      },
+      {
+       "text": "A second suitable use",
+       "keywords": [
+        "machine learning",
+        "ai",
+        "neural",
+        "scientific",
+        "simulation",
+        "crypto*",
+        "mining",
+        "encod*",
+        "data analys*",
+        "crack*",
+        "weather"
+       ]
+      },
+      {
+       "text": "They need the same operation on lots of data, done in parallel by many cores",
+       "keywords": [
+        "parallel",
+        "same time",
+        "simultaneous*",
+        "many cores",
+        "lots of cores",
+        "thousands",
+        "simd",
+        "same operation",
+        "same instruction"
+       ]
+      }
+     ],
+     "model_answer": "Training AI and scientific simulations both involve the same calculations on huge amounts of data. A GPU's thousands of cores can do these in parallel (SIMD), much faster than a CPU."
+    },
+    {
+     "question": "State two non-graphics tasks that a GPU is used for and explain why it suits them.",
+     "points": [
+      {
+       "text": "One suitable non-graphics task",
+       "keywords": [
+        "machine learning",
+        "ai",
+        "neural",
+        "artificial intelligence",
+        "deep learning",
+        "scientific",
+        "simulation",
+        "model*",
+        "crypto*",
+        "mining",
+        "bitcoin",
+        "video encod*",
+        "data analys*",
+        "password crack*",
+        "weather",
+        "medical"
+       ]
+      },
+      {
+       "text": "Another suitable task",
+       "keywords": [
+        "machine learning",
+        "ai",
+        "neural",
+        "scientific",
+        "simulation",
+        "crypto*",
+        "mining",
+        "encod*",
+        "data analys*",
+        "crack*",
+        "weather"
+       ]
+      },
+      {
+       "text": "They involve many independent calculations that thousands of cores can do at the same time",
+       "keywords": [
+        "parallel",
+        "same time",
+        "simultaneous*",
+        "many cores",
+        "lots of cores",
+        "thousands",
+        "simd",
+        "same operation",
+        "independent*"
+       ]
+      }
+     ],
+     "model_answer": "Cryptocurrency mining and weather simulation both involve a huge number of independent calculations. A GPU has thousands of cores that can do them at the same time, in parallel."
+    }
+   ],
+   "id": "204256c199"
+  },
+  {
+   "type": "question",
+   "question": "Name one use of a GPU that is not displaying graphics.",
+   "answer": [
+    "machine learning",
+    "ai",
+    "artificial intelligence",
+    "cryptocurrency mining",
+    "bitcoin mining",
+    "mining",
+    "scientific simulation",
+    "simulation",
+    "modelling",
+    "video encoding",
+    "data analysis",
+    "password cracking",
+    "weather forecasting"
+   ],
+   "variants": [
+    {
+     "question": "Name one task, other than rendering graphics, that makes use of a GPU's many cores.",
+     "answer": [
+      "machine learning",
+      "ai",
+      "artificial intelligence",
+      "cryptocurrency mining",
+      "bitcoin mining",
+      "mining",
+      "scientific simulation",
+      "simulation",
+      "modelling",
+      "video encoding",
+      "data analysis",
+      "password cracking",
+      "weather forecasting"
+     ]
+    },
+    {
+     "question": "Name a GPU use that involves trying huge numbers of independent values, such as guessing passwords or hashes.",
+     "answer": [
+      "cryptocurrency mining",
+      "bitcoin mining",
+      "mining",
+      "password cracking",
+      "cracking passwords",
+      "machine learning",
+      "ai"
+     ]
+    }
+   ],
+   "id": "c24586bb46"
+  },
+  {
+   "type": "info",
+   "text": "Training a neural network needs huge numbers of matrix multiplications. Each element's calculation is independent, so thousands of GPU cores can do them at once. Mining and password cracking also try many independent values.",
+   "title": "Why GPUs suit machine learning",
+   "image": "images/t/f43c09819b1f.gif",
+   "id": "30d131422c"
+  },
+  {
+   "type": "question",
+   "question": "Which task is a GPU best suited to?",
+   "choices": [
+    "Multiplying huge matrices where every element is calculated independently",
+    "Running a single long sequence of dependent calculations",
+    "Managing the operating system's file system",
+    "Waiting for user input in a word processor"
+   ],
+   "answer": "Multiplying huge matrices where every element is calculated independently",
+   "explanation": "Independent calculations can be done by thousands of GPU cores at once.",
+   "variants": [
+    {
+     "question": "Why can a GPU train a neural network faster than one CPU core?",
+     "choices": [
+      "Thousands of cores work on independent calculations at the same time",
+      "Each GPU core is much faster than a CPU core at everything",
+      "A GPU has no need for memory",
+      "A GPU runs the calculations one after another more efficiently"
+     ],
+     "answer": "Thousands of cores work on independent calculations at the same time",
+     "explanation": "Matrix element calculations are independent, so they can be done in parallel."
+    }
+   ],
+   "id": "76152ac917"
+  },
+  {
+   "type": "written",
+   "question": "Explain why a GPU is suited to training a neural network.",
+   "points": [
+    {
+     "text": "It involves a very large number of the same calculations (e.g. matrix maths)",
+     "keywords": [
+      "same calculation*",
+      "matrix",
+      "repeated",
+      "large number",
+      "many calculations",
+      "maths"
+     ]
+    },
+    {
+     "text": "Many can be done independently / in parallel by the many cores",
+     "keywords": [
+      "parallel",
+      "independent*",
+      "many cores",
+      "thousands",
+      "simultaneous*",
+      "same time"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Training involves a huge number of similar calculations, such as matrix multiplications. They are independent of each other, so the GPU's thousands of cores can do them in parallel.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain why a GPU is suited to cryptocurrency mining.",
+     "points": [
+      {
+       "text": "It involves a very large number of the same calculations",
+       "keywords": [
+        "same calculation*",
+        "repeated",
+        "large number",
+        "many calculations",
+        "maths",
+        "many attempts",
+        "many values"
+       ]
+      },
+      {
+       "text": "They are independent, so many cores can do them in parallel",
+       "keywords": [
+        "parallel",
+        "independent*",
+        "many cores",
+        "thousands",
+        "simultaneous*",
+        "same time"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Mining involves a huge number of the same calculation on different values. They are independent of each other, so a GPU's thousands of cores can do them in parallel."
+    },
+    {
+     "question": "Explain why a GPU can train a machine learning model faster than a CPU.",
+     "points": [
+      {
+       "text": "It needs a huge number of the same calculations (e.g. matrix maths)",
+       "keywords": [
+        "same calculation*",
+        "matrix",
+        "repeated",
+        "large number",
+        "many calculations",
+        "maths"
+       ]
+      },
+      {
+       "text": "A GPU's many cores can do these at the same time / in parallel",
+       "keywords": [
+        "parallel",
+        "independent*",
+        "many cores",
+        "thousands",
+        "simultaneous*",
+        "same time"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Training needs a huge number of similar calculations such as matrix multiplications. A GPU has thousands of cores that can do them at the same time, in parallel, while a CPU has only a few."
+    }
+   ],
+   "id": "53e0b7ecfc"
+  },
+  {
+   "type": "info",
+   "text": "GPUs are poor at tasks with lots of branching or where each step depends on the last. Data must be copied to and from GPU memory, and software must be written for the GPU, so small tasks may be slower.",
+   "title": "Limits of GPUs",
+   "image": "images/t/7573c99ebe8b.gif",
+   "id": "988e3749f7"
+  },
+  {
+   "type": "question",
+   "question": "Why might a small calculation run slower on a GPU than on the CPU?",
+   "choices": [
+    "The data must be copied to and from the GPU's memory",
+    "A GPU has fewer cores than a CPU",
+    "A GPU can't do arithmetic",
+    "A GPU has no memory"
+   ],
+   "answer": "The data must be copied to and from the GPU's memory",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which is a limitation of using a GPU?",
+     "choices": [
+      "Software has to be written specially to use it",
+      "It cannot do any arithmetic",
+      "It has more cores than a CPU",
+      "It can only process graphics"
+     ],
+     "answer": "Software has to be written specially to use it"
+    },
+    {
+     "question": "Why is a GPU poor at a task where each step depends on the result of the previous step?",
+     "choices": [
+      "Its thousands of cores cannot work on dependent steps at the same time",
+      "It has too few cores",
+      "It cannot store the results",
+      "It cannot run any instructions"
+     ],
+     "answer": "Its thousands of cores cannot work on dependent steps at the same time"
+    }
+   ],
+   "id": "a1a27a2693"
+  },
+  {
+   "type": "info",
+   "text": "Choose a GPU for the same maths on huge amounts of independent data, such as graphics or training AI. Choose a CPU for general work: running the OS, making many decisions, or steps that depend on each other.",
+   "title": "Choose a GPU or a CPU",
+   "image": "images/t/e03f942983d7.gif",
+   "id": "cce69d14ba"
+  },
+  {
+   "type": "question",
+   "question": "A scientist must apply the same equation to 10 million independent data points. Which processor suits best, a CPU or a GPU?",
+   "answer": [
+    "GPU",
+    "a gpu"
+   ],
+   "explanation": "The same operation on huge amounts of independent data suits a GPU's thousands of cores.",
+   "variants": [
+    {
+     "question": "A program makes many decisions, each depending on the one before. Which processor suits best, a CPU or a GPU?",
+     "answer": [
+      "CPU",
+      "a cpu"
+     ],
+     "explanation": "Dependent steps and lots of branching suit a CPU's few powerful cores."
+    }
+   ],
+   "id": "99f9f31f4e"
+  },
+  {
+   "type": "info",
+   "text": "A multicore chip has several cores, each able to run instructions independently. Parallel processing uses several processors or cores on parts of a task at the same time.",
+   "title": "Multicore and parallel processing",
+   "image": "images/t/bca212302fc9.gif",
+   "id": "688d1adb69"
+  },
+  {
+   "type": "question",
+   "question": "Parallel processing gives the biggest speed-up when…",
+   "choices": [
+    "The task can be split into independent parts",
+    "Each step depends on the result of the step before",
+    "The program is very short",
+    "Only one core is available"
+   ],
+   "answer": "The task can be split into independent parts",
+   "variants": [
+    {
+     "question": "Which program would see the biggest speed-up from running on 8 cores?",
+     "choices": [
+      "One that splits into 8 independent parts",
+      "One where each step needs the result of the step before",
+      "One that is very short",
+      "One that only uses a single variable"
+     ],
+     "answer": "One that splits into 8 independent parts"
+    },
+    {
+     "question": "In which situation would extra cores give no benefit?",
+     "choices": [
+      "Each step needs the result of the step before",
+      "The task can be split into independent parts",
+      "The task is the same operation on many data items",
+      "Many separate programs run at once"
+     ],
+     "answer": "Each step needs the result of the step before"
+    }
+   ],
+   "id": "fa26a97dea"
+  },
+  {
+   "type": "question",
+   "question": "A quad-core processor runs a single-threaded program that cannot be split. How many cores are used?",
+   "choices": [
+    "One",
+    "Two",
+    "Four",
+    "All four, each at a quarter speed"
+   ],
+   "answer": "One",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A dual-core processor runs a program that cannot be split. How many cores are used?",
+     "choices": [
+      "One",
+      "Two",
+      "Both, each at half speed",
+      "None"
+     ],
+     "answer": "One"
+    },
+    {
+     "question": "An 8-core processor runs a single-threaded program that cannot be split. How many cores are idle?",
+     "choices": [
+      "Seven",
+      "One",
+      "Eight",
+      "Four"
+     ],
+     "answer": "Seven"
+    }
+   ],
+   "id": "d00e467537"
+  },
+  {
+   "type": "written",
+   "question": "Give an example of a task that suits parallel processing and explain why.",
+   "points": [
+    {
+     "text": "A suitable task, e.g. weather forecasting, rendering, image processing, simulations",
+     "keywords": [
+      "weather",
+      "render*",
+      "image*",
+      "simulat*",
+      "model*",
+      "video",
+      "search*",
+      "graphics",
+      "matrix"
+     ]
+    },
+    {
+     "text": "It can be split into independent parts that run at the same time",
+     "keywords": [
+      "independent",
+      "split",
+      "divid*",
+      "parts",
+      "same time",
+      "simultaneous*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Weather forecasting splits the atmosphere into many regions that can each be calculated at the same time by different cores, then combined.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain why searching a very large database for matching records suits parallel processing.",
+     "points": [
+      {
+       "text": "The database can be split into parts",
+       "keywords": [
+        "split*",
+        "divid*",
+        "independent",
+        "parts",
+        "sections",
+        "break*"
+       ]
+      },
+      {
+       "text": "Different cores can search the parts at the same time",
+       "keywords": [
+        "same time",
+        "simultaneous*",
+        "parallel",
+        "different cores",
+        "each core",
+        "at once"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The database can be divided into parts and each core can search a different part at the same time, so the whole search takes much less time."
+    },
+    {
+     "question": "Explain why rendering the frames of an animation suits parallel processing.",
+     "points": [
+      {
+       "text": "Each frame can be rendered independently of the others",
+       "keywords": [
+        "independent*",
+        "split",
+        "divid*",
+        "each frame",
+        "separate"
+       ]
+      },
+      {
+       "text": "So different cores can render different frames at the same time",
+       "keywords": [
+        "same time",
+        "simultaneous*",
+        "parallel",
+        "different cores",
+        "each core",
+        "at once"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each frame can be rendered independently, so different cores can render different frames at the same time and the animation is finished much sooner."
+    }
+   ],
+   "id": "c9abd54c3e"
+  },
+  {
+   "type": "info",
+   "text": "A multicore CPU has several cores on one chip, sharing some cache and main memory, so they communicate quickly. A multiprocessor system has several separate chips, which allows more cores in total but costs more.",
+   "title": "Multicore and multiprocessor",
+   "image": "images/t/7f0631cadc59.gif",
+   "id": "54e50e83cc"
+  },
+  {
+   "type": "question",
+   "question": "What name is given to a single chip that contains several independent processing units?",
+   "answer": [
+    "multicore",
+    "multi-core",
+    "multicore processor"
+   ],
+   "variants": [
+    {
+     "question": "What term describes a processor chip that contains four independent cores?",
+     "answer": [
+      "multicore",
+      "multi-core",
+      "multicore processor"
+     ]
+    },
+    {
+     "question": "A dual-core CPU is an example of what kind of processor? (one word)",
+     "answer": [
+      "multicore",
+      "multi-core"
+     ]
+    }
+   ],
+   "id": "613e842a2a"
+  },
+  {
+   "type": "question",
+   "question": "Which is an advantage of cores being on the same chip?",
+   "choices": [
+    "They share cache and communicate quickly",
+    "They each have unlimited memory",
+    "They run at a faster clock than a single core",
+    "They remove the need for parallel software"
+   ],
+   "answer": "They share cache and communicate quickly",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is an advantage of a multicore chip over a multiprocessor system with separate chips?",
+     "choices": [
+      "The cores share cache and communicate quickly",
+      "It always has more cores in total",
+      "It costs more",
+      "Each core has its own main memory"
+     ],
+     "answer": "The cores share cache and communicate quickly"
+    },
+    {
+     "question": "Which is a disadvantage of a multiprocessor system compared with a multicore chip?",
+     "choices": [
+      "It costs more",
+      "Its processors share one cache",
+      "It can't run parallel programs",
+      "It has fewer cores in total"
+     ],
+     "answer": "It costs more"
+    }
+   ],
+   "id": "872d9853fc"
+  },
+  {
+   "type": "info",
+   "text": "SISD is one instruction on one data item, like a single core. SIMD is one instruction on many data items, like a GPU. MIMD is several processors running different instructions on different data, like a multicore CPU.",
+   "title": "SISD, SIMD and MIMD",
+   "image": "images/t/57ac0a68f517.gif",
+   "id": "e902646507"
+  },
+  {
+   "type": "question",
+   "question": "A multicore CPU running a different program on each core is an example of…",
+   "choices": [
+    "MIMD",
+    "SISD",
+    "SIMD",
+    "Von Neumann"
+   ],
+   "answer": "MIMD",
+   "variants": [
+    {
+     "question": "A GPU applying one instruction to many pixels at once is an example of…",
+     "choices": [
+      "SIMD",
+      "SISD",
+      "MIMD",
+      "Harvard"
+     ],
+     "answer": "SIMD"
+    },
+    {
+     "question": "A single core carrying out one instruction on one data item at a time is an example of…",
+     "choices": [
+      "SISD",
+      "SIMD",
+      "MIMD",
+      "Von Neumann"
+     ],
+     "answer": "SISD"
+    }
+   ],
+   "id": "96dfdcaf9a"
+  },
+  {
+   "type": "question",
+   "question": "Which of SISD, SIMD or MIMD describes a GPU applying one operation to many pixels?",
+   "answer": [
+    "simd"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which of SISD, SIMD or MIMD describes several cores each running their own instructions on their own data?",
+     "answer": [
+      "mimd"
+     ]
+    },
+    {
+     "question": "Which of SISD, SIMD or MIMD describes a single core carrying out one instruction on one data item?",
+     "answer": [
+      "sisd"
+     ]
+    }
+   ],
+   "id": "af2c5767e0"
+  },
+  {
+   "type": "info",
+   "text": "Splitting a big task between cores means each does only part of the work, so the whole job finishes sooner. Several programs can also run at the same time without slowing each other much.",
+   "title": "Benefits of parallel processing",
+   "image": "images/t/8da02e2ea21e.gif",
+   "id": "781e0e9f59"
+  },
+  {
+   "type": "question",
+   "question": "Why does a task that splits into 8 independent parts finish sooner on 8 cores?",
+   "choices": [
+    "Each core works on one part at the same time",
+    "Each core runs 8 times faster",
+    "The cores share a single clock cycle",
+    "The cores make the parts smaller"
+   ],
+   "answer": "Each core works on one part at the same time",
+   "explanation": "The parts are done at the same time instead of one after another.",
+   "variants": [
+    {
+     "question": "Why can a quad-core CPU run four programs without slowing each one much?",
+     "choices": [
+      "Each program can run on its own core at the same time",
+      "Each core has four times the clock speed",
+      "The cores take turns very slowly",
+      "The programs are stored in ROM"
+     ],
+     "answer": "Each program can run on its own core at the same time",
+     "explanation": "Separate cores can work on separate programs at the same time."
+    }
+   ],
+   "id": "8a2a42d6fd"
+  },
+  {
+   "type": "info",
+   "text": "The speed-up depends on how much of the program can be split up. Cores must coordinate and share data, which adds overhead, and some tasks are inherently sequential.",
+   "title": "Limits of parallel processing",
+   "image": "images/t/ed9138e0c86a.gif",
+   "id": "23a45a1fcc"
+  },
+  {
+   "type": "written",
+   "question": "Explain one limitation of parallel processing.",
+   "points": [
+    {
+     "text": "Not all problems/programs can be split into parallel tasks (some steps depend on others)",
+     "keywords": [
+      "not all",
+      "depend*",
+      "sequential",
+      "can't be split",
+      "cannot be split",
+      "cannot be divided",
+      "can't be divided",
+      "order"
+     ]
+    },
+    {
+     "text": "Overhead of coordinating/communicating between processors",
+     "keywords": [
+      "overhead",
+      "coordinat*",
+      "communicat*",
+      "synchron*",
+      "sharing",
+      "share*",
+      "wait*"
+     ]
+    }
+   ],
+   "marks": 1,
+   "model_answer": "Not every program can be split into independent parts — where each step depends on the previous result, extra cores can't help — and coordinating the cores adds overhead.",
+   "variants": [
+    {
+     "question": "Give one reason adding more cores does not always make a program run faster.",
+     "points": [
+      {
+       "text": "Not all of a program can be split into parallel tasks (some steps depend on others)",
+       "keywords": [
+        "not all",
+        "depend*",
+        "sequential",
+        "can't be split",
+        "cannot be split",
+        "cannot be divided",
+        "can't be divided",
+        "order"
+       ]
+      },
+      {
+       "text": "Overhead of coordinating/communicating between cores",
+       "keywords": [
+        "overhead",
+        "coordinat*",
+        "communicat*",
+        "synchron*",
+        "sharing",
+        "share*",
+        "wait*"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "Some parts of a program are sequential and cannot be split, so extra cores cannot speed those up, and coordinating the cores adds overhead."
+    },
+    {
+     "question": "Explain one problem that arises when several cores work together on a task.",
+     "points": [
+      {
+       "text": "The cores must coordinate and share data, which adds overhead",
+       "keywords": [
+        "overhead",
+        "coordinat*",
+        "communicat*",
+        "synchron*",
+        "sharing",
+        "share*",
+        "wait*"
+       ]
+      },
+      {
+       "text": "Some tasks can't be split into independent parts (steps depend on each other)",
+       "keywords": [
+        "not all",
+        "depend*",
+        "sequential",
+        "can't be split",
+        "cannot be split",
+        "cannot be divided",
+        "can't be divided",
+        "order"
+       ]
+      }
+     ],
+     "marks": 1,
+     "model_answer": "The cores have to coordinate and share data, which adds overhead, and some steps depend on earlier ones so cannot be split and run at the same time."
+    }
+   ],
+   "id": "d95658662a"
+  },
+  {
+   "type": "question",
+   "question": "A task takes 100 s on one core, of which 20 s must run sequentially and 80 s can be split perfectly across cores. How long does it take on 4 cores, in seconds?",
+   "answer": [
+    "40"
+   ],
+   "tier": "exam",
+   "explanation": "20 + 80 ÷ 4 = 40 s.",
+   "variants": [
+    {
+     "question": "A task takes 200 s on one core, of which 40 s must run sequentially and 160 s can be split perfectly across cores. How long does it take on 8 cores, in seconds?",
+     "answer": [
+      "60"
+     ],
+     "explanation": "40 + 160 ÷ 8 = 60 s."
+    },
+    {
+     "question": "A task takes 120 s on one core, of which 30 s must run sequentially and 90 s can be split perfectly across cores. How long does it take on 6 cores, in seconds?",
+     "answer": [
+      "45"
+     ],
+     "explanation": "30 + 90 ÷ 6 = 45 s."
+    }
+   ],
+   "id": "ba9489997e"
+  },
+  {
+   "type": "info",
+   "text": "The part of a task that must run sequentially cannot be sped up by extra cores. The maximum speed-up is 1 ÷ (sequential fraction). If half the task is sequential, the speed-up can never exceed 2.",
+   "title": "Limit on speed-up",
+   "image": "images/t/efca0723b3fc.gif",
+   "id": "d1c852f65d"
+  },
+  {
+   "type": "question",
+   "question": "25% of a program must run sequentially. What is the maximum possible speed-up, however many cores are used?",
+   "answer": [
+    "4"
+   ],
+   "variants": [
+    {
+     "question": "20% of a program must run sequentially. What is the maximum possible speed-up, however many cores are used?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "1 ÷ 0.2 = 5."
+    },
+    {
+     "question": "5% of a program must run sequentially. What is the maximum possible speed-up, however many cores are used?",
+     "answer": [
+      "20"
+     ],
+     "explanation": "1 ÷ 0.05 = 20."
+    }
+   ],
+   "id": "80927678e1"
+  },
+  {
+   "type": "question",
+   "question": "10% of a program must run sequentially. What is the maximum possible speed-up, however many cores are used?",
+   "answer": [
+    "10"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "2% of a program must run sequentially. What is the maximum possible speed-up, however many cores are used?",
+     "answer": [
+      "50"
+     ],
+     "explanation": "1 ÷ 0.02 = 50."
+    },
+    {
+     "question": "12.5% of a program must run sequentially. What is the maximum possible speed-up, however many cores are used?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "1 ÷ 0.125 = 8."
+    }
+   ],
+   "id": "4a6c02ffa9"
+  },
+  {
+   "type": "question",
+   "question": "A task takes 100 s on one core, of which 20 s is sequential. What is the shortest possible time, in seconds, with unlimited cores?",
+   "answer": [
+    "20"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A task takes 80 s on one core, of which 16 s is sequential. What is the shortest possible time, in seconds, with unlimited cores?",
+     "answer": [
+      "16"
+     ],
+     "explanation": "The sequential part cannot be sped up, so the shortest time is 16 s."
+    },
+    {
+     "question": "A task takes 150 s on one core, of which 30 s is sequential. What is the shortest possible time, in seconds, with unlimited cores?",
+     "answer": [
+      "30"
+     ],
+     "explanation": "The sequential part cannot be sped up, so the shortest time is 30 s."
+    }
+   ],
+   "id": "a469744c7c"
+  },
+  {
+   "type": "written",
+   "question": "A program is 80% parallelisable. Explain why using 100 cores gives a speed-up of less than 5.",
+   "points": [
+    {
+     "text": "The 20% that is sequential still takes the same time",
+     "keywords": [
+      "20",
+      "sequential",
+      "serial",
+      "one after"
+     ]
+    },
+    {
+     "text": "So the maximum speed-up is 1 / 0.2 = 5",
+     "keywords": [
+      "5",
+      "1/0.2",
+      "limit*",
+      "maximum",
+      "cannot exceed"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The 20% that must run sequentially cannot be sped up, so the maximum possible speed-up is 1 ÷ 0.2 = 5, however many cores are used. In practice there is also overhead, so it is below 5.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A program is 90% parallelisable. Explain why using 1000 cores gives a speed-up of less than 10.",
+     "points": [
+      {
+       "text": "The 10% that is sequential still takes the same time",
+       "keywords": [
+        "10",
+        "sequential",
+        "serial",
+        "one after"
+       ]
+      },
+      {
+       "text": "So the maximum speed-up is 1 / 0.1 = 10",
+       "keywords": [
+        "10",
+        "1/0.1",
+        "limit*",
+        "maximum",
+        "cannot exceed"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The 10% that must run sequentially cannot be sped up, so the maximum possible speed-up is 1 ÷ 0.1 = 10, however many cores are used. In practice there is also overhead, so it is below 10."
+    },
+    {
+     "question": "A program is 75% parallelisable. Explain why no number of cores can give a speed-up of more than 4.",
+     "points": [
+      {
+       "text": "The 25% that is sequential still takes the same time",
+       "keywords": [
+        "25",
+        "quarter",
+        "sequential",
+        "serial",
+        "one after"
+       ]
+      },
+      {
+       "text": "So the maximum speed-up is 1 / 0.25 = 4",
+       "keywords": [
+        "4",
+        "four",
+        "1/0.25",
+        "limit*",
+        "maximum",
+        "cannot exceed"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The 25% that must run sequentially cannot be sped up, so the maximum possible speed-up is 1 ÷ 0.25 = 4, however many cores are used."
+    }
+   ],
+   "id": "62a6e2938e"
+  },
+  {
+   "type": "info",
+   "text": "Splitting a task, sharing data safely and combining results is harder than sequential programming. If cores update shared data in the wrong order the results are wrong (a race condition), and cores waiting on each other waste time.",
+   "title": "Why parallel programs are harder",
+   "image": "images/t/4ded7b51fa8d.gif",
+   "id": "67dea77555"
+  },
+  {
+   "type": "question",
+   "question": "What can go wrong when two cores update the same data without co-ordination?",
+   "choices": [
+    "The result depends on the order, so it may be wrong",
+    "Both cores stop",
+    "The data is automatically duplicated",
+    "The clock slows down"
+   ],
+   "answer": "The result depends on the order, so it may be wrong",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What is a race condition?",
+     "choices": [
+      "The result depends on the order in which cores update shared data",
+      "Two cores run at different clock speeds",
+      "A core runs out of cache",
+      "A core runs the same instruction twice by design"
+     ],
+     "answer": "The result depends on the order in which cores update shared data"
+    },
+    {
+     "question": "Two cores each add 1 to a shared counter without co-ordination. What may go wrong?",
+     "choices": [
+      "One update may be lost, so the final value is wrong",
+      "Both cores always add 2",
+      "The counter is automatically locked",
+      "The clock slows down"
+     ],
+     "answer": "One update may be lost, so the final value is wrong"
+    }
+   ],
+   "id": "f74fa91240"
+  },
+  {
+   "type": "written",
+   "question": "Give two reasons writing parallel programs is harder than writing sequential ones.",
+   "points": [
+    {
+     "text": "The task has to be split into independent parts",
+     "keywords": [
+      "split*",
+      "divid*",
+      "independent",
+      "break*"
+     ]
+    },
+    {
+     "text": "Data must be shared/synchronised between cores, with a risk of errors",
+     "keywords": [
+      "share*",
+      "synchron*",
+      "race",
+      "co-ordinat*",
+      "coordinat*",
+      "communicat*"
+     ]
+    },
+    {
+     "text": "Results must be combined / cores may wait for each other",
+     "keywords": [
+      "combine*",
+      "wait*",
+      "overhead*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The task has to be split into parts that can run independently. The cores must also share data and be synchronised, otherwise errors such as race conditions occur.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain two difficulties a programmer faces when changing a sequential program to run on several cores.",
+     "points": [
+      {
+       "text": "The task has to be split into independent parts",
+       "keywords": [
+        "split*",
+        "divid*",
+        "independent",
+        "break*"
+       ]
+      },
+      {
+       "text": "Data has to be shared/synchronised safely, to avoid errors such as race conditions",
+       "keywords": [
+        "share*",
+        "synchron*",
+        "race",
+        "co-ordinat*",
+        "coordinat*",
+        "communicat*"
+       ]
+      },
+      {
+       "text": "Results have to be combined / cores may wait for each other",
+       "keywords": [
+        "combine*",
+        "wait*",
+        "overhead*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The task has to be split into parts that can run independently. The cores also have to share data and be synchronised, otherwise errors such as race conditions occur."
+    },
+    {
+     "question": "Give two problems that make writing multicore programs harder.",
+     "points": [
+      {
+       "text": "The work has to be divided into parts that don't depend on each other",
+       "keywords": [
+        "split*",
+        "divid*",
+        "independent",
+        "break*"
+       ]
+      },
+      {
+       "text": "Cores must share and synchronise data safely or errors (race conditions) occur",
+       "keywords": [
+        "share*",
+        "synchron*",
+        "race",
+        "co-ordinat*",
+        "coordinat*",
+        "communicat*"
+       ]
+      },
+      {
+       "text": "Results must be combined and cores can end up waiting",
+       "keywords": [
+        "combine*",
+        "wait*",
+        "overhead*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The work has to be divided into parts that do not depend on each other. The cores must also share and synchronise data safely, otherwise race conditions cause wrong results."
+    }
+   ],
+   "id": "eb083f2e67"
+  },
+  {
+   "type": "info",
+   "text": "Several cores at a moderate clock speed can do the same work as one core at a very high speed, but with less heat and power. That is one reason chip makers added cores rather than raising clock speeds.",
+   "title": "Cores, power and heat",
+   "image": "images/t/d6acf2304b1d.gif",
+   "id": "1ff73afe02"
+  },
+  {
+   "type": "question",
+   "question": "Why did chip makers move to multicore designs instead of ever higher clock speeds?",
+   "choices": [
+    "Higher clock speeds produce too much heat and use too much power",
+    "Cores are cheaper to design than clocks",
+    "Higher clock speeds lose data",
+    "Clock speed has no effect on performance"
+   ],
+   "answer": "Higher clock speeds produce too much heat and use too much power",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is an advantage of several moderate-speed cores over one very fast core?",
+     "choices": [
+      "It gives the same work with less heat and power",
+      "It makes every program run faster",
+      "It removes the need for cache",
+      "It makes sequential programs run faster"
+     ],
+     "answer": "It gives the same work with less heat and power"
+    },
+    {
+     "question": "What stopped chip makers simply raising clock speeds to improve performance?",
+     "choices": [
+      "Too much heat and power use",
+      "Clock speeds cannot be measured",
+      "Programs would not run at all",
+      "Cache would stop working"
+     ],
+     "answer": "Too much heat and power use"
+    }
+   ],
+   "id": "6c19239e20"
+  }
+ ]
+}

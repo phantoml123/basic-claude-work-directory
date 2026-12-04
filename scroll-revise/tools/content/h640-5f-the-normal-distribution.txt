@@ -1,0 +1,762 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Statistics: The Normal distribution
+>> Normal as a model, shape, linear transformations, standardising, probabilities, points of inflection, appropriateness (MR8–R13)
+
+i: Continuous random variables :: A continuous random variable is a measurement that can take any value in a range, such as a height. Its distribution is drawn as a curve, and probabilities are areas under the curve.
+d: vs Discrete | counts, like goals | each value has a probability || Continuous | measurements, like height | probability = area under curve
+mc: Which of these is a continuous random variable?
+* The time a runner takes to finish a race
+- The number of goals in a match
+- The number of students in a class
+- The number of heads in 5 tosses
+x: Time is measured and can take any value in a range; the others are counts.
+alt: Which of these quantities is continuous?
+* The mass of an apple
+- The number of apples in a bag
+- The number of pips in an apple
+- The number of apples sold in a day
+x: Mass is measured and can take any value in a range; the others are counts.
+
+i: The Normal distribution :: The Normal distribution is a symmetrical, bell-shaped curve: most values are close to the mean and few are far away. Heights and masses are often roughly Normal.
+img: normal_curve.gif
+mc: Why are the heights of a random sample of adults often modelled by a Normal distribution?
+* Heights are continuous, symmetrical and clustered round a mean
+- Heights are discrete counts
+- Heights are always exactly equal
+- Heights are skewed right
+tier: exam
+alt: Why can the masses of a large batch of apples be modelled by a Normal distribution?
+* The masses are continuous and symmetrical, clustered round a mean
+- The masses are discrete counts
+- All the masses are equal
+- The masses are skewed to the right
+tier: exam
+alt: Which feature of a set of continuous measurements suggests that a Normal model is suitable?
+* A symmetrical, bell-shaped distribution centred on the mean
+- A long tail on the right
+- Two clear peaks
+- Only a few whole-number values
+tier: exam
+
+i: Normal notation :: X ~ N(μ, σ²) means X is Normal with mean μ (the centre of the curve) and variance σ², so standard deviation σ. The points of inflection, where the curve changes bend, are at μ ± σ.
+d: eq X ~ N(μ, σ²) | μ :: mean, the centre | σ² :: variance | σ :: standard deviation
+mc: Where are the points of inflection of a Normal curve?
+* At μ − σ and μ + σ
+- At μ
+- At μ ± 2σ
+- It has none
+alt: The curve of Y ~ N(30, 9) has points of inflection at...
+* 27 and 33
+- 30 only
+- 24 and 36
+- 21 and 39
+x: σ = √9 = 3, so the points of inflection are at 30 ± 3.
+alt: How far from the mean are the points of inflection of a Normal curve?
+* One standard deviation on each side
+- Two standard deviations on each side
+- One variance on each side
+- They are at the mean
+mc: X ~ N(μ, σ²). Where is the line of symmetry of the curve?
+* x = μ
+- x = σ
+- x = 0
+- x = μ + σ
+alt: A Normal curve has mean 12 and standard deviation 3. What is the equation of its line of symmetry?
+* x = 12
+- x = 3
+- x = 9
+- x = 15
+alt: Which statement about the curve of X ~ N(μ, σ²) is correct?
+* It is symmetrical about the mean
+- It is symmetrical about x = σ
+- It is skewed to the right
+- It is symmetrical about x = 0
+
+s: Points of inflection
+let: m = rint(20, 100)
+let: s = rint(2, 9)
+q: X ~ N({m}, {s*s}). The graph of the probability density function has two points of inflection. Find the larger of their x-coordinates.
+a: x = [{m + s}]
+slip: {m + s*s} :: The points of inflection are at μ ± σ, where σ is the standard deviation, not the variance.
+x: The points of inflection are at μ ± σ = {m} ± {s}, so the larger is {m + s}.
+
+s: Standard deviation from the variance
+tier: exam
+let: m = rint(20, 100)
+let: s = rint(2, 12)
+q: X ~ N({m}, {s*s}). Write down the standard deviation of X.
+a: [{s}]
+slip: {s*s} :: In N(μ, σ²) the second number is the variance. The standard deviation is its square root.
+x: In N(μ, σ²) the second number is the variance, σ² = {s*s}, so σ = {s}.
+
+i: Changing μ and σ :: Increasing μ slides the Normal curve to the right without changing its shape. Increasing σ makes it wider and lower, because the total area stays 1.
+d: vs Larger μ | curve moves right | same shape || Larger σ | wider and lower | area still 1
+mc: Two Normal curves have the same σ. One has mean 40 and the other mean 50. The second curve is
+* the first shifted to the right, with the same shape
+- the first shifted to the left, with the same shape
+- wider and lower than the first
+- narrower and taller than the first
+x: The mean is the centre, so a larger mean moves the curve right; σ sets the shape, and it is unchanged.
+alt: Two Normal curves have the same mean. One has σ = 2 and the other σ = 5. The curve with σ = 5 is
+* wider and lower
+- wider and taller
+- narrower and lower
+- narrower and taller
+x: A larger σ spreads the values out, so the curve is wider; the area is fixed at 1, so it is lower.
+
+i: Area under the Normal curve :: The total area under the curve is 1, and the area between two values is the probability of lying in that range. For a continuous variable P(X = x) = 0, so P(X < a) = P(X ≤ a).
+d: graph 2.718^(-x^2/2) :: total area = 1 @ -3.5 3.5 0 1.2 @ x @ density
+mc: X is Normally distributed. What is P(X = 12.5)?
+* 0
+- 0.5
+- Equal to the height of the curve
+- It can't be found
+alt: X is Normally distributed. What is P(X = 30)?
+* 0
+- 0.5
+- The height of the curve at 30
+- It can't be found
+alt: Y is a continuous random variable. What is the probability that Y takes exactly one particular value?
+* 0
+- 0.5
+- 1
+- It depends on the height of the curve
+mc: X ~ N(μ, σ²). What is P(X ≤ 10) − P(X < 10)?
+* 0
+- 0.5
+- P(X = 10)
+- 1
+x: For a continuous random variable, single points have zero probability.
+tier: exam
+alt: X ~ N(μ, σ²). What is P(X ≥ 3) − P(X > 3)?
+* 0
+- 0.5
+- P(X = 3)
+- 1
+x: For a continuous random variable, single points have zero probability.
+tier: exam
+alt: Which statement is true for a Normal random variable X?
+* P(X ≤ a) = P(X < a)
+- P(X ≤ a) = P(X < a) + 0.5
+- P(X ≤ a) = 1 − P(X < a)
+- P(X = a) = P(X < a)
+x: Single points have zero probability for a continuous random variable.
+tier: exam
+
+i: Probability density :: The height of a probability density curve is not a probability: probability is area. For N(μ, σ²) the greatest height, at x = μ, is 1/(σ√(2π)) ≈ 0.399/σ, which exceeds 1 when σ is small.
+d: eq height at μ = 1/(σ√(2π)) ≈ 0.399/σ | height :: a density, not a probability | area :: gives probability | σ small :: height can exceed 1
+tier: stretch
+mc: The height of a Normal curve at x = μ is about 0.4/σ. What does this height represent?
+* A probability density, not a probability
+- P(X = μ)
+- The probability that X is close to μ
+- The mean
+tier: stretch
+x: Probability is area under the curve; the height is a density.
+alt: A probability density curve has height 0.3 at x = 20. What does this height represent?
+* A probability density, not a probability
+- P(X = 20)
+- The probability that X is less than 20
+- The mean of X
+tier: stretch
+x: Probability is area under the curve; the height is a density.
+alt: On a Normal curve, which feature represents the probability that X lies between a and b?
+* The area under the curve between a and b
+- The height of the curve at a
+- The difference between the heights at a and b
+- The width of the interval from a to b
+tier: stretch
+x: Probability is area under the curve; the height is a density.
+
+i: The 68–95–99.7 rule :: About 68% of values lie within 1σ of the mean, 95% within 2σ and 99.7% within 3σ. Histograms of large Normal samples approach the curve.
+d: bars Within 1σ :: 68 | Within 2σ :: 95 | Within 3σ :: 99.7 @ %
+
+s: Using the 95% rule
+let: m = rint(100, 200)
+let: s = rint(4, 12)
+q: Heights are Normally distributed with mean {m} cm and standard deviation {s} cm. Using the 95% rule, find the height that only 2.5% of people exceed.
+a: [{m + 2*s}] cm
+slip: {m + s} :: 95% lie within 2 standard deviations of the mean, so 2.5% lie above μ + 2σ.
+x: 95% lie within 2σ of the mean, leaving 2.5% in each tail, so the height is {m} + 2 × {s} = {m + 2*s} cm.
+
+s: Proportion within kσ
+let: m = rint(40, 80)
+let: s = rint(4, 12)
+let: k = pick(1, 2, 3)
+let: pc = {1: 68, 2: 95, 3: 99.7}[k]
+q: Test marks are Normally distributed with mean {m} and standard deviation {s}. About what percentage of marks lie between {m - k*s} and {m + k*s}?
+a: About [{pc}] %
+x: The interval is μ ± {k}σ, which holds about {pc}% of the values.
+
+s: Percentage in one tail
+tier: exam
+let: m = rint(100, 200)
+let: s = rint(4, 12)
+let: k = pick(1, 2, 3)
+let: pc = {1: 16, 2: 2.5, 3: 0.15}[k]
+let: within = {1: 68, 2: 95, 3: 99.7}[k]
+q: Masses of apples are Normally distributed with mean {m} g and standard deviation {s} g. Using the 68–95–99.7 rule, find the percentage of apples with mass above {m + k*s} g.
+step: M1 | Within {k}σ of the mean: [{within}] %
+a: About [{pc}] % of apples
+x: {m + k*s} g is {k} standard deviation(s) above the mean. The rule leaves {round(100 - within, 1)}% outside, half of it above.
+
+i: z-scores :: A z-score tells you how many standard deviations a value is above the mean (below, if negative). With mean 170 and standard deviation 10, a value of 185 has z = (185 − 170) ÷ 10 = 1.5.
+d: flow Value :: 185 | Subtract the mean :: 185 − 170 = 15 | Divide by s.d. :: 15 ÷ 10 = 1.5
+
+s: Standardising
+let: m = rint(30, 100)
+let: s = rint(2, 5) * 2
+let: z = pick(-2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 2.5)
+let: x = int(m + z * s)
+q: X ~ N({m}, {s*s}). Standardise x = {x}: find z.
+a: z = [{z}]
+slip: {x - m} :: Divide by the standard deviation, σ = {s}, as well.
+slip: {F(x - m, s*s)} :: Divide by the standard deviation, σ = {s}, not the variance.
+x: z = (x − μ)/σ = ({x} − {m})/{s} = {z}.
+
+i: Standardising :: If X ~ N(μ, σ²), then Z = (X − μ)/σ follows the standard Normal N(0, 1). Use your calculator's Normal functions for probabilities and inverse Normal values.
+d: eq z = (x − μ) / σ | x :: the value | μ :: mean | σ :: standard deviation
+mc: X ~ N(50, 16). Which is the correct way to find P(X > 58)?
+* P(Z > (58 − 50)/4)
+- P(Z > (58 − 50)/16)
+- P(Z > 58/4)
+- P(Z > (50 − 58)/4)
+tier: exam
+x: Divide by the standard deviation 4 (not the variance 16). The last option has the wrong sign: P(Z > −2) is a different probability.
+alt: X ~ N(30, 9). Which is the correct way to find P(X < 24)?
+* P(Z < (24 − 30)/3)
+- P(Z < (24 − 30)/9)
+- P(Z < 24/3)
+- P(Z < (30 − 24)/3)
+tier: exam
+x: Divide by the standard deviation 3 (not the variance 9). The last option has the wrong sign: P(Z < 2) is a different probability.
+alt: X ~ N(100, 25). Which is the correct way to find P(X > 112)?
+* P(Z > (112 − 100)/5)
+- P(Z > (112 − 100)/25)
+- P(Z > 112/5)
+- P(Z > (100 − 112)/5)
+tier: exam
+x: Divide by the standard deviation 5 (not the variance 25). The last option has the wrong sign.
+
+s: P(X < a)
+let: m = rint(30, 200)
+let: s = rint(3, 12)
+let: a = m + rint(-15, 15)
+let: v = norm_cdf(a, m, s)
+where: a != m and 0.03 < v < 0.97
+q: X ~ N({m}, {s*s}). Find P(X < {a}). Give your answer to 3 significant figures.
+step: M1 | z = ({a} − {m})/{s} = [{dp((a - m)/s, 3)}]
+or: Normal distribution on the calculator: lower −1E99, upper {a}, μ = {m}, σ = {s}
+a: P(X < {a}) = [{v} ; 3sf]
+slip: {1 - v} :: That is P(X > {a}). You need the area below {a}.
+x: z = {dp((a - m)/s, 3)}, and P(Z < z) = {sf(v, 3)}.
+
+s: Probability a score exceeds a value
+let: m = rint(40, 90)
+let: s = rint(5, 15)
+let: a = m + rint(3, 25)
+let: v = 1 - norm_cdf(a, m, s)
+where: 0.03 < v < 0.97
+q: Test scores are Normally distributed with mean {m} and standard deviation {s}. Find the probability that a score exceeds {a}. Give your answer to 3 significant figures.
+a: [{v} ; 3sf]
+slip: {1 - v} :: That is the probability of a score below {a}.
+x: Use the Normal distribution with μ = {m} and σ = {s}: P(score > {a}) = {sf(v, 3)}.
+
+s: P(X > a) with a diagram
+tier: exam
+let: m = rint(100, 200)
+let: s = rint(4, 12)
+let: a = m + rint(3, 20)
+let: z = (a - m) / s
+let: v = 1 - norm_cdf(a, m, s)
+where: 0.03 < v < 0.97
+dg: graph {m - 4*s} {m + 4*s} 0 {round(0.45/s, 4)}; plot exp(-(x - ({m}))^2/(2*({s})^2))/(({s})*sqrt(2*pi)); shade exp(-(x - ({m}))^2/(2*({s})^2))/(({s})*sqrt(2*pi)) from {a} to {m + 4*s}
+q: The random variable X ~ N({m}, {s*s}). The shaded region shows P(X > {a}). Find P(X > {a}). Give your answer to 3 significant figures.
+step: M1 | z = ({a} − {m})/{s} = [{dp(z, 3)}]
+step: A1 | P(Z > {dp(z, 3)}) = 1 − P(Z < {dp(z, 3)}) = 1 − [{dp(norm_cdf(z), 4)}]
+or: Normal distribution on the calculator: lower {a}, upper 1E99, μ = {m}, σ = {s}
+a: P(X > {a}) = [{v} ; 3sf]
+slip: {1 - v} :: That is P(X < {a}). The shaded area is above {a}.
+x: Standardise, then take P(Z > z) = 1 − P(Z < z) = {sf(v, 3)}.
+
+s: P(a < X < b)
+tier: exam
+let: m = rint(150, 180)
+let: s = rint(4, 10)
+let: a = m - rint(1, 10)
+let: b = m + rint(1, 12)
+let: v = norm_cdf(b, m, s) - norm_cdf(a, m, s)
+where: 0.1 < v < 0.95
+dg: graph {m - 4*s} {m + 4*s} 0 {round(0.45/s, 4)}; plot exp(-(x - ({m}))^2/(2*({s})^2))/(({s})*sqrt(2*pi)); shade exp(-(x - ({m}))^2/(2*({s})^2))/(({s})*sqrt(2*pi)) from {a} to {b}
+q: The random variable X ~ N({m}, {s*s}). Find P({a} < X < {b}). Give your answer to 3 significant figures.
+step: M1 | P({a} < X < {b}) = P(X < {b}) − P(X < {a})
+or: Normal distribution on the calculator: lower {a}, upper {b}, μ = {m}, σ = {s}
+step: A1 | = [{dp(norm_cdf(b, m, s), 4)}] − [{dp(norm_cdf(a, m, s), 4)}]
+a: P({a} < X < {b}) = [{v} ; 3sf]
+slip: {norm_cdf(b, m, s)} :: Subtract P(X < {a}) as well.
+
+i: The standard Normal distribution :: Z ~ N(0, 1) has mean 0 and standard deviation 1. It's symmetrical about 0, with P(Z < 0) = 0.5. Its probabilities are used for every Normal distribution after standardising.
+d: graph exp(-x^2/2) :: N(0, 1) @ -3.5 3.5 0 1.2 @ z @ density
+mc: Which is true for Z ~ N(0, 1)?
+* P(Z > 0) = 0.5
+- P(Z > 0) = 1
+- P(Z < 0) = 0
+- P(Z = 0) = 0.5
+alt: Which statement about Z ~ N(0, 1) is true?
+* P(Z < 0) = 0.5
+- P(Z < 0) = 0
+- P(Z > 0) = 1
+- P(Z = 0) = 0.5
+alt: What are the mean and standard deviation of Z ~ N(0, 1)?
+* Mean 0 and standard deviation 1
+- Mean 1 and standard deviation 0
+- Mean 0 and standard deviation 0
+- Mean 0 and variance 0.5
+
+s: P(Z < −a) from P(Z < a)
+let: a = pick(0.5, 1, 1.5, 2, 2.5)
+let: v = round(norm_cdf(a), 4)
+q: Z ~ N(0, 1). Given that P(Z < {a}) = {v}, find P(Z < {-a}). Give your answer to 4 decimal places.
+a: P(Z < {-a}) = [{round(1 - v, 4)} ; 4dp]
+slip: {v} :: The distribution is symmetrical: P(Z < −{a}) = P(Z > {a}).
+x: By symmetry, P(Z < −{a}) = 1 − P(Z < {a}) = {round(1 - v, 4)}.
+
+i: Symmetry of the Normal distribution :: P(Z < −a) = P(Z > a) = 1 − P(Z < a), and P(Z < 0) = 0.5. P(−a < Z < a) = 2P(Z < a) − 1.
+d: eq P(−a < Z < a) = 2 P(Z < a) − 1 | P(Z < a) :: from the calculator | a :: positive value
+
+s: P(Z > a) from P(Z < a)
+let: a = pick(1.28, 1.5, 1.645, 1.96, 2.33)
+let: v = round(norm_cdf(a), 4)
+q: Z ~ N(0, 1). Given that P(Z < {a}) = {v}, find P(Z > {a}). Give your answer to 4 decimal places.
+a: P(Z > {a}) = [{round(1 - v, 4)} ; 4dp]
+x: P(Z > {a}) = 1 − P(Z < {a}) = {round(1 - v, 4)}.
+
+s: P(−a < Z < a)
+tier: exam
+let: a = pick(0.5, 1, 1.5, 2, 2.5)
+let: v = round(norm_cdf(a), 4)
+q: Z ~ N(0, 1). Given that P(Z < {a}) = {v}, find P({-a} < Z < {a}). Give your answer to 4 decimal places.
+step: M1 | P({-a} < Z < {a}) = P(Z < {a}) − P(Z < {-a}) = {v} − (1 − {v})
+or: 2 × {v} − 1
+a: [{round(2 * v - 1, 4)} ; 4dp]
+slip: {round(v - 0.5, 4)} :: Both tails are cut off: P(−a < Z < a) = 2P(Z < a) − 1.
+
+s: Symmetry about the mean
+tier: exam
+let: p = pick(0.1, 0.15, 0.2, 0.25, 0.3)
+let: d = rint(2, 9)
+q: X ~ N(μ, σ²) and P(X < μ − {d}) = {p}. Find P(X > μ + {d}).
+a: [{p}]
+slip: {round(1 - p, 2)} :: The distribution is symmetrical about μ, so the tail above μ + {d} is the same size as the tail below μ − {d}.
+x: By symmetry the two tails have equal probability, so P(X > μ + {d}) = {p}.
+
+i: Inverse Normal in words :: An ordinary Normal question gives a value and asks for a probability. An inverse Normal question works backwards: it gives a probability (an area) and asks for the value, such as the score the top 10% beat.
+d: vs Normal | value → probability | find P(X < x) || Inverse Normal | probability → value | find x
+mc: X ~ N(50, 4). Which of these is an inverse Normal question?
+* Find k such that P(X < k) = 0.9
+- Find P(X < 53)
+- Find P(X > 47)
+- Find P(48 < X < 52)
+x: Inverse Normal gives a probability (0.9) and asks for the value k; the others give values and ask for a probability.
+alt: Scores are Normally distributed. Which of these is an inverse Normal question?
+* Find the score that the top 20% of students beat
+- Find the probability that a score is above 60
+- Find the probability that a score is below 45
+- Find the probability that a score is between 50 and 70
+x: It gives a probability (an area of 20%) and asks for the score; the others give scores and ask for probabilities.
+
+i: Inverse Normal :: To find x with P(X < x) = p, use inverse Normal with μ and σ, or find z and use x = μ + zσ. For an upper tail P(X > x) = p, use 1 − p.
+d: flow Probability p | Inverse Normal gives z | x = μ + zσ
+mc: To find x with P(X > x) = 0.05 for X ~ N(μ, σ²), the calculator inverse Normal should be given area...
+* 0.95
+- 0.05
+- 0.5
+- 0.975
+tier: exam
+x: Calculators give the lower tail, so use P(X < x) = 1 − 0.05 = 0.95.
+alt: To find x with P(X > x) = 0.2 for X ~ N(μ, σ²), the calculator inverse Normal should be given area...
+* 0.8
+- 0.2
+- 0.5
+- 0.6
+tier: exam
+x: Calculators give the lower tail, so use P(X < x) = 1 − 0.2 = 0.8.
+alt: To find x with P(X > x) = 0.01 for X ~ N(μ, σ²), the calculator inverse Normal should be given area...
+* 0.99
+- 0.01
+- 0.995
+- 0.9
+tier: exam
+x: Calculators give the lower tail, so use P(X < x) = 1 − 0.01 = 0.99.
+
+s: The score exceeded by the top p%
+let: m = rint(80, 120)
+let: s = rint(10, 20)
+let: t = pick(5, 10, 20, 25)
+let: k = inv_norm(1 - t / 100, m, s)
+q: IQ scores are Normally distributed with mean {m} and standard deviation {s}. Find the score exceeded by the top {t}% of people. Give your answer to 3 significant figures.
+a: [{k} ; 3sf]
+slip: {inv_norm(t / 100, m, s)} :: The top {t}% lie above the value with area {round(1 - t / 100, 2)} below it.
+x: Find k with P(X < k) = {round(1 - t / 100, 2)}: inverse Normal gives k = {sf(k, 3)}.
+
+s: P(X > k) = p
+tier: exam
+let: m = rint(50, 150)
+let: s = rint(4, 16)
+let: p = pick(0.05, 0.1, 0.15, 0.2, 0.3)
+let: z = inv_norm(1 - p)
+let: k = m + z * s
+q: X ~ N({m}, {s*s}). Find k such that P(X > k) = {p}. Give your answer to 3 significant figures.
+step: M1 | P(X < k) = [{round(1 - p, 2)}], so z = [{dp(z, 4)}]
+or: Inverse Normal with area {round(1 - p, 2)}, μ = {m}, σ = {s}
+a: k = [{k} ; 3sf]
+slip: {m - z * s} :: The area to the right is {p}, so k is above the mean.
+x: z = {dp(z, 4)}, so k = {m} + {dp(z, 4)} × {s} = {sf(k, 3)}.
+
+s: A quartile of a Normal distribution
+tier: exam
+let: m = rint(50, 150)
+let: s = rint(4, 16)
+let: low = pick(0, 1)
+let: z = inv_norm(0.25 if low == 0 else 0.75)
+let: k = m + z * s
+q: X ~ N({m}, {s*s}). Find the {'lower' if low == 0 else 'upper'} quartile of X. Give your answer to 3 significant figures.
+step: M1 | P(X < k) = [{0.25 if low == 0 else 0.75}], so z = [{dp(z, 4)}]
+a: k = [{k} ; 3sf]
+x: z = {dp(z, 4)} and k = {m} + z × {s} = {sf(k, 3)}.
+
+i: Finding μ or σ :: If a probability is given, convert it to a z-value using inverse Normal, then solve z = (x − μ)/σ. One condition gives one unknown; two conditions give simultaneous equations for μ and σ.
+d: flow P(X < x) = p | Inverse Normal gives z | Solve (x − μ)/σ = z | Two unknowns? Use two equations
+
+s: Finding σ
+let: m = rint(40, 100)
+let: a = m - rint(5, 25)
+let: p = pick(0.1, 0.15, 0.2, 0.25, 0.3)
+let: z = inv_norm(p)
+let: sg = (a - m) / z
+where: 2 <= sg <= 20
+q: X ~ N({m}, σ²) and P(X < {a}) = {p}. Find σ. Give your answer to 3 significant figures.
+step: M1 | P(Z < z) = {p}, so z = [{dp(z, 4)}]
+step: M1 | ({a} − {m})/σ = [{dp(z, 4)}]
+a: σ = [{sg} ; 3sf]
+slip: {(m - a) / z} :: z is negative, because {p} is less than 0.5.
+x: z = {dp(z, 4)}, so σ = ({a} − {m})/{dp(z, 4)} = {sf(sg, 3)}.
+
+s: Finding μ
+tier: exam
+let: sg = rint(3, 12)
+let: p = pick(0.65, 0.7, 0.75, 0.8, 0.85, 0.9)
+let: a = rint(40, 90)
+let: z = inv_norm(p)
+let: m = a - z * sg
+q: X ~ N(μ, {sg*sg}) and P(X < {a}) = {p}. Find μ. Give your answer to 3 significant figures.
+step: M1 | P(Z < z) = {p}, so z = [{dp(z, 4)}]
+step: M1 | ({a} − μ)/{sg} = {dp(z, 4)}, so μ = {a} − {dp(z, 4)} × {sg}
+a: μ = [{m} ; 3sf]
+slip: {a + z * sg} :: Rearrange ({a} − μ)/{sg} = z carefully: μ = {a} − zσ.
+x: z = {dp(z, 4)}, so μ = {a} − {dp(z, 4)} × {sg} = {sf(m, 3)}.
+
+s: Finding σ from two probabilities
+tier: stretch
+let: a = rint(5, 30)
+let: b = a + rint(8, 30)
+let: p1 = pick(0.05, 0.1, 0.15, 0.2, 0.25, 0.3)
+let: p2 = pick(0.7, 0.75, 0.8, 0.85, 0.9, 0.95)
+let: z1 = inv_norm(p1)
+let: z2 = inv_norm(p2)
+let: sg = (b - a) / (z2 - z1)
+let: m = a - z1 * sg
+q: X ~ N(μ, σ²), P(X < {a}) = {p1} and P(X < {b}) = {p2}. Find σ. Give your answer to 3 significant figures.
+step: M1 | z-values: P(Z < z₁) = {p1}, P(Z < z₂) = {p2}, so z₁ = [{dp(z1, 4)}] and z₂ = [{dp(z2, 4)}]
+step: M1 | {a} = μ + ({dp(z1, 4)})σ and {b} = μ + {dp(z2, 4)}σ
+step: A1 | Subtract: {b - a} = [{dp(z2 - z1, 4)}]σ
+a: σ = [{sg} ; 3sf]
+x: Subtracting the two equations gives {b - a} = ({dp(z2, 4)} − ({dp(z1, 4)}))σ, so σ = {sf(sg, 3)}.
+
+s: Finding μ from two probabilities
+tier: stretch
+let: a = rint(10, 40)
+let: b = a + rint(10, 40)
+let: p1 = pick(0.1, 0.15, 0.2, 0.25, 0.3)
+let: p2 = pick(0.05, 0.1, 0.15, 0.2, 0.25)
+let: z1 = inv_norm(p1)
+let: z2 = inv_norm(1 - p2)
+let: sg = (b - a) / (z2 - z1)
+let: m = a - z1 * sg
+q: X ~ N(μ, σ²), P(X < {a}) = {p1} and P(X > {b}) = {p2}. Find μ. Give your answer to 3 significant figures.
+step: M1 | z₁ = [{dp(z1, 4)}] from P(Z < z₁) = {p1}, and z₂ = [{dp(z2, 4)}] from P(Z < z₂) = {round(1 - p2, 2)}
+step: M1 | {a} = μ + ({dp(z1, 4)})σ and {b} = μ + {dp(z2, 4)}σ
+step: A1 | Solving: σ = [{dp(sg, 3)}]
+a: μ = [{m} ; 3sf]
+x: Subtract to find σ = {sf(sg, 3)}, then μ = {a} − ({dp(z1, 4)}) × {sf(sg, 3)} = {sf(m, 3)}.
+
+i: Standard critical z-values :: Useful values: P(Z < 1.645) = 0.95, P(Z < 1.96) = 0.975, P(Z < 2.326) = 0.99 and P(Z < 2.576) = 0.995. They're the critical values for common significance levels.
+d: grid Significance ; 1-tailed ; 2-tailed | 10% ; 1.282 ; 1.645 | 5% ; 1.645 ; 1.960 | 1% ; 2.326 ; 2.576
+mc: Which critical z-value goes with a two-tailed test at the 1% level?
+* 2.576
+- 2.326
+- 1.96
+- 1.645
+x: Each tail has 0.5%, so P(Z < z) = 0.995.
+alt: Which critical z-value goes with a one-tailed test at the 5% level?
+* 1.645
+- 1.96
+- 2.326
+- 2.576
+x: All 5% is in one tail, so P(Z < z) = 0.95.
+alt: Which critical z-value goes with a two-tailed test at the 5% level?
+* 1.96
+- 1.645
+- 2.326
+- 2.576
+x: Each tail has 2.5%, so P(Z < z) = 0.975.
+mc: A student uses 1.96 for a one-tailed test at 5% with H₁: μ > μ₀. What is wrong?
+* The critical value should be 1.645, since all 5% is in one tail
+- Nothing is wrong
+- It should be 2.576
+- It should be 0.05
+tier: exam
+alt: A student uses 1.645 for a two-tailed test at 5%. What is wrong?
+* The critical value should be 1.96, since 2.5% is in each tail
+- Nothing is wrong
+- It should be 2.576
+- It should be 0.025
+tier: exam
+alt: A student uses 2.326 for a two-tailed test at the 1% level. What is wrong?
+* The critical value should be 2.576, since 0.5% is in each tail
+- Nothing is wrong
+- It should be 1.96
+- It should be 0.005
+tier: exam
+
+i: Transforming Normal variables :: If X is Normal, Y = aX + b is Normal too, with mean aμ + b and standard deviation |a|σ.
+d: grid ; X ; Y = aX + b | Mean ; μ ; aμ + b | Standard deviation ; σ ; size of a × σ
+
+s: Standard deviation of Y = aX + b
+let: m = rint(10, 60)
+let: sd = rint(2, 9)
+let: a = pick(2, 3, 4, 5, -2, -3)
+let: b = nz(-10, 10)
+q: X ~ N({m}, {sd*sd}) and Y = {c(a)}X {s(b)}. Find the standard deviation of Y.
+a: [{abs(a) * sd}]
+slip: {a * a * sd} :: The standard deviation is multiplied by |a|. It is the variance that is multiplied by a².
+x: Y has standard deviation |a|σ = {abs(a)} × {sd} = {abs(a) * sd}, whatever the sign of a and the value of b.
+
+s: Mean and variance of Y = aX + b
+let: m = rint(10, 60)
+let: sd = rint(2, 6)
+let: a = pick(2, 3, 4, 5)
+let: b = nz(-10, 10)
+q: X ~ N({m}, {sd*sd}) and Y = {a}X {s(b)}. Find E(Y) and Var(Y).
+step: M1 | E(Y) = {a} × {m} {s(b)} = [{a*m + b}]
+step: M1 | Var(Y) = {a}² × {sd*sd}
+a: E(Y) = [{a*m + b}] and Var(Y) = [{a*a*sd*sd}]
+slip: {a*sd*sd} :: The variance is multiplied by a², not by a.
+
+i: Is a Normal model suitable? :: A Normal model may not suit data that are skewed, bounded (can't go below 0 but μ − 3σ < 0), discrete with few values, or bimodal. Compare predictions with data and refine.
+d: list Skewed data | Bounded: μ − 3σ below 0 | Discrete with few values | Bimodal
+w: A shop's daily number of customers has mean 6 and standard deviation 5. Explain why a Normal model is not suitable.
++ The Normal model would predict a significant probability of negative values / mean is less than 2–3 sd from zero {negative | below zero | less than zero | 2 standard deviation* | 3 standard deviation*}
++ But the number of customers can't be negative / data are discrete counts and skewed {can't be negative | cannot be negative | discrete | count* | skew*}
+marks: 2
+model: The mean is only about one standard deviation above zero, so a Normal model would give a large probability of a negative number of customers, which is impossible; the data are discrete counts and likely skewed.
+alt: The waiting time at a counter has mean 3 minutes and standard deviation 3 minutes. Explain why a Normal model is not suitable.
++ A Normal model would predict a large probability of negative values (the mean is only one standard deviation above zero) {negative | below zero | less than zero | 1 standard deviation | one standard deviation | 2 standard deviation* | 3 standard deviation*}
++ But a waiting time cannot be negative, and the data are probably skewed {can't be negative | cannot be negative | not be negative | skew* | impossible}
+marks: 2
+model: The mean is only one standard deviation above zero, so a Normal model would give a large probability of a negative waiting time, which is impossible. The data are probably skewed.
+alt: The number of cars arriving at a junction per minute has mean 2 and standard deviation 2. Explain why a Normal model is not suitable.
++ A Normal model would predict a large probability of negative values (the mean is only one standard deviation above zero) {negative | below zero | less than zero | 1 standard deviation | one standard deviation | 2 standard deviation* | 3 standard deviation*}
++ But the number of cars cannot be negative, and the data are discrete counts and skewed {can't be negative | cannot be negative | not be negative | discrete | count* | skew*}
+marks: 2
+model: The mean is only one standard deviation above zero, so a Normal model would give a large probability of a negative number of cars, which is impossible. The data are discrete counts and probably skewed.
+mc: Which variable is least likely to be modelled well by a Normal distribution?
+* The number of children in families, which has a skewed discrete distribution
+- The heights of adult women
+- The masses of identical packets of flour
+- Errors in measuring a length
+tier: exam
+alt: Which of these variables is least likely to be modelled well by a Normal distribution?
+* The number of siblings a person has, which is a skewed discrete variable
+- The heights of adult men
+- The lengths of bolts made by one machine
+- Errors in repeated measurements of a mass
+tier: exam
+alt: Which one of these would a Normal model describe least well?
+* The annual incomes of everyone in a country, which are strongly skewed
+- The masses of newborn babies
+- The heights of one species of plant
+- The times for a machine to fill identical bottles, when it is working normally
+tier: exam
+mc: The times to complete a task have mean 8 minutes and s.d. 6 minutes. Why is a Normal model doubtful?
+* A Normal model would give a noticeable probability of negative times
+- The standard deviation is too large for a Normal model to exist
+- Times are discrete
+- Times cannot have a mean
+tier: exam
+x: A Normal curve with mean 8 and sd 6 gives a sizeable probability of times below 0: P(X < 0) = P(Z < −1.33) ≈ 0.09.
+alt: The masses of insects have mean 5 g and standard deviation 4 g. Why is a Normal model doubtful?
+* A Normal model would give a noticeable probability of negative masses
+- The standard deviation is too large for a Normal model to exist
+- Masses are discrete
+- Masses cannot have a mean
+tier: exam
+x: A Normal curve with mean 5 and sd 4 gives a sizeable probability of masses below 0: P(X < 0) = P(Z < −1.25) ≈ 0.11.
+alt: The lengths of time a battery lasts have mean 9 hours and standard deviation 7 hours. Why is a Normal model doubtful?
+* A Normal model would give a noticeable probability of negative times
+- The standard deviation is too large for a Normal model to exist
+- Times are discrete
+- Times cannot have a mean
+tier: exam
+x: A Normal curve with mean 9 and sd 7 gives a sizeable probability of times below 0: P(X < 0) = P(Z < −1.29) ≈ 0.10.
+
+i: When a Normal model fails :: A Normal model of positively skewed data has too small a right tail: it underestimates very large values. A bounded quantity can get impossible negative predictions if μ − 3σ < 0.
+d: vs Skewed data | Normal tails are symmetrical | long tail underestimated || Bounded data | μ − 3σ < 0 | impossible values predicted
+mc: Waiting times are positively skewed. A Normal model fitted to them will tend to
+* underestimate the number of very long waits
+- overestimate the number of very long waits
+- give exactly the right number of long waits
+- predict that no very long waits occur
+x: The real data have a long right tail, but a Normal curve's tail is thinner, so it predicts too few very large values.
+alt: A Normal model is fitted to positively skewed salaries. Its predicted proportion of very high salaries is
+* too low compared with the data
+- too high compared with the data
+- the same as the data
+- impossible to calculate
+x: The real salaries have a long right tail that the symmetrical Normal curve cannot match, so it underestimates high values.
+
+i: Mean and standard deviation of a Normal model :: The mean and variance of a Normal distribution are the limits of the mean and variance of increasingly large samples from it. Histograms of increasingly large samples from a Normal distribution tend to the Normal curve.
+d: vs Small sample | irregular histogram | mean varies || Large sample | histogram close to curve | mean ≈ μ, s ≈ σ
+mc: A histogram of 50 values from a Normal population is slightly irregular. What should happen as more values are taken?
+* The histogram becomes closer to the Normal curve
+- The histogram becomes skewed
+- The histogram becomes flatter
+- The mean moves away from μ
+x: Larger random samples are more representative.
+alt: A sample of 20 values from a Normal population has a lumpy histogram. What should happen to the histogram as the sample size is increased to 2000?
+* It becomes smoother and closer to the Normal curve
+- It becomes more skewed
+- It becomes flatter and flatter
+- It becomes bimodal
+x: Larger random samples are more representative of the population.
+alt: A sample mean is found from a Normal population with mean μ. What happens to the sample mean as the sample size gets very large?
+* It tends towards μ
+- It tends towards zero
+- It becomes more variable
+- It tends towards σ
+x: The mean of larger and larger samples tends to the population mean.
+
+i: Binomial or Normal? :: B(n, p) counts successes (discrete). The Normal distribution models continuous measurements, but can approximate B(n, p) when the binomial is roughly symmetrical and bell-shaped, e.g. large n with p not near 0 or 1.
+d: vs Binomial | discrete counts | fixed n, p || Normal | continuous measurements | mean μ, sd σ
+mc: Which variable is more suitable for a Normal model than a binomial one?
+* The masses of adult hens' eggs
+- The number of heads in 30 coin tosses
+- The number of defective items in a batch of 20
+- The number of sixes in 12 rolls
+tier: exam
+alt: Which of these variables is more suitable for a Normal model than a binomial one?
+* The heights of adult men
+- The number of boys in a family of 10 children
+- The number of faulty items in a batch of 25
+- The number of heads in 20 tosses
+tier: exam
+alt: Which one of these would be better modelled by a Normal distribution than by a binomial?
+* The lengths of bolts made by a machine
+- The number of sixes in 12 rolls
+- The number of left-handed pupils in a class of 28
+- The number of defective bulbs in a box of 50
+tier: exam
+
+i: Continuity correction :: To approximate a discrete variable (e.g. binomial) by a Normal one, use a continuity correction: each integer r is represented by the interval r − 0.5 to r + 0.5. So P(X ≤ r) ≈ P(Y < r + 0.5).
+d: grid Discrete ; Normal approximation | P(X ≤ 18) ; P(Y < 18.5) | P(X < 18) ; P(Y < 17.5) | P(X ≥ 25) ; P(Y > 24.5) | P(X = 20) ; P(19.5 < Y < 20.5)
+mc: X is discrete. Which Normal probability approximates P(X ≥ 25)?
+* P(Y > 24.5)
+- P(Y > 25)
+- P(Y > 25.5)
+- P(Y > 24)
+x: X ≥ 25 means 25 and above, and the integer 25 occupies 24.5 to 25.5.
+alt: X is discrete. Which Normal probability approximates P(X ≤ 30)?
+* P(Y < 30.5)
+- P(Y < 30)
+- P(Y < 29.5)
+- P(Y < 31)
+x: X ≤ 30 means 30 and below, and the integer 30 occupies 29.5 to 30.5.
+alt: X is discrete. Which Normal probability approximates P(X > 18)?
+* P(Y > 18.5)
+- P(Y > 18)
+- P(Y > 17.5)
+- P(Y > 19)
+x: X > 18 means 19 and above, and the integer 19 starts at 18.5.
+mc: Why is a continuity correction needed when approximating a binomial by a Normal distribution?
+* A discrete variable takes whole numbers, while the Normal is continuous and has P(Y = r) = 0
+- Because the Normal has the wrong mean
+- To make the variance larger
+- To make the probabilities sum to 1
+tier: exam
+alt: When a discrete variable is approximated by a Normal one, which interval represents the integer 8?
+* 7.5 to 8.5
+- 7 to 9
+- 8 to 8.5
+- 8 only
+tier: exam
+alt: X is a discrete variable with integer values. With a continuity correction, P(X = 12) is approximated by...
+* P(11.5 < Y < 12.5)
+- P(Y = 12)
+- P(11 < Y < 13)
+- P(Y < 12.5)
+tier: exam
+
+s: Continuity correction
+tier: stretch
+let: n = pick(30, 40, 50, 60, 80)
+let: p = pick(0.4, 0.5, 0.6)
+let: mu = round(n * p, 1)
+let: v2 = round(n * p * (1 - p), 2)
+let: le = pick(0, 1)
+let: k = int(mu) + (rint(-4, -1) if le == 0 else rint(1, 4))
+let: cc = k + 0.5 if le == 0 else k - 0.5
+let: z = (cc - mu) / math.sqrt(v2)
+let: v = norm_cdf(cc, mu, math.sqrt(v2)) if le == 0 else 1 - norm_cdf(cc, mu, math.sqrt(v2))
+where: 0.05 < v < 0.95
+q: X ~ B({n}, {p}) is approximated by Y ~ N({mu}, {v2}). Use a continuity correction to estimate P(X {'≤' if le == 0 else '≥'} {k}). Give your answer to 3 significant figures.
+step: M1 | P(X {'≤' if le == 0 else '≥'} {k}) ≈ P(Y {'<' if le == 0 else '>'} [{cc}])
+step: A1 | z = ({cc} − {mu})/√{v2} = [{dp(z, 3)}]
+a: [{v} ; 3sf]
+slip: {norm_cdf(k, mu, math.sqrt(v2)) if le == 0 else 1 - norm_cdf(k, mu, math.sqrt(v2))} :: Use the continuity correction: {k} is represented by the interval {k - 0.5} to {k + 0.5}.
+
+i: Expected frequencies from a Normal model :: In a sample of N items from X ~ N(μ, σ²), the expected number between two values is N × P(a < X < b). Compare it with observed data to judge the model.
+d: eq expected number = N × P(a < X < b) | N :: sample size | P(a < X < b) :: from the Normal model
+w: A Normal model predicts 12 values in a class but 30 are observed. State what this suggests.
++ The model may not be a good fit {not a good fit | poor fit | not suitable | inappropriate | not appropriate | doesn't fit}
++ The observed and expected frequencies differ greatly {differ* | different | far | large}
+marks: 1
+tier: exam
+model: The big difference between the observed and expected frequencies suggests that the Normal model may not be a good fit for the data.
+alt: A Normal model predicts 40 values in a class but only 15 are observed. State what this suggests.
++ The model may not be a good fit {not a good fit | poor fit | not suitable | inappropriate | not appropriate | doesn't fit | does not fit}
++ The observed and expected frequencies differ greatly {differ* | different | far | large}
+marks: 1
+tier: exam
+model: The big difference between the observed and expected frequencies suggests that the Normal model may not be a good fit for the data.
+alt: A Normal model predicts 8 values in a class but 25 are observed. State what the difference suggests.
++ The model may be a poor fit for the data {not a good fit | poor fit | not suitable | inappropriate | not appropriate | doesn't fit | does not fit}
++ The observed and expected frequencies are very different {differ* | different | far | large}
+marks: 1
+tier: exam
+model: The observed frequency is very different from the expected frequency, which suggests that the Normal model is a poor fit for the data.
+
+s: Expected frequency
+tier: exam
+let: m = rint(150, 180)
+let: s = rint(5, 10)
+let: t = m + rint(5, 20)
+let: N = pick(200, 300, 400, 500, 800, 1000)
+let: p = 1 - norm_cdf(t, m, s)
+let: e = N * p
+where: abs(e - int(e) - 0.5) > 0.1 and p > 0.01
+q: Heights are Normally distributed with mean {m} cm and standard deviation {s} cm. In a sample of {N} people, how many would you expect to be taller than {t} cm? Give your answer to the nearest whole number.
+step: M1 | P(height > {t}) = [{dp(p, 4)}]
+a: [{round(e)}] people
+x: The expected number is {N} × P(X > {t}) = {N} × {dp(p, 4)} = {round(e)}, to the nearest whole number.

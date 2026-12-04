@@ -1,0 +1,830 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Statistics: Hypothesis testing (binomial)
+>> The process and language, 1-tail and 2-tail tests, significance level, hypotheses for p, conducting tests, critical regions (MH1–H6)
+
+i: The idea of a hypothesis test :: A hypothesis test asks: if a claim were true, how surprising is my data? A coin said to be fair gives 9 heads in 10 tosses. That is very unlikely for a fair coin, so we doubt the claim.
+d: flow Claim :: the coin is fair | Data :: 9 heads in 10 tosses | Very unlikely if fair? | Doubt the claim
+mc: A die is claimed to be fair, but it gives 10 sixes in 10 rolls. What is the sensible conclusion?
+* Very unlikely for a fair die, so doubt the claim
+- Possible for a fair die, so the die is proved biased
+- Just as likely as any result, so the claim stands
+- Dice are usually fair, so the claim must be true
+x: A test asks how surprising the data are if the claim were true; here very, so we doubt the claim.
+alt: A coin is claimed to be fair, and it gives 5 heads in 10 tosses. What is the sensible conclusion?
+* Quite likely for a fair coin, so no reason to doubt the claim
+- Very unlikely for a fair coin, so the claim is false
+- Exactly 5 heads proves the coin is perfectly fair
+- Only 10 tosses were made, so the coin must be biased
+x: 5 heads in 10 tosses is a very ordinary result for a fair coin, so the data are not surprising.
+
+i: Null hypothesis :: The null hypothesis H₀ is the default claim being tested, such as "the coin is fair", written H₀: p = 0.5 (p is the probability of success). We assume it is true unless the data are strong evidence against it.
+d: eq H₀: p = 0.5 | H₀ :: null hypothesis, the default claim | p :: probability of success
+mc: The null hypothesis is...
+* The default position, rejected only if the evidence is strong enough
+- What the researcher hopes to prove
+- Always p > 0.5
+- A statement about the sample
+alt: Which statement about H₀ is correct?
+* It is the default claim, rejected only if the evidence against it is strong enough
+- It is the claim that the researcher hopes to prove
+- It always states that p > 0.5
+- It is a statement about the sample
+alt: Which hypothesis is assumed to be true when the probabilities in a test are calculated?
+* The null hypothesis, H₀
+- The alternative hypothesis, H₁
+- Whichever one the sample favours
+- Neither of them
+
+i: Alternative hypothesis :: The alternative hypothesis H₁ is what you want evidence for. A 1-tailed test looks for a change in one direction (p > 0.5 or p < 0.5); a 2-tailed test for a change in either direction (p ≠ 0.5).
+d: grid Test ; H₁ | 1-tailed ; p > 0.5 or p < 0.5 | 2-tailed ; p ≠ 0.5
+mc: When should a 2-tailed test be used?
+* When looking for a change in either direction
+- When the sample is small
+- When the significance level is 10%
+- When p is known to have increased
+alt: A researcher wants to test whether a coin is biased, in either direction. Which type of test should be used?
+* A 2-tailed test, because a change in either direction is of interest
+- A 1-tailed test, because the coin is probably biased towards heads
+- A 1-tailed test, because the sample is small
+- Any test, since the direction does not matter
+alt: Which investigation needs a 2-tailed test?
+* Whether the proportion of late trains has changed
+- Whether the proportion of late trains has increased
+- Whether the proportion of late trains has fallen
+- Whether the proportion of late trains is exactly 10%
+mc: A company claims 20% of its parcels are late. A customer thinks the proportion is different. Which are suitable hypotheses?
+* H₀: p = 0.2, H₁: p ≠ 0.2
+- H₀: p = 0.2, H₁: p > 0.2
+- H₀: p ≠ 0.2, H₁: p = 0.2
+- H₀: p = 0.2, H₁: p < 0.2
+x: "Different" means either direction, so the alternative is two-tailed.
+alt: A factory says 5% of its items are faulty. An inspector thinks the proportion is different. Which are suitable hypotheses?
+* H₀: p = 0.05, H₁: p ≠ 0.05
+- H₀: p = 0.05, H₁: p > 0.05
+- H₀: p ≠ 0.05, H₁: p = 0.05
+- H₀: p = 0.05, H₁: p < 0.05
+x: "Different" means either direction, so the alternative is two-tailed.
+alt: A café claims that 70% of its customers are satisfied. A student suspects that the proportion has changed, but does not know which way. Which are suitable hypotheses?
+* H₀: p = 0.7, H₁: p ≠ 0.7
+- H₀: p = 0.7, H₁: p < 0.7
+- H₀: p ≠ 0.7, H₁: p = 0.7
+- H₀: p = 0.7, H₁: p > 0.7
+x: A change in either direction gives a two-tailed alternative.
+mc: A drug company's old treatment has a 40% success rate. A trial investigates whether a new treatment is better. Which are suitable hypotheses?
+* H₀: p = 0.4, H₁: p > 0.4
+- H₀: p = 0.4, H₁: p ≠ 0.4
+- H₀: p > 0.4, H₁: p = 0.4
+- H₀: p = 0.4, H₁: p < 0.4
+tier: exam
+alt: A school says 30% of its pupils walk to school. A councillor believes that the proportion is lower. Which are suitable hypotheses?
+* H₀: p = 0.3, H₁: p < 0.3
+- H₀: p = 0.3, H₁: p ≠ 0.3
+- H₀: p < 0.3, H₁: p = 0.3
+- H₀: p = 0.3, H₁: p > 0.3
+tier: exam
+x: "Lower" is one direction, so the alternative is one-tailed with p < 0.3.
+alt: A spinner is claimed to land on red with probability 0.2. A player thinks it lands on red more often. Which are suitable hypotheses?
+* H₀: p = 0.2, H₁: p > 0.2
+- H₀: p = 0.2, H₁: p ≠ 0.2
+- H₀: p > 0.2, H₁: p = 0.2
+- H₀: p = 0.2, H₁: p < 0.2
+tier: exam
+x: "More often" is one direction, so the alternative is one-tailed with p > 0.2.
+
+i: Language of hypothesis testing :: The test statistic is the sample quantity tested (e.g. X). The critical (rejection) region is the set of values that lead to rejecting H₀, bounded by the critical value; the acceptance region is the rest.
+d: grid Term ; Meaning | Test statistic ; value from the sample | Critical region ; values leading to rejecting H₀ | Critical value ; boundary of the region | Acceptance region ; values not leading to rejection
+mc: Which describes the critical region?
+* The values of the test statistic that would lead to H₀ being rejected
+- The values for which H₀ is true
+- The values that are impossible
+- The sample size needed
+alt: In a hypothesis test, what is the acceptance region?
+* The values of the test statistic that do not lead to H₀ being rejected
+- The values for which H₀ is certainly true
+- The values that are impossible
+- The significance level
+alt: The observed value of the test statistic lies in the critical region. What follows?
+* H₀ is rejected
+- H₀ is proved true
+- H₁ is proved false
+- The test must be repeated
+mc: The critical value is...
+* The boundary of the critical region
+- The significance level
+- The probability of rejecting H₀
+- The sample mean
+tier: exam
+alt: In a test the critical region is X ≥ 10. What is the critical value?
+* 10
+- 9
+- 11
+- 5%
+tier: exam
+x: The critical value is the boundary of the critical region, the smallest value that leads to rejecting H₀.
+alt: Which describes the critical value of a test?
+* The value that separates the critical region from the acceptance region
+- The probability of rejecting H₀
+- The mean of the sample
+- The value of the null hypothesis
+tier: exam
+
+i: Writing hypotheses :: H₀: p = a particular value, p being the population probability, defined in context. H₁ is p < , p > or p ≠ that value, decided from the question before seeing the data.
+d: list Define p in context | H₀: p = value | H₁: <, > or ≠ | Decide from the question, not the data
+mc: A student sees 14 heads in 20 coin tosses and then writes H₁: p > 0.5. What is wrong?
+* H₁ must be decided from the question before the data are seen
+- Nothing; H₁ should match the data
+- H₀ should be p > 0.5
+- 20 is too small for a test
+tier: exam
+x: Choosing H₁ to fit the data makes the test biased towards rejecting H₀.
+alt: A student sees 2 successes in 20 trials and then writes H₁: p < 0.3 to match the data. What is wrong?
+* H₁ must be decided from the question before the data are seen
+- Nothing; H₁ should match the data
+- H₀ should be p < 0.3
+- 20 trials is too few for a test
+tier: exam
+x: Choosing H₁ to fit the data makes the test biased towards rejecting H₀.
+alt: A teacher notices that 8 of 10 pupils in a sample were late, and then decides to test H₁: p > 0.5. What is wrong?
+* The direction of H₁ should have been decided before looking at the data
+- Nothing; a test should always look in the direction of the data
+- H₀ should be p > 0.5
+- The sample is always too small
+tier: exam
+x: Choosing H₁ after seeing the data makes rejecting H₀ more likely than it should be.
+mc: Why are hypotheses written about p rather than about the sample proportion?
+* A hypothesis is about the population, and the sample is used to make an inference about it
+- p is easier to calculate
+- The sample proportion is always equal to p
+- H₀ must be certain
+tier: stretch
+alt: Which is correctly written as a null hypothesis for a binomial test?
+* H₀: p = 0.3, where p is the population proportion
+- H₀: p̂ = 0.3, where p̂ is the sample proportion
+- H₀: X = 6, where X is the number of successes in the sample
+- H₀: p > 0.3
+tier: stretch
+x: A hypothesis is about the population parameter, and the sample is used to make an inference about it.
+alt: Why does H₀ refer to the population probability p rather than to the observed number of successes?
+* A hypothesis is about the population, and the sample is used to make an inference about it
+- The number of successes cannot be counted
+- The population probability is easier to measure
+- The observed number is always equal to the population value
+tier: stretch
+
+i: Significance level :: The significance level, α, is how unlikely a result must be before we reject H₀, e.g. 5%. It is the probability of rejecting H₀ when it is actually true.
+d: eq α = P(reject H₀ when H₀ is true) | α :: significance level, e.g. 5% | H₀ :: the null hypothesis
+mc: What does a 5% significance level mean?
+* There is a 5% probability of rejecting H₀ when it is actually true
+- There is a 5% chance H₁ is true
+- 5% of the sample is wrong
+- The test is 95% certain to reject H₀
+alt: What does a 1% significance level mean?
+* There is a 1% probability of rejecting H₀ when it is actually true
+- There is a 1% chance that H₁ is true
+- 1% of the sample is wrong
+- The test is 99% certain to reject H₀
+alt: What is meant by the significance level of a test?
+* The probability of rejecting H₀ when it is actually true
+- The probability that H₀ is true
+- The probability that H₁ is true
+- The size of the sample
+mc: A test at the 5% significance level gives a p-value of 0.03. Which is correct?
+* Reject H₀; the result is significant at 5%
+- Do not reject H₀ because 0.03 < 0.05
+- Accept H₀ as true
+- The probability H₀ is true is 3%
+x: p-value ≤ significance level → reject H₀. A p-value is not the probability that H₀ is true.
+tier: exam
+alt: A test at the 5% significance level gives a p-value of 0.08. Which is correct?
+* Do not reject H₀; the result is not significant at 5%
+- Reject H₀ because 0.08 is small
+- Accept H₀ as true
+- The probability H₁ is true is 92%
+tier: exam
+x: p-value > significance level means there is insufficient evidence to reject H₀. A p-value is not the probability that H₀ is true.
+alt: A test at the 1% significance level gives a p-value of 0.012. Which is correct?
+* Do not reject H₀; the result is not significant at 1%
+- Reject H₀ because 0.012 is below 5%
+- Reject H₀ because 0.012 is small
+- The probability H₀ is true is 1.2%
+tier: exam
+x: 0.012 > 0.01, so the result is not significant at the 1% level.
+
+i: Changing the significance level :: A larger significance level, such as 10% instead of 5%, makes the critical region bigger, so H₀ is rejected more easily. A smaller level makes it harder to reject H₀.
+d: vs Larger α | bigger critical region | rejects H₀ more easily || Smaller α | smaller critical region | rejects H₀ less easily
+mc: A test gives a p-value of 0.07. Which conclusion is correct?
+* Reject H₀ at the 10% level but not at the 5% level
+- Reject H₀ at the 5% level but not at the 10% level
+- Reject H₀ at both levels
+- Reject H₀ at neither level
+x: Reject H₀ when the p-value is at most the significance level: 0.07 ≤ 0.10 but 0.07 > 0.05.
+alt: A test gives a p-value of 0.04. Which conclusion is correct?
+* Reject H₀ at the 5% level but not at the 1% level
+- Reject H₀ at the 1% level but not at the 5% level
+- Reject H₀ at both levels
+- Reject H₀ at neither level
+x: 0.04 ≤ 0.05, so H₀ is rejected at 5%, but 0.04 > 0.01, so it is not rejected at 1%.
+
+i: Conclusions :: A sample can't prove anything about a population, so state conclusions non-assertively and in context, e.g. "there is evidence to suggest…", never "this proves…".
+d: vs Say | "there is evidence to suggest…" || Don't say | "this proves…"
+mc: A test does not reject H₀. Which statement is best?
+* There is insufficient evidence to suggest that the proportion has changed
+- H₀ has been proved
+- We accept that p is exactly as stated in H₀
+- H₁ is proved false
+tier: exam
+x: Not rejecting H₀ doesn't prove it; there's simply not enough evidence against it.
+alt: A test at the 5% level gives a p-value of 0.2. Which statement is best?
+* There is insufficient evidence to suggest that the proportion has increased
+- H₀ has been proved
+- The proportion is exactly as stated in H₀
+- H₁ has been proved false
+tier: exam
+x: Not rejecting H₀ does not prove it; there is simply not enough evidence against it.
+alt: A test does not reject H₀. Which statement is correct?
+* There is not enough evidence against H₀
+- H₀ is definitely true
+- H₁ is definitely false
+- The sample must have been biased
+tier: exam
+x: Not rejecting H₀ means the evidence was not strong enough, not that H₀ is proved.
+mc: Which conclusion should NOT be written?
+* "This proves the coin is biased"
+- "There is evidence to suggest the coin is biased"
+- "There is sufficient evidence that the coin is biased towards heads"
+- "There is insufficient evidence to suggest bias"
+x: A sample can't prove anything about a population, so conclusions are non-assertive.
+alt: Which statement should NOT be used as a conclusion?
+* "This proves the new drug is better"
+- "There is evidence to suggest the new drug is better"
+- "There is sufficient evidence that the proportion has increased"
+- "There is insufficient evidence to suggest a change"
+x: A sample cannot prove anything about a population, so conclusions are non-assertive.
+alt: Which of these conclusions is unsuitable?
+* "H₀ is definitely true"
+- "There is not enough evidence to reject H₀"
+- "There is sufficient evidence to suggest the die is biased"
+- "There is insufficient evidence to suggest bias"
+x: A test never proves H₀ true; conclusions should be non-assertive.
+
+i: Sample size and detecting an effect :: With a larger sample, a test is more likely to detect a real difference, because the sample result varies less around the true value. A small sample may fail to reject a false H₀.
+d: vs Small sample | more variation | real effect easily missed || Large sample | less variation | real effect more likely detected
+mc: A coin really is biased. Which test is more likely to reject H₀: p = 0.5 correctly?
+* A test with 200 tosses
+- A test with 10 tosses
+- Both are equally likely to
+- Neither could ever
+x: A larger sample varies less, so a real bias stands out from chance more often.
+alt: A new drug really does improve recovery. Which trial is more likely to give significant evidence of this?
+* A trial with 500 patients
+- A trial with 20 patients
+- Both trials are equally likely to
+- Neither trial could ever
+x: With more patients the result varies less, so a real improvement is more likely to be detected.
+
+i: Interpreting the significance level :: The significance level is the probability of incorrectly rejecting H₀ (when it is true). For a binomial test, the probability of the critical region is at most the intended level, usually a bit less.
+d: vs Significance level | intended maximum | e.g. 5% || Actual probability | of the critical region | ≤ the level
+mc: At the 5% level a binomial test has a critical region with probability 0.0480 under H₀. Compared with the intended significance level, the probability of the critical region is…
+* no more than 5%, as it cannot exceed it
+- more than 5%, as the region is too large
+- exactly 5%, always
+- 95%
+tier: exam
+alt: At the 5% level a binomial test has a critical region with probability 0.0258 under H₀. Compared with the intended significance level, the probability of the critical region is...
+* no more than 5%, as it cannot exceed it
+- more than 5%, as the region is too large
+- exactly 5%, always
+- 95%
+tier: exam
+alt: At the 5% level a binomial test has a critical region with probability 0.0107 under H₀. Compared with the intended significance level, the probability of the critical region is...
+* less than 5%, as it must not exceed it
+- greater than 5%, as the region is too large
+- exactly 5%, always
+- 95%
+tier: exam
+
+i: Stating the significance level :: If asked for the probability of incorrectly rejecting H₀ in a binomial test, either the intended significance level (e.g. 5%) or the actual probability of the critical region (e.g. 0.0480) is acceptable.
+d: vs Intended level | e.g. 5% | the target || Actual probability | e.g. 0.0480 | P(critical region) | either is accepted
+tier: stretch
+mc: At the 5% level, a binomial critical region has probability 0.0480. Which can be given as the probability of incorrectly rejecting H₀?
+* Either 5% or 0.0480 is acceptable
+- Only 5%
+- Only 0.0480
+- 95%
+tier: stretch
+x: The specification says either the intended significance level or the actual probability of the critical region is acceptable.
+alt: At the 5% level, a binomial critical region has probability 0.0468. Which can be given as the probability of incorrectly rejecting H₀?
+* Either 5% or 0.0468 is acceptable
+- Only 5%
+- Only 0.0468
+- 95%
+tier: stretch
+x: Either the intended significance level or the actual probability of the critical region is acceptable.
+alt: At the 5% level, a binomial critical region has probability 0.0271. Which can be given as the probability of incorrectly rejecting H₀?
+* Either the intended 5% or the actual 0.0271
+- Only 0.0271
+- Only 5%
+- 97.29%
+tier: stretch
+x: Either the intended significance level or the actual probability of the critical region is acceptable.
+
+i: The p-value :: The p-value is the probability, assuming H₀ is true, of a result at least as extreme as the one observed. A small p-value is evidence against H₀; reject H₀ if p-value ≤ significance level (one-tailed).
+d: flow Assume H₀ | Probability of result as extreme or more | Compare with significance level | Decide
+mc: A p-value of 0.02 means...
+* If H₀ were true, a result at least this extreme would occur with probability 0.02
+- H₀ is true with probability 0.02
+- H₁ is true with probability 0.98
+- 2% of the sample is faulty
+alt: A p-value of 0.15 means...
+* If H₀ were true, a result at least this extreme would occur with probability 0.15
+- H₀ is true with probability 0.15
+- H₁ is true with probability 0.85
+- 15% of the sample is faulty
+alt: Which statement defines the p-value?
+* The probability, assuming H₀ is true, of a result at least as extreme as the one observed
+- The probability that H₀ is true
+- The probability that H₁ is true
+- The probability of the sample being random
+mc: Which p-value gives the strongest evidence against H₀?
+* 0.004
+- 0.04
+- 0.4
+- 0.2
+x: The smaller the p-value, the less likely the result if H₀ were true.
+alt: Which of these p-values gives the strongest evidence against H₀?
+* 0.007
+- 0.07
+- 0.7
+- 0.17
+x: The smaller the p-value, the less likely the result if H₀ were true.
+alt: Which of these p-values gives the weakest evidence against H₀?
+* 0.6
+- 0.06
+- 0.006
+- 0.16
+x: The larger the p-value, the more likely the result if H₀ were true.
+mc: A result is significant at the 1% level. What can be said about 5%?
+* It's also significant at 5%
+- It's not significant at 5%
+- Nothing can be said
+- It's significant only for two-tailed tests
+tier: stretch
+x: If p-value ≤ 0.01 then p-value ≤ 0.05 too.
+alt: A result is not significant at the 5% level. What can be said about the 1% level?
+* It is not significant at 1% either
+- It is significant at 1%
+- Nothing can be said
+- It is significant only for two-tailed tests
+tier: stretch
+x: If p-value > 0.05 then p-value > 0.01 too.
+alt: A one-tailed test has p-value 0.008. At which of these levels is the result significant?
+* 10%, 5% and 1%
+- 1% only
+- 5% only
+- Not at any of them
+tier: stretch
+x: 0.008 is below 0.01, 0.05 and 0.10.
+
+s: Is it significant?
+let: al = pick(0.05, 0.1, 0.01)
+let: pv = pick(round(al * rdec(0.3, 0.9, 1), 4), round(al * rdec(1.1, 2.5, 1), 4))
+q: A one-tailed hypothesis test gives a p-value of {pv}. The significance level is {round(al * 100)}%. What is the conclusion about H₀?
+a: [{'Reject' if pv <= al else 'Do not reject'} ; choose Reject|Do not reject] H₀
+slip: {'Do not reject' if pv <= al else 'Reject'} :: Reject H₀ when the p-value is less than or equal to the significance level.
+x: {pv} is {'smaller' if pv <= al else 'larger'} than {al}, so H₀ is {'rejected' if pv <= al else 'not rejected'}.
+
+i: A hypothesis test step by step :: 1 Define the parameter and state H₀ and H₁. 2 State the distribution under H₀. 3 Find the p-value or critical region. 4 Compare with the significance level. 5 Conclude in context, non-assertively.
+d: flow State H₀, H₁ | Distribution under H₀ | p-value or critical region | Compare with α | Conclusion in context
+mc: In a binomial test, which step comes before calculating the p-value?
+* Stating the distribution of X assuming H₀ is true
+- Writing the conclusion
+- Choosing H₁ to fit the data
+- Calculating the sample proportion as p
+alt: In a binomial test, which step comes last?
+* Writing a conclusion in context
+- Stating H₀ and H₁
+- Stating the distribution of X assuming H₀ is true
+- Finding the p-value
+alt: In a binomial test, which step comes immediately after stating H₀ and H₁?
+* Stating the distribution of X assuming H₀ is true
+- Writing the conclusion
+- Choosing H₁ to fit the data
+- Calculating the sample proportion as p
+w: List the final step of a hypothesis test and give one feature a good conclusion should have.
++ Conclude in context {context* | in the context}
++ Non-assertive wording, e.g. "there is evidence to suggest" {non-assert* | evidence | suggest* | insufficient | sufficient}
+marks: 2
+model: The final step is to state the conclusion in the context of the question, using non-assertive wording such as "there is sufficient evidence to suggest ...", never "proves".
+alt: A student ends a test by writing "H₀ is true". State what the final step of a hypothesis test should include.
++ The conclusion is stated in context {context* | in the context}
++ The wording is non-assertive, such as "there is evidence to suggest" {non-assert* | evidence | suggest* | insufficient | sufficient}
+marks: 2
+model: The final step is a conclusion stated in the context of the question, with non-assertive wording such as "there is insufficient evidence to suggest ...", never "is true" or "proves".
+alt: Give the step that follows comparing the p-value with the significance level, and one feature a good version of it should have.
++ Write a conclusion in context {context* | in the context | conclusion}
++ Use non-assertive wording, such as "there is evidence to suggest" {non-assert* | evidence | suggest* | insufficient | sufficient}
+marks: 2
+model: After comparing the p-value with the significance level, write a conclusion in the context of the question, using non-assertive wording such as "there is sufficient evidence to suggest ...", not "proves".
+
+i: Binomial tests :: H₀: p = p₀ against H₁: p > p₀, p < p₀ or p ≠ p₀. Assuming H₀, X ~ B(n, p₀). The p-value is the chance of the result or one more extreme. Below the significance level? Reject H₀.
+d: flow State H₀ and H₁ | X ~ B(n, p₀) | Find the p-value | Compare with significance level | Conclude in context
+w: A coin is thrown 20 times and gives 15 heads. Testing at 5% whether it's biased towards heads, P(X ≥ 15) = 0.0207 under H₀: p = 0.5. Complete the test.
+marks: 3
++ H₀: p = 0.5, H₁: p > 0.5 (p = probability of a head) {h0 | h₀ | p = 0.5 | h1 | h₁ | p > 0.5}
++ 0.0207 < 0.05 so reject H₀ (significant) {0.0207 < 0.05 | less than 0.05 | less than 5% | reject* | significant}
++ Conclusion in context: there is sufficient evidence to suggest the coin is biased towards heads {sufficient evidence | enough evidence | evidence to suggest | evidence that}
+model: H₀: p = 0.5, H₁: p > 0.5, where p is the probability of getting a head. Under H₀, P(X ≥ 15) = 0.0207 < 0.05, so the result is significant and H₀ is rejected. There is sufficient evidence to suggest that the coin is biased towards heads.
+alt: A coin is tossed 15 times and gives 12 heads. Testing at 5% whether it is biased towards heads, P(X ≥ 12) = 0.0176 under H₀: p = 0.5. Complete the test.
+marks: 3
++ H₀: p = 0.5, H₁: p > 0.5 (p = probability of a head) {h0 | h₀ | p = 0.5 | h1 | h₁ | p > 0.5}
++ 0.0176 < 0.05 so reject H₀ (significant) {0.0176 < 0.05 | less than 0.05 | less than 5% | reject* | significant}
++ Conclusion in context: there is sufficient evidence to suggest the coin is biased towards heads {sufficient evidence | enough evidence | evidence to suggest | evidence that}
+model: H₀: p = 0.5, H₁: p > 0.5, where p is the probability of getting a head. Under H₀, P(X ≥ 12) = 0.0176 < 0.05, so the result is significant and H₀ is rejected. There is sufficient evidence to suggest that the coin is biased towards heads.
+alt: A spinner is claimed to land on red with probability 0.4. In 20 spins it lands on red 3 times. Testing at 5% whether it lands on red less often than claimed, P(X ≤ 3) = 0.0160 under H₀: p = 0.4. Complete the test.
+marks: 3
++ H₀: p = 0.4, H₁: p < 0.4 (p = probability of red) {h0 | h₀ | p = 0.4 | h1 | h₁ | p < 0.4}
++ 0.0160 < 0.05 so reject H₀ (significant) {0.016 | 0.0160 | less than 0.05 | less than 5% | reject* | significant}
++ Conclusion in context: there is sufficient evidence to suggest the spinner lands on red less often than 0.4 {sufficient evidence | enough evidence | evidence to suggest | evidence that}
+model: H₀: p = 0.4, H₁: p < 0.4, where p is the probability of landing on red. Under H₀, P(X ≤ 3) = 0.0160 < 0.05, so the result is significant and H₀ is rejected. There is sufficient evidence to suggest that the spinner lands on red less often than 0.4.
+mc: Which conclusion is worded correctly?
+* There is not enough evidence to suggest that the proportion has increased
+- This proves the proportion has not increased
+- The proportion is definitely 0.3
+- H₁ is true
+alt: A test at 5% does not reject H₀: p = 0.5 for a coin. Which conclusion is worded correctly?
+* There is insufficient evidence to suggest that the coin is biased
+- This proves that the coin is fair
+- The coin is definitely fair
+- H₁ is false
+alt: A test at 5% gives a one-tailed p-value of 0.011 for H₁: p < 0.4. Which conclusion is worded correctly?
+* There is sufficient evidence to suggest that the proportion is less than 0.4
+- This proves that the proportion is less than 0.4
+- The proportion is definitely 0.3
+- H₀ is false
+w: A manufacturer says 10% of items are faulty. In a random sample of 25, 6 are faulty. Test at the 5% level whether the proportion is higher, given P(X ≥ 6) = 0.0334 for X ~ B(25, 0.1).
+marks: 3
+tier: exam
++ H₀: p = 0.1, H₁: p > 0.1 (p = proportion faulty) {h0 | h₀ | p = 0.1 | p > 0.1 | h1 | h₁}
++ 0.0334 < 0.05, so reject H₀ {0.0334 < 0.05 | less than 0.05 | less than 5% | reject* | significant}
++ Conclusion in context: sufficient evidence the proportion of faulty items is higher than 10% {sufficient evidence | enough evidence | evidence | higher | greater | more}
+model: H₀: p = 0.1, H₁: p > 0.1 where p is the proportion of faulty items. P(X ≥ 6) = 0.0334 < 0.05, so reject H₀. There is sufficient evidence to suggest that the proportion of faulty items is higher than 10%.
+alt: A manufacturer says 10% of items are faulty. In a random sample of 20, 5 are faulty. Test at the 5% level whether the proportion is higher, given P(X ≥ 5) = 0.0432 for X ~ B(20, 0.1).
+marks: 3
+tier: exam
++ H₀: p = 0.1, H₁: p > 0.1 (p = proportion faulty) {h0 | h₀ | p = 0.1 | p > 0.1 | h1 | h₁}
++ 0.0432 < 0.05, so reject H₀ {0.0432 < 0.05 | less than 0.05 | less than 5% | reject* | significant}
++ Conclusion in context: sufficient evidence the proportion of faulty items is higher than 10% {sufficient evidence | enough evidence | evidence | higher | greater | more}
+model: H₀: p = 0.1, H₁: p > 0.1 where p is the proportion of faulty items. P(X ≥ 5) = 0.0432 < 0.05, so reject H₀. There is sufficient evidence to suggest that the proportion of faulty items is higher than 10%.
+alt: A manufacturer says 10% of items are faulty. In a random sample of 15, 4 are faulty. Test at the 5% level whether the proportion is higher, given P(X ≥ 4) = 0.0556 for X ~ B(15, 0.1).
+marks: 3
+tier: exam
++ H₀: p = 0.1, H₁: p > 0.1 (p = proportion faulty) {h0 | h₀ | p = 0.1 | p > 0.1 | h1 | h₁}
++ 0.0556 > 0.05, so do not reject H₀ {0.0556 | greater than 0.05 | more than 0.05 | not reject* | not significant | insufficient}
++ Conclusion in context: insufficient evidence that the proportion of faulty items is higher than 10% {insufficient | not enough | no evidence | not sufficient}
+model: H₀: p = 0.1, H₁: p > 0.1 where p is the proportion of faulty items. P(X ≥ 4) = 0.0556 > 0.05, so do not reject H₀. There is insufficient evidence to suggest that the proportion of faulty items is higher than 10%.
+mc: A test of H₀: p = 0.4 against H₁: p < 0.4 has X = 3 out of 15, where P(X ≤ 3) = 0.0905. At 5%, the conclusion is...
+* Insufficient evidence that p < 0.4
+- Sufficient evidence that p < 0.4
+- H₀ is true
+- p = 3/15
+tier: exam
+x: 0.0905 > 0.05, so H₀ is not rejected.
+alt: A test of H₀: p = 0.3 against H₁: p > 0.3 has X = 8 out of 12, where P(X ≥ 8) = 0.0095. At 5%, the conclusion is...
+* Sufficient evidence that p > 0.3
+- Insufficient evidence that p > 0.3
+- H₀ is true
+- p = 8/12
+tier: exam
+x: 0.0095 < 0.05, so H₀ is rejected.
+alt: A test of H₀: p = 0.5 against H₁: p < 0.5 has X = 3 out of 12, where P(X ≤ 3) = 0.0730. At 5%, the conclusion is...
+* Insufficient evidence that p < 0.5
+- Sufficient evidence that p < 0.5
+- H₀ is false
+- p = 3/12
+tier: exam
+x: 0.0730 > 0.05, so H₀ is not rejected.
+
+s: The p-value in an upper-tail test
+tier: exam
+let: n = rint(10, 25)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5)
+let: x = int(n * p) + rint(2, 4)
+let: pv = 1 - binom_cdf(n, p, x - 1)
+where: x <= n and 0.003 < pv < 0.3
+q: In a test of H₀: p = {p} against H₁: p > {p}, a sample of {n} gives {x} successes. Under H₀, X ~ B({n}, {p}). Find the p-value P(X ≥ {x}). Give your answer to 4 decimal places.
+a: p-value = [{pv} ; 4dp]
+slip: {1 - binom_cdf(n, p, x)} :: P(X ≥ {x}) = 1 − P(X ≤ {x - 1}): {x} is included.
+x: P(X ≥ {x}) = 1 − P(X ≤ {x - 1}) = {dp(pv, 4)}.
+
+s: One-tailed binomial test
+tier: exam
+let: n = rint(12, 30)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5)
+let: up = pick(0, 1)
+let: al = pick(0.05, 0.1)
+let: x = int(n * p) + rint(2, 4) if up == 1 else int(n * p) - rint(2, 3)
+let: pv = 1 - binom_cdf(n, p, x - 1) if up == 1 else binom_cdf(n, p, x)
+where: 0 < x <= n and 0.004 < pv < 0.2
+q: Under H₀: p = {p}, X ~ B({n}, {p}). In a test of H₀ against H₁: p {'>' if up == 1 else '<'} {p} at the {round(al * 100)}% significance level, the observed value is X = {x}. Find the p-value and state the conclusion.
+step: M1 | p-value = {'P(X ≥ ' + str(x) + ') = 1 − P(X ≤ ' + str(x - 1) + ')' if up == 1 else 'P(X ≤ ' + str(x) + ')'}
+or: Critical region method: find the largest region in the {'upper' if up == 1 else 'lower'} tail with probability at most {al}, and see whether {x} is in it
+step: A1 | p-value = [{dp(pv, 4)}] compared with {al}
+a: p-value = [{pv} ; 4dp], so [{'Reject' if pv <= al else 'Do not reject'} ; choose Reject|Do not reject] H₀
+x: Compare the p-value {dp(pv, 4)} with {al}: it is {'smaller, so reject' if pv <= al else 'larger, so do not reject'} H₀.
+
+s: Writing H₁
+tier: exam
+let: p = pick(0.1, 0.2, 0.3, 0.4, 0.5, 0.6)
+let: d = pick('>', '<', '≠')
+let: w = {'>': 'suspects the proportion is higher', '<': 'suspects the proportion is lower', '≠': 'suspects the proportion has changed'}[d]
+q: A company claims that the proportion of its customers who are satisfied is {p}. A researcher {w}. Let p be the population proportion who are satisfied. H₀: p = {p}. Complete H₁.
+a: H₁: p [{d} ; choose >|<|≠] {p}
+x: The researcher's suspicion, decided before seeing the data, gives the direction of H₁.
+
+i: Critical region for a one-tailed test :: Take the largest region with probability at most α under H₀: for H₁: p > p₀ the smallest c with P(X ≥ c) ≤ α; for p < p₀ the largest c with P(X ≤ c) ≤ α.
+d: flow Assume H₀: X ~ B(n, p₀) | Tabulate P(X ≥ c) or P(X ≤ c) | Largest region with probability ≤ α | Actual probability
+mc: Why isn't the critical region for X ~ B(20, 0.3), H₁: p > 0.3, chosen as X ≥ 9 at the 5% level?
+* P(X ≥ 9) = 0.1133 is larger than 0.05
+- 9 is not a possible value
+- P(X ≥ 9) is less than 0.05
+- The region must have exactly probability 0.05
+tier: exam
+x: The critical region's probability must not exceed the significance level. It's rarely exactly equal for a discrete variable.
+alt: Why isn't the critical region for X ~ B(25, 0.2), H₁: p > 0.2, chosen as X ≥ 8 at the 5% level?
+* P(X ≥ 8) = 0.1091 is larger than 0.05
+- 8 is not a possible value
+- P(X ≥ 8) is less than 0.05
+- The region must have exactly probability 0.05
+tier: exam
+x: The critical region's probability must not exceed the significance level.
+alt: Why isn't the critical region for X ~ B(30, 0.1), H₁: p > 0.1, chosen as X ≥ 6 at the 5% level?
+* P(X ≥ 6) = 0.0732 is larger than 0.05
+- 6 is not a possible value
+- P(X ≥ 6) is less than 0.05
+- The region must have exactly probability 0.05
+tier: exam
+x: The critical region's probability must not exceed the significance level.
+
+s: Critical region, upper tail
+tier: exam
+let: n = rint(10, 30)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5)
+let: al = pick(0.05, 0.1)
+let: c = min(c for c in range(1, n + 2) if 1 - binom_cdf(n, p, c - 1) <= al)
+where: c <= n and c >= 2
+q: X ~ B({n}, {p}) under H₀: p = {p}, with H₁: p > {p}, at the {round(al * 100)}% significance level. Find the smallest value of X in the critical region.
+step: M1 | P(X ≥ {c - 1}) = [{dp(1 - binom_cdf(n, p, c - 2), 4)}], which is more than {al}
+step: A1 | P(X ≥ {c}) = [{dp(1 - binom_cdf(n, p, c - 1), 4)}], which is at most {al}
+a: [X ≥ {c} ; inequality]
+slip: {c - 1} :: P(X ≥ {c - 1}) is more than {al}, so {c - 1} is not in the critical region.
+x: Find the smallest c with P(X ≥ c) ≤ {al}: c = {c}.
+
+s: Actual significance level
+tier: exam
+let: n = rint(10, 30)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5)
+let: c = int(n * p) + rint(3, 5)
+let: v = 1 - binom_cdf(n, p, c - 1)
+where: c <= n and 0.005 < v < 0.1
+q: X ~ B({n}, {p}) under H₀: p = {p}, with H₁: p > {p}. The critical region is X ≥ {c}. Find the probability of rejecting H₀ when it is true. Give your answer to 3 significant figures.
+a: [{v} ; 3sf]
+slip: {binom_cdf(n, p, c)} :: Find P(X ≥ {c}) = 1 − P(X ≤ {c - 1}).
+x: P(X ≥ {c}) = 1 − P(X ≤ {c - 1}) = {sf(v, 3)}.
+
+s: Critical region, lower tail
+tier: exam
+let: n = rint(10, 30)
+let: p = pick(0.3, 0.4, 0.5, 0.6)
+let: al = pick(0.05, 0.1)
+let: c = max(c for c in range(-1, n + 1) if binom_cdf(n, p, c) <= al)
+where: c >= 1
+q: X ~ B({n}, {p}) under H₀: p = {p}, with H₁: p < {p}, at the {round(al * 100)}% significance level. Find the largest value of X in the critical region.
+step: M1 | P(X ≤ {c + 1}) = [{dp(binom_cdf(n, p, c + 1), 4)}], which is more than {al}
+step: A1 | P(X ≤ {c}) = [{dp(binom_cdf(n, p, c), 4)}], which is at most {al}
+a: [X ≤ {c} ; inequality]
+x: Find the largest c with P(X ≤ c) ≤ {al}: c = {c}.
+
+s: Critical region and its actual level
+tier: stretch
+let: n = rint(20, 50)
+let: p = pick(0.3, 0.4, 0.5)
+let: al = pick(0.05, 0.1)
+let: c = max(c for c in range(-1, n + 1) if binom_cdf(n, p, c) <= al)
+where: c >= 3
+q: X ~ B({n}, {p}) under H₀: p = {p}. A test of H₀ against H₁: p < {p} is carried out at the {round(al * 100)}% significance level. Find the critical region and the actual probability of rejecting H₀ when it is true (3 significant figures).
+step: B1 | H₁: p < {p}, so the critical region is in the lower tail
+step: M1 | P(X ≤ {c + 1}) = [{dp(binom_cdf(n, p, c + 1), 4)}] > {al}
+step: A1 | P(X ≤ {c}) = [{dp(binom_cdf(n, p, c), 4)}] ≤ {al}
+a: Critical region [X ≤ {c} ; inequality], actual significance level [{binom_cdf(n, p, c)} ; 3sf]
+
+i: Why the actual level is below α :: X is discrete, so cumulative probabilities jump in steps and rarely equal α exactly. The critical region is the largest one whose probability does not exceed α, so its probability is usually a little below α.
+d: flow X is discrete | Probabilities jump in steps | Cannot equal α exactly | Take the largest region with probability ≤ α
+tier: stretch
+mc: A binomial test at the 5% level has a critical region with probability 0.038. Why is it not exactly 5%?
+* X is discrete, so probabilities jump in steps
+- X is continuous
+- The test is two-tailed
+- The sample is too large
+x: Discrete cumulative probabilities jump in steps, so we take the largest region not exceeding 5%.
+tier: stretch
+alt: Why is the actual significance level of a binomial test usually below the nominal level?
+* The region chosen is the largest whose probability does not exceed the level
+- The level is always rounded up
+- The binomial is a continuous distribution
+- The null hypothesis is false
+x: Because X is discrete, we cannot hit the level exactly, so we take the largest region not above it.
+tier: stretch
+w: Explain why a critical region for a binomial test usually has probability less than the significance level.
++ X is discrete / takes only whole values {discrete | whole | integer*}
++ So the region's probability can't match exactly; choose the largest region not exceeding it {exactly | not exceed* | less than | cannot equal | can't be exactly}
+marks: 2
+tier: stretch
+model: X is discrete, so probabilities jump in steps and the region's probability is unlikely to be exactly the significance level; the largest region with probability not exceeding the level is chosen, so its probability is usually smaller.
+alt: A binomial test at the 5% level has a critical region with probability 0.0377. Explain why this is not exactly 5%.
++ X is discrete, taking only whole-number values {discrete | whole | integer*}
++ So the probabilities jump in steps and cannot match the level exactly; the region is the largest that does not exceed it {exactly | not exceed* | less than | cannot equal | can't be exactly | steps | jump*}
+marks: 2
+tier: stretch
+model: X is discrete, so cumulative probabilities jump in steps and are unlikely to equal 5% exactly. The critical region is the largest one whose probability does not exceed 5%, so its probability is usually a little smaller.
+alt: Why do binomial tests rarely have an actual significance level equal to the intended level?
++ The test statistic is discrete {discrete | whole | integer*}
++ Cumulative probabilities jump in steps, so none is exactly the level; the region chosen must not exceed it {exactly | not exceed* | less than | cannot equal | can't be exactly | steps | jump*}
+marks: 2
+tier: stretch
+model: The test statistic is discrete, so the cumulative probabilities jump in steps and rarely equal the level exactly. The region chosen must not exceed the level, so the actual level is usually a little lower.
+
+i: Two tails and critical regions :: For a 2-tailed test, compare with half the significance level in each tail. The critical region is the values that would lead to rejecting H₀; the acceptance region is the rest.
+d: grid B(20, 0.5), 2-tailed 5% ; Values of X | Lower critical region ; X ≤ 5 | Acceptance region ; 6 ≤ X ≤ 14 | Upper critical region ; X ≥ 15
+mc: In a two-tailed test at 5%, a student compares the one-tail probability P(X ≤ 4) = 0.0059 with 0.05. What is the error?
+* It should be compared with 0.025, as the 5% is shared between two tails
+- It should be compared with 0.10
+- No error
+- It should be doubled and compared with 0.025
+tier: exam
+x: Either compare the one-tail probability with α/2, or double it and compare with α.
+alt: In a two-tailed test at 10%, a student compares the one-tail probability P(X ≤ 2) = 0.0547 with 0.10 and concludes the result is significant. What is the error?
+* It should be compared with 0.05, as the 10% is shared between two tails
+- It should be compared with 0.20
+- No error
+- It should be halved and compared with 0.10
+tier: exam
+x: Either compare the one-tail probability with α/2, or double it and compare with α. Here 0.0547 > 0.05, so the result is not significant.
+alt: In a two-tailed test at 1%, a student compares the one-tail probability P(X ≤ 4) = 0.0059 with 0.01 and concludes the result is significant. What is the error?
+* It should be compared with 0.005, as the 1% is shared between two tails
+- It should be compared with 0.02
+- No error
+- It should be halved and compared with 0.01
+tier: exam
+x: Either compare the one-tail probability with α/2, or double it and compare with α. Here 0.0059 > 0.005, so the result is not significant.
+w: Under H₀: p = 0.5, X ~ B(20, 0.5) and 4 successes are observed. Test H₁: p ≠ 0.5 at the 5% level, given P(X ≤ 4) = 0.0059.
+marks: 3
++ H₀: p = 0.5, H₁: p ≠ 0.5, two-tailed {h0 | h₀ | h1 | h₁ | p ≠ 0.5 | two-tail*}
++ 0.0059 < 0.025, so reject H₀ {0.0059 | less than 0.025 | 0.025 | reject* | significant}
++ Sufficient evidence to suggest the probability of success isn't 0.5 (has changed) {sufficient evidence | enough evidence | evidence | different | changed | not 0.5}
+tier: exam
+model: H₀: p = 0.5, H₁: p ≠ 0.5. This is two-tailed, so compare with 0.025. P(X ≤ 4) = 0.0059 < 0.025, so reject H₀. There is sufficient evidence to suggest that p is not 0.5.
+alt: Under H₀: p = 0.5, X ~ B(16, 0.5) and 2 successes are observed. Test H₁: p ≠ 0.5 at the 5% level, given P(X ≤ 2) = 0.0021.
+marks: 3
+tier: exam
++ H₀: p = 0.5, H₁: p ≠ 0.5, two-tailed {h0 | h₀ | h1 | h₁ | p ≠ 0.5 | two-tail*}
++ 0.0021 < 0.025, so reject H₀ {0.0021 | less than 0.025 | 0.025 | reject* | significant}
++ Sufficient evidence to suggest the probability of success is not 0.5 {sufficient evidence | enough evidence | evidence | different | changed | not 0.5}
+model: H₀: p = 0.5, H₁: p ≠ 0.5. This is two-tailed, so compare with 0.025. P(X ≤ 2) = 0.0021 < 0.025, so reject H₀. There is sufficient evidence to suggest that p is not 0.5.
+alt: Under H₀: p = 0.5, X ~ B(12, 0.5) and 9 successes are observed. Test H₁: p ≠ 0.5 at the 5% level, given P(X ≥ 9) = 0.0730.
+marks: 3
+tier: exam
++ H₀: p = 0.5, H₁: p ≠ 0.5, two-tailed {h0 | h₀ | h1 | h₁ | p ≠ 0.5 | two-tail*}
++ 0.0730 > 0.025, so do not reject H₀ {0.0730 | 0.073 | greater than 0.025 | more than 0.025 | not reject* | not significant}
++ Insufficient evidence to suggest the probability of success is not 0.5 {insufficient | not enough | no evidence | not sufficient}
+model: H₀: p = 0.5, H₁: p ≠ 0.5. This is two-tailed, so compare with 0.025. P(X ≥ 9) = 0.0730 > 0.025, so do not reject H₀. There is insufficient evidence to suggest that p is not 0.5.
+
+s: Probability in each tail
+tier: exam
+let: al = pick(1, 2, 5, 10, 20)
+q: A two-tailed test is carried out at the {al}% significance level. What percentage of the probability is placed in each tail?
+a: [{al / 2}] %
+slip: {al} :: The significance level is shared between the two tails.
+x: {al}% ÷ 2 = {al / 2}% in each tail.
+
+s: Lower critical value, two-tailed
+tier: exam
+let: n = rint(12, 40)
+let: al = pick(0.05, 0.1, 0.02)
+let: c = max(c for c in range(-1, n + 1) if binom_cdf(n, 0.5, c) <= al / 2)
+where: c >= 1
+q: X ~ B({n}, 0.5) under H₀: p = 0.5, with H₁: p ≠ 0.5, at the {round(al * 100)}% significance level. Find the largest value of X in the lower critical region.
+step: M1 | Compare with {al / 2} in each tail: P(X ≤ {c + 1}) = [{dp(binom_cdf(n, 0.5, c + 1), 4)}] > {al / 2}
+step: A1 | P(X ≤ {c}) = [{dp(binom_cdf(n, 0.5, c), 4)}] ≤ {al / 2}
+a: [X ≤ {c} ; inequality]
+slip: {max(cc for cc in range(-1, n + 1) if binom_cdf(n, 0.5, cc) <= al)} :: In a two-tailed test compare with half the significance level, {al / 2}.
+
+s: Upper critical region by symmetry
+tier: exam
+let: n = rint(12, 40)
+let: c = rint(3, n // 2 - 3)
+q: X ~ B({n}, 0.5) under H₀: p = 0.5, with H₁: p ≠ 0.5. The lower critical region is X ≤ {c}. Find the upper critical region.
+a: [X ≥ {n - c} ; inequality]
+slip: {c + 1} :: B({n}, 0.5) is symmetrical about {n / 2}: P(X ≥ k) = P(X ≤ {n} − k).
+x: By symmetry, the upper region starts at {n} − {c} = {n - c}.
+
+i: Actual significance level, two tails :: For a two-tailed test, add the probabilities of both critical regions to find the probability of incorrectly rejecting H₀. For a symmetrical distribution this is twice one tail, and at most the intended level α.
+d: eq level = P(lower) + P(upper) | P(X ≤ 9) :: 0.0214 | P(X ≥ 21) :: 0.0214 | total :: 0.0428 ≤ 0.05
+tier: stretch
+mc: A result is in the critical region of a 5% test. The test is repeated at 1% with the same data. Which is true?
+* It may or may not be in the critical region at 1%
+- It must still be in the critical region
+- It is certainly not in the critical region
+- The test is invalid
+tier: stretch
+x: A smaller significance level needs stronger evidence, so a result significant at 5% need not be significant at 1%.
+alt: A result is not in the critical region of a 5% test. The test is repeated at 1% with the same data. Which is true?
+* It is certainly not in the critical region at 1%
+- It may or may not be in the critical region at 1%
+- It must be in the critical region
+- The test is invalid
+tier: stretch
+x: A smaller significance level needs stronger evidence, so a result not significant at 5% cannot be significant at 1%.
+alt: A result is in the critical region of a 10% test. The test is repeated at 5% with the same data. Which is true?
+* It may or may not be in the critical region at 5%
+- It must still be in the critical region
+- It is certainly not in the critical region
+- The test is invalid
+tier: stretch
+x: A smaller significance level needs stronger evidence, so a result significant at 10% need not be significant at 5%.
+
+s: Actual significance level, two tails
+tier: stretch
+let: n = rint(14, 40)
+let: al = pick(0.05, 0.1)
+let: c = max(c for c in range(-1, n + 1) if binom_cdf(n, 0.5, c) <= al / 2)
+let: v = 2 * binom_cdf(n, 0.5, c)
+where: c >= 2
+q: X ~ B({n}, 0.5) under H₀: p = 0.5, with H₁: p ≠ 0.5, at the {round(al * 100)}% significance level. Find the critical region, and the probability of incorrectly rejecting H₀ (3 significant figures).
+step: M1 | Lower tail: P(X ≤ {c}) = [{dp(binom_cdf(n, 0.5, c), 4)}] ≤ {al / 2}, but P(X ≤ {c + 1}) = {dp(binom_cdf(n, 0.5, c + 1), 4)} > {al / 2}
+step: A1 | Critical region: X ≤ [{c}] or X ≥ [{n - c}]
+step: M1 | Add both tails: 2 × {dp(binom_cdf(n, 0.5, c), 4)}
+a: [{v} ; 3sf]
+
+s: Probability of incorrectly rejecting H₀
+tier: stretch
+let: n = rint(14, 40)
+let: c = rint(2, n // 2 - 4)
+let: v = 2 * binom_cdf(n, 0.5, c)
+where: 0.002 < v < 0.12
+q: X ~ B({n}, 0.5) under H₀: p = 0.5, with H₁: p ≠ 0.5. The critical region is X ≤ {c} or X ≥ {n - c}. Find the probability of incorrectly rejecting H₀. Give your answer to 4 decimal places.
+step: M1 | P(X ≤ {c}) + P(X ≥ {n - c}) = 2 × P(X ≤ {c})
+a: [{v} ; 4dp]
+slip: {binom_cdf(n, 0.5, c)} :: Both tails of the critical region count.
+
+i: Acceptance region :: The acceptance region (non-rejection region) is the set of values of the test statistic that don't lead to rejecting H₀. If the observed value lies in it, there is insufficient evidence to reject H₀.
+d: grid Observed X in… ; Decision | Critical region ; reject H₀ | Acceptance region ; insufficient evidence to reject H₀
+mc: The critical region for X ~ B(20, 0.5), H₁: p ≠ 0.5, at 5% is X ≤ 5 or X ≥ 15. Which of these observed values lies in the acceptance region?
+* 10
+- 4
+- 16
+- 15
+tier: exam
+alt: The critical region for X ~ B(30, 0.5), H₁: p ≠ 0.5, at 5% is X ≤ 9 or X ≥ 21. Which of these observed values lies in the acceptance region?
+* 15
+- 9
+- 21
+- 25
+tier: exam
+alt: A one-tailed test has critical region X ≥ 8. Which of these observed values lies in the acceptance region?
+* 7
+- 8
+- 9
+- 12
+tier: exam
+mc: A 1-tailed test has critical region X ≥ 10. The observed value is 9. Which is correct?
+* There is insufficient evidence to reject H₀
+- H₀ is true
+- H₁ is accepted
+- The result is significant
+tier: exam
+x: 9 is in the acceptance region, which gives insufficient evidence to reject H₀; it doesn't prove H₀.
+alt: A 1-tailed test has critical region X ≤ 3. The observed value is 4. Which is correct?
+* There is insufficient evidence to reject H₀
+- H₀ is true
+- H₁ is accepted
+- The result is significant
+tier: exam
+x: 4 is in the acceptance region, which gives insufficient evidence to reject H₀; it does not prove H₀.
+alt: A 1-tailed test has critical region X ≥ 15. The observed value is 15. Which is correct?
+* H₀ is rejected, as the result is significant
+- H₀ is true
+- There is insufficient evidence to reject H₀
+- The result is in the acceptance region
+tier: exam
+x: 15 is in the critical region, so H₀ is rejected.
+
+s: Size of the acceptance region
+tier: exam
+let: n = rint(12, 40)
+let: c = rint(2, n // 2 - 3)
+q: The critical region for a two-tailed test is X ≤ {c} or X ≥ {n - c}, for X ~ B({n}, 0.5). How many values of X lie in the acceptance region?
+a: [{n - 2 * c - 1}]
+slip: {n - 2 * c} :: The acceptance region is {c + 1} ≤ X ≤ {n - c - 1}: count both ends.
+x: The acceptance region is {c + 1} ≤ X ≤ {n - c - 1}, which has {n - 2 * c - 1} values.

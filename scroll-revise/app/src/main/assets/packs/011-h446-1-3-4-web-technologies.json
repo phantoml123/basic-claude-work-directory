@@ -1,0 +1,3760 @@
+{
+ "id": "h446-1-3-4-web-technologies",
+ "subject": "Computer Science (H446)",
+ "name": "1.3.4 Web technologies",
+ "description": "HTML, CSS, JavaScript, search engine indexing, PageRank, server/client-side processing",
+ "cards": [
+  {
+   "type": "info",
+   "text": "HTML structures pages with tags: <html>, <head>, <title>, <body>, headings <h1>–<h3>, paragraphs <p>, and <div> for sections.",
+   "title": "HTML page structure",
+   "image": "images/t/dd25662642ec.gif",
+   "id": "3da1b82c08"
+  },
+  {
+   "type": "question",
+   "question": "Which HTML tag marks a paragraph?",
+   "answer": [
+    "<p>",
+    "p",
+    "<p></p>"
+   ],
+   "explanation": "<p> and </p> wrap a paragraph of text.",
+   "variants": [
+    {
+     "question": "Which HTML tag marks the top-level heading?",
+     "answer": [
+      "<h1>",
+      "h1",
+      "<h1></h1>"
+     ],
+     "explanation": "<h1> is the main heading, with <h2> and <h3> for lower levels."
+    }
+   ],
+   "id": "268155c2f2"
+  },
+  {
+   "type": "info",
+   "text": "Most HTML elements have an opening tag and a closing tag with a slash: <p>text</p>. Attributes go inside the opening tag as name=\"value\". Elements nest, and must close in the reverse order they open.",
+   "title": "Tags and attributes",
+   "image": "images/t/1723d29a9fb0.gif",
+   "id": "97656090b7"
+  },
+  {
+   "type": "question",
+   "question": "Which is a correctly nested piece of HTML?",
+   "choices": [
+    "<p><b>Hi</b></p>",
+    "<p><b>Hi</p></b>",
+    "<p><b>Hi</b>",
+    "<p>Hi<p></b>"
+   ],
+   "answer": "<p><b>Hi</b></p>",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which of these HTML snippets closes its tags in the right order?",
+     "choices": [
+      "<div><p>Text</p></div>",
+      "<div><p>Text</div></p>",
+      "<div><p>Text</p>",
+      "<div>Text<p></div>"
+     ],
+     "answer": "<div><p>Text</p></div>",
+     "explanation": "Elements must close in the reverse order they open."
+    },
+    {
+     "question": "Which HTML list is correctly nested?",
+     "choices": [
+      "<ul><li>A</li></ul>",
+      "<ul><li>A</ul></li>",
+      "<ul><li>A</li>",
+      "<ul>A<li></ul>"
+     ],
+     "answer": "<ul><li>A</li></ul>",
+     "explanation": "The inner element <li> must close before <ul>."
+    }
+   ],
+   "id": "ede65d5653"
+  },
+  {
+   "type": "question",
+   "question": "In <img src=\"cat.png\" alt=\"A cat\">, how many attributes does the tag have?",
+   "answer": [
+    "2"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In <img src=\"dog.png\" alt=\"A dog\" width=\"200\">, how many attributes does the tag have?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "src, alt and width."
+    },
+    {
+     "question": "In <a href=\"page.html\">, how many attributes does the tag have?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "Just href."
+    }
+   ],
+   "id": "6c292a5b49"
+  },
+  {
+   "type": "info",
+   "text": "<head> holds information about the page that isn't displayed in the page body: the <title> (shown in the browser tab) and links to style sheets. <body> holds everything shown to the user.",
+   "title": "head and body",
+   "image": "images/t/2bbc6cc5e8bd.gif",
+   "id": "dcd3180295"
+  },
+  {
+   "type": "question",
+   "question": "Where is the text of a <title> element displayed?",
+   "choices": [
+    "On the browser tab or title bar",
+    "At the top of the page body",
+    "At the bottom of the page",
+    "It isn't displayed anywhere"
+   ],
+   "answer": "On the browser tab or title bar",
+   "variants": [
+    {
+     "question": "Which element contains the text shown on the browser tab?",
+     "choices": [
+      "<title>",
+      "<body>",
+      "<h1>",
+      "<p>"
+     ],
+     "answer": "<title>",
+     "explanation": "The title is shown on the browser tab or title bar."
+    },
+    {
+     "question": "Where is the content of the <body> element displayed?",
+     "choices": [
+      "In the main window of the browser",
+      "On the browser tab only",
+      "It isn't displayed",
+      "In the address bar"
+     ],
+     "answer": "In the main window of the browser",
+     "explanation": "<body> holds everything shown to the user."
+    }
+   ],
+   "id": "4a728c17da"
+  },
+  {
+   "type": "question",
+   "question": "In which element should a <p> paragraph be placed?",
+   "choices": [
+    "<body>",
+    "<head>",
+    "<title>",
+    "<link>"
+   ],
+   "answer": "<body>",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In which element should an <h1> heading be placed?",
+     "choices": [
+      "<body>",
+      "<head>",
+      "<title>",
+      "<link>"
+     ],
+     "answer": "<body>",
+     "explanation": "Content that is displayed goes in <body>."
+    },
+    {
+     "question": "In which element should a <title> be placed?",
+     "choices": [
+      "<head>",
+      "<body>",
+      "<p>",
+      "<div>"
+     ],
+     "answer": "<head>",
+     "explanation": "<head> holds the title and links to style sheets."
+    }
+   ],
+   "id": "5ecf432496"
+  },
+  {
+   "type": "question",
+   "question": "Which heading tag is the largest/most important: h1 or h3?",
+   "answer": [
+    "h1",
+    "<h1>"
+   ],
+   "variants": [
+    {
+     "question": "Which heading tag is the smallest/least important of h1 and h3: h1 or h3?",
+     "answer": [
+      "h3",
+      "<h3>"
+     ],
+     "explanation": "h1 is the largest and h3 smaller."
+    },
+    {
+     "question": "Which heading tag is more important: h2 or h3?",
+     "answer": [
+      "h2",
+      "<h2>"
+     ],
+     "explanation": "Lower numbers are more important."
+    }
+   ],
+   "id": "83a1c45da7"
+  },
+  {
+   "type": "info",
+   "text": "<ul> makes a bulleted list and <ol> a numbered one, each with <li> items. <img src=\"…\" alt=\"…\"> shows an image; alt gives alternative text. <a href=\"…\"> makes a link.",
+   "title": "HTML lists, images and links",
+   "image": "images/t/3bdcbfcc0967.gif",
+   "id": "577d828fea"
+  },
+  {
+   "type": "question",
+   "question": "Which tag makes a hyperlink?",
+   "choices": [
+    "<a href=\"page.html\">",
+    "<link href=\"page.html\">",
+    "<href a=\"page.html\">",
+    "<url>"
+   ],
+   "answer": "<a href=\"page.html\">",
+   "variants": [
+    {
+     "question": "Which code makes the text Shop a link to shop.html?",
+     "choices": [
+      "<a href=\"shop.html\">Shop</a>",
+      "<a src=\"shop.html\">Shop</a>",
+      "<link href=\"shop.html\">Shop</link>",
+      "<href=\"shop.html\">Shop</href>"
+     ],
+     "answer": "<a href=\"shop.html\">Shop</a>",
+     "explanation": "<a> with an href attribute makes a link."
+    },
+    {
+     "question": "Which attribute of the <a> tag gives the destination of the link?",
+     "choices": [
+      "href",
+      "src",
+      "alt",
+      "title"
+     ],
+     "answer": "href",
+     "explanation": "href is the destination."
+    }
+   ],
+   "id": "6bd0a06082"
+  },
+  {
+   "type": "question",
+   "question": "Which attribute gives alternative text for an image?",
+   "choices": [
+    "alt",
+    "src",
+    "title",
+    "href"
+   ],
+   "answer": "alt",
+   "variants": [
+    {
+     "question": "Which attribute gives the file name of an image?",
+     "choices": [
+      "src",
+      "alt",
+      "href",
+      "title"
+     ],
+     "answer": "src",
+     "explanation": "src gives the image file."
+    },
+    {
+     "question": "Which attribute sets the width of an image in pixels?",
+     "choices": [
+      "width",
+      "alt",
+      "src",
+      "href"
+     ],
+     "answer": "width",
+     "explanation": "width (and height) set the size in pixels."
+    }
+   ],
+   "id": "3f4c55d0a8"
+  },
+  {
+   "type": "question",
+   "question": "Which tag creates a numbered list?",
+   "choices": [
+    "<ol>",
+    "<ul>",
+    "<li>",
+    "<nl>"
+   ],
+   "answer": "<ol>",
+   "variants": [
+    {
+     "question": "Which tag creates a bulleted list?",
+     "choices": [
+      "<ul>",
+      "<ol>",
+      "<li>",
+      "<bl>"
+     ],
+     "answer": "<ul>",
+     "explanation": "<ul> is an unordered (bulleted) list."
+    },
+    {
+     "question": "Which tag marks each item inside a list?",
+     "choices": [
+      "<li>",
+      "<ul>",
+      "<ol>",
+      "<item>"
+     ],
+     "answer": "<li>",
+     "explanation": "Each list item uses <li>."
+    }
+   ],
+   "id": "8ff953c8c2"
+  },
+  {
+   "type": "info",
+   "text": "<img> has no closing tag. src gives the image file, alt the alternative text (for screen readers or if it fails to load), and height and width set its size in pixels.",
+   "title": "img attributes",
+   "image": "images/t/300d9e0400cf.gif",
+   "id": "1d76ee525c"
+  },
+  {
+   "type": "question",
+   "question": "Why should every img have an alt attribute?",
+   "choices": [
+    "It describes the image for screen readers and if the image can't load",
+    "It makes the image load faster",
+    "It sets the size of the image",
+    "It links the image to another page"
+   ],
+   "answer": "It describes the image for screen readers and if the image can't load",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A screen reader reaches an image on a page. What does it read out?",
+     "choices": [
+      "The alt text",
+      "The src file name only",
+      "The width and height",
+      "Nothing, images can't be read"
+     ],
+     "answer": "The alt text",
+     "explanation": "Alt text describes the image for screen readers."
+    },
+    {
+     "question": "Which is a reason to include alt on an image?",
+     "choices": [
+      "It is shown if the image can't load",
+      "It makes the image bigger",
+      "It adds a link to the image",
+      "It stores the image file"
+     ],
+     "answer": "It is shown if the image can't load",
+     "explanation": "Alt text appears if the image fails to load and helps screen readers."
+    }
+   ],
+   "id": "9f68f197c0"
+  },
+  {
+   "type": "question",
+   "question": "Which attribute of <img> gives the file name of the image?",
+   "answer": [
+    "src"
+   ],
+   "variants": [
+    {
+     "question": "Which attribute of <img> gives alternative text?",
+     "answer": [
+      "alt"
+     ],
+     "explanation": "alt describes the image."
+    },
+    {
+     "question": "Which attribute of <img> sets its width in pixels?",
+     "answer": [
+      "width"
+     ],
+     "explanation": "width sets the image width."
+    }
+   ],
+   "id": "2d6f6e8f6f"
+  },
+  {
+   "type": "question",
+   "question": "<img src=\"a.png\" width=\"300\" height=\"150\">. What is the height in pixels?",
+   "answer": [
+    "150"
+   ],
+   "variants": [
+    {
+     "question": "<img src=\"b.png\" width=\"400\" height=\"250\">. What is the width in pixels?",
+     "answer": [
+      "400"
+     ],
+     "explanation": "width=\"400\"."
+    },
+    {
+     "question": "<img src=\"c.png\" width=\"120\" height=\"80\">. What is the height in pixels?",
+     "answer": [
+      "80"
+     ],
+     "explanation": "height=\"80\"."
+    }
+   ],
+   "id": "4c6e885e6f"
+  },
+  {
+   "type": "info",
+   "text": "<a href=\"page.html\">Text</a> links to another page: href is the destination, the text between the tags is clickable. Lists: <ul> or <ol> contain <li> items, one per list item.",
+   "title": "Links and lists in code",
+   "image": "images/t/72abf452e166.gif",
+   "id": "53cf567130"
+  },
+  {
+   "type": "question",
+   "question": "How many bullet points does <ul><li>A</li><li>B</li><li>C</li></ul> display?",
+   "choices": [
+    "3",
+    "1",
+    "2",
+    "0"
+   ],
+   "answer": "3",
+   "variants": [
+    {
+     "question": "How many bullet points does <ul><li>Red</li><li>Green</li></ul> display?",
+     "choices": [
+      "2",
+      "1",
+      "3",
+      "0"
+     ],
+     "answer": "2",
+     "explanation": "One bullet per <li>."
+    },
+    {
+     "question": "How many numbered items does <ol><li>P</li><li>Q</li><li>R</li><li>S</li></ol> display?",
+     "choices": [
+      "4",
+      "1",
+      "3",
+      "0"
+     ],
+     "answer": "4",
+     "explanation": "One number per <li>."
+    }
+   ],
+   "id": "9f206b15cb"
+  },
+  {
+   "type": "question",
+   "question": "Which markup is a numbered list with two items?",
+   "choices": [
+    "<ol><li>One</li><li>Two</li></ol>",
+    "<ul><li>One</li><li>Two</li></ul>",
+    "<ol>One Two</ol>",
+    "<li><ol>One</ol><ol>Two</ol></li>"
+   ],
+   "answer": "<ol><li>One</li><li>Two</li></ol>",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which markup is a bulleted list with three items?",
+     "choices": [
+      "<ul><li>A</li><li>B</li><li>C</li></ul>",
+      "<ol><li>A</li><li>B</li><li>C</li></ol>",
+      "<ul>A B C</ul>",
+      "<li><ul>A</ul><ul>B</ul><ul>C</ul></li>"
+     ],
+     "answer": "<ul><li>A</li><li>B</li><li>C</li></ul>",
+     "explanation": "<ul> with a <li> for each item."
+    },
+    {
+     "question": "Which markup is a numbered list with three items?",
+     "choices": [
+      "<ol><li>X</li><li>Y</li><li>Z</li></ol>",
+      "<ul><li>X</li><li>Y</li><li>Z</li></ul>",
+      "<ol>X Y Z</ol>",
+      "<li><ol>X</ol><ol>Y</ol><ol>Z</ol></li>"
+     ],
+     "answer": "<ol><li>X</li><li>Y</li><li>Z</li></ol>",
+     "explanation": "<ol> with a <li> for each item."
+    }
+   ],
+   "id": "b84eaad170"
+  },
+  {
+   "type": "question",
+   "question": "In <a href=\"shop.html\">Buy</a>, what is the text the user sees and clicks?",
+   "answer": [
+    "Buy"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In <a href=\"news.html\">Latest news</a>, what is the text the user sees and clicks?",
+     "answer": [
+      "Latest news"
+     ],
+     "explanation": "The text between the tags is clickable."
+    },
+    {
+     "question": "In <a href=\"contact.html\">Contact</a>, what is the text the user sees and clicks?",
+     "answer": [
+      "Contact"
+     ],
+     "explanation": "The text between the tags is clickable."
+    }
+   ],
+   "id": "6c069bef77"
+  },
+  {
+   "type": "info",
+   "text": "<form> holds inputs such as <input type=\"text\" name=\"…\"> and <input type=\"submit\">. <link> attaches a CSS file and <script> adds JavaScript.",
+   "title": "HTML forms and scripts",
+   "image": "images/t/f3c3d6d2e417.gif",
+   "id": "fec8d4af69"
+  },
+  {
+   "type": "question",
+   "question": "Which HTML tag adds JavaScript to a page?",
+   "answer": [
+    "<script>",
+    "script",
+    "<script></script>"
+   ],
+   "explanation": "<script> holds or links JavaScript.",
+   "variants": [
+    {
+     "question": "Which HTML tag attaches an external CSS file to a page?",
+     "answer": [
+      "<link>",
+      "link"
+     ],
+     "explanation": "<link> attaches a style sheet to the page."
+    }
+   ],
+   "id": "55c8bc4af5"
+  },
+  {
+   "type": "info",
+   "text": "<input type=\"text\" name=\"user\"> is a textbox; the name identifies it when the data is read or sent. <input type=\"submit\"> is a button that sends the form. <form> contains the inputs.",
+   "title": "Form inputs",
+   "image": "images/t/a1043dd5bb44.gif",
+   "id": "110cfee3cb"
+  },
+  {
+   "type": "question",
+   "question": "Which input type creates a button that submits the form?",
+   "choices": [
+    "submit",
+    "text",
+    "button",
+    "send"
+   ],
+   "answer": "submit",
+   "variants": [
+    {
+     "question": "Which input type creates a one-line textbox?",
+     "choices": [
+      "text",
+      "submit",
+      "button",
+      "line"
+     ],
+     "answer": "text",
+     "explanation": "type=\"text\" is a textbox."
+    },
+    {
+     "question": "Which element contains the inputs of a form?",
+     "choices": [
+      "<form>",
+      "<body>",
+      "<input>",
+      "<link>"
+     ],
+     "answer": "<form>",
+     "explanation": "The <form> element holds the inputs."
+    }
+   ],
+   "id": "731786ba5a"
+  },
+  {
+   "type": "question",
+   "question": "Why does a textbox need a name attribute?",
+   "choices": [
+    "So the page and server can identify the value it holds",
+    "So it is displayed in bold",
+    "So it is linked to a style sheet",
+    "So it appears in the page title"
+   ],
+   "answer": "So the page and server can identify the value it holds",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In <input type=\"text\" name=\"age\">, what is name=\"age\" used for?",
+     "choices": [
+      "It identifies the value when the form data is read or sent",
+      "It makes the textbox display the word age",
+      "It sets the size of the textbox",
+      "It links the box to a style sheet"
+     ],
+     "answer": "It identifies the value when the form data is read or sent",
+     "explanation": "The name identifies the value."
+    },
+    {
+     "question": "Which attribute identifies an input's value when the form is submitted?",
+     "choices": [
+      "name",
+      "type",
+      "value only",
+      "title"
+     ],
+     "answer": "name",
+     "explanation": "name identifies the value."
+    }
+   ],
+   "id": "1cb60f464d"
+  },
+  {
+   "type": "info",
+   "text": "CSS styles HTML, inline (style=\"color:blue;\") or in a style sheet. h1{…} styles all h1s, .infoBox{…} styles class=\"infoBox\" (many elements), and #menu{…} styles id=\"menu\" (one element).",
+   "title": "CSS selectors",
+   "image": "images/t/2ea309ddece2.gif",
+   "id": "56f72cc667"
+  },
+  {
+   "type": "question",
+   "question": "In CSS, which selector styles the element with id=\"menu\"?",
+   "choices": [
+    "#menu",
+    ".menu",
+    "menu",
+    "*menu"
+   ],
+   "answer": "#menu",
+   "variants": [
+    {
+     "question": "In CSS, which selector styles every element with class=\"note\"?",
+     "choices": [
+      ".note",
+      "#note",
+      "note",
+      "*note"
+     ],
+     "answer": ".note",
+     "explanation": "A full stop begins a class selector."
+    },
+    {
+     "question": "In CSS, which selector styles all h2 elements?",
+     "choices": [
+      "h2",
+      "#h2",
+      ".h2",
+      "<h2>"
+     ],
+     "answer": "h2",
+     "explanation": "An element selector is just the tag name."
+    }
+   ],
+   "id": "5d4a0814e2"
+  },
+  {
+   "type": "info",
+   "text": "Inline: style=\"color:blue;\" on one element. Internal: a <style> block in the head for one page. External: a .css file linked with <link>, shared by many pages. External is best for consistency.",
+   "title": "Three ways to add CSS",
+   "image": "images/t/3c2f0f6de3d6.gif",
+   "id": "a899761573"
+  },
+  {
+   "type": "question",
+   "question": "A style is written as style=\"color:red;\" inside one <h1> tag. This is…",
+   "choices": [
+    "Inline CSS",
+    "Internal CSS",
+    "External CSS",
+    "A class"
+   ],
+   "answer": "Inline CSS",
+   "variants": [
+    {
+     "question": "A <style> block in the <head> of one page contains h1 { color: blue; }. This is…",
+     "choices": [
+      "Internal CSS",
+      "Inline CSS",
+      "External CSS",
+      "A class"
+     ],
+     "answer": "Internal CSS",
+     "explanation": "Internal CSS is a style block in the head of one page."
+    },
+    {
+     "question": "A file styles.css is attached to many pages with a <link> tag. This is…",
+     "choices": [
+      "External CSS",
+      "Inline CSS",
+      "Internal CSS",
+      "A class"
+     ],
+     "answer": "External CSS",
+     "explanation": "External CSS is a separate file shared by many pages."
+    }
+   ],
+   "id": "d14ccf5303"
+  },
+  {
+   "type": "question",
+   "question": "Which HTML tag links an external CSS file to a page?",
+   "answer": [
+    "link",
+    "<link>"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which HTML tag adds JavaScript to a page?",
+     "answer": [
+      "script",
+      "<script>"
+     ],
+     "explanation": "<script> adds JavaScript; <link> attaches CSS."
+    },
+    {
+     "question": "Which attribute of the <link> tag gives the name of the CSS file?",
+     "answer": [
+      "href"
+     ],
+     "explanation": "href gives the file."
+    }
+   ],
+   "id": "982f933a24"
+  },
+  {
+   "type": "question",
+   "question": "Which CSS method affects every page of a website from a single file?",
+   "choices": [
+    "An external style sheet",
+    "Inline styles",
+    "A style attribute",
+    "Internal styles in each page"
+   ],
+   "answer": "An external style sheet",
+   "variants": [
+    {
+     "question": "A designer wants to change the heading colour on 50 pages by editing one file. Which CSS method should be used?",
+     "choices": [
+      "An external style sheet",
+      "Inline styles",
+      "A style attribute on each heading",
+      "Internal styles in each page"
+     ],
+     "answer": "An external style sheet",
+     "explanation": "One linked file styles all pages."
+    },
+    {
+     "question": "Which CSS method styles only a single element?",
+     "choices": [
+      "Inline CSS",
+      "An external style sheet",
+      "A <link> tag",
+      "A .css file"
+     ],
+     "answer": "Inline CSS",
+     "explanation": "An inline style is written on one element."
+    }
+   ],
+   "id": "ac2f629403"
+  },
+  {
+   "type": "info",
+   "text": "A class (.infoBox) can be used on many elements; an id (#menu) must be unique to one element. HTML uses class=\"infoBox\" or id=\"menu\". Element selectors (h1) style every element of that tag.",
+   "title": "Class and id selectors",
+   "image": "images/t/f8f6ea800498.gif",
+   "id": "a78eac1380"
+  },
+  {
+   "type": "question",
+   "question": "Which CSS rule applies to every element with class=\"infoBox\"?",
+   "choices": [
+    ".infoBox { background-color: green; }",
+    "#infoBox { background-color: green; }",
+    "infoBox { background-color: green; }",
+    "<infoBox> { background-color: green; }"
+   ],
+   "answer": ".infoBox { background-color: green; }",
+   "variants": [
+    {
+     "question": "Which CSS rule applies to the element with id=\"header\"?",
+     "choices": [
+      "#header { color: red; }",
+      ".header { color: red; }",
+      "header { color: red; }",
+      "<header> { color: red; }"
+     ],
+     "answer": "#header { color: red; }",
+     "explanation": "# selects an id."
+    },
+    {
+     "question": "Which CSS rule applies to every element with class=\"warning\"?",
+     "choices": [
+      ".warning { color: red; }",
+      "#warning { color: red; }",
+      "warning { color: red; }",
+      "<warning> { color: red; }"
+     ],
+     "answer": ".warning { color: red; }",
+     "explanation": ". selects a class."
+    }
+   ],
+   "id": "ce06451761"
+  },
+  {
+   "type": "question",
+   "question": "Two different paragraphs on a page both need the same style. Which is most appropriate?",
+   "choices": [
+    "A class applied to both paragraphs",
+    "The same id on both paragraphs",
+    "An inline style on one only",
+    "A new <head> element"
+   ],
+   "answer": "A class applied to both paragraphs",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A page has five buttons that all need the same appearance. Which is most appropriate?",
+     "choices": [
+      "A class applied to all five",
+      "The same id on all five",
+      "Five inline styles",
+      "A new <head> element"
+     ],
+     "answer": "A class applied to all five",
+     "explanation": "A class can be used on many elements."
+    },
+    {
+     "question": "One navigation bar on a page needs its own unique style. Which selector is most appropriate?",
+     "choices": [
+      "An id",
+      "A class used on many elements",
+      "An inline style on every page",
+      "A <link> element"
+     ],
+     "answer": "An id",
+     "explanation": "An id identifies one unique element."
+    }
+   ],
+   "id": "598b392f9f"
+  },
+  {
+   "type": "written",
+   "question": "Explain the difference between a class and an id in CSS.",
+   "points": [
+    {
+     "text": "A class can be applied to many elements",
+     "keywords": [
+      "many",
+      "multiple",
+      "several",
+      "more than one",
+      "reuse*"
+     ]
+    },
+    {
+     "text": "An id identifies one unique element on the page",
+     "keywords": [
+      "unique",
+      "one",
+      "single",
+      "only one"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A class selector (.name) can be used by many elements on a page, whereas an id selector (#name) refers to one unique element, so each id should appear only once.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A page has several warning messages and one navigation bar. Explain whether to style each with a class or an id.",
+     "points": [
+      {
+       "text": "The warnings share a style, so use a class (can be used on many elements)",
+       "keywords": [
+        "class",
+        "many",
+        "multiple",
+        "several",
+        "reuse*"
+       ]
+      },
+      {
+       "text": "The navigation bar is unique, so use an id (one element only)",
+       "keywords": [
+        "id",
+        "unique",
+        "one",
+        "single",
+        "only one"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The warning messages should use a class, because a class can be applied to many elements, and the navigation bar should use an id, because an id identifies one unique element."
+    },
+    {
+     "question": "Explain why the same id should not be used on two elements on a page.",
+     "points": [
+      {
+       "text": "An id must identify one unique element",
+       "keywords": [
+        "unique",
+        "one",
+        "single",
+        "only one",
+        "identif*"
+       ]
+      },
+      {
+       "text": "A class should be used when several elements share a style",
+       "keywords": [
+        "class",
+        "many",
+        "multiple",
+        "several",
+        "reuse*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "An id identifies one unique element, so it should appear only once on a page; if several elements need the same style a class should be used instead."
+    }
+   ],
+   "id": "9386c88fb9"
+  },
+  {
+   "type": "question",
+   "question": "Which symbol begins an id selector in CSS?",
+   "choices": [
+    "# (hash)",
+    ". (full stop)",
+    "@ (at sign)",
+    ": (colon)"
+   ],
+   "answer": "# (hash)",
+   "explanation": "#main selects the element with id=\"main\"; a full stop (.main) selects a class instead.",
+   "variants": [
+    {
+     "question": "Which symbol begins a class selector in CSS?",
+     "choices": [
+      ". (full stop)",
+      "# (hash)",
+      "@ (at sign)",
+      ": (colon)"
+     ],
+     "answer": ". (full stop)",
+     "explanation": ".note selects class=\"note\"."
+    },
+    {
+     "question": "In #main { color: red; }, what does the # show?",
+     "choices": [
+      "The selector is an id",
+      "The selector is a class",
+      "The rule is a comment",
+      "The colour is hexadecimal"
+     ],
+     "answer": "The selector is an id",
+     "explanation": "# begins an id selector."
+    }
+   ],
+   "id": "d87033fde5"
+  },
+  {
+   "type": "info",
+   "text": "A rule is selector { property: value; }. Each declaration ends with a semicolon and the declarations are inside curly braces. Colours can be named (blue) or hex #RRGGBB.",
+   "title": "CSS rule syntax",
+   "image": "images/t/837fff48adfd.gif",
+   "id": "2f1d4657ee"
+  },
+  {
+   "type": "question",
+   "question": "Which CSS rule is written correctly?",
+   "choices": [
+    "p { color: red; }",
+    "p ( color = red )",
+    "p { color = red }",
+    "p [ color: red; ]"
+   ],
+   "answer": "p { color: red; }",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which line of CSS uses the correct syntax?",
+     "choices": [
+      "h1 { color: blue; }",
+      "h1 ( color = blue )",
+      "h1 { color = blue }",
+      "h1 [ color: blue; ]"
+     ],
+     "answer": "h1 { color: blue; }",
+     "explanation": "selector { property: value; }."
+    },
+    {
+     "question": "Which CSS rule has the correct punctuation?",
+     "choices": [
+      "div { background-color: yellow; }",
+      "div ( background-color: yellow; )",
+      "div { background-color = yellow }",
+      "div { background-color yellow; }"
+     ],
+     "answer": "div { background-color: yellow; }",
+     "explanation": "Property and value are separated by a colon and end with a semicolon."
+    }
+   ],
+   "id": "c645f6e0a2"
+  },
+  {
+   "type": "question",
+   "question": "In the hex colour #FF0000, which colour is shown (red, green or blue)?",
+   "answer": [
+    "red"
+   ],
+   "tier": "exam",
+   "explanation": "Hex colours are #RRGGBB: red is FF (255), green and blue are 00.",
+   "variants": [
+    {
+     "question": "In the hex colour #0000FF, which colour is shown (red, green or blue)?",
+     "answer": [
+      "blue"
+     ],
+     "explanation": "Hex colours are #RRGGBB: blue is FF."
+    },
+    {
+     "question": "In the hex colour #00FF00, which colour is shown (red, green or blue)?",
+     "answer": [
+      "green"
+     ],
+     "explanation": "Hex colours are #RRGGBB: green is FF."
+    }
+   ],
+   "id": "15b15fbac3"
+  },
+  {
+   "type": "info",
+   "text": "Properties to know: background-color, border-color, border-style, border-width, color (named or hex like #A2441B), font-family, font-size, height and width.",
+   "title": "CSS properties",
+   "image": "images/t/29c7da34d639.gif",
+   "id": "30d0c7d6d5"
+  },
+  {
+   "type": "question",
+   "question": "Which CSS property sets the colour of an element's text?",
+   "answer": [
+    "color"
+   ],
+   "explanation": "color sets the text colour; background-color sets the fill.",
+   "variants": [
+    {
+     "question": "Which CSS property sets the fill colour behind an element's text?",
+     "answer": [
+      "background-color"
+     ],
+     "explanation": "background-color fills the element's background."
+    }
+   ],
+   "id": "9f49e645b3"
+  },
+  {
+   "type": "info",
+   "text": "color sets text colour; background-color the fill. border-style (solid, dashed), border-width and border-color style the border. font-family chooses the font; font-size its size. height and width set the element's size.",
+   "title": "CSS property meanings",
+   "image": "images/t/5fc9e82f0e9b.gif",
+   "id": "bfcabdd84a"
+  },
+  {
+   "type": "question",
+   "question": "Which property sets the thickness of an element's border?",
+   "choices": [
+    "border-width",
+    "border-style",
+    "border-color",
+    "width"
+   ],
+   "answer": "border-width",
+   "variants": [
+    {
+     "question": "Which property sets the colour of an element's border?",
+     "choices": [
+      "border-color",
+      "border-style",
+      "border-width",
+      "color"
+     ],
+     "answer": "border-color",
+     "explanation": "border-color sets the border's colour."
+    },
+    {
+     "question": "Which property sets whether a border is solid or dashed?",
+     "choices": [
+      "border-style",
+      "border-width",
+      "border-color",
+      "background-color"
+     ],
+     "answer": "border-style",
+     "explanation": "border-style chooses solid, dashed and so on."
+    }
+   ],
+   "id": "3a0e1b881b"
+  },
+  {
+   "type": "question",
+   "question": "Which CSS makes the text of all <p> elements Arial?",
+   "choices": [
+    "p { font-family: Arial; }",
+    "p { font-size: Arial; }",
+    "p { color: Arial; }",
+    "p { text: Arial; }"
+   ],
+   "answer": "p { font-family: Arial; }",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which CSS makes the text of all <h1> elements 24 pixels high?",
+     "choices": [
+      "h1 { font-size: 24px; }",
+      "h1 { font-family: 24px; }",
+      "h1 { height: 24px; }",
+      "h1 { color: 24px; }"
+     ],
+     "answer": "h1 { font-size: 24px; }",
+     "explanation": "font-size sets the size of text."
+    },
+    {
+     "question": "Which CSS gives all <div> elements a blue background?",
+     "choices": [
+      "div { background-color: blue; }",
+      "div { color: blue; }",
+      "div { border-color: blue; }",
+      "div { bg-color: blue; }"
+     ],
+     "answer": "div { background-color: blue; }",
+     "explanation": "background-color sets the fill; color is the text colour."
+    }
+   ],
+   "id": "d512e40268"
+  },
+  {
+   "type": "question",
+   "question": "Which property changes the colour of text?",
+   "answer": [
+    "color",
+    "colour"
+   ],
+   "variants": [
+    {
+     "question": "Which property changes the size of text?",
+     "answer": [
+      "font-size"
+     ],
+     "explanation": "font-size sets the size of text."
+    },
+    {
+     "question": "Which property chooses the font used for text?",
+     "answer": [
+      "font-family"
+     ],
+     "explanation": "font-family chooses the font."
+    }
+   ],
+   "id": "30a9cfd8ae"
+  },
+  {
+   "type": "info",
+   "text": "An external style sheet styles a whole site from one file, so pages look consistent and a change only needs making once.",
+   "title": "External style sheets",
+   "image": "images/t/870ee3ab31b1.gif",
+   "id": "88148b90d7"
+  },
+  {
+   "type": "question",
+   "question": "A website has 50 pages sharing one external CSS file. How many files change to alter the heading colour on every page?",
+   "choices": [
+    "One",
+    "Fifty",
+    "Two",
+    "None"
+   ],
+   "answer": "One",
+   "explanation": "An external style sheet is changed once and all linked pages follow.",
+   "variants": [
+    {
+     "question": "Why do pages using the same external style sheet look consistent?",
+     "choices": [
+      "They all take their styles from one file",
+      "Each page has its own copy of the styles",
+      "Styles are typed into each tag",
+      "The browser chooses the styles"
+     ],
+     "answer": "They all take their styles from one file",
+     "explanation": "One file controls all the pages' styles."
+    }
+   ],
+   "id": "51f6f7581c"
+  },
+  {
+   "type": "written",
+   "question": "Give two advantages of using an external CSS file rather than inline styles.",
+   "points": [
+    {
+     "text": "One file styles every page so the site is consistent",
+     "keywords": [
+      "consisten*",
+      "every page",
+      "all pages",
+      "whole site",
+      "same style",
+      "many pages"
+     ]
+    },
+    {
+     "text": "Changes only need to be made once / easier to maintain",
+     "keywords": [
+      "once",
+      "one place",
+      "one file",
+      "easier",
+      "maintain*",
+      "quick*",
+      "update*"
+     ]
+    },
+    {
+     "text": "Smaller HTML files / can be cached",
+     "keywords": [
+      "smaller",
+      "cach*",
+      "less code"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A single style sheet can style every page, so the site looks consistent, and a change only has to be made in one place rather than on every element of every page.",
+   "variants": [
+    {
+     "question": "A website has 40 pages. Give two advantages of using a single external style sheet.",
+     "points": [
+      {
+       "text": "One file styles every page so the site is consistent",
+       "keywords": [
+        "consisten*",
+        "every page",
+        "all pages",
+        "whole site",
+        "same style",
+        "many pages"
+       ]
+      },
+      {
+       "text": "A change only needs making once / easier to maintain",
+       "keywords": [
+        "once",
+        "one place",
+        "one file",
+        "easier",
+        "maintain*",
+        "quick*",
+        "update*"
+       ]
+      },
+      {
+       "text": "Smaller HTML files / can be cached",
+       "keywords": [
+        "smaller",
+        "cach*",
+        "less code"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "One style sheet styles all 40 pages, so the site looks consistent, and a change only has to be made once in that file rather than on every page."
+    },
+    {
+     "question": "Explain two reasons a web developer chooses an external style sheet rather than inline styles.",
+     "points": [
+      {
+       "text": "All pages share the same styles, so the site is consistent",
+       "keywords": [
+        "consisten*",
+        "every page",
+        "all pages",
+        "whole site",
+        "same style",
+        "many pages",
+        "share*"
+       ]
+      },
+      {
+       "text": "Changes only need to be made in one place, so it's easier to maintain",
+       "keywords": [
+        "once",
+        "one place",
+        "one file",
+        "easier",
+        "maintain*",
+        "quick*",
+        "update*"
+       ]
+      },
+      {
+       "text": "Less repeated code so HTML files are smaller",
+       "keywords": [
+        "smaller",
+        "cach*",
+        "less code",
+        "repeat*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "All pages share the same styles so the site is consistent, and a style only needs changing in one place, which makes the site easier to maintain."
+    }
+   ],
+   "id": "52c6dcd077"
+  },
+  {
+   "type": "info",
+   "text": "When rules conflict, an inline style beats a style sheet, and an id rule beats a class rule, which beats an element rule. If rules are equally specific, the later one wins.",
+   "title": "CSS cascade",
+   "image": "images/t/6307b2bfc419.gif",
+   "id": "f804782253"
+  },
+  {
+   "type": "question",
+   "question": "An external sheet says p { color: blue; } and one paragraph has style=\"color:red;\". What colour is that paragraph?",
+   "choices": [
+    "Red",
+    "Blue",
+    "Black",
+    "Purple"
+   ],
+   "answer": "Red",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A style sheet says h1 { color: green; } and one heading has style=\"color:orange;\". What colour is that heading?",
+     "choices": [
+      "Orange",
+      "Green",
+      "Black",
+      "Brown"
+     ],
+     "answer": "Orange",
+     "explanation": "An inline style beats a style sheet."
+    },
+    {
+     "question": "A style sheet has p { color: blue; } and .note { color: green; }. A paragraph has class=\"note\". What colour is its text?",
+     "choices": [
+      "Green",
+      "Blue",
+      "Black",
+      "Teal"
+     ],
+     "answer": "Green",
+     "explanation": "A class rule is more specific than an element rule."
+    }
+   ],
+   "id": "0a2c597c3e"
+  },
+  {
+   "type": "question",
+   "question": "A class rule makes text green and an id rule on the same element makes it orange. Which colour is shown?",
+   "choices": [
+    "Orange, because an id is more specific than a class",
+    "Green, because a class is more specific",
+    "Whichever rule is shorter",
+    "Both colours alternate"
+   ],
+   "answer": "Orange, because an id is more specific than a class",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "An element rule makes text black and a class rule on the same element makes it red. Which colour is shown?",
+     "choices": [
+      "Red, because a class is more specific than an element rule",
+      "Black, because an element rule is more specific",
+      "Whichever rule comes first in the file",
+      "Both colours alternate"
+     ],
+     "answer": "Red, because a class is more specific than an element rule",
+     "explanation": "Specificity: id beats class beats element."
+    },
+    {
+     "question": "A class rule makes a border blue and an inline style on the same element makes it purple. Which colour is shown?",
+     "choices": [
+      "Purple, because an inline style beats a class rule",
+      "Blue, because a class is more specific than an inline style",
+      "Both colours are mixed",
+      "Whichever rule is shorter"
+     ],
+     "answer": "Purple, because an inline style beats a class rule",
+     "explanation": "An inline style beats a style sheet rule."
+    }
+   ],
+   "id": "48e2245876"
+  },
+  {
+   "type": "written",
+   "question": "Describe how an external style sheet is applied to a web page.",
+   "points": [
+    {
+     "text": "The CSS is written in a separate .css file",
+     "keywords": [
+      "separate",
+      ".css",
+      "css file",
+      "external"
+     ]
+    },
+    {
+     "text": "The page links to it using a <link> tag in the head",
+     "keywords": [
+      "link",
+      "head",
+      "href"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The styles are saved in a separate .css file, and each HTML page links to it using a <link> element in its <head>, so all linked pages use the same styles.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A developer wants all pages to share one set of styles. Describe how to do this.",
+     "points": [
+      {
+       "text": "Put the CSS rules in a separate .css file",
+       "keywords": [
+        "separate",
+        ".css",
+        "css file",
+        "external"
+       ]
+      },
+      {
+       "text": "Link each page to it with a <link> tag in the head",
+       "keywords": [
+        "link",
+        "head",
+        "href"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The CSS is saved in a separate .css file, and each page links to it with a <link> element in its <head>, so every linked page uses the same styles."
+    },
+    {
+     "question": "Describe how a web page is linked to an external CSS file.",
+     "points": [
+      {
+       "text": "The styles are stored in a separate .css file",
+       "keywords": [
+        "separate",
+        ".css",
+        "css file",
+        "external"
+       ]
+      },
+      {
+       "text": "A <link> tag in the page's head refers to that file (href)",
+       "keywords": [
+        "link",
+        "head",
+        "href"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The styles are stored in a separate .css file, and a <link> element in the page's <head> refers to the file using its href attribute."
+    }
+   ],
+   "id": "7b5874c5a1"
+  },
+  {
+   "type": "info",
+   "text": "JavaScript runs in the browser to make pages interactive, e.g. validating form input before it's sent. It uses variables, if statements, loops and functions.",
+   "title": "JavaScript",
+   "image": "images/t/b4387c195025.gif",
+   "id": "4dc4f1fd58"
+  },
+  {
+   "type": "question",
+   "question": "Where does JavaScript on a web page normally run?",
+   "choices": [
+    "In the user's browser",
+    "On the web server",
+    "On the DNS server",
+    "Inside the database"
+   ],
+   "answer": "In the user's browser",
+   "explanation": "JavaScript runs in the browser, which is why it can react instantly.",
+   "variants": [
+    {
+     "question": "Which is a typical use of JavaScript in a web page?",
+     "choices": [
+      "Checking form input before it is sent",
+      "Storing the page in the database",
+      "Finding the server's IP address",
+      "Encrypting the whole internet connection"
+     ],
+     "answer": "Checking form input before it is sent",
+     "explanation": "JavaScript makes pages interactive, such as validating a form."
+    }
+   ],
+   "id": "4139a72905"
+  },
+  {
+   "type": "info",
+   "text": "Variables are declared with var or let: let total = 0;. Statements end with semicolons. = assigns and == compares. Selection: if (x > 5) { } else { }. Comments start //.",
+   "title": "JavaScript syntax",
+   "image": "images/t/cf45a62ef447.gif",
+   "id": "334ddd5f93"
+  },
+  {
+   "type": "question",
+   "question": "In JavaScript, which operator tests whether two values are equal?",
+   "choices": [
+    "==",
+    "=",
+    ":=",
+    "<>"
+   ],
+   "answer": "==",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In JavaScript, which operator assigns a value to a variable?",
+     "choices": [
+      "=",
+      "==",
+      ":=",
+      "<>"
+     ],
+     "answer": "=",
+     "explanation": "= assigns; == compares."
+    },
+    {
+     "question": "In JavaScript, which symbols begin a single-line comment?",
+     "choices": [
+      "//",
+      "==",
+      "<!--",
+      "#"
+     ],
+     "answer": "//",
+     "explanation": "// starts a comment."
+    }
+   ],
+   "id": "36394fe550"
+  },
+  {
+   "type": "question",
+   "question": "What does if (age >= 18) { ... } do?",
+   "choices": [
+    "Runs the code in braces only if age is 18 or more",
+    "Always runs the code",
+    "Sets age to 18",
+    "Runs the code only if age is less than 18"
+   ],
+   "answer": "Runs the code in braces only if age is 18 or more",
+   "variants": [
+    {
+     "question": "What does if (score < 50) { ... } do?",
+     "choices": [
+      "Runs the code in braces only if score is less than 50",
+      "Always runs the code",
+      "Sets score to 50",
+      "Runs the code only if score is 50 or more"
+     ],
+     "answer": "Runs the code in braces only if score is less than 50",
+     "explanation": "The condition must be true."
+    },
+    {
+     "question": "What does if (n == 10) { A } else { B } do?",
+     "choices": [
+      "Runs A if n is 10, otherwise runs B",
+      "Sets n to 10 and runs A",
+      "Always runs A then B",
+      "Runs B if n is 10"
+     ],
+     "answer": "Runs A if n is 10, otherwise runs B",
+     "explanation": "else runs when the condition is false."
+    }
+   ],
+   "id": "3c21b63214"
+  },
+  {
+   "type": "question",
+   "question": "In let x = 4; x = x + 2; what is x?",
+   "answer": [
+    "6"
+   ],
+   "variants": [
+    {
+     "question": "In let y = 10; y = y - 3; what is y?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "10 − 3 = 7."
+    },
+    {
+     "question": "In let z = 3; z = z * 4; what is z?",
+     "answer": [
+      "12"
+     ],
+     "explanation": "3 × 4 = 12."
+    }
+   ],
+   "id": "7a479e2d57"
+  },
+  {
+   "type": "info",
+   "text": "for (let i = 0; i < 3; i++) { } repeats 3 times (i = 0, 1, 2). while (condition) { } repeats while true. A function is declared with function name(param) { return value; }.",
+   "title": "JavaScript loops and functions",
+   "image": "images/t/a386d4f36e5d.gif",
+   "id": "84ca5563f0"
+  },
+  {
+   "type": "question",
+   "question": "let t = 0; for (let i = 1; i <= 3; i++) { t = t + i; } What is t at the end?",
+   "answer": [
+    "6"
+   ],
+   "tier": "exam",
+   "explanation": "1 + 2 + 3 = 6.",
+   "variants": [
+    {
+     "question": "let t = 0; for (let i = 1; i <= 4; i++) { t = t + i; } What is t at the end?",
+     "answer": [
+      "10"
+     ],
+     "explanation": "1 + 2 + 3 + 4 = 10."
+    },
+    {
+     "question": "let t = 0; for (let i = 2; i <= 4; i++) { t = t + i; } What is t at the end?",
+     "answer": [
+      "9"
+     ],
+     "explanation": "2 + 3 + 4 = 9."
+    }
+   ],
+   "id": "e6b8552a19"
+  },
+  {
+   "type": "question",
+   "question": "How many times does for (let i = 0; i < 5; i++) { } run its loop body?",
+   "answer": [
+    "5"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "How many times does for (let i = 0; i < 8; i++) { } run its loop body?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "i = 0 to 7 is 8 times."
+    },
+    {
+     "question": "How many times does for (let i = 1; i <= 6; i++) { } run its loop body?",
+     "answer": [
+      "6"
+     ],
+     "explanation": "i = 1 to 6 is 6 times."
+    }
+   ],
+   "id": "93490e377b"
+  },
+  {
+   "type": "question",
+   "question": "function double(n) { return n * 2; } What does double(7) return?",
+   "choices": [
+    "14",
+    "9",
+    "7",
+    "77"
+   ],
+   "answer": "14",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "function triple(n) { return n * 3; } What does triple(5) return?",
+     "choices": [
+      "15",
+      "8",
+      "5",
+      "35"
+     ],
+     "answer": "15",
+     "explanation": "5 × 3 = 15."
+    },
+    {
+     "question": "function addTwo(n) { return n + 2; } What does addTwo(9) return?",
+     "choices": [
+      "11",
+      "18",
+      "9",
+      "92"
+     ],
+     "answer": "11",
+     "explanation": "9 + 2 = 11."
+    }
+   ],
+   "id": "12116d3af6"
+  },
+  {
+   "type": "question",
+   "question": "let n = 1; while (n < 20) { n = n * 3; } What is the final value of n?",
+   "answer": [
+    "27"
+   ],
+   "tier": "stretch",
+   "explanation": "n goes 1, 3, 9, 27; 27 is not < 20 so the loop stops.",
+   "variants": [
+    {
+     "question": "let n = 2; while (n < 50) { n = n * 2; } What is the final value of n?",
+     "answer": [
+      "64"
+     ],
+     "explanation": "n goes 2, 4, 8, 16, 32, 64; 64 is not < 50 so the loop stops."
+    },
+    {
+     "question": "let n = 1; while (n < 100) { n = n * 5; } What is the final value of n?",
+     "answer": [
+      "125"
+     ],
+     "explanation": "n goes 1, 5, 25, 125; 125 is not < 100 so the loop stops."
+    }
+   ],
+   "id": "f51ab0b53c"
+  },
+  {
+   "type": "info",
+   "text": "An array is a list in square brackets: let a = [4, 8, 2];. Indexes start at 0, so a[0] is 4 and a.length is 3. Strings can be joined with +: \"Hi \" + name.",
+   "title": "JavaScript arrays and strings",
+   "image": "images/t/9de267d4a6d4.gif",
+   "id": "72a24ea7c5"
+  },
+  {
+   "type": "question",
+   "question": "let a = [4, 8, 2]; What is a[1]?",
+   "answer": [
+    "8"
+   ],
+   "variants": [
+    {
+     "question": "let a = [5, 9, 3]; What is a[2]?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "Indexes start at 0, so a[2] is the third item."
+    },
+    {
+     "question": "let a = [7, 1, 6, 2]; What is a[0]?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "Indexes start at 0, so a[0] is the first item."
+    }
+   ],
+   "id": "291dc5165c"
+  },
+  {
+   "type": "question",
+   "question": "let a = [4, 8, 2]; What is a.length?",
+   "answer": [
+    "3"
+   ],
+   "variants": [
+    {
+     "question": "let a = [7, 1, 6, 2]; What is a.length?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "There are 4 items."
+    },
+    {
+     "question": "let a = [10, 20, 30, 40, 50]; What is a.length?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "There are 5 items."
+    }
+   ],
+   "id": "8975e720aa"
+  },
+  {
+   "type": "question",
+   "question": "What does \"Hi \" + \"Sam\" give?",
+   "answer": [
+    "Hi Sam"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What does \"Good \" + \"day\" give?",
+     "answer": [
+      "Good day"
+     ],
+     "explanation": "+ joins the strings."
+    },
+    {
+     "question": "What does \"Mr \" + \"Khan\" give?",
+     "answer": [
+      "Mr Khan"
+     ],
+     "explanation": "+ joins the strings."
+    }
+   ],
+   "id": "97bed6bc89"
+  },
+  {
+   "type": "info",
+   "text": "Change an element: document.getElementById(\"example\").innerHTML = \"Hello\". Write to the page: document.write(\"…\"). Show a pop-up: alert(\"…\").",
+   "title": "JavaScript output",
+   "image": "images/t/980ace781fad.gif",
+   "id": "14997499cf"
+  },
+  {
+   "type": "question",
+   "question": "Which JavaScript line changes the text inside the element with id \"result\"?",
+   "choices": [
+    "document.getElementById(\"result\").innerHTML = \"Done\";",
+    "document.write(\"result\") = \"Done\";",
+    "alert(\"result\", \"Done\");",
+    "result.style = \"Done\";"
+   ],
+   "answer": "document.getElementById(\"result\").innerHTML = \"Done\";",
+   "variants": [
+    {
+     "question": "Which JavaScript line changes the text inside the element with id \"total\" to 42?",
+     "choices": [
+      "document.getElementById(\"total\").innerHTML = \"42\";",
+      "document.write(\"total\") = \"42\";",
+      "alert(\"total\", \"42\");",
+      "total.style = \"42\";"
+     ],
+     "answer": "document.getElementById(\"total\").innerHTML = \"42\";",
+     "explanation": "getElementById finds the element and innerHTML sets its content."
+    },
+    {
+     "question": "Which JavaScript line changes the text inside the element with id \"msg\" to Hello?",
+     "choices": [
+      "document.getElementById(\"msg\").innerHTML = \"Hello\";",
+      "document.write(\"msg\") = \"Hello\";",
+      "alert(\"msg\", \"Hello\");",
+      "msg.style = \"Hello\";"
+     ],
+     "answer": "document.getElementById(\"msg\").innerHTML = \"Hello\";",
+     "explanation": "getElementById finds the element and innerHTML sets its content."
+    }
+   ],
+   "id": "24df8b6213"
+  },
+  {
+   "type": "info",
+   "text": "JavaScript reads a form value, checks it and shows a message in an element: if the age is not between 0 and 120 the page displays an error and the form is not sent.",
+   "title": "JavaScript validation example",
+   "image": "images/t/a1571b027eab.gif",
+   "id": "e7c9f6405f"
+  },
+  {
+   "type": "written",
+   "question": "Describe how JavaScript could be used to validate a form before it is submitted.",
+   "points": [
+    {
+     "text": "Read the value entered in the form field",
+     "keywords": [
+      "read*",
+      "value",
+      "input",
+      "get*"
+     ]
+    },
+    {
+     "text": "Check it against rules (e.g. range, empty, type)",
+     "keywords": [
+      "check*",
+      "rule*",
+      "range",
+      "empty",
+      "valid*"
+     ]
+    },
+    {
+     "text": "Display an error (e.g. alert) and stop the form being sent if invalid",
+     "keywords": [
+      "error",
+      "alert",
+      "message",
+      "not sent",
+      "stop*",
+      "prevent*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "JavaScript reads the value from the form field, checks it against the rules (such as a range or that it isn't empty), and if invalid shows an error message and stops the form from being sent.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe how JavaScript could stop a user submitting a form with an empty name field.",
+     "points": [
+      {
+       "text": "Read the value entered in the name field",
+       "keywords": [
+        "read*",
+        "value",
+        "input*",
+        "get*"
+       ]
+      },
+      {
+       "text": "Check whether it is empty",
+       "keywords": [
+        "check*",
+        "empty",
+        "blank",
+        "rule*",
+        "valid*"
+       ]
+      },
+      {
+       "text": "If it is empty, display an error and stop the form being sent",
+       "keywords": [
+        "error",
+        "alert",
+        "message",
+        "not sent",
+        "stop*",
+        "prevent*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "JavaScript reads the value from the name field and checks whether it is empty. If it is, it displays an error message and stops the form from being sent."
+    },
+    {
+     "question": "Describe how JavaScript could check that a quantity entered in a form is between 1 and 10 before it is submitted.",
+     "points": [
+      {
+       "text": "Read the value entered in the quantity field",
+       "keywords": [
+        "read*",
+        "value",
+        "input*",
+        "get*"
+       ]
+      },
+      {
+       "text": "Check that it is within the range 1 to 10",
+       "keywords": [
+        "check*",
+        "range",
+        "between",
+        "rule*",
+        "valid*"
+       ]
+      },
+      {
+       "text": "If not, display an error and stop the form being sent",
+       "keywords": [
+        "error",
+        "alert",
+        "message",
+        "not sent",
+        "stop*",
+        "prevent*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "JavaScript reads the quantity from the form field and checks that it is within the range 1 to 10. If it isn't, it displays an error message and stops the form from being sent."
+    }
+   ],
+   "id": "19862187ac"
+  },
+  {
+   "type": "question",
+   "question": "Which JavaScript displays a pop-up box with the message Done?",
+   "choices": [
+    "alert(\"Done\");",
+    "document.write(\"Done\");",
+    "popup.innerHTML = \"Done\";",
+    "prompt = \"Done\";"
+   ],
+   "answer": "alert(\"Done\");",
+   "variants": [
+    {
+     "question": "Which JavaScript displays a pop-up box with the message Error?",
+     "choices": [
+      "alert(\"Error\");",
+      "document.write(\"Error\");",
+      "popup.innerHTML = \"Error\";",
+      "prompt = \"Error\";"
+     ],
+     "answer": "alert(\"Error\");",
+     "explanation": "alert shows a pop-up."
+    },
+    {
+     "question": "Which JavaScript writes the text Welcome into the page?",
+     "choices": [
+      "document.write(\"Welcome\");",
+      "alert(\"Welcome\");",
+      "popup.write = \"Welcome\";",
+      "print.page(\"Welcome\");"
+     ],
+     "answer": "document.write(\"Welcome\");",
+     "explanation": "document.write writes to the page."
+    }
+   ],
+   "id": "fba4349e5c"
+  },
+  {
+   "type": "info",
+   "text": "&& means AND, || means OR and ! means NOT. age < 0 || age > 120 is true when age is outside 0 to 120. age >= 0 && age <= 120 is true inside it.",
+   "title": "JavaScript logical operators",
+   "image": "images/t/0d5b3b1fbd51.gif",
+   "tier": "stretch",
+   "id": "82581fda54"
+  },
+  {
+   "type": "question",
+   "question": "Which condition is true when age is outside the range 0 to 120?",
+   "choices": [
+    "age < 0 || age > 120",
+    "age < 0 && age > 120",
+    "age > 0 || age < 120",
+    "age >= 0 && age <= 120"
+   ],
+   "answer": "age < 0 || age > 120",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Which condition is true when mark is inside the range 0 to 100 (inclusive)?",
+     "choices": [
+      "mark >= 0 && mark <= 100",
+      "mark >= 0 || mark <= 100",
+      "mark < 0 || mark > 100",
+      "mark > 0 && mark < 100"
+     ],
+     "answer": "mark >= 0 && mark <= 100",
+     "explanation": "&& needs both parts true, so it is true only inside the range."
+    },
+    {
+     "question": "Which condition is true when temp is below 5 or above 30?",
+     "choices": [
+      "temp < 5 || temp > 30",
+      "temp < 5 && temp > 30",
+      "temp > 5 || temp < 30",
+      "temp >= 5 && temp <= 30"
+     ],
+     "answer": "temp < 5 || temp > 30",
+     "explanation": "|| means OR; && would be impossible here."
+    }
+   ],
+   "id": "dedde14b29"
+  },
+  {
+   "type": "info",
+   "text": "Crawlers (spiders) follow links from page to page, recording what each page contains. This goes into a huge index, which is searched when you enter a query.",
+   "title": "Search engine indexing",
+   "image": "images/t/788f037b1dbd.gif",
+   "id": "7c67b425e5"
+  },
+  {
+   "type": "question",
+   "question": "What do web crawlers do?",
+   "choices": [
+    "Follow links between pages, collecting information to build the search index",
+    "Rank pages by how many adverts they show",
+    "Block unsafe websites",
+    "Translate domain names into IP addresses"
+   ],
+   "answer": "Follow links between pages, collecting information to build the search index",
+   "variants": [
+    {
+     "question": "A crawler visits a page and finds links on it. What does it do with those links?",
+     "choices": [
+      "Follows them to discover and record more pages",
+      "Deletes the pages they point to",
+      "Encrypts the pages they point to",
+      "Ranks them by the number of adverts"
+     ],
+     "answer": "Follows them to discover and record more pages",
+     "explanation": "Crawlers follow links page to page, building the index."
+    },
+    {
+     "question": "Which program follows hyperlinks, downloading pages so a search engine can index them?",
+     "choices": [
+      "A web crawler (spider)",
+      "A DNS resolver",
+      "A firewall",
+      "A proxy server"
+     ],
+     "answer": "A web crawler (spider)",
+     "explanation": "Crawlers collect the data for the index."
+    }
+   ],
+   "id": "54c495cc28"
+  },
+  {
+   "type": "info",
+   "text": "An index lists each word with the pages containing it (an inverted index), like a book's index. A query is matched against the index, not the live web, so results are fast.",
+   "title": "Search index",
+   "image": "images/t/2cfa8b3f5d83.gif",
+   "id": "07e3a419d1"
+  },
+  {
+   "type": "question",
+   "question": "Why can a search engine return results in a fraction of a second?",
+   "choices": [
+    "It searches its pre-built index rather than the whole web",
+    "It crawls the web when you search",
+    "It only contains a few pages",
+    "It uses circuit switching"
+   ],
+   "answer": "It searches its pre-built index rather than the whole web",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "What does a search engine match a user's query against?",
+     "choices": [
+      "Its pre-built index",
+      "The live web",
+      "Every page, crawled when the query is made",
+      "The user's browser history"
+     ],
+     "answer": "Its pre-built index",
+     "explanation": "The index is built in advance."
+    },
+    {
+     "question": "Which structure lists each word with the pages that contain it?",
+     "choices": [
+      "An inverted index",
+      "A DNS table",
+      "A firewall rule set",
+      "A cookie"
+     ],
+     "answer": "An inverted index",
+     "explanation": "An index is like a book's index: word to pages."
+    }
+   ],
+   "id": "34b55fe4b6"
+  },
+  {
+   "type": "question",
+   "question": "In the index (robot: A, C; cat: B; tree: A, B), how many pages contain the word tree?",
+   "answer": [
+    "2"
+   ],
+   "variants": [
+    {
+     "question": "In the index (dog: A, B, C; fish: C; bird: A), how many pages contain the word dog?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "Pages A, B and C."
+    },
+    {
+     "question": "In the index (robot: A, C; cat: B; tree: A, B), how many pages contain the word cat?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "Only page B."
+    }
+   ],
+   "id": "fead6d70ac"
+  },
+  {
+   "type": "question",
+   "question": "Using the index (robot: A, C; cat: B; tree: A, B), which pages contain both robot and tree?",
+   "choices": [
+    "A",
+    "B",
+    "C",
+    "A and C"
+   ],
+   "answer": "A",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Using the index (dog: A, B, C; fish: B, C; bird: A, C), which pages contain both dog and fish?",
+     "choices": [
+      "B and C",
+      "A and C",
+      "C only",
+      "A, B and C"
+     ],
+     "answer": "B and C",
+     "explanation": "Fish is on B and C; both of those also have dog."
+    },
+    {
+     "question": "Using the index (dog: A, B, C; fish: B, C; bird: A, C), which pages contain both fish and bird?",
+     "choices": [
+      "C",
+      "A",
+      "B",
+      "A and B"
+     ],
+     "answer": "C",
+     "explanation": "Only page C appears in both lists."
+    }
+   ],
+   "id": "80b9d4b227"
+  },
+  {
+   "type": "info",
+   "text": "A crawler follows hyperlinks from page to page, downloading each page and storing its text and links for the index. robots.txt can tell crawlers which pages not to visit. It revisits pages to keep the index up to date.",
+   "title": "Crawler details",
+   "image": "images/t/2966468b9253.gif",
+   "id": "f38260686d"
+  },
+  {
+   "type": "question",
+   "question": "What is the purpose of a robots.txt file?",
+   "choices": [
+    "To tell crawlers which parts of a site not to crawl",
+    "To make a page load faster",
+    "To store the page's password",
+    "To rank the page higher"
+   ],
+   "answer": "To tell crawlers which parts of a site not to crawl",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A site owner doesn't want crawlers to visit a private folder. Which file can they use to ask this?",
+     "choices": [
+      "robots.txt",
+      "index.html",
+      "styles.css",
+      "hosts.txt"
+     ],
+     "answer": "robots.txt",
+     "explanation": "robots.txt tells crawlers which pages not to visit."
+    },
+    {
+     "question": "Why does a crawler revisit pages it has already visited?",
+     "choices": [
+      "To keep the index up to date",
+      "To lower the pages' PageRank",
+      "To delete the old pages",
+      "To encrypt the pages"
+     ],
+     "answer": "To keep the index up to date",
+     "explanation": "Pages change, so the index must be refreshed."
+    }
+   ],
+   "id": "5f2f2cce9a"
+  },
+  {
+   "type": "written",
+   "question": "Describe how a web crawler builds a search engine's index.",
+   "points": [
+    {
+     "text": "Starts from known pages and follows hyperlinks to find other pages",
+     "keywords": [
+      "follow*",
+      "link*",
+      "hyperlink*",
+      "start*"
+     ]
+    },
+    {
+     "text": "Downloads/reads each page and records its words/content",
+     "keywords": [
+      "download*",
+      "read*",
+      "record*",
+      "content",
+      "words",
+      "keywords",
+      "store*"
+     ]
+    },
+    {
+     "text": "Stores the information in the index so it can be searched",
+     "keywords": [
+      "index",
+      "stor*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The crawler starts from known pages and follows hyperlinks to discover more pages. It reads each page, recording its words and content, and stores this information in the index so it can be searched.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain how a search engine finds and records the content of web pages.",
+     "points": [
+      {
+       "text": "It starts from known pages and follows hyperlinks to find more pages",
+       "keywords": [
+        "follow*",
+        "link*",
+        "hyperlink*",
+        "start*"
+       ]
+      },
+      {
+       "text": "It reads each page and records its words/content",
+       "keywords": [
+        "download*",
+        "read*",
+        "record*",
+        "content",
+        "words",
+        "keywords",
+        "store*"
+       ]
+      },
+      {
+       "text": "The information is stored in an index so it can be searched",
+       "keywords": [
+        "index",
+        "stor*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "A crawler starts from known pages and follows hyperlinks to find more pages. It reads each page and records its words and content, and this is stored in an index that can be searched."
+    },
+    {
+     "question": "Describe the role of a spider in a search engine.",
+     "points": [
+      {
+       "text": "It follows links from page to page",
+       "keywords": [
+        "follow*",
+        "link*",
+        "hyperlink*",
+        "start*"
+       ]
+      },
+      {
+       "text": "It downloads each page and records its content",
+       "keywords": [
+        "download*",
+        "read*",
+        "record*",
+        "content",
+        "words",
+        "keywords",
+        "store*"
+       ]
+      },
+      {
+       "text": "It stores what it finds in the search index",
+       "keywords": [
+        "index",
+        "stor*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "A spider follows hyperlinks from page to page, downloads each page and records its content, and stores what it finds in the search index."
+    }
+   ],
+   "id": "189ea7faec"
+  },
+  {
+   "type": "info",
+   "text": "Results are ordered by relevance (how well the page matches the query words) combined with importance, such as PageRank, which comes from the links to the page. Both decide which page comes first.",
+   "title": "Ranking search results",
+   "image": "images/t/03e616b302a3.gif",
+   "id": "f75f1fc220"
+  },
+  {
+   "type": "question",
+   "question": "Which two factors does a search engine combine to order its results?",
+   "choices": [
+    "How relevant the page is to the query and its PageRank",
+    "The page's file size and its colour",
+    "The number of adverts and its age",
+    "The author's name and the date"
+   ],
+   "answer": "How relevant the page is to the query and its PageRank",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which factor in ranking comes from the number and importance of the links pointing to a page?",
+     "choices": [
+      "PageRank",
+      "Relevance to the query",
+      "File size",
+      "Page colour"
+     ],
+     "answer": "PageRank",
+     "explanation": "PageRank is based on links."
+    },
+    {
+     "question": "Which factor in ranking measures how well a page matches the words in the query?",
+     "choices": [
+      "Relevance",
+      "PageRank",
+      "File size",
+      "Number of adverts"
+     ],
+     "answer": "Relevance",
+     "explanation": "Relevance is combined with PageRank."
+    }
+   ],
+   "id": "9bb710bc75"
+  },
+  {
+   "type": "info",
+   "text": "PageRank ranks a page by how many pages link to it and how important those pages are. A link from an important page counts for more.",
+   "title": "PageRank",
+   "image": "images/t/205b58f5ae0e.gif",
+   "id": "760356b742"
+  },
+  {
+   "type": "question",
+   "question": "Which page is likely to have the highest PageRank?",
+   "choices": [
+    "One linked to by many important pages",
+    "One that links to many other pages",
+    "The newest page",
+    "One with the most keywords"
+   ],
+   "answer": "One linked to by many important pages",
+   "variants": [
+    {
+     "question": "Which page is likely to have the lowest PageRank?",
+     "choices": [
+      "One that no other pages link to",
+      "One linked to by many important pages",
+      "One linked to by a few important pages",
+      "One that links to many other pages"
+     ],
+     "answer": "One that no other pages link to",
+     "explanation": "PageRank comes from incoming links."
+    },
+    {
+     "question": "Which link would most increase a page's PageRank?",
+     "choices": [
+      "A link from a page with a high PageRank",
+      "A link from the page to itself",
+      "A link from a page with no links to it",
+      "A link from the page to another site"
+     ],
+     "answer": "A link from a page with a high PageRank",
+     "explanation": "A link from an important page counts for more."
+    }
+   ],
+   "id": "656b59f2d1"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a page's PageRank is affected by the pages that link to it.",
+   "points": [
+    {
+     "text": "More incoming links increase PageRank",
+     "keywords": [
+      "more link*",
+      "number of link*",
+      "incoming",
+      "inbound",
+      "linking"
+     ]
+    },
+    {
+     "text": "Links from pages with a high PageRank count for more",
+     "keywords": [
+      "high pagerank",
+      "important",
+      "high rank*",
+      "higher rank*",
+      "quality"
+     ]
+    },
+    {
+     "text": "A linking page's PageRank is shared between all its outgoing links, so links from pages with many links count for less",
+     "keywords": [
+      "shared",
+      "divided",
+      "split",
+      "outgoing",
+      "out-going",
+      "number of outbound",
+      "many links"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The more pages that link to a page, the higher its PageRank. Links from important (high-PageRank) pages count for more, but each linking page's PageRank is divided among all its outgoing links.",
+   "variants": [
+    {
+     "question": "A new web page receives links from two other pages. Explain how the PageRank of those pages affects the new page's PageRank.",
+     "points": [
+      {
+       "text": "More incoming links increase the new page's PageRank",
+       "keywords": [
+        "more link*",
+        "number of link*",
+        "incoming",
+        "inbound",
+        "linking"
+       ]
+      },
+      {
+       "text": "Links from pages with a high PageRank count for more",
+       "keywords": [
+        "high pagerank",
+        "important",
+        "high rank*",
+        "higher rank*",
+        "quality"
+       ]
+      },
+      {
+       "text": "A linking page's rank is shared between all its outgoing links",
+       "keywords": [
+        "shared",
+        "divided",
+        "split",
+        "outgoing",
+        "out-going",
+        "number of outbound",
+        "many links"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The more pages that link to it, the higher its PageRank. A link from a page with a high PageRank counts for more, but each linking page's rank is divided among all its outgoing links."
+    },
+    {
+     "question": "Explain why one link from a very important page may be worth more than several links from unimportant pages.",
+     "points": [
+      {
+       "text": "A link from an important (high PageRank) page passes on more rank",
+       "keywords": [
+        "high pagerank",
+        "important",
+        "high rank*",
+        "higher rank*",
+        "quality",
+        "more rank"
+       ]
+      },
+      {
+       "text": "Links from unimportant pages pass on little rank each",
+       "keywords": [
+        "unimportant",
+        "low pagerank",
+        "low rank*",
+        "little",
+        "small",
+        "less"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A link from an important page with a high PageRank passes on a lot of rank, whereas each link from an unimportant page passes on very little, so one important link can be worth more."
+    }
+   ],
+   "id": "8e24d401ee"
+  },
+  {
+   "type": "info",
+   "text": "The damping factor d (0.85) is the probability a random surfer follows a link. With probability 1 − d (0.15) they jump to a random page instead. This stops pages with no inbound links having rank zero.",
+   "title": "PageRank damping factor",
+   "image": "images/t/2ed8b054fc67.gif",
+   "id": "fce51c3378"
+  },
+  {
+   "type": "question",
+   "question": "What is the probability, as a decimal, that a random surfer jumps to a random page if d = 0.85?",
+   "answer": [
+    "0.15"
+   ],
+   "variants": [
+    {
+     "question": "What is the probability, as a decimal, that a random surfer jumps to a random page if d = 0.9?",
+     "answer": [
+      "0.1"
+     ],
+     "explanation": "1 − 0.9 = 0.1."
+    },
+    {
+     "question": "What is the probability, as a decimal, that a random surfer jumps to a random page if d = 0.7?",
+     "answer": [
+      "0.3"
+     ],
+     "explanation": "1 − 0.7 = 0.3."
+    }
+   ],
+   "id": "8968faf6e3"
+  },
+  {
+   "type": "question",
+   "question": "What does the (1 − d) term in the PageRank formula represent?",
+   "choices": [
+    "The chance the surfer jumps to a random page instead of following a link",
+    "The number of links to the page",
+    "The size of the web",
+    "The importance of the linking page"
+   ],
+   "answer": "The chance the surfer jumps to a random page instead of following a link",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In PageRank, what does d (the damping factor) represent?",
+     "choices": [
+      "The probability that the surfer follows a link",
+      "The number of links on the page",
+      "The size of the web",
+      "The importance of the linking page"
+     ],
+     "answer": "The probability that the surfer follows a link",
+     "explanation": "d is the chance of following a link; 1 − d is the chance of jumping elsewhere."
+    },
+    {
+     "question": "What does the (1 − d) term stop from happening to a page that has no inbound links?",
+     "choices": [
+      "Its PageRank being zero",
+      "Its being crawled",
+      "Its being indexed",
+      "Its linking to others"
+     ],
+     "answer": "Its PageRank being zero",
+     "explanation": "The (1 − d) term gives every page a minimum rank."
+    }
+   ],
+   "id": "9abae6d031"
+  },
+  {
+   "type": "written",
+   "question": "Explain the purpose of the damping factor in the PageRank algorithm.",
+   "points": [
+    {
+     "text": "Represents the probability a user follows a link rather than going to a random page",
+     "keywords": [
+      "probab*",
+      "chance",
+      "follows",
+      "follow*",
+      "random"
+     ]
+    },
+    {
+     "text": "Stops the ranks from being zero / ensures every page has a minimum rank, and helps the calculation converge",
+     "keywords": [
+      "minimum",
+      "zero",
+      "converge*",
+      "stable",
+      "sink*",
+      "loop*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The damping factor is the probability that a user follows a link rather than jumping to a random page. It ensures every page keeps a minimum rank and stops rank being trapped in loops, helping the calculation to converge.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Explain why the PageRank formula includes a (1 − d) term.",
+     "points": [
+      {
+       "text": "It represents the chance the surfer jumps to a random page instead of following a link",
+       "keywords": [
+        "probab*",
+        "chance",
+        "jump*",
+        "random"
+       ]
+      },
+      {
+       "text": "So every page has a minimum rank (not zero) and the calculation converges",
+       "keywords": [
+        "minimum",
+        "zero",
+        "converge*",
+        "stable",
+        "sink*",
+        "loop*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The (1 − d) term is the probability that the surfer jumps to a random page rather than following a link, which gives every page a minimum rank (never zero) and helps the calculation converge."
+    },
+    {
+     "question": "A page has no inbound links but still has a PageRank. Explain how the damping factor makes this happen.",
+     "points": [
+      {
+       "text": "The damping factor means there is a chance the surfer jumps to a random page",
+       "keywords": [
+        "probab*",
+        "chance",
+        "jump*",
+        "random"
+       ]
+      },
+      {
+       "text": "So every page gets a minimum rank (1 − d) even with no links to it",
+       "keywords": [
+        "minimum",
+        "zero",
+        "1 - d",
+        "0.15",
+        "every page",
+        "all pages"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The damping factor means there is a chance the surfer jumps to a random page rather than following a link, so every page receives a minimum rank (1 − d), even one with no inbound links."
+    }
+   ],
+   "id": "8641898bec"
+  },
+  {
+   "type": "info",
+   "text": "PR(A) = (1 − d) + d × (PR(T1)/C(T1) + … + PR(Tn)/C(Tn)). T1…Tn link to A, C(T) is T's number of outgoing links, and d is the damping factor, usually 0.85.",
+   "title": "The PageRank formula",
+   "image": "images/t/f2fb9eee2e06.gif",
+   "id": "94b753157d"
+  },
+  {
+   "type": "question",
+   "question": "In PageRank, what value is usually used for the damping factor d?",
+   "answer": [
+    "0.85"
+   ],
+   "variants": [
+    {
+     "question": "In the PageRank formula, what name is given to the letter d?",
+     "answer": [
+      "damping factor",
+      "the damping factor"
+     ],
+     "explanation": "d is the damping factor."
+    },
+    {
+     "question": "In the PageRank formula, is the damping factor d usually closer to 0.15 or 0.85?",
+     "answer": [
+      "0.85"
+     ],
+     "explanation": "d is usually 0.85."
+    }
+   ],
+   "id": "c38bdb3928"
+  },
+  {
+   "type": "info",
+   "text": "d = 0.85. Page A is linked from B (PR 1, 2 outgoing links) and C (PR 0.5, 1 outgoing link). PR(A) = 0.15 + 0.85 × (1/2 + 0.5/1) = 0.15 + 0.85 × 1 = 1.0.",
+   "title": "PageRank worked example",
+   "image": "images/t/18782e33eb81.gif",
+   "id": "5ce4d56f3b"
+  },
+  {
+   "type": "question",
+   "question": "d = 0.85. Page A is linked only from page B, which has PR 2 and 4 outgoing links. Calculate PR(A) to 3 decimal places.",
+   "answer": [
+    "0.575"
+   ],
+   "tolerance": "1%",
+   "tier": "exam",
+   "explanation": "PR(A) = 0.15 + 0.85 × (2/4) = 0.15 + 0.425 = 0.575.",
+   "variants": [
+    {
+     "question": "d = 0.85. Page A is linked only from page B, which has PR 3 and 2 outgoing links. Calculate PR(A) to 3 decimal places.",
+     "answer": [
+      "1.425"
+     ],
+     "tolerance": "1%",
+     "explanation": "PR(A) = 0.15 + 0.85 × (3/2) = 0.15 + 1.275 = 1.425."
+    },
+    {
+     "question": "d = 0.85. Page A is linked only from page B, which has PR 1.2 and 3 outgoing links. Calculate PR(A) to 2 decimal places.",
+     "answer": [
+      "0.49"
+     ],
+     "tolerance": "1%",
+     "explanation": "PR(A) = 0.15 + 0.85 × (1.2/3) = 0.15 + 0.34 = 0.49."
+    }
+   ],
+   "id": "3bcffcc881"
+  },
+  {
+   "type": "question",
+   "question": "d = 0.85. Page A is linked from B (PR 0.4, 2 links out) only. Calculate PR(A) to 2 decimal places.",
+   "answer": [
+    "0.32"
+   ],
+   "tolerance": "1%",
+   "tier": "exam",
+   "explanation": "0.15 + 0.85 × (0.4/2) = 0.15 + 0.17 = 0.32.",
+   "variants": [
+    {
+     "question": "d = 0.85. Page A is linked from B (PR 4, 5 links out) only. Calculate PR(A) to 2 decimal places.",
+     "answer": [
+      "0.83"
+     ],
+     "tolerance": "1%",
+     "explanation": "0.15 + 0.85 × (4/5) = 0.15 + 0.68 = 0.83."
+    },
+    {
+     "question": "d = 0.85. Page A is linked from B (PR 0.9, 3 links out) only. Calculate PR(A) to 3 decimal places.",
+     "answer": [
+      "0.405"
+     ],
+     "tolerance": "1%",
+     "explanation": "0.15 + 0.85 × (0.9/3) = 0.15 + 0.255 = 0.405."
+    }
+   ],
+   "id": "6ef3573074"
+  },
+  {
+   "type": "question",
+   "question": "A page has no pages linking to it and d = 0.85. What is its PageRank?",
+   "answer": [
+    "0.15"
+   ],
+   "tier": "stretch",
+   "explanation": "The sum is empty (0), so PR = (1 − d) = 0.15.",
+   "variants": [
+    {
+     "question": "A page has no pages linking to it and d = 0.9. What is its PageRank?",
+     "answer": [
+      "0.1"
+     ],
+     "explanation": "The sum is empty, so PR = 1 − d = 0.1."
+    },
+    {
+     "question": "A page has no pages linking to it and d = 0.8. What is its PageRank?",
+     "answer": [
+      "0.2"
+     ],
+     "explanation": "The sum is empty, so PR = 1 − d = 0.2."
+    }
+   ],
+   "id": "5c32ab52bf"
+  },
+  {
+   "type": "question",
+   "question": "In PageRank, if page T links out to 5 pages, what fraction of its PageRank is passed to each?",
+   "answer": [
+    "1/5",
+    "0.2"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In PageRank, if page T links out to 4 pages, what fraction of its PageRank is passed to each?",
+     "answer": [
+      "1/4",
+      "0.25"
+     ],
+     "explanation": "PR(T)/C(T) with C(T) = 4."
+    },
+    {
+     "question": "In PageRank, if page T links out to 8 pages, what fraction of its PageRank is passed to each?",
+     "answer": [
+      "1/8",
+      "0.125"
+     ],
+     "explanation": "PR(T)/C(T) with C(T) = 8."
+    }
+   ],
+   "id": "5fe4c116b1"
+  },
+  {
+   "type": "info",
+   "text": "PageRank is calculated repeatedly. Start every page at 1 (or 1/N), apply the formula to all pages using the previous values, and repeat until the values stop changing (converge).",
+   "title": "Iterating PageRank",
+   "image": "images/t/a75d44804696.gif",
+   "id": "b679462b90"
+  },
+  {
+   "type": "question",
+   "question": "Pages: A links to B and C; B links to C; C links to A. All start at PR 1 and d = 0.85. Using starting values, what is PR(B) after the first iteration?",
+   "choices": [
+    "0.575",
+    "1.0",
+    "0.15",
+    "1.425"
+   ],
+   "answer": "0.575",
+   "tier": "stretch",
+   "explanation": "Only A links to B and A has 2 outgoing links: 0.15 + 0.85 × (1/2) = 0.575.",
+   "variants": [
+    {
+     "question": "Pages: A links to B and C; B links to C; C links to A. All start at PR 1 and d = 0.85. Using starting values, what is PR(A) after the first iteration?",
+     "choices": [
+      "1.0",
+      "0.575",
+      "1.425",
+      "0.15"
+     ],
+     "answer": "1.0",
+     "explanation": "Only C links to A, and C has 1 outgoing link: 0.15 + 0.85 × (1/1) = 1.0."
+    },
+    {
+     "question": "Pages: A links to B and C; B links to C; C links to A. All start at PR 1 and d = 0.9. Using starting values, what is PR(B) after the first iteration?",
+     "choices": [
+      "0.55",
+      "1.0",
+      "0.1",
+      "1.45"
+     ],
+     "answer": "0.55",
+     "explanation": "Only A links to B, with 2 outgoing links: 0.1 + 0.9 × (1/2) = 0.55."
+    }
+   ],
+   "id": "f1baffa838"
+  },
+  {
+   "type": "question",
+   "question": "Pages: A links to B and C; B links to C; C links to A. All start at PR 1 and d = 0.85. Using starting values, what is PR(C) after the first iteration?",
+   "choices": [
+    "1.425",
+    "0.575",
+    "1.0",
+    "0.15"
+   ],
+   "answer": "1.425",
+   "tier": "stretch",
+   "explanation": "C is linked from A (1/2) and B (1/1): 0.15 + 0.85 × (0.5 + 1) = 0.15 + 1.275 = 1.425.",
+   "variants": [
+    {
+     "question": "Pages: A links to B and C; B links to C; C links to A. All start at PR 1 and d = 0.8. Using starting values, what is PR(C) after the first iteration?",
+     "choices": [
+      "1.4",
+      "0.6",
+      "1.0",
+      "0.2"
+     ],
+     "answer": "1.4",
+     "explanation": "C is linked from A (1/2) and B (1/1): 0.2 + 0.8 × (0.5 + 1) = 1.4."
+    },
+    {
+     "question": "Pages: A links to B and C; B links to C; C links to A. All start at PR 1 and d = 0.8. Using starting values, what is PR(B) after the first iteration?",
+     "choices": [
+      "0.6",
+      "1.4",
+      "1.0",
+      "0.2"
+     ],
+     "answer": "0.6",
+     "explanation": "Only A links to B, with 2 outgoing links: 0.2 + 0.8 × (1/2) = 0.6."
+    }
+   ],
+   "id": "44cd2a0fc1"
+  },
+  {
+   "type": "written",
+   "question": "Explain why the PageRank calculation is repeated several times.",
+   "points": [
+    {
+     "text": "A page's rank depends on the ranks of the pages linking to it",
+     "keywords": [
+      "depend*",
+      "linking",
+      "inbound",
+      "other pages"
+     ]
+    },
+    {
+     "text": "So values are recalculated until they stop changing / converge",
+     "keywords": [
+      "converge*",
+      "stable",
+      "stop changing",
+      "settle*",
+      "repeat*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Each page's PageRank depends on the PageRanks of the pages that link to it, which are themselves changing, so the calculation is repeated until the values stop changing (converge).",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Explain why the PageRank of every page cannot be found in a single pass.",
+     "points": [
+      {
+       "text": "Each page's rank depends on the ranks of the pages linking to it",
+       "keywords": [
+        "depend*",
+        "linking",
+        "inbound",
+        "other pages"
+       ]
+      },
+      {
+       "text": "Those ranks are themselves changing, so the calculation is repeated until the values stop changing",
+       "keywords": [
+        "changing",
+        "converge*",
+        "stable",
+        "stop changing",
+        "settle*",
+        "repeat*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each page's rank depends on the ranks of the pages that link to it, and those ranks are also changing, so the calculation must be repeated until the values stop changing."
+    },
+    {
+     "question": "A PageRank program repeats its calculation until the values stop changing. Explain why it repeats and why it can then stop.",
+     "points": [
+      {
+       "text": "Ranks depend on the ranks of linking pages, which change each time",
+       "keywords": [
+        "depend*",
+        "linking",
+        "inbound",
+        "other pages",
+        "change*"
+       ]
+      },
+      {
+       "text": "It can stop when the values stop changing (converge)",
+       "keywords": [
+        "converge*",
+        "stable",
+        "stop changing",
+        "settle*",
+        "unchanged"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each page's rank depends on the ranks of the pages linking to it, which change on each pass, so the calculation repeats; once the values stop changing (converge), it can stop."
+    }
+   ],
+   "id": "7c9b8ff440"
+  },
+  {
+   "type": "info",
+   "text": "Link farms are many pages created just to link to a target and raise its PageRank. Search engines try to detect them, and a link from a high-PageRank page is worth more than many links from low-PageRank pages.",
+   "title": "Manipulating PageRank",
+   "image": "images/t/540c0cf0b851.gif",
+   "id": "f543ad4298"
+  },
+  {
+   "type": "question",
+   "question": "A website owner creates hundreds of worthless pages that all link to their shop. What is this trying to do?",
+   "choices": [
+    "Artificially increase the shop's PageRank",
+    "Reduce the shop's PageRank",
+    "Speed up the crawler",
+    "Encrypt the shop's data"
+   ],
+   "answer": "Artificially increase the shop's PageRank",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A company pays for thousands of low-quality pages that exist only to link to its site. What is this called?",
+     "choices": [
+      "A link farm",
+      "A crawler",
+      "A firewall",
+      "A proxy"
+     ],
+     "answer": "A link farm",
+     "explanation": "Link farms try to raise a page's PageRank artificially."
+    },
+    {
+     "question": "Why do search engines try to detect link farms?",
+     "choices": [
+      "They artificially raise a page's PageRank, giving unfair results",
+      "They slow down the crawler",
+      "They encrypt the index",
+      "They reduce a page's file size"
+     ],
+     "answer": "They artificially raise a page's PageRank, giving unfair results",
+     "explanation": "Link farms manipulate the ranking."
+    }
+   ],
+   "id": "a2ca2e6749"
+  },
+  {
+   "type": "info",
+   "text": "SEO means designing a page so search engines rank it higher, bringing more visitors (and, for a shop, more sales). It makes the page's content, structure and links easy for crawlers to read and judge relevant.",
+   "title": "Search engine optimisation",
+   "image": "images/t/3143c8f9589e.gif",
+   "id": "3b678f75f1"
+  },
+  {
+   "type": "question",
+   "question": "Why would an online shop use search engine optimisation?",
+   "choices": [
+    "To rank higher in results, so more people visit",
+    "To stop crawlers reading its pages",
+    "To remove the need for HTML",
+    "To lower its PageRank"
+   ],
+   "answer": "To rank higher in results, so more people visit",
+   "explanation": "Higher ranking means more visitors and so more sales.",
+   "variants": [
+    {
+     "question": "A company's page appears on page 10 of the search results. What would SEO aim to do?",
+     "choices": [
+      "Move it higher so more people find it",
+      "Remove it from the index",
+      "Encrypt the page for safety",
+      "Reduce the number of links to it"
+     ],
+     "answer": "Move it higher so more people find it",
+     "explanation": "SEO aims to raise a page's position in results."
+    }
+   ],
+   "id": "6e803c1bd5"
+  },
+  {
+   "type": "info",
+   "text": "Keywords are the words people search for. Using them in the title, headings and text, and in meta tags in the head such as <meta name=\"description\" content=\"cheap bikes\">, shows crawlers what the page is about.",
+   "title": "Keywords and meta tags",
+   "image": "images/t/b76fafd11c2d.gif",
+   "id": "60953904f5"
+  },
+  {
+   "type": "question",
+   "question": "A bike shop wants to rank for \"cheap bikes\". Which change helps most?",
+   "choices": [
+    "Using \"cheap bikes\" in the title, headings and meta tags",
+    "Removing all text and keeping only pictures",
+    "Using the words \"cheap bikes\" only in the footer",
+    "Replacing the title with the word \"Home\""
+   ],
+   "answer": "Using \"cheap bikes\" in the title, headings and meta tags",
+   "explanation": "Keywords in the title, headings and meta tags show crawlers what the page is about.",
+   "variants": [
+    {
+     "question": "In which part of an HTML page do meta tags go?",
+     "choices": [
+      "The head",
+      "The body",
+      "A link",
+      "A paragraph"
+     ],
+     "answer": "The head",
+     "explanation": "Meta tags describe the page and sit in the <head>."
+    }
+   ],
+   "id": "14943c6005"
+  },
+  {
+   "type": "info",
+   "text": "Clear structure helps a page rank: a descriptive <title>, an <h1> and subheadings containing keywords, and alt text on images so crawlers know what pictures show. Original, useful content helps too.",
+   "title": "Headings, titles and structure",
+   "image": "images/t/2532e89218c4.gif",
+   "id": "8a4d0dac0e"
+  },
+  {
+   "type": "question",
+   "question": "Why add alt text to an image on a page you want to rank?",
+   "choices": [
+    "Crawlers can't see pictures, so the text says what it shows",
+    "It makes the image load faster",
+    "It increases the image's resolution",
+    "It hides the image from crawlers"
+   ],
+   "answer": "Crawlers can't see pictures, so the text says what it shows",
+   "explanation": "Alt text tells crawlers what an image shows.",
+   "variants": [
+    {
+     "question": "Which page title is best for ranking a gardening shop?",
+     "choices": [
+      "Garden tools and plants | Green's Garden Shop",
+      "Welcome",
+      "Page 1",
+      "Untitled document"
+     ],
+     "answer": "Garden tools and plants | Green's Garden Shop",
+     "explanation": "A descriptive title containing keywords tells crawlers what the page is about."
+    }
+   ],
+   "id": "9e57bacfe5"
+  },
+  {
+   "type": "info",
+   "text": "Links to a page help it rank: more links from important, relevant pages raise its PageRank. A page earns links by having useful content, and its own working links let crawlers find other pages.",
+   "title": "Links and ranking",
+   "image": "images/t/8ba4d6c86e30.gif",
+   "id": "997283a437"
+  },
+  {
+   "type": "question",
+   "question": "Which gives a page the biggest boost to its PageRank?",
+   "choices": [
+    "A link from a highly ranked, relevant page",
+    "Fifty links from pages made only to link to it",
+    "A link from the page to itself",
+    "A link from the page to another site"
+   ],
+   "answer": "A link from a highly ranked, relevant page",
+   "explanation": "Links from important pages count for most.",
+   "variants": [
+    {
+     "question": "Why does a website owner want well-known sites to link to their page?",
+     "choices": [
+      "Links from important pages raise its PageRank and position",
+      "Links make the page load faster",
+      "Links hide the page from competitors",
+      "Links remove the need for keywords"
+     ],
+     "answer": "Links from important pages raise its PageRank and position",
+     "explanation": "Inbound links from important pages raise PageRank."
+    }
+   ],
+   "id": "6eb942dc55"
+  },
+  {
+   "type": "info",
+   "text": "Keyword stuffing repeats keywords unnaturally, or hides them, to trick crawlers. It makes pages unreadable, and search engines penalise or remove such pages. Honest SEO makes a page genuinely useful and relevant.",
+   "title": "Keyword stuffing",
+   "image": "images/t/7780394e0a7f.gif",
+   "id": "f59fe88684"
+  },
+  {
+   "type": "question",
+   "question": "A page repeats \"cheap bikes\" hundreds of times in hidden text. What is likely to happen?",
+   "choices": [
+    "Search engines detect it and penalise or drop the page",
+    "It rises to the top for good",
+    "Its PageRank becomes 1",
+    "Visitors find it more readable"
+   ],
+   "answer": "Search engines detect it and penalise or drop the page",
+   "explanation": "Search engines penalise tricks like hidden keyword stuffing.",
+   "variants": [
+    {
+     "question": "Which of these is keyword stuffing?",
+     "choices": [
+      "Repeating a keyword over and over in hidden text",
+      "Putting the keyword once in the title",
+      "Writing a useful, relevant page",
+      "Adding alt text to images"
+     ],
+     "answer": "Repeating a keyword over and over in hidden text",
+     "explanation": "Unnatural repetition to trick crawlers is stuffing."
+    }
+   ],
+   "id": "daac8e02a6"
+  },
+  {
+   "type": "info",
+   "text": "When you visit a page, your browser (the client) asks a web server for it. The server sends back HTML, CSS and JavaScript. The browser renders (displays) the page and runs the JavaScript.",
+   "title": "Browser and server",
+   "image": "images/t/c520601147a5.gif",
+   "id": "c53930cc50"
+  },
+  {
+   "type": "question",
+   "question": "Which part of a web system displays the page and runs JavaScript?",
+   "choices": [
+    "The browser on the user's device",
+    "The web server",
+    "The DNS server",
+    "The database"
+   ],
+   "answer": "The browser on the user's device",
+   "explanation": "The client side, the browser, renders HTML and runs JavaScript.",
+   "variants": [
+    {
+     "question": "A browser requests a page. What does the web server send back?",
+     "choices": [
+      "HTML, CSS and JavaScript for the browser to display",
+      "A finished picture of the screen",
+      "The browser software itself",
+      "Only the IP address of the page"
+     ],
+     "answer": "HTML, CSS and JavaScript for the browser to display",
+     "explanation": "The server sends the page's code and the browser renders it."
+    }
+   ],
+   "id": "601a2ec2f9"
+  },
+  {
+   "type": "info",
+   "text": "Client-side processing (e.g. JavaScript) runs on the user's device: quick feedback and less load on the server. But the code is visible and can be changed or disabled.",
+   "title": "Client-side processing",
+   "image": "images/t/b363c66d0b55.gif",
+   "id": "a695753543"
+  },
+  {
+   "type": "question",
+   "question": "Where does client-side processing run?",
+   "choices": [
+    "On the user's own device",
+    "On the web server",
+    "In the database",
+    "On the router"
+   ],
+   "answer": "On the user's own device",
+   "explanation": "Client-side code such as JavaScript runs in the user's browser.",
+   "variants": [
+    {
+     "question": "Why can client-side validation not be relied on for security?",
+     "choices": [
+      "The code is visible and can be changed or disabled",
+      "It runs too slowly",
+      "It cannot check data",
+      "It only runs on the server"
+     ],
+     "answer": "The code is visible and can be changed or disabled",
+     "explanation": "Users can bypass client-side code, so the server must validate too."
+    }
+   ],
+   "id": "3492a123dc"
+  },
+  {
+   "type": "written",
+   "question": "Give two reasons for carrying out validation with client-side processing.",
+   "points": [
+    {
+     "text": "Instant feedback to the user / no need to wait for the server",
+     "keywords": [
+      "instant",
+      "immediate",
+      "quick*",
+      "faster",
+      "feedback",
+      "wait*"
+     ]
+    },
+    {
+     "text": "Reduces load on the server / reduces network traffic",
+     "keywords": [
+      "load",
+      "traffic",
+      "bandwidth",
+      "less data",
+      "fewer request*",
+      "server*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The user gets instant feedback without waiting for the page to be sent to the server, and invalid data isn't sent, reducing the load on the server and the amount of network traffic.",
+   "variants": [
+    {
+     "question": "Explain two advantages of validating a form with JavaScript in the browser.",
+     "points": [
+      {
+       "text": "Instant feedback to the user, with no waiting for the server",
+       "keywords": [
+        "instant",
+        "immediate",
+        "quick*",
+        "faster",
+        "feedback",
+        "wait*"
+       ]
+      },
+      {
+       "text": "Reduces load on the server / network traffic",
+       "keywords": [
+        "load",
+        "traffic",
+        "bandwidth",
+        "less data",
+        "fewer request*",
+        "server*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The user gets instant feedback without waiting for the server, and invalid data is never sent, which reduces the load on the server and the network traffic."
+    },
+    {
+     "question": "A website validates form input in the browser. State two benefits.",
+     "points": [
+      {
+       "text": "Errors are shown immediately, so the user doesn't have to wait",
+       "keywords": [
+        "instant",
+        "immediate",
+        "quick*",
+        "faster",
+        "feedback",
+        "wait*"
+       ]
+      },
+      {
+       "text": "Less data sent to the server / less load on the server",
+       "keywords": [
+        "load",
+        "traffic",
+        "bandwidth",
+        "less data",
+        "fewer request*",
+        "server*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Errors are shown immediately without waiting for the server, and invalid data isn't sent, which reduces the load on the server."
+    }
+   ],
+   "id": "a34aa83c65"
+  },
+  {
+   "type": "info",
+   "text": "Client-side code (JavaScript) validates input, updates parts of the page without reloading, animates, and responds instantly. It uses the user's device, so less load on the server. But users can view, change or turn it off.",
+   "title": "Uses of client-side code",
+   "image": "images/t/159f2000aa5b.gif",
+   "id": "7d30d22f6e"
+  },
+  {
+   "type": "question",
+   "question": "Which task is best done client-side?",
+   "choices": [
+    "Checking a form field is not empty before sending",
+    "Looking up a customer's order in a database",
+    "Checking a password against stored hashes",
+    "Storing the final order"
+   ],
+   "answer": "Checking a form field is not empty before sending",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which check is best carried out in the browser (client-side)?",
+     "choices": [
+      "Highlighting a field in red when the user leaves it empty",
+      "Looking up a user's order history in a database",
+      "Processing a card payment",
+      "Checking a login against stored password hashes"
+     ],
+     "answer": "Highlighting a field in red when the user leaves it empty",
+     "explanation": "Instant checks on the user's device suit client-side code."
+    },
+    {
+     "question": "Which of these should be handled by client-side code?",
+     "choices": [
+      "Showing a message as the user types if a password is too short",
+      "Storing the new password hash in the database",
+      "Checking if the username is already in the database",
+      "Sending a confirmation email"
+     ],
+     "answer": "Showing a message as the user types if a password is too short",
+     "explanation": "Instant feedback needs no server."
+    }
+   ],
+   "id": "664e7076cf"
+  },
+  {
+   "type": "question",
+   "question": "Why can client-side validation not be relied on for security?",
+   "choices": [
+    "The user can edit or disable the code in their browser",
+    "JavaScript is too slow",
+    "It can only validate numbers",
+    "The server can't see the form"
+   ],
+   "answer": "The user can edit or disable the code in their browser",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A malicious user wants to bypass a form's checks. Why can they?",
+     "choices": [
+      "They can disable or edit the JavaScript in their browser",
+      "JavaScript can't run on a phone",
+      "The server blocks all validation",
+      "Forms can't be validated"
+     ],
+     "answer": "They can disable or edit the JavaScript in their browser",
+     "explanation": "Client-side code runs on the user's device."
+    },
+    {
+     "question": "Which is a weakness of client-side processing?",
+     "choices": [
+      "The code is visible and can be changed or disabled by the user",
+      "It always runs slowly",
+      "It increases server load",
+      "It can't produce feedback"
+     ],
+     "answer": "The code is visible and can be changed or disabled by the user",
+     "explanation": "Users control their own browser."
+    }
+   ],
+   "id": "1c8354dfd2"
+  },
+  {
+   "type": "info",
+   "text": "Server-side processing (e.g. PHP) runs on the web server, where it can reach databases and its hidden code can't be changed by users. So validate on the client for speed and again on the server for security.",
+   "title": "Server-side processing",
+   "image": "images/t/0a0437c64e52.gif",
+   "id": "47711558a3"
+  },
+  {
+   "type": "question",
+   "question": "Why should data validated by JavaScript also be checked on the server?",
+   "choices": [
+    "Client-side code can be disabled or changed by the user",
+    "JavaScript can't check text",
+    "The server can't receive form data otherwise",
+    "It makes the page load faster"
+   ],
+   "answer": "Client-side code can be disabled or changed by the user",
+   "variants": [
+    {
+     "question": "Why should an online bank not rely only on browser validation of a transfer amount?",
+     "choices": [
+      "A user could bypass the browser's checks and send invalid data",
+      "JavaScript can only check text",
+      "The browser can't send numbers",
+      "Server checks make the page load faster"
+     ],
+     "answer": "A user could bypass the browser's checks and send invalid data",
+     "explanation": "Server-side checks can't be disabled by the user."
+    },
+    {
+     "question": "Which is a reason for server-side validation as well as client-side validation?",
+     "choices": [
+      "Data may reach the server without passing through the browser's checks",
+      "Client-side validation can't show messages",
+      "The server can't store valid data",
+      "Client-side code is hidden from users"
+     ],
+     "answer": "Data may reach the server without passing through the browser's checks",
+     "explanation": "Client-side checks can be bypassed."
+    }
+   ],
+   "id": "f47194147a"
+  },
+  {
+   "type": "info",
+   "text": "Server-side code (PHP, Python) runs on the web server before anything is sent: it queries databases, checks logins, processes payments and generates the page's HTML. The browser then renders that HTML. Users never see the code.",
+   "title": "Uses of server-side code",
+   "image": "images/t/15eeba086c72.gif",
+   "id": "b99b5a6e56"
+  },
+  {
+   "type": "question",
+   "question": "Which task must be done server-side?",
+   "choices": [
+    "Checking a login against the stored password hashes in a database",
+    "Showing an alert box",
+    "Changing the colour of a button when hovered",
+    "Checking an email field contains an @"
+   ],
+   "answer": "Checking a login against the stored password hashes in a database",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which of these has to be handled on the server?",
+     "choices": [
+      "Processing a card payment",
+      "Showing an alert box",
+      "Changing a button colour when hovered",
+      "Checking a field is not empty"
+     ],
+     "answer": "Processing a card payment",
+     "explanation": "Payments need secure, hidden code and databases."
+    },
+    {
+     "question": "Which job belongs in server-side code?",
+     "choices": [
+      "Looking up a customer's order history in a database",
+      "Animating a menu",
+      "Showing a message as the user types",
+      "Highlighting an empty field"
+     ],
+     "answer": "Looking up a customer's order history in a database",
+     "explanation": "Databases are accessed from the server."
+    }
+   ],
+   "id": "331a8b23bd"
+  },
+  {
+   "type": "written",
+   "question": "Give two reasons for carrying out processing on the server rather than the client.",
+   "points": [
+    {
+     "text": "The code is hidden and can't be altered or bypassed by the user",
+     "keywords": [
+      "hidden",
+      "secur*",
+      "alter*",
+      "bypass*",
+      "change*",
+      "see"
+     ]
+    },
+    {
+     "text": "Needs access to databases/data held on the server",
+     "keywords": [
+      "database*",
+      "data",
+      "stored",
+      "access"
+     ]
+    },
+    {
+     "text": "Doesn't depend on the power/software of the user's device",
+     "keywords": [
+      "power",
+      "device",
+      "browser",
+      "consisten*",
+      "depend*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The code stays hidden on the server and can't be altered or bypassed by the user, so security-critical checks are reliable, and it can access databases and other data held on the server.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A bank's website checks logins on the server. Give two reasons for this.",
+     "points": [
+      {
+       "text": "The code is hidden so users can't alter or bypass it",
+       "keywords": [
+        "hidden",
+        "secur*",
+        "alter*",
+        "bypass*",
+        "change*",
+        "see"
+       ]
+      },
+      {
+       "text": "It needs access to the database held on the server",
+       "keywords": [
+        "database*",
+        "data",
+        "stored",
+        "access"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The checking code stays hidden on the server so the user can't alter or bypass it, and the server can access the database of stored login details."
+    },
+    {
+     "question": "Explain two reasons an online shop processes orders on the server.",
+     "points": [
+      {
+       "text": "The code is hidden and can't be changed or bypassed by customers",
+       "keywords": [
+        "hidden",
+        "secur*",
+        "alter*",
+        "bypass*",
+        "change*",
+        "see"
+       ]
+      },
+      {
+       "text": "It needs the database of stock and orders held on the server",
+       "keywords": [
+        "database*",
+        "data",
+        "stored",
+        "access"
+       ]
+      },
+      {
+       "text": "Doesn't depend on the customer's device or browser",
+       "keywords": [
+        "power",
+        "device",
+        "browser",
+        "consisten*",
+        "depend*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Order processing code stays hidden on the server so customers can't alter or bypass it, and it can access the database of stock and orders held there."
+    }
+   ],
+   "id": "2b6eed7e7e"
+  },
+  {
+   "type": "info",
+   "text": "Server-side processing needs a round trip to the server, so it is slower than checking in the browser. Each request uses the server's processing power, so busy sites need powerful servers, and nothing works without a connection.",
+   "title": "Server-side drawbacks",
+   "image": "images/t/0d507bc438e7.gif",
+   "id": "20ff7889a1"
+  },
+  {
+   "type": "question",
+   "question": "Which is a disadvantage of validating a form on the server instead of in the browser?",
+   "choices": [
+    "The user waits for the data to travel to the server and back",
+    "The code can be altered by the user",
+    "The code can be disabled in the browser",
+    "It cannot access a database"
+   ],
+   "answer": "The user waits for the data to travel to the server and back",
+   "explanation": "Server-side checks need a round trip over the network.",
+   "variants": [
+    {
+     "question": "Why can heavy use of server-side processing be a problem for a popular website?",
+     "choices": [
+      "Every request uses the server's processing power, so it may slow down",
+      "Every visitor must download the server's code",
+      "Browsers refuse to show server-generated pages",
+      "The server's code becomes visible to users"
+     ],
+     "answer": "Every request uses the server's processing power, so it may slow down",
+     "explanation": "Many requests all share the server's processing power."
+    }
+   ],
+   "id": "037387299a"
+  },
+  {
+   "type": "info",
+   "text": "Use client-side for quick feedback and page effects, such as checking a field is filled in. Use server-side for databases, logins, payments and anything that must be trusted. Most sites use both.",
+   "title": "Client-side or server-side?",
+   "image": "images/t/f64831150095.gif",
+   "id": "13480b4418"
+  },
+  {
+   "type": "question",
+   "question": "A site must check that a username is not already taken in its database. Where should this be done?",
+   "choices": [
+    "On the server, because only the server can access the database",
+    "In the browser, because it is quicker",
+    "In the browser, because the code is hidden there",
+    "On the server, because it gives instant feedback"
+   ],
+   "answer": "On the server, because only the server can access the database",
+   "explanation": "The database sits on the server, so the check must run there.",
+   "variants": [
+    {
+     "question": "A form should show a message instantly when a box is left empty. Where is this best done?",
+     "choices": [
+      "In the browser, because it needs no round trip to the server",
+      "On the server, because it can access the database",
+      "On the server, because users cannot change the code",
+      "In the browser, because users cannot disable it"
+     ],
+     "answer": "In the browser, because it needs no round trip to the server",
+     "explanation": "A browser check gives instant feedback with no network delay."
+    }
+   ],
+   "id": "f696d1158c"
+  }
+ ]
+}

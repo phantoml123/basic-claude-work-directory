@@ -1,0 +1,2780 @@
+{
+ "id": "h446-1-4-3-boolean-algebra",
+ "subject": "Computer Science (H446)",
+ "name": "1.4.3 Boolean algebra",
+ "description": "Boolean logic, Karnaugh maps, laws, logic gates and truth tables, flip-flops and adders",
+ "cards": [
+  {
+   "type": "info",
+   "text": "Boolean logic works with values that are only true (1) or false (0). The three basic operations are AND, OR and NOT. Computers use it because a circuit is either on or off.",
+   "title": "What Boolean logic is",
+   "image": "images/t/a0b5edf7a899.gif",
+   "id": "6c87e0aaaa"
+  },
+  {
+   "type": "question",
+   "question": "What is NOT 0?",
+   "answer": [
+    "1",
+    "one",
+    "true"
+   ],
+   "explanation": "NOT flips the value, so NOT 0 is 1.",
+   "variants": [
+    {
+     "question": "What is NOT 1?",
+     "answer": [
+      "0",
+      "zero",
+      "false"
+     ],
+     "explanation": "NOT flips the value, so NOT 1 is 0."
+    }
+   ],
+   "id": "e0a71fd265"
+  },
+  {
+   "type": "info",
+   "text": "OCR notation: ∧ is AND (conjunction), ∨ is OR (disjunction), ¬ is NOT (negation), ⊻ is XOR (true when exactly one is true), and ≡ is equivalence. A.B, A+B and Ā are also accepted.",
+   "title": "Boolean notation",
+   "image": "images/t/eb82e9a52312.gif",
+   "id": "5bc252fa40"
+  },
+  {
+   "type": "question",
+   "question": "What is the value of ¬(A ∧ B) when A = 1 and B = 1?",
+   "choices": [
+    "0",
+    "1"
+   ],
+   "answer": "0",
+   "variants": [
+    {
+     "question": "What is the value of ¬(A ∧ B) when A = 0 and B = 1?",
+     "choices": [
+      "1",
+      "0"
+     ],
+     "answer": "1",
+     "explanation": "A ∧ B = 0, so its negation is 1."
+    },
+    {
+     "question": "What is the value of A ∧ ¬B when A = 1 and B = 1?",
+     "choices": [
+      "0",
+      "1"
+     ],
+     "answer": "0",
+     "explanation": "¬B = 0, so 1 ∧ 0 = 0."
+    }
+   ],
+   "id": "11d7c490fa"
+  },
+  {
+   "type": "question",
+   "question": "A ⊻ B is true when…",
+   "choices": [
+    "Exactly one of A and B is true",
+    "Both A and B are true",
+    "Neither A nor B is true",
+    "At least one of A and B is false"
+   ],
+   "answer": "Exactly one of A and B is true",
+   "variants": [
+    {
+     "question": "Which inputs make A ⊻ B true?",
+     "choices": [
+      "A = 1 and B = 0",
+      "A = 1 and B = 1",
+      "A = 0 and B = 0"
+     ],
+     "answer": "A = 1 and B = 0",
+     "explanation": "XOR is true when exactly one input is true."
+    },
+    {
+     "question": "A ⊻ B is false when…",
+     "choices": [
+      "A and B have the same value",
+      "Exactly one of A and B is true",
+      "A is 0",
+      "B is 1"
+     ],
+     "answer": "A and B have the same value",
+     "explanation": "XOR is 0 when both inputs are 0 or both are 1."
+    }
+   ],
+   "id": "3cbc8f8b90"
+  },
+  {
+   "type": "question",
+   "question": "What is the value of A ∨ ¬B when A = 0 and B = 0?",
+   "answer": [
+    "1"
+   ],
+   "explanation": "¬B = 1, and 0 ∨ 1 = 1.",
+   "variants": [
+    {
+     "question": "What is the value of A ∨ ¬B when A = 0 and B = 1?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "¬B = 0, and 0 ∨ 0 = 0."
+    },
+    {
+     "question": "What is the value of ¬A ∧ B when A = 0 and B = 1?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "¬A = 1, and 1 ∧ 1 = 1."
+    }
+   ],
+   "id": "284d45d986"
+  },
+  {
+   "type": "question",
+   "question": "What is the value of (A ⊻ B) ∧ C when A = 1, B = 1 and C = 1?",
+   "answer": [
+    "0"
+   ],
+   "tier": "exam",
+   "explanation": "A ⊻ B = 0 (the inputs are the same), so the whole is 0.",
+   "variants": [
+    {
+     "question": "What is the value of (A ∨ B) ⊻ C when A = 1, B = 0 and C = 0?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "A ∨ B = 1, and 1 ⊻ 0 = 1."
+    },
+    {
+     "question": "What is the value of (A ⊻ B) ∧ C when A = 1, B = 0 and C = 0?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "A ⊻ B = 1, but 1 ∧ 0 = 0."
+    }
+   ],
+   "id": "c4cca25a16"
+  },
+  {
+   "type": "question",
+   "question": "Which of these is another accepted way to write A ∧ B in OCR's notation?",
+   "choices": [
+    "A.B or A AND B",
+    "A + B",
+    "A ⊻ B",
+    "¬A"
+   ],
+   "answer": "A.B or A AND B",
+   "variants": [
+    {
+     "question": "Which of these is another accepted way to write A ∨ B in OCR's notation?",
+     "choices": [
+      "A + B or A OR B",
+      "A.B",
+      "A ⊻ B",
+      "¬A"
+     ],
+     "answer": "A + B or A OR B",
+     "explanation": "OR can be written A + B or A OR B."
+    },
+    {
+     "question": "Which of these is another accepted way to write ¬A in OCR's notation?",
+     "choices": [
+      "Ā or NOT A",
+      "A + B",
+      "A.B",
+      "A ⊻ A"
+     ],
+     "answer": "Ā or NOT A",
+     "explanation": "NOT can be written with a bar over the letter, or as NOT A."
+    }
+   ],
+   "id": "563e46b924"
+  },
+  {
+   "type": "info",
+   "text": "Problems can be written as expressions. \"The alarm sounds if the door is open and the system is armed, or the panic button is pressed\" is (D ∧ S) ∨ P.",
+   "title": "Writing Boolean expressions",
+   "image": "images/t/20270366d1a7.gif",
+   "id": "5023c47ca4"
+  },
+  {
+   "type": "question",
+   "question": "A guard door sensor G, a start button S and an emergency stop E control a press. The press runs if the guard is closed and the start button is pressed, and the emergency stop is not pressed. Which expression is it?",
+   "choices": [
+    "G ∧ S ∧ ¬E",
+    "G ∨ S ∨ ¬E",
+    "(G ∨ S) ∧ E",
+    "¬G ∧ S ∧ E"
+   ],
+   "answer": "G ∧ S ∧ ¬E",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A cash machine releases money if the card is valid V and the PIN is correct P, and the account is not frozen F. Which expression is it?",
+     "choices": [
+      "V ∧ P ∧ ¬F",
+      "V ∨ P ∨ ¬F",
+      "(V ∨ P) ∧ F",
+      "¬V ∧ P ∧ F"
+     ],
+     "answer": "V ∧ P ∧ ¬F",
+     "explanation": "All three conditions must hold, with the account not frozen (¬F)."
+    },
+    {
+     "question": "A kettle heats if the lid L is closed and the switch S is on, and the water level is not too high H. Which expression is it?",
+     "choices": [
+      "L ∧ S ∧ ¬H",
+      "L ∨ S ∨ ¬H",
+      "(L ∨ S) ∧ H",
+      "¬L ∧ S ∧ H"
+     ],
+     "answer": "L ∧ S ∧ ¬H",
+     "explanation": "All three conditions must hold, with ¬H for the level not being too high."
+    }
+   ],
+   "id": "f630426c01"
+  },
+  {
+   "type": "question",
+   "question": "A light comes on if the switch is on and either it's dark or the override is pressed. With switch S, dark D and override O, which expression is it?",
+   "choices": [
+    "S ∧ (D ∨ O)",
+    "(S ∧ D) ∨ O",
+    "S ∨ (D ∧ O)",
+    "S ∧ D ∧ O"
+   ],
+   "answer": "S ∧ (D ∨ O)",
+   "tier": "exam",
+   "explanation": "Without brackets, (S ∧ D) ∨ O would turn the light on whenever the override is pressed, even with the switch off.",
+   "variants": [
+    {
+     "question": "A burglar alarm sounds if the system is armed A and either the door sensor D or the window sensor W is triggered. Which expression is it?",
+     "choices": [
+      "A ∧ (D ∨ W)",
+      "(A ∧ D) ∨ W",
+      "A ∨ (D ∧ W)",
+      "A ∧ D ∧ W"
+     ],
+     "answer": "A ∧ (D ∨ W)",
+     "explanation": "Without brackets, (A ∧ D) ∨ W would sound the alarm whenever the window sensor triggers, even if the system is not armed."
+    },
+    {
+     "question": "A lift moves if its door D is closed and either a floor button F or the call button C is pressed. Which expression is it?",
+     "choices": [
+      "D ∧ (F ∨ C)",
+      "(D ∧ F) ∨ C",
+      "D ∨ (F ∧ C)",
+      "D ∧ F ∧ C"
+     ],
+     "answer": "D ∧ (F ∨ C)",
+     "explanation": "Without brackets, (D ∧ F) ∨ C would move the lift whenever the call button is pressed, even with the door open."
+    }
+   ],
+   "id": "1dfe9c895e"
+  },
+  {
+   "type": "info",
+   "text": "AND outputs 1 only if both inputs are 1. OR outputs 1 if at least one input is 1. NOT inverts its input. XOR outputs 1 if the inputs are different.",
+   "title": "Logic gates",
+   "image": "images/logic_gates.gif",
+   "id": "489930f2d8"
+  },
+  {
+   "type": "question",
+   "question": "Which gate outputs 1 only when its two inputs are different?",
+   "choices": [
+    "XOR",
+    "AND",
+    "OR",
+    "NOT"
+   ],
+   "answer": "XOR",
+   "variants": [
+    {
+     "question": "Which gate outputs 1 only when both of its inputs are 1?",
+     "choices": [
+      "AND",
+      "OR",
+      "XOR",
+      "NOT"
+     ],
+     "answer": "AND",
+     "explanation": "AND needs both inputs to be 1."
+    },
+    {
+     "question": "Which gate outputs 1 when at least one of its inputs is 1?",
+     "choices": [
+      "OR",
+      "AND",
+      "XOR",
+      "NOT"
+     ],
+     "answer": "OR",
+     "explanation": "OR is 1 if either input, or both, are 1."
+    }
+   ],
+   "id": "1e39506419"
+  },
+  {
+   "type": "info",
+   "text": "NAND is NOT AND: output 0 only when both inputs are 1. NOR is NOT OR: output 1 only when both inputs are 0. Either one can build every other gate, so each is called a universal gate.",
+   "title": "NAND and NOR",
+   "image": "images/t/ad0305820ec3.gif",
+   "id": "8489cbe86b"
+  },
+  {
+   "type": "question",
+   "question": "What is the output of a NOR gate when both inputs are 0?",
+   "answer": [
+    "1"
+   ],
+   "variants": [
+    {
+     "question": "What is the output of a NAND gate when both inputs are 1?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "NAND is NOT AND: 1 AND 1 = 1, so the output is 0."
+    },
+    {
+     "question": "What is the output of a NOR gate when its inputs are 0 and 1?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "NOR is NOT OR: 0 OR 1 = 1, so the output is 0."
+    }
+   ],
+   "id": "7a054475d5"
+  },
+  {
+   "type": "info",
+   "text": "Join both NAND inputs for NOT: ¬(A ∧ A) = ¬A. A NAND followed by NOT gives AND. NAND of ¬A and ¬B gives A ∨ B (De Morgan). So NAND alone can build any gate.",
+   "title": "Building gates from NAND",
+   "image": "images/t/d2ce01437cb2.gif",
+   "tier": "stretch",
+   "id": "a33d336b93"
+  },
+  {
+   "type": "question",
+   "question": "A NAND gate has both its inputs joined together. It now behaves as a…",
+   "choices": [
+    "NOT gate",
+    "AND gate",
+    "OR gate",
+    "XOR gate"
+   ],
+   "answer": "NOT gate",
+   "tier": "stretch",
+   "explanation": "Both inputs equal A: ¬(A ∧ A) = ¬A.",
+   "variants": [
+    {
+     "question": "A NOR gate has both its inputs joined together. It now behaves as a…",
+     "choices": [
+      "NOT gate",
+      "AND gate",
+      "OR gate",
+      "XOR gate"
+     ],
+     "answer": "NOT gate",
+     "explanation": "Both inputs equal A: ¬(A ∨ A) = ¬A."
+    },
+    {
+     "question": "The output of a NAND gate is passed through a NOT gate. The combination behaves as a…",
+     "choices": [
+      "AND gate",
+      "OR gate",
+      "NOT gate",
+      "XOR gate"
+     ],
+     "answer": "AND gate",
+     "explanation": "NOT(NAND) = NOT(NOT(A AND B)) = A AND B."
+    }
+   ],
+   "id": "20184fb236"
+  },
+  {
+   "type": "info",
+   "text": "Because NAND can build every other gate, a chip maker can make a whole circuit from one type of gate. That makes manufacturing simpler and cheaper.",
+   "title": "Why universal gates matter",
+   "image": "images/t/d671a21691b3.gif",
+   "id": "57d529a5f0"
+  },
+  {
+   "type": "question",
+   "question": "A designer has only NAND gates. Can they build a circuit for any Boolean expression?",
+   "choices": [
+    "Yes, because NAND can build every other gate",
+    "No, because NAND cannot build a NOT gate",
+    "No, because NAND only works with two inputs",
+    "Yes, but only for expressions with AND"
+   ],
+   "answer": "Yes, because NAND can build every other gate",
+   "explanation": "NAND is universal, so any circuit can be built from NAND gates alone.",
+   "variants": [
+    {
+     "question": "A chip has only NOR gates. Can a circuit for any Boolean expression be built from it?",
+     "choices": [
+      "Yes, because NOR is also a universal gate",
+      "No, because NOR cannot build an AND gate",
+      "No, because only NAND is universal",
+      "Yes, but only for expressions with OR"
+     ],
+     "answer": "Yes, because NOR is also a universal gate",
+     "explanation": "NOR is universal too, so any gate can be built from it."
+    }
+   ],
+   "id": "ab34204a52"
+  },
+  {
+   "type": "info",
+   "text": "To write an expression from a logic circuit, work from the inputs to the output, naming the output of each gate. To draw a circuit from an expression, make each operator a gate, working from the innermost brackets outwards.",
+   "title": "Reading circuit diagrams",
+   "image": "images/t/13d70424a0e8.gif",
+   "id": "e56c30d22e"
+  },
+  {
+   "type": "question",
+   "question": "An AND gate takes A and the output of a NOT gate on B. Its output goes into an OR gate with C. What is the output?",
+   "choices": [
+    "(A ∧ ¬B) ∨ C",
+    "A ∧ (¬B ∨ C)",
+    "¬(A ∧ B) ∨ C",
+    "(A ∨ ¬B) ∧ C"
+   ],
+   "answer": "(A ∧ ¬B) ∨ C",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A NOT gate on A feeds an AND gate with B. Its output goes into an OR gate with C. What is the output?",
+     "choices": [
+      "(¬A ∧ B) ∨ C",
+      "¬A ∧ (B ∨ C)",
+      "¬(A ∧ B) ∨ C",
+      "(A ∨ ¬B) ∧ C"
+     ],
+     "answer": "(¬A ∧ B) ∨ C",
+     "explanation": "Work from the inputs: ¬A, then ¬A ∧ B, then OR with C."
+    },
+    {
+     "question": "An OR gate takes A and B. Its output goes into an AND gate with the output of a NOT gate on C. What is the output?",
+     "choices": [
+      "(A ∨ B) ∧ ¬C",
+      "A ∨ (B ∧ ¬C)",
+      "¬(A ∨ B) ∧ C",
+      "(A ∧ B) ∨ ¬C"
+     ],
+     "answer": "(A ∨ B) ∧ ¬C",
+     "explanation": "Work from the inputs: A ∨ B, ¬C, then AND them."
+    }
+   ],
+   "id": "324b2c7b74"
+  },
+  {
+   "type": "question",
+   "question": "How many gates (AND, OR, NOT) are needed to draw (A ∧ ¬B) ∨ C?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "explanation": "One NOT, one AND, one OR.",
+   "variants": [
+    {
+     "question": "How many gates (AND, OR, NOT) are needed to draw A ∧ B ∧ C?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "Two AND gates."
+    },
+    {
+     "question": "How many gates (AND, OR, NOT) are needed to draw (A ∧ ¬B) ∨ (¬A ∧ B)?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "Two NOT gates, two AND gates and one OR gate."
+    }
+   ],
+   "id": "cca2f37cbb"
+  },
+  {
+   "type": "info",
+   "text": "A truth table lists every combination of inputs with the output; n inputs give 2ⁿ rows. You can draw a circuit from an expression, and write the expression from a circuit.",
+   "title": "Truth tables",
+   "image": "images/t/7856223100f7.gif",
+   "id": "8c9ce6c976"
+  },
+  {
+   "type": "question",
+   "question": "How many rows does a truth table with 3 inputs have?",
+   "answer": [
+    "8"
+   ],
+   "variants": [
+    {
+     "question": "How many rows does a truth table with 2 inputs have?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "2² = 4."
+    },
+    {
+     "question": "How many rows does a truth table with 5 inputs have?",
+     "answer": [
+      "32"
+     ],
+     "explanation": "2⁵ = 32."
+    }
+   ],
+   "id": "4838c5e6ec"
+  },
+  {
+   "type": "question",
+   "question": "How many rows are in a truth table with 4 inputs?",
+   "answer": [
+    "16"
+   ],
+   "variants": [
+    {
+     "question": "How many rows are in a truth table with 6 inputs?",
+     "answer": [
+      "64"
+     ],
+     "explanation": "2⁶ = 64."
+    },
+    {
+     "question": "How many rows are in a truth table with 7 inputs?",
+     "answer": [
+      "128"
+     ],
+     "explanation": "2⁷ = 128."
+    }
+   ],
+   "id": "80dfe3fcc9"
+  },
+  {
+   "type": "question",
+   "question": "A truth table for (A ∧ ¬B) ∨ C has 8 rows. In how many rows is the output 1?",
+   "answer": [
+    "5"
+   ],
+   "tier": "exam",
+   "explanation": "It is 1 when C = 1 (4 rows) or when A = 1, B = 0, C = 0 (1 more row).",
+   "variants": [
+    {
+     "question": "A truth table for (A ∨ B) ∧ C has 8 rows. In how many rows is the output 1?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "C must be 1 (4 rows), and A ∨ B must be 1: 011, 101, 111."
+    },
+    {
+     "question": "A truth table for (A ∧ B) ∨ (¬A ∧ C) has 8 rows. In how many rows is the output 1?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "When A = 1 it is 1 if B = 1 (2 rows); when A = 0 it is 1 if C = 1 (2 rows)."
+    }
+   ],
+   "id": "3b38daf662"
+  },
+  {
+   "type": "question",
+   "question": "A truth table for ¬(A ∧ B ∧ C) has 8 rows. In how many rows is the output 1?",
+   "answer": [
+    "7"
+   ],
+   "tier": "exam",
+   "explanation": "It is 0 only when A, B and C are all 1.",
+   "variants": [
+    {
+     "question": "A truth table for A ∧ B ∧ C has 8 rows. In how many rows is the output 1?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "It is 1 only when A, B and C are all 1."
+    },
+    {
+     "question": "A truth table for ¬(A ∧ B) ∧ C has 8 rows. In how many rows is the output 1?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "C must be 1 and A, B not both 1: 001, 011, 101."
+    }
+   ],
+   "id": "3863684130"
+  },
+  {
+   "type": "info",
+   "text": "For an expression, add a column for each part (e.g. ¬B, then A ∧ ¬B) and fill them one at a time. List the input rows in binary counting order so none is missed. Equivalent expressions have identical final columns.",
+   "title": "Working out truth tables",
+   "image": "images/t/79e9bb26ef84.gif",
+   "id": "ac1505fe5b"
+  },
+  {
+   "type": "question",
+   "question": "How can you show two Boolean expressions are equivalent using truth tables?",
+   "choices": [
+    "Their output columns match for every row of inputs",
+    "They have the same number of gates",
+    "They use the same variables",
+    "They are both 1 in the first row"
+   ],
+   "answer": "Their output columns match for every row of inputs",
+   "variants": [
+    {
+     "question": "Two Boolean expressions have truth tables whose output columns differ in one row. What does this show?",
+     "choices": [
+      "They are not equivalent",
+      "They are equivalent",
+      "They use different gates",
+      "They have different numbers of inputs"
+     ],
+     "answer": "They are not equivalent",
+     "explanation": "Equivalent expressions have identical output columns for every row."
+    },
+    {
+     "question": "To prove two expressions equivalent using truth tables, how many input rows must give matching outputs?",
+     "choices": [
+      "Every row",
+      "At least half of the rows",
+      "The first row only",
+      "Only the rows where the output is 1"
+     ],
+     "answer": "Every row",
+     "explanation": "Every combination of inputs must give the same output."
+    }
+   ],
+   "id": "ef5410cbcf"
+  },
+  {
+   "type": "info",
+   "text": "A simpler expression needs fewer gates, so the circuit is cheaper, faster and uses less power. For example (A ∧ B) ∨ (A ∧ ¬B) is just A.",
+   "title": "Why simplify expressions",
+   "image": "images/t/0a5f8f719a87.gif",
+   "id": "9367db21b2"
+  },
+  {
+   "type": "question",
+   "question": "Why is a Boolean expression simplified before the circuit is built?",
+   "choices": [
+    "The circuit needs fewer gates, so it is cheaper and faster",
+    "The circuit gives different outputs",
+    "The truth table gets more rows",
+    "The circuit needs more inputs"
+   ],
+   "answer": "The circuit needs fewer gates, so it is cheaper and faster",
+   "explanation": "The simplified expression gives the same outputs with fewer components.",
+   "variants": [
+    {
+     "question": "What is a benefit of simplifying a Boolean expression before building a circuit?",
+     "choices": [
+      "It can be built with fewer components and uses less power",
+      "It makes the circuit work for more inputs",
+      "It changes which inputs give 1",
+      "It adds a gate to remove errors"
+     ],
+     "answer": "It can be built with fewer components and uses less power",
+     "explanation": "Fewer gates means a smaller, cheaper, lower-power circuit with the same behaviour."
+    }
+   ],
+   "id": "8d0c7e2908"
+  },
+  {
+   "type": "info",
+   "text": "¬(A ∧ B) ≡ ¬A ∨ ¬B and ¬(A ∨ B) ≡ ¬A ∧ ¬B. \"Break the line, change the sign.\"",
+   "title": "De Morgan's laws",
+   "image": "images/t/9cd7f4850314.gif",
+   "id": "d7965fa40c"
+  },
+  {
+   "type": "question",
+   "question": "Using De Morgan's law, ¬(A ∨ B) is equivalent to…",
+   "choices": [
+    "¬A ∧ ¬B",
+    "¬A ∨ ¬B",
+    "A ∧ B",
+    "¬A ∨ B"
+   ],
+   "answer": "¬A ∧ ¬B",
+   "variants": [
+    {
+     "question": "Using De Morgan's law, ¬(A ∧ B) is equivalent to…",
+     "choices": [
+      "¬A ∨ ¬B",
+      "¬A ∧ ¬B",
+      "A ∨ B",
+      "A ∧ ¬B"
+     ],
+     "answer": "¬A ∨ ¬B",
+     "explanation": "Negate each term and swap ∧ for ∨."
+    },
+    {
+     "question": "Using De Morgan's law, ¬A ∧ ¬B is equivalent to…",
+     "choices": [
+      "¬(A ∨ B)",
+      "¬(A ∧ B)",
+      "A ∨ B",
+      "¬A ∨ ¬B"
+     ],
+     "answer": "¬(A ∨ B)",
+     "explanation": "De Morgan: ¬(A ∨ B) ≡ ¬A ∧ ¬B."
+    }
+   ],
+   "id": "938a262547"
+  },
+  {
+   "type": "info",
+   "text": "To negate a bracket, negate each term and swap ∧ with ∨. Then remove double negatives. For example ¬(A ∧ ¬B) ≡ ¬A ∨ ¬¬B ≡ ¬A ∨ B.",
+   "title": "Applying De Morgan's laws",
+   "image": "images/t/0e2733b083d0.gif",
+   "id": "61668533a5"
+  },
+  {
+   "type": "question",
+   "question": "Which is ¬(A ∧ ¬B) simplified?",
+   "choices": [
+    "¬A ∨ B",
+    "¬A ∧ B",
+    "A ∨ ¬B",
+    "A ∧ ¬B"
+   ],
+   "answer": "¬A ∨ B",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is ¬(¬A ∧ B) simplified?",
+     "choices": [
+      "A ∨ ¬B",
+      "A ∧ ¬B",
+      "¬A ∨ B",
+      "¬A ∧ B"
+     ],
+     "answer": "A ∨ ¬B",
+     "explanation": "Negate each term and swap ∧ for ∨: ¬¬A ∨ ¬B = A ∨ ¬B."
+    },
+    {
+     "question": "Which is ¬(A ∨ ¬B) simplified?",
+     "choices": [
+      "¬A ∧ B",
+      "¬A ∨ B",
+      "A ∧ ¬B",
+      "A ∨ ¬B"
+     ],
+     "answer": "¬A ∧ B",
+     "explanation": "Negate each term and swap ∨ for ∧: ¬A ∧ ¬¬B = ¬A ∧ B."
+    }
+   ],
+   "id": "41f03668c5"
+  },
+  {
+   "type": "question",
+   "question": "Which expression is equivalent to ¬(¬A ∨ B)?",
+   "choices": [
+    "A ∧ ¬B",
+    "¬A ∧ B",
+    "A ∨ ¬B",
+    "¬A ∧ ¬B"
+   ],
+   "answer": "A ∧ ¬B",
+   "tier": "exam",
+   "explanation": "Negate each term: ¬¬A ∧ ¬B, so A ∧ ¬B.",
+   "variants": [
+    {
+     "question": "Which expression is equivalent to ¬(¬A ∨ ¬B)?",
+     "choices": [
+      "A ∧ B",
+      "A ∨ B",
+      "¬A ∧ ¬B",
+      "¬A ∨ ¬B"
+     ],
+     "answer": "A ∧ B",
+     "explanation": "Negate each term: ¬¬A ∧ ¬¬B, so A ∧ B."
+    },
+    {
+     "question": "Which expression is equivalent to ¬(¬A ∧ ¬B)?",
+     "choices": [
+      "A ∨ B",
+      "A ∧ B",
+      "¬A ∨ ¬B",
+      "¬A ∧ ¬B"
+     ],
+     "answer": "A ∨ B",
+     "explanation": "Negate each term and swap ∧ for ∨: ¬¬A ∨ ¬¬B, so A ∨ B."
+    }
+   ],
+   "id": "a22c1f4492"
+  },
+  {
+   "type": "question",
+   "question": "¬(A ∨ B) is equivalent to ¬A ∧ ¬B. When A = 0 and B = 1, what is the value of both?",
+   "answer": [
+    "0"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "¬(A ∧ B) is equivalent to ¬A ∨ ¬B. When A = 1 and B = 0, what is the value of both?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "¬(1 ∧ 0) = ¬0 = 1, and ¬1 ∨ ¬0 = 0 ∨ 1 = 1."
+    },
+    {
+     "question": "¬(A ∧ B) is equivalent to ¬A ∨ ¬B. When A = 1 and B = 1, what is the value of both?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "¬(1 ∧ 1) = ¬1 = 0, and ¬1 ∨ ¬1 = 0 ∨ 0 = 0."
+    }
+   ],
+   "id": "fc6982765f"
+  },
+  {
+   "type": "info",
+   "text": "Distribution: A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C). Association: (A ∧ B) ∧ C ≡ A ∧ (B ∧ C). Commutation: A ∧ B ≡ B ∧ A. The same work with ∨.",
+   "title": "Distribution, association, commutation",
+   "image": "images/t/ad47030bd0d0.gif",
+   "id": "b07ffd1474"
+  },
+  {
+   "type": "question",
+   "question": "Which law says A ∧ (B ∨ C) ≡ (A ∧ B) ∨ (A ∧ C)?",
+   "choices": [
+    "Distribution",
+    "Association",
+    "Commutation",
+    "De Morgan's"
+   ],
+   "answer": "Distribution",
+   "variants": [
+    {
+     "question": "Which law says (A ∧ B) ∧ C ≡ A ∧ (B ∧ C)?",
+     "choices": [
+      "Association",
+      "Distribution",
+      "Commutation",
+      "De Morgan's"
+     ],
+     "answer": "Association",
+     "explanation": "Association: the grouping of the same operator doesn't matter."
+    },
+    {
+     "question": "Which law says A ∧ B ≡ B ∧ A?",
+     "choices": [
+      "Commutation",
+      "Association",
+      "Distribution",
+      "De Morgan's"
+     ],
+     "answer": "Commutation",
+     "explanation": "Commutation: the order of the terms doesn't matter."
+    }
+   ],
+   "id": "c0e8f4653f"
+  },
+  {
+   "type": "info",
+   "text": "Distribution also works for OR over AND: A ∨ (B ∧ C) ≡ (A ∨ B) ∧ (A ∨ C). Unlike in arithmetic, both distributions are valid. Use it to expand brackets and spot terms that cancel.",
+   "title": "Distribution of OR",
+   "image": "images/t/b2793df01fe0.gif",
+   "id": "c60bcb1f94"
+  },
+  {
+   "type": "question",
+   "question": "Which is A ∨ (B ∧ C) when expanded by distribution?",
+   "choices": [
+    "(A ∨ B) ∧ (A ∨ C)",
+    "(A ∨ B) ∨ (A ∨ C)",
+    "(A ∧ B) ∨ (A ∧ C)",
+    "A ∧ B ∧ C"
+   ],
+   "answer": "(A ∨ B) ∧ (A ∨ C)",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is A ∨ (B ∧ ¬C) when expanded by distribution?",
+     "choices": [
+      "(A ∨ B) ∧ (A ∨ ¬C)",
+      "(A ∨ B) ∨ (A ∨ ¬C)",
+      "(A ∧ B) ∨ (A ∧ ¬C)",
+      "A ∧ B ∧ ¬C"
+     ],
+     "answer": "(A ∨ B) ∧ (A ∨ ¬C)",
+     "explanation": "OR distributes over AND: A ∨ (B ∧ X) ≡ (A ∨ B) ∧ (A ∨ X)."
+    },
+    {
+     "question": "Which expression is equivalent to (A ∨ B) ∧ (A ∨ C)?",
+     "choices": [
+      "A ∨ (B ∧ C)",
+      "A ∧ (B ∨ C)",
+      "A ∨ B ∨ C",
+      "A ∧ B ∧ C"
+     ],
+     "answer": "A ∨ (B ∧ C)",
+     "explanation": "Distribution of OR over AND, read backwards."
+    }
+   ],
+   "id": "08a3ef5618"
+  },
+  {
+   "type": "info",
+   "text": "Double negation: ¬¬A ≡ A. Also A ∧ ¬A = 0, A ∨ ¬A = 1, and absorption: A ∨ (A ∧ B) ≡ A.",
+   "title": "Useful simplifications",
+   "image": "images/t/a62185850c16.gif",
+   "id": "e32b081fa7"
+  },
+  {
+   "type": "question",
+   "question": "Simplify A ∨ (A ∧ B).",
+   "choices": [
+    "A",
+    "B",
+    "A ∧ B",
+    "A ∨ B"
+   ],
+   "answer": "A",
+   "variants": [
+    {
+     "question": "Simplify B ∨ (B ∧ C).",
+     "choices": [
+      "B",
+      "C",
+      "B ∧ C",
+      "B ∨ C"
+     ],
+     "answer": "B",
+     "explanation": "Absorption: B ∨ (B ∧ C) ≡ B."
+    },
+    {
+     "question": "Simplify ¬A ∨ (¬A ∧ B).",
+     "choices": [
+      "¬A",
+      "B",
+      "¬A ∧ B",
+      "¬A ∨ B"
+     ],
+     "answer": "¬A",
+     "explanation": "Absorption: X ∨ (X ∧ B) ≡ X, with X = ¬A."
+    }
+   ],
+   "id": "6d9b1d4497"
+  },
+  {
+   "type": "question",
+   "question": "Simplify ¬¬A ∧ (B ∨ ¬B).",
+   "choices": [
+    "A",
+    "B",
+    "0",
+    "1"
+   ],
+   "answer": "A",
+   "variants": [
+    {
+     "question": "Simplify ¬¬B ∧ (A ∨ ¬A).",
+     "choices": [
+      "B",
+      "A",
+      "0",
+      "1"
+     ],
+     "answer": "B",
+     "explanation": "¬¬B = B and A ∨ ¬A = 1, so B ∧ 1 = B."
+    },
+    {
+     "question": "Simplify ¬¬¬A ∨ (B ∧ ¬B).",
+     "choices": [
+      "¬A",
+      "A",
+      "0",
+      "1"
+     ],
+     "answer": "¬A",
+     "explanation": "¬¬¬A = ¬A and B ∧ ¬B = 0, so ¬A ∨ 0 = ¬A."
+    }
+   ],
+   "id": "7a889c19fb"
+  },
+  {
+   "type": "info",
+   "text": "A ∧ 1 ≡ A, A ∨ 0 ≡ A, A ∧ 0 ≡ 0, A ∨ 1 ≡ 1. Idempotent: A ∧ A ≡ A and A ∨ A ≡ A.",
+   "title": "Identity, null and idempotent laws",
+   "image": "images/t/e767c60f2c8f.gif",
+   "id": "e84d40e717"
+  },
+  {
+   "type": "question",
+   "question": "Simplify (A ∧ B) ∨ (A ∧ ¬B).",
+   "choices": [
+    "A",
+    "B",
+    "A ∧ B",
+    "1"
+   ],
+   "answer": "A",
+   "tier": "exam",
+   "explanation": "Distribute: A ∧ (B ∨ ¬B) = A ∧ 1 = A.",
+   "variants": [
+    {
+     "question": "Simplify (B ∧ C) ∨ (B ∧ ¬C).",
+     "choices": [
+      "B",
+      "C",
+      "B ∧ C",
+      "1"
+     ],
+     "answer": "B",
+     "explanation": "Distribute: B ∧ (C ∨ ¬C) = B ∧ 1 = B."
+    },
+    {
+     "question": "Simplify (¬A ∧ B) ∨ (¬A ∧ ¬B).",
+     "choices": [
+      "¬A",
+      "B",
+      "¬A ∧ B",
+      "1"
+     ],
+     "answer": "¬A",
+     "explanation": "Distribute: ¬A ∧ (B ∨ ¬B) = ¬A ∧ 1 = ¬A."
+    }
+   ],
+   "id": "eea0de6d15"
+  },
+  {
+   "type": "question",
+   "question": "Simplify (A ∨ B) ∧ (A ∨ ¬B).",
+   "choices": [
+    "A",
+    "B",
+    "0",
+    "A ∨ B"
+   ],
+   "answer": "A",
+   "tier": "exam",
+   "explanation": "Distribute: A ∨ (B ∧ ¬B) = A ∨ 0 = A.",
+   "variants": [
+    {
+     "question": "Simplify (B ∨ C) ∧ (B ∨ ¬C).",
+     "choices": [
+      "B",
+      "C",
+      "0",
+      "B ∨ C"
+     ],
+     "answer": "B",
+     "explanation": "Distribute: B ∨ (C ∧ ¬C) = B ∨ 0 = B."
+    },
+    {
+     "question": "Simplify (¬A ∨ B) ∧ (¬A ∨ ¬B).",
+     "choices": [
+      "¬A",
+      "B",
+      "0",
+      "¬A ∨ B"
+     ],
+     "answer": "¬A",
+     "explanation": "Distribute: ¬A ∨ (B ∧ ¬B) = ¬A ∨ 0 = ¬A."
+    }
+   ],
+   "id": "df0e34c6b4"
+  },
+  {
+   "type": "question",
+   "question": "Simplify A ∧ (A ∨ B).",
+   "choices": [
+    "A",
+    "A ∨ B",
+    "B",
+    "A ∧ B"
+   ],
+   "answer": "A",
+   "tier": "exam",
+   "explanation": "Absorption: A ∧ (A ∨ B) ≡ A.",
+   "variants": [
+    {
+     "question": "Simplify B ∧ (B ∨ C).",
+     "choices": [
+      "B",
+      "B ∨ C",
+      "C",
+      "B ∧ C"
+     ],
+     "answer": "B",
+     "explanation": "Absorption: B ∧ (B ∨ C) ≡ B."
+    },
+    {
+     "question": "Simplify A ∧ (A ∨ ¬B).",
+     "choices": [
+      "A",
+      "A ∨ ¬B",
+      "¬B",
+      "A ∧ ¬B"
+     ],
+     "answer": "A",
+     "explanation": "Absorption: A ∧ (A ∨ X) ≡ A."
+    }
+   ],
+   "id": "c5724c1ae5"
+  },
+  {
+   "type": "info",
+   "text": "A ∨ (¬A ∧ B) ≡ A ∨ B, and A ∧ (¬A ∨ B) ≡ A ∧ B. Proof of the first: distribute to (A ∨ ¬A) ∧ (A ∨ B), and A ∨ ¬A = 1.",
+   "title": "Absorbing a negated term",
+   "image": "images/t/e6706549a89b.gif",
+   "tier": "stretch",
+   "id": "de97e6cd10"
+  },
+  {
+   "type": "question",
+   "question": "Simplify A ∨ (¬A ∧ B).",
+   "choices": [
+    "A ∨ B",
+    "A",
+    "A ∧ B",
+    "B"
+   ],
+   "answer": "A ∨ B",
+   "tier": "stretch",
+   "explanation": "Distribute: (A ∨ ¬A) ∧ (A ∨ B) = 1 ∧ (A ∨ B) = A ∨ B. A common trap is to say it simplifies to A.",
+   "variants": [
+    {
+     "question": "Simplify B ∨ (¬B ∧ C).",
+     "choices": [
+      "B ∨ C",
+      "B",
+      "B ∧ C",
+      "C"
+     ],
+     "answer": "B ∨ C",
+     "explanation": "Distribute: (B ∨ ¬B) ∧ (B ∨ C) = 1 ∧ (B ∨ C) = B ∨ C."
+    },
+    {
+     "question": "Simplify A ∧ (¬A ∨ B).",
+     "choices": [
+      "A ∧ B",
+      "A",
+      "A ∨ B",
+      "B"
+     ],
+     "answer": "A ∧ B",
+     "explanation": "Distribute: (A ∧ ¬A) ∨ (A ∧ B) = 0 ∨ (A ∧ B) = A ∧ B."
+    }
+   ],
+   "id": "5d160e8602"
+  },
+  {
+   "type": "info",
+   "text": "Show each step with the law used. Example: ¬(¬A ∨ B) ∧ (A ∨ C): De Morgan gives (A ∧ ¬B) ∧ (A ∨ C); absorption/association then gives A ∧ ¬B ∧ (A ∨ C) = A ∧ ¬B.",
+   "title": "Simplifying step by step",
+   "image": "images/t/89069b72bbbf.gif",
+   "id": "8ecba7d252"
+  },
+  {
+   "type": "question",
+   "question": "Simplify ¬(¬A ∨ B) ∧ (A ∨ C).",
+   "choices": [
+    "A ∧ ¬B",
+    "¬A ∧ B",
+    "A ∨ ¬B",
+    "A ∧ ¬B ∧ C"
+   ],
+   "answer": "A ∧ ¬B",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Simplify ¬(¬A ∨ ¬B) ∧ (A ∨ C).",
+     "choices": [
+      "A ∧ B",
+      "A ∨ B",
+      "A ∧ B ∧ C",
+      "¬A ∧ ¬B"
+     ],
+     "answer": "A ∧ B",
+     "explanation": "De Morgan gives A ∧ B ∧ (A ∨ C); absorption A ∧ (A ∨ C) = A leaves A ∧ B."
+    },
+    {
+     "question": "Simplify ¬(A ∨ ¬B) ∧ (B ∨ C).",
+     "choices": [
+      "¬A ∧ B",
+      "A ∧ ¬B",
+      "¬A ∧ B ∧ C",
+      "¬A ∨ B"
+     ],
+     "answer": "¬A ∧ B",
+     "explanation": "De Morgan gives ¬A ∧ B ∧ (B ∨ C); absorption B ∧ (B ∨ C) = B leaves ¬A ∧ B."
+    }
+   ],
+   "id": "537869f686"
+  },
+  {
+   "type": "written",
+   "question": "Simplify (A ∧ B) ∨ (A ∧ ¬B) ∨ (¬A ∧ B), naming the laws used. Give the final expression.",
+   "points": [
+    {
+     "text": "Distribution on the first two terms",
+     "keywords": [
+      "distribut*"
+     ]
+    },
+    {
+     "text": "B ∨ ¬B = 1 and A ∧ 1 = A (leaving A ∨ (¬A ∧ B))",
+     "keywords": [
+      "complement",
+      "B ∨ ¬B",
+      "identity",
+      "A ∧ 1",
+      "= 1"
+     ]
+    },
+    {
+     "text": "A ∨ (¬A ∧ B) = A ∨ B",
+     "keywords": [
+      "A ∨ B",
+      "A or B",
+      "A + B"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "Distribution: A ∧ (B ∨ ¬B) = A ∧ 1 = A. Then A ∨ (¬A ∧ B) = (A ∨ ¬A) ∧ (A ∨ B) = A ∨ B. The answer is A ∨ B.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Simplify (A ∧ ¬B) ∨ (A ∧ B) ∨ (¬A ∧ ¬B), naming the laws used. Give the final expression.",
+     "points": [
+      {
+       "text": "Distribution on the first two terms",
+       "keywords": [
+        "distribut*"
+       ]
+      },
+      {
+       "text": "B ∨ ¬B = 1 and A ∧ 1 = A (leaving A ∨ (¬A ∧ ¬B))",
+       "keywords": [
+        "complement",
+        "B ∨ ¬B",
+        "identity",
+        "A ∧ 1",
+        "= 1"
+       ]
+      },
+      {
+       "text": "A ∨ (¬A ∧ ¬B) = A ∨ ¬B",
+       "keywords": [
+        "A ∨ ¬B",
+        "A or not B",
+        "A + ¬B",
+        "A ∨ ¬ B"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Distribution: A ∧ (¬B ∨ B) = A ∧ 1 = A, using B ∨ ¬B = 1. Then A ∨ (¬A ∧ ¬B) = (A ∨ ¬A) ∧ (A ∨ ¬B) = A ∨ ¬B. The answer is A ∨ ¬B."
+    },
+    {
+     "question": "Simplify (¬A ∧ B) ∨ (¬A ∧ ¬B) ∨ (A ∧ B), naming the laws used. Give the final expression.",
+     "points": [
+      {
+       "text": "Distribution on the first two terms",
+       "keywords": [
+        "distribut*"
+       ]
+      },
+      {
+       "text": "B ∨ ¬B = 1 and ¬A ∧ 1 = ¬A (leaving ¬A ∨ (A ∧ B))",
+       "keywords": [
+        "complement",
+        "B ∨ ¬B",
+        "identity",
+        "¬A ∧ 1",
+        "= 1"
+       ]
+      },
+      {
+       "text": "¬A ∨ (A ∧ B) = ¬A ∨ B",
+       "keywords": [
+        "¬A ∨ B",
+        "not A or B",
+        "¬A + B"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "Distribution: ¬A ∧ (B ∨ ¬B) = ¬A ∧ 1 = ¬A, using B ∨ ¬B = 1. Then ¬A ∨ (A ∧ B) = (¬A ∨ A) ∧ (¬A ∨ B) = ¬A ∨ B. The answer is ¬A ∨ B."
+    }
+   ],
+   "id": "827540f229"
+  },
+  {
+   "type": "info",
+   "text": "A ⊻ B ≡ (A ∧ ¬B) ∨ (¬A ∧ B): true when exactly one input is true. It is also ¬(A ≡ B), and equals (A ∨ B) ∧ ¬(A ∧ B).",
+   "title": "XOR as an expression",
+   "image": "images/t/4dad8000e911.gif",
+   "id": "7be2b60173"
+  },
+  {
+   "type": "question",
+   "question": "Which expression is equivalent to A ⊻ B?",
+   "choices": [
+    "(A ∨ B) ∧ ¬(A ∧ B)",
+    "(A ∧ B) ∨ (¬A ∧ ¬B)",
+    "(A ∨ B) ∧ (A ∧ B)",
+    "¬(A ∨ B)"
+   ],
+   "answer": "(A ∨ B) ∧ ¬(A ∧ B)",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which expression is true when exactly one of A and B is true?",
+     "choices": [
+      "(A ∧ ¬B) ∨ (¬A ∧ B)",
+      "(A ∧ B) ∨ (¬A ∧ ¬B)",
+      "(A ∨ B) ∧ (A ∧ B)",
+      "¬(A ∨ B)"
+     ],
+     "answer": "(A ∧ ¬B) ∨ (¬A ∧ B)",
+     "explanation": "XOR is true when exactly one input is true: A true and B false, or A false and B true."
+    },
+    {
+     "question": "Which expression is equivalent to (A ∨ B) ∧ ¬(A ∧ B)?",
+     "choices": [
+      "A ⊻ B",
+      "A ≡ B",
+      "A ∧ B",
+      "A ∨ B"
+     ],
+     "answer": "A ⊻ B",
+     "explanation": "At least one is true but not both: that is exactly XOR."
+    }
+   ],
+   "id": "1c26077f57"
+  },
+  {
+   "type": "info",
+   "text": "A Karnaugh map is a grid of outputs whose rows and columns are labelled in Gray code (00, 01, 11, 10), so only one variable changes between neighbouring cells.",
+   "title": "Karnaugh maps",
+   "image": "images/kmap.gif",
+   "id": "e5be1e31c4"
+  },
+  {
+   "type": "question",
+   "question": "Why are Karnaugh map rows and columns ordered 00, 01, 11, 10?",
+   "choices": [
+    "So only one variable changes between neighbouring cells",
+    "Because that's counting order in binary",
+    "To make the map symmetrical",
+    "So that groups can't wrap around"
+   ],
+   "answer": "So only one variable changes between neighbouring cells",
+   "variants": [
+    {
+     "question": "In which order are the labels of a Karnaugh map's columns written?",
+     "choices": [
+      "00, 01, 11, 10",
+      "00, 01, 10, 11",
+      "00, 11, 01, 10",
+      "11, 10, 01, 00"
+     ],
+     "answer": "00, 01, 11, 10",
+     "explanation": "Gray code order, so that only one variable changes between neighbouring cells."
+    },
+    {
+     "question": "What name is given to the sequence 00, 01, 11, 10, in which only one bit changes at each step?",
+     "choices": [
+      "Gray code",
+      "Binary counting",
+      "Two's complement",
+      "Hexadecimal"
+     ],
+     "answer": "Gray code",
+     "explanation": "Gray code is used on Karnaugh maps so neighbouring cells differ in one variable."
+    }
+   ],
+   "id": "194d5ad4b8"
+  },
+  {
+   "type": "info",
+   "text": "For 3 variables the map has 2 rows (A) and 4 columns (BC: 00, 01, 11, 10); for 4 variables it is 4 × 4 (AB down, CD across), all in Gray code. Put each truth-table output in its cell.",
+   "title": "Filling a Karnaugh map",
+   "image": "images/t/523ec53ee9d7.gif",
+   "id": "b30d492f88"
+  },
+  {
+   "type": "question",
+   "question": "How many cells does a Karnaugh map for 4 variables have?",
+   "answer": [
+    "16"
+   ],
+   "variants": [
+    {
+     "question": "How many cells does a Karnaugh map for 3 variables have?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "2³ = 8."
+    },
+    {
+     "question": "How many cells does a Karnaugh map for 2 variables have?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "2² = 4."
+    }
+   ],
+   "id": "02bacad36c"
+  },
+  {
+   "type": "question",
+   "question": "In a 3-variable map the columns are labelled BC = 00, 01, 11, 10. Which column is next to 00 on the left edge?",
+   "choices": [
+    "10, because the edges wrap round",
+    "11",
+    "01 only",
+    "None, edges don't connect"
+   ],
+   "answer": "10, because the edges wrap round",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In a 3-variable map the columns are labelled BC = 00, 01, 11, 10. The rightmost column (10) is next to which column when the edges wrap round?",
+     "choices": [
+      "00",
+      "01",
+      "11",
+      "None, edges don't connect"
+     ],
+     "answer": "00",
+     "explanation": "The left and right edges join, so 10 is next to 00."
+    },
+    {
+     "question": "In a 3-variable map (A down, BC across, Gray code), are the cells ABC = 000 and ABC = 010 adjacent?",
+     "choices": [
+      "Yes: they are at opposite ends of a row, which join by wrap-around",
+      "No: they are at opposite ends of the map",
+      "No: B changes between them",
+      "Yes, but only if both contain 0"
+     ],
+     "answer": "Yes: they are at opposite ends of a row, which join by wrap-around",
+     "explanation": "The columns 00 and 10 are neighbours because the edges wrap round."
+    }
+   ],
+   "id": "a38c79ffec"
+  },
+  {
+   "type": "info",
+   "text": "Group the 1s in rectangles of 1, 2, 4 or 8 cells, as large as possible; groups can wrap round edges and overlap. Each group's term keeps only the variables that don't change. OR the terms together.",
+   "title": "Grouping in a Karnaugh map",
+   "image": "images/t/65826ef4aa11.gif",
+   "id": "94d5f530cc"
+  },
+  {
+   "type": "question",
+   "question": "Which group sizes are allowed in a Karnaugh map?",
+   "choices": [
+    "1, 2, 4 or 8 cells",
+    "Any number of cells",
+    "Only 2 or 4 cells",
+    "3, 6 or 9 cells"
+   ],
+   "answer": "1, 2, 4 or 8 cells",
+   "variants": [
+    {
+     "question": "Which of these groups of 1s is allowed in a Karnaugh map?",
+     "choices": [
+      "A rectangle of 8 cells",
+      "A rectangle of 6 cells",
+      "Two cells that touch only diagonally",
+      "An L-shape of 3 cells"
+     ],
+     "answer": "A rectangle of 8 cells",
+     "explanation": "Groups are rectangles of 1, 2, 4 or 8 cells."
+    },
+    {
+     "question": "Why can a group of 3 cells not be used in a Karnaugh map?",
+     "choices": [
+      "Group sizes must be powers of 2 (1, 2, 4, 8)",
+      "Groups must contain at least 4 cells",
+      "Groups can only be in a row",
+      "Groups cannot contain 1s"
+     ],
+     "answer": "Group sizes must be powers of 2 (1, 2, 4, 8)",
+     "explanation": "Only rectangles of 1, 2, 4 or 8 cells give a simple term."
+    }
+   ],
+   "id": "70ea10f62f"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a group in a Karnaugh map is turned into a term of the simplified expression.",
+   "points": [
+    {
+     "text": "Find which variables stay the same / don't change in the group",
+     "keywords": [
+      "same",
+      "don't change",
+      "do not change",
+      "constant",
+      "unchanged",
+      "stay*"
+     ]
+    },
+    {
+     "text": "Keep those variables (NOT form if 0) and AND them together; variables that change are dropped",
+     "keywords": [
+      "and*",
+      "drop*",
+      "remov*",
+      "eliminat*",
+      "ignor*",
+      "left out",
+      "not includ*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Look at which variables stay the same across every cell in the group. Those variables (negated if their value is 0) are ANDed together to make the term; variables that change within the group are dropped.",
+   "variants": [
+    {
+     "question": "A group on a 3-variable Karnaugh map covers the cells ABC = 110 and ABC = 111. Explain how the term for this group is found.",
+     "points": [
+      {
+       "text": "A and B stay the same (1) in both cells, so they are kept",
+       "keywords": [
+        "same",
+        "don't change",
+        "do not change",
+        "constant",
+        "unchanged",
+        "stay*"
+       ]
+      },
+      {
+       "text": "C changes, so it is dropped",
+       "keywords": [
+        "drop*",
+        "remov*",
+        "eliminat*",
+        "ignor*",
+        "left out",
+        "not includ*"
+       ]
+      },
+      {
+       "text": "The term is A ∧ B",
+       "keywords": [
+        "A ∧ B",
+        "A and B",
+        "A.B",
+        "AB"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A and B stay the same (both 1) in both cells, so they are kept; C changes between the cells, so it is dropped. The term is A and B, written A ∧ B."
+    },
+    {
+     "question": "A group on a 3-variable Karnaugh map covers the cells ABC = 001 and ABC = 011. Explain how the term for this group is found.",
+     "points": [
+      {
+       "text": "A and C stay the same in both cells, so they are kept",
+       "keywords": [
+        "same",
+        "don't change",
+        "do not change",
+        "constant",
+        "unchanged",
+        "stay*"
+       ]
+      },
+      {
+       "text": "B changes, so it is dropped",
+       "keywords": [
+        "drop*",
+        "remov*",
+        "eliminat*",
+        "ignor*",
+        "left out",
+        "not includ*"
+       ]
+      },
+      {
+       "text": "A is 0 so it is negated: the term is ¬A ∧ C",
+       "keywords": [
+        "not A",
+        "¬A",
+        "negat*",
+        "inverted"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A and C stay the same in both cells, so they are kept; B changes, so it is dropped. A is 0 in both cells so it is negated, giving the term ¬A ∧ C."
+    }
+   ],
+   "id": "9dacfeb4ac"
+  },
+  {
+   "type": "info",
+   "text": "The left and right edges join, and so do the top and bottom, so the four corners of a 4-variable map form one group. A group of 2ᵏ cells removes k variables, leaving n − k.",
+   "title": "Wrap-around and group size",
+   "image": "images/t/2a24c734dd5d.gif",
+   "id": "fe5fa8b71a"
+  },
+  {
+   "type": "question",
+   "question": "In a 4-variable Karnaugh map, a group of 8 cells gives a term with how many variables?",
+   "answer": [
+    "1"
+   ],
+   "explanation": "8 = 2³, so 3 variables are removed from 4.",
+   "variants": [
+    {
+     "question": "In a 4-variable Karnaugh map, a group of 4 cells gives a term with how many variables?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "4 = 2², so 2 variables are removed from 4."
+    },
+    {
+     "question": "In a 4-variable Karnaugh map, a group of 1 cell gives a term with how many variables?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "1 = 2⁰, so no variables are removed: all 4 remain."
+    }
+   ],
+   "id": "ff55082dea"
+  },
+  {
+   "type": "question",
+   "question": "In a 4-variable Karnaugh map, a group of 2 cells gives a term with how many variables?",
+   "answer": [
+    "3"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In a 3-variable Karnaugh map, a group of 2 cells gives a term with how many variables?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "2 = 2¹, so 1 variable is removed from 3."
+    },
+    {
+     "question": "In a 3-variable Karnaugh map, a group of 4 cells gives a term with how many variables?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "4 = 2², so 2 variables are removed from 3."
+    }
+   ],
+   "id": "3897e964b9"
+  },
+  {
+   "type": "question",
+   "question": "In a 4-variable map (AB down, CD across, Gray code), the four corner cells are all 1. What is the simplified expression?",
+   "choices": [
+    "¬B ∧ ¬D",
+    "¬A ∧ ¬C",
+    "B ∧ D",
+    "¬A ∧ ¬B ∧ ¬C ∧ ¬D"
+   ],
+   "answer": "¬B ∧ ¬D",
+   "tier": "exam",
+   "explanation": "The corners are m0, m2, m8 and m10: B and D are 0 in all of them; A and C change.",
+   "variants": [
+    {
+     "question": "In a 4-variable map (AB down, CD across, Gray code), the four cells of the top row (AB = 00) are all 1 and every other cell is 0. What is the simplified expression?",
+     "choices": [
+      "¬A ∧ ¬B",
+      "¬C ∧ ¬D",
+      "A ∧ B",
+      "¬A ∧ ¬B ∧ ¬C"
+     ],
+     "answer": "¬A ∧ ¬B",
+     "explanation": "In the top row A and B are both 0 in every cell, while C and D change."
+    },
+    {
+     "question": "In a 4-variable map (AB down, CD across, Gray code), the four cells where AB = 00 or 01 and CD = 00 or 01 are all 1 and every other cell is 0. What is the simplified expression?",
+     "choices": [
+      "¬A ∧ ¬C",
+      "¬B ∧ ¬D",
+      "A ∧ C",
+      "¬A ∧ ¬B ∧ ¬C ∧ ¬D"
+     ],
+     "answer": "¬A ∧ ¬C",
+     "explanation": "In this 2 × 2 block A and C are 0 in every cell, while B and D change."
+    }
+   ],
+   "id": "43db42c0b4"
+  },
+  {
+   "type": "info",
+   "text": "1s at ABC = 001, 011, 110, 111. Group 001 and 011 gives ¬A ∧ C (B changes). Group 110 and 111 gives A ∧ B (C changes). Q = (¬A ∧ C) ∨ (A ∧ B).",
+   "title": "Worked 3-variable example",
+   "image": "images/t/523ec53ee9d7.gif",
+   "id": "7c02b35ebe"
+  },
+  {
+   "type": "question",
+   "question": "A map has 1s at ABC = 000 and 010 only. Which expression is it?",
+   "choices": [
+    "¬A ∧ ¬C",
+    "¬A ∧ ¬B",
+    "¬B ∧ ¬C",
+    "¬A ∧ B"
+   ],
+   "answer": "¬A ∧ ¬C",
+   "tier": "exam",
+   "explanation": "The 1s are at the left and right ends of the top row, so they join by wrap-around. A and C are 0 in both, but B changes.",
+   "variants": [
+    {
+     "question": "A map has 1s at ABC = 100 and 110 only. Which expression is it?",
+     "choices": [
+      "A ∧ ¬C",
+      "¬A ∧ ¬C",
+      "A ∧ ¬B",
+      "¬B ∧ ¬C"
+     ],
+     "answer": "A ∧ ¬C",
+     "explanation": "The 1s are in the bottom row at BC = 00 and 10, which join by wrap-around. A = 1 and C = 0 in both, but B changes."
+    },
+    {
+     "question": "A map has 1s at ABC = 010 and 011 only. Which expression is it?",
+     "choices": [
+      "¬A ∧ B",
+      "¬A ∧ C",
+      "A ∧ B",
+      "B ∧ ¬C"
+     ],
+     "answer": "¬A ∧ B",
+     "explanation": "The 1s are in the top row at BC = 10 and 11, which are neighbours. A = 0 and B = 1 in both, but C changes."
+    }
+   ],
+   "id": "60d1e6c788"
+  },
+  {
+   "type": "question",
+   "question": "A function has 1s for ABC = 001, 011, 110 and 111. Which is its simplified expression?",
+   "choices": [
+    "(¬A ∧ C) ∨ (A ∧ B)",
+    "(A ∧ C) ∨ (¬A ∧ B)",
+    "C ∨ B",
+    "(¬A ∧ B) ∨ (A ∧ C)"
+   ],
+   "answer": "(¬A ∧ C) ∨ (A ∧ B)",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A function has 1s for ABC = 100, 101, 011 and 111. Which is its simplified expression?",
+     "choices": [
+      "(A ∧ ¬B) ∨ (B ∧ C)",
+      "(A ∧ B) ∨ (¬B ∧ C)",
+      "A ∨ C",
+      "(A ∧ C) ∨ (B ∧ ¬C)"
+     ],
+     "answer": "(A ∧ ¬B) ∨ (B ∧ C)",
+     "explanation": "Group 100 and 101 gives A ∧ ¬B (C changes). Group 011 and 111 gives B ∧ C (A changes)."
+    },
+    {
+     "question": "A function has 1s for ABC = 000, 010, 101 and 111. Which is its simplified expression?",
+     "choices": [
+      "(¬A ∧ ¬C) ∨ (A ∧ C)",
+      "(¬A ∧ C) ∨ (A ∧ ¬C)",
+      "(¬A ∧ ¬B) ∨ (A ∧ B)",
+      "¬B"
+     ],
+     "answer": "(¬A ∧ ¬C) ∨ (A ∧ C)",
+     "explanation": "Group 000 and 010 (wrap-around) gives ¬A ∧ ¬C. Group 101 and 111 gives A ∧ C."
+    }
+   ],
+   "id": "61dec49294"
+  },
+  {
+   "type": "question",
+   "question": "In a 3-variable Karnaugh map every cell where C = 1 is a 1 and all other cells are 0. How many cells are in the one group?",
+   "answer": [
+    "4"
+   ],
+   "tier": "exam",
+   "explanation": "C = 1 in 4 of the 8 cells: 001, 011, 101, 111.",
+   "variants": [
+    {
+     "question": "In a 3-variable Karnaugh map every cell where B = 1 and C = 1 is a 1 and all other cells are 0. How many cells are in the one group?",
+     "answer": [
+      "2"
+     ],
+     "explanation": "B = 1 and C = 1 in 2 of the 8 cells: 011 and 111."
+    },
+    {
+     "question": "In a 3-variable Karnaugh map every cell is a 1. How many cells are in the one group?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "All 8 cells form a single group, which simplifies to 1."
+    }
+   ],
+   "id": "32033c05db"
+  },
+  {
+   "type": "info",
+   "text": "Some input combinations never occur, so their output can be marked X (\"don't care\"). In a Karnaugh map an X may be counted as 1 if it makes a bigger group, and ignored otherwise.",
+   "title": "Don't-care conditions",
+   "image": "images/t/3f8481e5db3b.gif",
+   "id": "fe1506090b"
+  },
+  {
+   "type": "question",
+   "question": "A 3-variable map has 1s at 001, 011 and 101, and an X (don't care) at 111. What is the simplest expression?",
+   "choices": [
+    "C",
+    "¬A ∧ C",
+    "¬B ∧ C",
+    "(¬A ∧ C) ∨ (¬B ∧ C)"
+   ],
+   "answer": "C",
+   "tier": "stretch",
+   "explanation": "With X = 1, the four cells with C = 1 form one group, so just C.",
+   "variants": [
+    {
+     "question": "A 3-variable map has 1s at 100, 110 and 101, and an X (don't care) at 111. What is the simplest expression?",
+     "choices": [
+      "A",
+      "A ∧ ¬B",
+      "A ∧ ¬C",
+      "(A ∧ ¬B) ∨ (A ∧ ¬C)"
+     ],
+     "answer": "A",
+     "explanation": "With X = 1, the four cells with A = 1 form one group, so just A."
+    },
+    {
+     "question": "A 3-variable map has 1s at 000, 001 and 010, and an X (don't care) at 011. What is the simplest expression?",
+     "choices": [
+      "¬A",
+      "¬A ∧ ¬B",
+      "¬A ∧ ¬C",
+      "(¬A ∧ ¬B) ∨ (¬A ∧ ¬C)"
+     ],
+     "answer": "¬A",
+     "explanation": "With X = 1, the four cells with A = 0 form one group, so just ¬A."
+    }
+   ],
+   "id": "1a4b465375"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a Karnaugh map is used to simplify a Boolean expression.",
+   "points": [
+    {
+     "text": "Fill the map from the truth table/expression",
+     "keywords": [
+      "fill*",
+      "draw*",
+      "truth table",
+      "plot*"
+     ]
+    },
+    {
+     "text": "Group 1s in rectangles of 1, 2, 4, 8 / powers of two as large as possible",
+     "keywords": [
+      "rectangle*",
+      "power*",
+      "2, 4, 8",
+      "large*"
+     ]
+    },
+    {
+     "text": "Groups may overlap or wrap round the edges",
+     "keywords": [
+      "wrap*",
+      "overlap*",
+      "edge*"
+     ]
+    },
+    {
+     "text": "For each group keep variables that don't change; OR the terms together",
+     "keywords": [
+      "don't change",
+      "unchanged",
+      "same",
+      "OR the terms",
+      "or together"
+     ]
+    }
+   ],
+   "marks": 4,
+   "model_answer": "Fill the map with the outputs from the truth table. Group the 1s in the largest possible rectangles of 1, 2, 4 or 8 cells; groups can overlap and wrap round the edges. For each group, keep the variables that do not change, and OR the terms of all the groups together.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe how a 3-variable Karnaugh map is set up and used to find a simplified expression from a truth table.",
+     "points": [
+      {
+       "text": "Label the rows and columns in Gray code",
+       "keywords": [
+        "gray",
+        "grey",
+        "00, 01, 11, 10",
+        "00 01 11 10"
+       ]
+      },
+      {
+       "text": "Fill each cell with the output from the truth table",
+       "keywords": [
+        "fill*",
+        "truth table",
+        "plot*",
+        "each cell"
+       ]
+      },
+      {
+       "text": "Group the 1s in rectangles of 1, 2, 4 or 8, as large as possible (groups may overlap or wrap round)",
+       "keywords": [
+        "rectangle*",
+        "power*",
+        "2, 4, 8",
+        "large*",
+        "wrap*",
+        "overlap*"
+       ]
+      },
+      {
+       "text": "For each group keep the variables that don't change, and OR the terms together",
+       "keywords": [
+        "don't change",
+        "unchanged",
+        "same",
+        "OR the terms",
+        "or together"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "Label the rows and columns in Gray code (00, 01, 11, 10) and fill each cell with the output from the truth table. Group the 1s in the largest possible rectangles of 1, 2, 4 or 8 cells, which may overlap or wrap round the edges. For each group, keep the variables that do not change, and OR the terms of the groups together."
+    },
+    {
+     "question": "A Boolean expression with 4 variables has its 1s plotted on a Karnaugh map. Describe how the simplified expression is obtained.",
+     "points": [
+      {
+       "text": "Every 1 must be in at least one group",
+       "keywords": [
+        "every",
+        "all the 1s",
+        "each 1",
+        "all 1s"
+       ]
+      },
+      {
+       "text": "Groups are rectangles of 1, 2, 4 or 8 cells, as large as possible",
+       "keywords": [
+        "rectangle*",
+        "power*",
+        "2, 4, 8",
+        "large*"
+       ]
+      },
+      {
+       "text": "Groups may overlap or wrap round the edges",
+       "keywords": [
+        "wrap*",
+        "overlap*",
+        "edge*"
+       ]
+      },
+      {
+       "text": "For each group keep the variables that don't change, and OR the terms together",
+       "keywords": [
+        "don't change",
+        "unchanged",
+        "same",
+        "OR the terms",
+        "or together"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "Put every 1 into at least one group. The groups are rectangles of 1, 2, 4 or 8 cells, as large as possible, and may overlap or wrap round the edges. For each group, keep the variables that do not change, and OR the terms of all the groups together."
+    }
+   ],
+   "id": "4a83b91872"
+  },
+  {
+   "type": "info",
+   "text": "Karnaugh maps are visual and quick for up to four variables, and can use don't-care cells. With more variables they become impractical. Algebra works for any number of variables but needs the right law at each step.",
+   "title": "Karnaugh maps or algebra?",
+   "image": "images/t/8dddf7ac9b2e.gif",
+   "id": "aa591b2b4b"
+  },
+  {
+   "type": "question",
+   "question": "A Karnaugh map becomes impractical when the expression has…",
+   "choices": [
+    "More than four variables",
+    "Exactly two variables",
+    "A NOT gate",
+    "A don't-care condition"
+   ],
+   "answer": "More than four variables",
+   "explanation": "Maps for five or more variables are too large to draw and read easily.",
+   "variants": [
+    {
+     "question": "Which is a limit of using a Karnaugh map to simplify an expression?",
+     "choices": [
+      "It is hard to use beyond four variables",
+      "It cannot show don't-care conditions",
+      "It only works with OR gates",
+      "It needs every law of Boolean algebra"
+     ],
+     "answer": "It is hard to use beyond four variables",
+     "explanation": "The grid grows too big to read once there are more than four variables."
+    }
+   ],
+   "id": "9f33ed957b"
+  },
+  {
+   "type": "info",
+   "text": "A clock signal is a regular pulse that switches between 0 and 1 many times a second. Circuits use it to change in step. A rising edge is the moment the signal goes from 0 to 1.",
+   "title": "Clock signals",
+   "image": "images/t/09033953709c.gif",
+   "id": "90cc027b10"
+  },
+  {
+   "type": "question",
+   "question": "What is a rising edge of a clock signal?",
+   "choices": [
+    "The signal changing from 0 to 1",
+    "The signal changing from 1 to 0",
+    "The signal staying at 1",
+    "The signal staying at 0"
+   ],
+   "answer": "The signal changing from 0 to 1",
+   "explanation": "A rising edge is the moment the clock goes from low to high.",
+   "variants": [
+    {
+     "question": "Which change is a rising edge?",
+     "choices": [
+      "0 to 1",
+      "1 to 0",
+      "1 to 1",
+      "0 to 0"
+     ],
+     "answer": "0 to 1",
+     "explanation": "Rising means the signal goes up from 0 to 1."
+    }
+   ],
+   "id": "e50ad20b7b"
+  },
+  {
+   "type": "info",
+   "text": "A D-type flip-flop stores one bit. On the rising edge of the clock (0 to 1), output Q takes the value of D, and holds it until the next rising edge whatever D does.",
+   "title": "D-type flip-flops",
+   "image": "images/t/7a6a655f3db2.gif",
+   "id": "a95aa9a305"
+  },
+  {
+   "type": "question",
+   "question": "When does the output Q of a D-type flip-flop change?",
+   "choices": [
+    "On the rising edge of the clock, Q takes the value of D",
+    "Whenever D changes",
+    "On every falling edge, Q becomes NOT D",
+    "Only when the power is turned on"
+   ],
+   "answer": "On the rising edge of the clock, Q takes the value of D",
+   "variants": [
+    {
+     "question": "Which describes the output Q of a D-type flip-flop between clock rising edges?",
+     "choices": [
+      "It holds its value, even if D changes",
+      "It follows D at all times",
+      "It becomes NOT D",
+      "It alternates between 0 and 1"
+     ],
+     "answer": "It holds its value, even if D changes",
+     "explanation": "Q only takes the value of D on a rising edge of the clock."
+    },
+    {
+     "question": "At a rising clock edge D = 1 and Q = 0. What happens to Q?",
+     "choices": [
+      "Q becomes 1",
+      "Q stays 0",
+      "Q becomes NOT D",
+      "Q is undefined"
+     ],
+     "answer": "Q becomes 1",
+     "explanation": "On the rising edge, Q takes the value of D."
+    }
+   ],
+   "id": "1326b0d846"
+  },
+  {
+   "type": "info",
+   "text": "Q changes only when the clock rises from 0 to 1. At each rising edge Q becomes the current D; between edges, changes to D are ignored. A D-type flip-flop is therefore edge-triggered.",
+   "title": "Flip-flop timing",
+   "image": "images/t/93314ccba077.gif",
+   "id": "82f50603e0"
+  },
+  {
+   "type": "question",
+   "question": "A D-type flip-flop starts with Q = 0. At three rising edges D is 1, 0, 1. D then changes to 0 without a clock edge. What is Q?",
+   "answer": [
+    "1"
+   ],
+   "tier": "exam",
+   "explanation": "Q follows D only at a rising edge; the last edge was with D = 1, and the later change of D has no effect.",
+   "variants": [
+    {
+     "question": "A D-type flip-flop starts with Q = 1. At three rising edges D is 0, 1, 0. D then changes to 1 without a clock edge. What is Q?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "Q follows D only at a rising edge; the last edge was with D = 0, and the later change of D has no effect."
+    },
+    {
+     "question": "A D-type flip-flop starts with Q = 1. At two rising edges D is 0 and 1. D then changes to 0 without a clock edge. What is Q?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "The last rising edge had D = 1, and the later change of D has no effect."
+    }
+   ],
+   "id": "ada37a539c"
+  },
+  {
+   "type": "question",
+   "question": "A D-type flip-flop is described as edge-triggered. What does this mean?",
+   "choices": [
+    "Its output only changes on a clock edge",
+    "It changes whenever D changes",
+    "It needs two inputs to hold data",
+    "It outputs the inverse of D"
+   ],
+   "answer": "Its output only changes on a clock edge",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "An edge-triggered D-type flip-flop's input D changes between clock edges. What happens to Q?",
+     "choices": [
+      "Nothing: Q changes only at the next rising edge",
+      "Q changes straight away",
+      "Q becomes 0",
+      "Q alternates until the next edge"
+     ],
+     "answer": "Nothing: Q changes only at the next rising edge",
+     "explanation": "Changes to D between rising edges are ignored."
+    },
+    {
+     "question": "Which event makes the output of an edge-triggered D-type flip-flop update?",
+     "choices": [
+      "The clock changing from 0 to 1",
+      "D changing from 0 to 1",
+      "The clock staying at 1",
+      "Q changing"
+     ],
+     "answer": "The clock changing from 0 to 1",
+     "explanation": "It is triggered by the rising edge of the clock."
+    }
+   ],
+   "id": "8c3c244683"
+  },
+  {
+   "type": "info",
+   "text": "Because a flip-flop holds its value between clock edges, it works as one bit of memory. Flip-flops build registers and memory, and are used as counters.",
+   "title": "Uses of flip-flops",
+   "image": "images/t/4b0ca38f9656.gif",
+   "id": "4f18f944a1"
+  },
+  {
+   "type": "written",
+   "question": "Explain how a D-type flip-flop can be used as memory.",
+   "points": [
+    {
+     "text": "It stores/holds one bit",
+     "keywords": [
+      "store*",
+      "hold*",
+      "one bit",
+      "single bit",
+      "remember*"
+     ]
+    },
+    {
+     "text": "Q only changes to D on the clock's rising edge and keeps its value until the next one, regardless of D",
+     "keywords": [
+      "rising edge",
+      "clock",
+      "until",
+      "regardless",
+      "keeps"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "It holds a single bit: on the rising edge of the clock Q takes the value of D, then keeps that value until the next rising edge however D changes, so it remembers it.",
+   "variants": [
+    {
+     "question": "Explain why a D-type flip-flop is described as one bit of memory.",
+     "points": [
+      {
+       "text": "It stores a single bit (0 or 1)",
+       "keywords": [
+        "store*",
+        "hold*",
+        "one bit",
+        "single bit",
+        "remember*"
+       ]
+      },
+      {
+       "text": "Q keeps its value between clock edges / until the next rising edge",
+       "keywords": [
+        "rising edge",
+        "clock",
+        "until",
+        "between",
+        "keeps"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "It stores a single bit: Q takes the value of D at a rising clock edge and keeps that value between clock edges, so the bit is remembered."
+    },
+    {
+     "question": "A register holds 8 bits using D-type flip-flops. Explain how each bit keeps its value when its input changes.",
+     "points": [
+      {
+       "text": "There is one flip-flop for each bit",
+       "keywords": [
+        "one flip-flop",
+        "each bit",
+        "each flip-flop",
+        "8 flip-flops"
+       ]
+      },
+      {
+       "text": "Q only changes on the rising edge of the clock, and keeps its value until the next one",
+       "keywords": [
+        "rising edge",
+        "clock",
+        "until",
+        "keeps",
+        "holds"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "There is one flip-flop for each bit. Q only changes at the rising edge of the clock and keeps its value until the next one, so the bit is held when the input changes."
+    }
+   ],
+   "id": "a028e5336f"
+  },
+  {
+   "type": "question",
+   "question": "How many D-type flip-flops are needed to store one byte?",
+   "answer": [
+    "8"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "How many D-type flip-flops are needed to store a 16-bit value?",
+     "answer": [
+      "16"
+     ],
+     "explanation": "One flip-flop stores one bit."
+    },
+    {
+     "question": "How many D-type flip-flops are needed to store a 32-bit value?",
+     "answer": [
+      "32"
+     ],
+     "explanation": "One flip-flop stores one bit."
+    }
+   ],
+   "id": "6626970607"
+  },
+  {
+   "type": "info",
+   "text": "If a flip-flop's inverted output ¬Q is fed back to D, Q flips at every rising edge, so it toggles at half the clock frequency. Chaining such flip-flops makes a binary counter.",
+   "title": "Divide-by-2 counter",
+   "image": "images/t/bd0477f53b0e.gif",
+   "id": "888dabbaa6"
+  },
+  {
+   "type": "question",
+   "question": "A flip-flop has ¬Q fed back to D and a 1 kHz clock. What is the frequency of Q in Hz?",
+   "answer": [
+    "500"
+   ],
+   "tier": "stretch",
+   "explanation": "Q takes two clock cycles to complete one cycle.",
+   "variants": [
+    {
+     "question": "A flip-flop has ¬Q fed back to D and a 2 kHz clock. What is the frequency of Q in Hz?",
+     "answer": [
+      "1000"
+     ],
+     "explanation": "Q takes two clock cycles to complete one cycle, so 2000 ÷ 2 = 1000 Hz."
+    },
+    {
+     "question": "A flip-flop has ¬Q fed back to D and a 50 Hz clock. What is the frequency of Q in Hz?",
+     "answer": [
+      "25"
+     ],
+     "explanation": "Q takes two clock cycles to complete one cycle, so 50 ÷ 2 = 25 Hz."
+    }
+   ],
+   "id": "7e2b16e9b5"
+  },
+  {
+   "type": "info",
+   "text": "A half adder adds two bits: Sum = A ⊻ B (XOR) and Carry = A ∧ B (AND). It can't take a carry in.",
+   "title": "Half adders",
+   "image": "images/adders.gif",
+   "id": "073ac39cec"
+  },
+  {
+   "type": "question",
+   "question": "In a half adder, which gate produces the carry?",
+   "choices": [
+    "AND",
+    "XOR",
+    "OR",
+    "NOT"
+   ],
+   "answer": "AND",
+   "variants": [
+    {
+     "question": "In a half adder, which gate produces the sum?",
+     "choices": [
+      "XOR",
+      "AND",
+      "OR",
+      "NOT"
+     ],
+     "answer": "XOR",
+     "explanation": "Sum = A ⊻ B."
+    },
+    {
+     "question": "Which output of a half adder is 1 only when both inputs are 1?",
+     "choices": [
+      "The carry",
+      "The sum",
+      "Both outputs",
+      "Neither output"
+     ],
+     "answer": "The carry",
+     "explanation": "Carry = A ∧ B."
+    }
+   ],
+   "id": "b8bc4c2756"
+  },
+  {
+   "type": "question",
+   "question": "What are the sum and carry outputs of a half adder with inputs 1 and 1? (sum then carry, e.g. 0,1)",
+   "answer": [
+    "0,1",
+    "0 1",
+    "01"
+   ],
+   "explanation": "1 + 1 = 10 in binary: sum 0, carry 1.",
+   "variants": [
+    {
+     "question": "What are the sum and carry outputs of a half adder with inputs 0 and 0? (sum then carry, e.g. 0,1)",
+     "answer": [
+      "0,0",
+      "0 0",
+      "00"
+     ],
+     "explanation": "0 + 0 = 00 in binary: sum 0, carry 0."
+    },
+    {
+     "question": "A half adder has inputs 1 and 1. What is the carry output?",
+     "answer": [
+      "1"
+     ],
+     "explanation": "Carry = 1 ∧ 1 = 1."
+    }
+   ],
+   "id": "224a68bade"
+  },
+  {
+   "type": "question",
+   "question": "What are the sum and carry outputs of a half adder with inputs 1 and 0? (sum then carry)",
+   "answer": [
+    "1,0",
+    "1 0",
+    "10"
+   ],
+   "variants": [
+    {
+     "question": "What are the sum and carry outputs of a half adder with inputs 0 and 1? (sum then carry)",
+     "answer": [
+      "1,0",
+      "1 0",
+      "10"
+     ],
+     "explanation": "0 + 1 = 1: sum 1, carry 0."
+    },
+    {
+     "question": "A half adder has inputs 1 and 0. What is the carry output?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "Carry = 1 ∧ 0 = 0."
+    }
+   ],
+   "id": "12f07c6966"
+  },
+  {
+   "type": "question",
+   "question": "Which pair of gates builds a half adder?",
+   "choices": [
+    "XOR for the sum and AND for the carry",
+    "OR for the sum and AND for the carry",
+    "AND for the sum and XOR for the carry",
+    "XOR for the sum and OR for the carry"
+   ],
+   "answer": "XOR for the sum and AND for the carry",
+   "variants": [
+    {
+     "question": "A half adder has inputs A and B. Which expressions give its sum and carry?",
+     "choices": [
+      "Sum = A ⊻ B, Carry = A ∧ B",
+      "Sum = A ∧ B, Carry = A ⊻ B",
+      "Sum = A ∨ B, Carry = A ∧ B",
+      "Sum = A ⊻ B, Carry = A ∨ B"
+     ],
+     "answer": "Sum = A ⊻ B, Carry = A ∧ B",
+     "explanation": "The sum is XOR and the carry is AND."
+    },
+    {
+     "question": "Which description of a half adder is correct?",
+     "choices": [
+      "It adds two bits and has no carry in",
+      "It adds three bits including a carry in",
+      "It adds two 8-bit numbers",
+      "It outputs only a carry"
+     ],
+     "answer": "It adds two bits and has no carry in",
+     "explanation": "A half adder adds two bits; a full adder also takes a carry in."
+    }
+   ],
+   "id": "684f459a52"
+  },
+  {
+   "type": "info",
+   "text": "A full adder adds A, B and a carry in, giving a sum and a carry out. It's built from two half adders and an OR gate. Full adders are chained to add multi-bit numbers.",
+   "title": "Full adders",
+   "image": "images/t/add660fdec9d.gif",
+   "id": "ac8b1e970d"
+  },
+  {
+   "type": "question",
+   "question": "Why is a full adder needed to add multi-bit numbers?",
+   "choices": [
+    "It can accept a carry in from the previous column",
+    "It is faster than a half adder",
+    "It doesn't need any carry",
+    "A half adder can't add two bits"
+   ],
+   "answer": "It can accept a carry in from the previous column",
+   "variants": [
+    {
+     "question": "What extra input does a full adder have compared with a half adder?",
+     "choices": [
+      "A carry in",
+      "A second sum",
+      "A clock",
+      "A carry out"
+     ],
+     "answer": "A carry in",
+     "explanation": "The carry in takes the carry from the previous column."
+    },
+    {
+     "question": "Which kind of adder is needed for every column except the first when adding multi-bit numbers?",
+     "choices": [
+      "A full adder",
+      "A half adder",
+      "An XOR gate",
+      "A D-type flip-flop"
+     ],
+     "answer": "A full adder",
+     "explanation": "Columns after the first must accept a carry in."
+    }
+   ],
+   "id": "cfe1ad3554"
+  },
+  {
+   "type": "question",
+   "question": "A full adder has inputs A = 1, B = 1, carry in = 1. What are the sum and carry out? (sum then carry, e.g. 0,1)",
+   "answer": [
+    "1,1",
+    "1 1",
+    "11"
+   ],
+   "variants": [
+    {
+     "question": "A full adder has inputs A = 1, B = 1 and carry in = 0. What are the sum and carry out? (sum then carry, e.g. 0,1)",
+     "answer": [
+      "0,1",
+      "0 1",
+      "01"
+     ],
+     "explanation": "1 + 1 + 0 = 10 in binary: sum 0, carry 1."
+    },
+    {
+     "question": "A full adder has inputs A = 0, B = 1 and carry in = 1. What are the sum and carry out? (sum then carry, e.g. 0,1)",
+     "answer": [
+      "0,1",
+      "0 1",
+      "01"
+     ],
+     "explanation": "0 + 1 + 1 = 10 in binary: sum 0, carry 1."
+    }
+   ],
+   "id": "cdcd707f80"
+  },
+  {
+   "type": "question",
+   "question": "A full adder has inputs A = 1, B = 0 and carry in = 1. What are the sum and carry out? (sum then carry, e.g. 0,1)",
+   "answer": [
+    "0,1",
+    "0 1",
+    "01"
+   ],
+   "tier": "exam",
+   "explanation": "1 + 0 + 1 = 10 in binary: sum 0, carry 1.",
+   "variants": [
+    {
+     "question": "A full adder has inputs A = 0, B = 1 and carry in = 0. What are the sum and carry out? (sum then carry, e.g. 0,1)",
+     "answer": [
+      "1,0",
+      "1 0",
+      "10"
+     ],
+     "explanation": "0 + 1 + 0 = 1: sum 1, carry 0."
+    },
+    {
+     "question": "A full adder has inputs A = 1, B = 0 and carry in = 0. What are the sum and carry out? (sum then carry, e.g. 0,1)",
+     "answer": [
+      "1,0",
+      "1 0",
+      "10"
+     ],
+     "explanation": "1 + 0 + 0 = 1: sum 1, carry 0."
+    }
+   ],
+   "id": "466cc8e6b2"
+  },
+  {
+   "type": "question",
+   "question": "A full adder has inputs A = 0, B = 0 and carry in = 1. What are the sum and carry out? (sum then carry)",
+   "answer": [
+    "1,0",
+    "1 0",
+    "10"
+   ],
+   "variants": [
+    {
+     "question": "A full adder has inputs A = 0, B = 0 and carry in = 0. What are the sum and carry out? (sum then carry)",
+     "answer": [
+      "0,0",
+      "0 0",
+      "00"
+     ],
+     "explanation": "0 + 0 + 0 = 0: sum 0, carry 0."
+    },
+    {
+     "question": "A full adder has inputs A = 0, B = 0 and carry in = 1. What is the carry out?",
+     "answer": [
+      "0"
+     ],
+     "explanation": "0 + 0 + 1 = 1: sum 1, carry out 0."
+    }
+   ],
+   "id": "a75b4ebc21"
+  },
+  {
+   "type": "info",
+   "text": "Sum = A ⊻ B ⊻ Cin. Carry out = (A ∧ B) ∨ (Cin ∧ (A ⊻ B)). One half adder adds A and B, another adds that sum to Cin, and an OR gate joins the carries.",
+   "title": "Full adder logic",
+   "image": "images/t/1ec2e80933b3.gif",
+   "id": "20e4800b34"
+  },
+  {
+   "type": "question",
+   "question": "In a full adder built from two half adders and an OR gate, what does the OR gate combine?",
+   "choices": [
+    "The carry outputs of the two half adders",
+    "The sum outputs of the two half adders",
+    "A and B",
+    "The carry in and the sum"
+   ],
+   "answer": "The carry outputs of the two half adders",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "In a full adder built from two half adders and an OR gate, which output is the carry out of the full adder?",
+     "choices": [
+      "The output of the OR gate",
+      "The sum of the first half adder",
+      "The carry of the second half adder",
+      "The carry in"
+     ],
+     "answer": "The output of the OR gate",
+     "explanation": "The OR gate joins the two half adders' carries to give the carry out."
+    },
+    {
+     "question": "Which gates build a full adder?",
+     "choices": [
+      "Two half adders and an OR gate",
+      "Two half adders and an AND gate",
+      "Three half adders",
+      "One half adder and a NOT gate"
+     ],
+     "answer": "Two half adders and an OR gate",
+     "explanation": "A full adder is two half adders with an OR gate joining their carries."
+    }
+   ],
+   "id": "919058dc96"
+  },
+  {
+   "type": "info",
+   "text": "To add n-bit numbers, chain n adders: the carry out of each is the carry in of the next more significant one. The least significant column can use a half adder. Each carry must ripple through, which takes time.",
+   "title": "Ripple-carry adder",
+   "image": "images/t/45f18b27d378.gif",
+   "id": "37ab3caea5"
+  },
+  {
+   "type": "question",
+   "question": "How many full adders are needed to add two 8-bit numbers (the lowest column uses a full adder too, with carry in 0)?",
+   "answer": [
+    "8"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "How many full adders are needed to add two 16-bit numbers (the lowest column uses a full adder too, with carry in 0)?",
+     "answer": [
+      "16"
+     ],
+     "explanation": "One full adder per bit."
+    },
+    {
+     "question": "How many full adders are needed to add two 4-bit numbers (the lowest column uses a full adder too, with carry in 0)?",
+     "answer": [
+      "4"
+     ],
+     "explanation": "One full adder per bit."
+    }
+   ],
+   "id": "640c95411a"
+  },
+  {
+   "type": "question",
+   "question": "What is a disadvantage of a ripple-carry adder?",
+   "choices": [
+    "Each stage waits for the carry from the one before, so it is slow for many bits",
+    "It can't add negative numbers",
+    "It needs a different gate for every bit",
+    "It only adds 1-bit numbers"
+   ],
+   "answer": "Each stage waits for the carry from the one before, so it is slow for many bits",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Why does a ripple-carry adder get slower as the number of bits increases?",
+     "choices": [
+      "The carry must pass through each stage in turn",
+      "It needs a different gate for every bit",
+      "It cannot store the carry",
+      "It outputs the sum in the wrong order"
+     ],
+     "answer": "The carry must pass through each stage in turn",
+     "explanation": "Each stage waits for the carry from the one before."
+    },
+    {
+     "question": "In a ripple-carry adder, what must the most significant full adder wait for?",
+     "choices": [
+      "The carry out of the stage before it",
+      "The clock to fall",
+      "The sum of the first stage",
+      "A signal from memory"
+     ],
+     "answer": "The carry out of the stage before it",
+     "explanation": "The carry ripples through every stage, so the last stage must wait for all of them."
+    }
+   ],
+   "id": "7bcfe32dfe"
+  },
+  {
+   "type": "info",
+   "text": "A ripple-carry adder is simple and cheap: just chained full adders. But each carry must wait for the one before, so a wider adder is slower. Faster adders work out carries sooner, using more gates.",
+   "title": "Ripple-carry trade-off",
+   "image": "images/t/c410f1d2f2a3.gif",
+   "id": "0d83550690"
+  },
+  {
+   "type": "question",
+   "question": "A 32-bit ripple-carry adder is slower than an 8-bit one. Why?",
+   "choices": [
+    "The carry has to pass through more full adders in turn",
+    "It has fewer gates to switch",
+    "Each full adder is slower in a bigger adder",
+    "It cannot use a half adder"
+   ],
+   "answer": "The carry has to pass through more full adders in turn",
+   "explanation": "Each carry waits for the previous one, so more bits means more delay.",
+   "variants": [
+    {
+     "question": "What is an advantage of a ripple-carry adder over a faster design?",
+     "choices": [
+      "It is simple and uses few gates",
+      "It is faster for wide numbers",
+      "It has no carry between columns",
+      "It works out every carry at once"
+     ],
+     "answer": "It is simple and uses few gates",
+     "explanation": "It is just full adders chained together, so it is cheap and simple."
+    }
+   ],
+   "id": "83c0bf7022"
+  },
+  {
+   "type": "info",
+   "text": "A carry out of the most significant full adder means the sum needs one more bit than the adder has: unsigned overflow. In two's complement a carry out alone does not mean overflow; the result's sign must be wrong.",
+   "title": "Carry out of an adder",
+   "image": "images/t/e6d49c023fc0.gif",
+   "tier": "stretch",
+   "id": "f4e545c7aa"
+  },
+  {
+   "type": "question",
+   "question": "A final carry out of the most significant full adder is 1 when adding two unsigned 8-bit numbers. What does it show?",
+   "answer": [
+    "overflow"
+   ],
+   "tier": "stretch",
+   "explanation": "The sum needs 9 bits.",
+   "variants": [
+    {
+     "question": "Two unsigned 8-bit numbers are added and the final carry out of the most significant full adder is 0. Is there an overflow? (yes or no)",
+     "answer": [
+      "no"
+     ],
+     "explanation": "With no carry out, the sum fits in 8 bits."
+    },
+    {
+     "question": "In two's complement addition, a carry out of the most significant adder on its own always shows overflow. Is this true or false?",
+     "answer": [
+      "false"
+     ],
+     "explanation": "In two's complement it is the sign of the result that shows overflow, not the carry out alone."
+    }
+   ],
+   "id": "1f9ea758dc"
+  }
+ ]
+}

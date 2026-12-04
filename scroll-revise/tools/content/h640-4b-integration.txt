@@ -1,0 +1,1486 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Integration
+>> Reverse of differentiation, constants, definite integrals, areas, standard integrals, limit of a sum, area between curves, substitution, by parts, partial fractions (Mc19–c30)
+
+i: Integration reverses differentiation :: Integrating reverses differentiating. Differentiating x² gives 2x, so ∫2x dx = x² + c. The ∫ sign means integrate, dx says the variable is x, and c is an unknown constant (constants vanish when differentiated).
+d: eq ∫2x dx = x² + c | ∫ :: integrate | dx :: the variable is x | c :: constant of integration
+s: Integrating a derivative
+let: a = nz(-6, 6)
+let: n = rint(2, 6)
+q: Find ∫ {term(a*n, 'x', n-1)} dx. (You need not include the constant.)
+a: ∫ {term(a*n, 'x', n-1)} dx = [{term(a, 'x', n)}]
+slip: {term(a*n, 'x', n)} :: Integrating reverses differentiating: the answer is the y you started with.
+x: Integration undoes differentiation: {term(a, 'x', n)} differentiates to {term(a*n, 'x', n-1)}, so the integral is {term(a, 'x', n)} + c.
+
+i: Integrating xⁿ :: Add 1 to the power, then divide by the new power: ∫xⁿ dx = xⁿ⁺¹/(n + 1) + c, for n ≠ −1.
+d: grid f(x) ; ∫f(x) dx | x³ ; ¼x⁴ + c | 5 ; 5x + c | x^(−2) ; −x^(−1) + c
+mc: ∫(1/x) dx cannot be found with the power rule because…
+* it would need x⁰/0, which is undefined
+- it equals x⁰ = 1
+- the power is negative
+- 1/x is not continuous
+tier: exam
+alt: Which of these integrals cannot be found using the power rule ∫xⁿ dx = xⁿ⁺¹/(n + 1) + c?
+* ∫x⁻¹ dx
+- ∫x⁻² dx
+- ∫x^(1/2) dx
+- ∫x⁰ dx
+x: For n = −1 the denominator n + 1 would be 0. The result is ln|x| + c instead.
+alt: The power rule ∫xⁿ dx = xⁿ⁺¹/(n + 1) + c is not valid for n = −1 because…
+* the denominator n + 1 would be 0
+- xⁿ⁺¹ would be negative
+- the integral does not exist
+- n must always be positive
+x: Dividing by n + 1 = 0 is undefined.
+
+s: Integrating a polynomial
+let: n1 = rint(2, 5)
+let: n2 = rint(1, n1 - 1)
+let: m1 = nz(-4, 4)
+let: m2 = nz(-4, 4)
+let: c0 = nz(-6, 6)
+q: Find ∫ ({poly(((n1 + 1)*m1, n1), ((n2 + 1)*m2, n2), (c0, 0))}) dx. (You need not include the constant.)
+step: M1 | The x^{n1} term integrates to [{term(m1, 'x', n1 + 1)}]
+a: ∫ ... dx = [{poly((m1, n1 + 1), (m2, n2 + 1), (c0, 1))}]
+slip: {poly((m1, n1 + 1), (m2, n2 + 1))} :: A constant integrates to a multiple of x: {c0} becomes {term(c0, 'x', 1)}.
+slip: {poly(((n1 + 1)*m1, n1 + 1), ((n2 + 1)*m2, n2 + 1), (c0, 1))} :: Divide by the new power as well as adding 1 to it.
+x: Add 1 to each power and divide by the new power: {poly((m1, n1 + 1), (m2, n2 + 1), (c0, 1))}.
+
+s: Integrating a negative power
+tier: exam
+let: n = rint(2, 5)
+let: a = nz(-6, 6)
+q: Find ∫ {term(a, 'x', -n)} dx. (You need not include the constant.)
+a: ∫ ... dx = [{term(F(a, 1 - n), 'x', 1 - n)}]
+slip: {term(F(a, 1 - n), 'x', -n - 1)} :: Add 1 to the power: {-n} + 1 = {1 - n}, not {-n - 1}.
+slip: {term(F(a, -n), 'x', 1 - n)} :: Divide by the new power, {1 - n}, not the old one.
+x: Add 1 to the power to get {1 - n} and divide by {1 - n}.
+
+s: Integrating a square root between limits
+tier: exam
+let: lo = rint(1, 2)
+let: hi = rint(lo + 1, 4)
+q: Evaluate ∫ from {lo*lo} to {hi*hi} of √x dx. Give your answer as a fraction.
+step: M1 | ∫x^(1/2) dx = [(2/3)x^(3/2)]
+step: A1 | Upper limit: (2/3) × {hi**3} = [{F(2*hi**3, 3)}]
+or: With u = √x: ∫2u² du = (2/3)u³, from u = {lo} to u = {hi}
+a: [{F(2*(hi**3 - lo**3), 3)} ; exact]
+slip: {hi**3 - lo**3} :: Divide by the new power 3/2, which is the same as multiplying by 2/3.
+x: [(2/3)x^(3/2)] from {lo*lo} to {hi*hi} = (2/3)({hi**3} − {lo**3}) = {F(2*(hi**3 - lo**3), 3)}.
+
+i: Simplifying before integrating :: There is no product or quotient rule for integration. Expand brackets and split fractions into separate powers first: (x² + 1)/x² = 1 + x⁻², so its integral is x − x⁻¹ + c.
+d: flow ∫(x + 1/x)² dx | ∫(x² + 2 + x⁻²) dx | x³/3 + 2x − 1/x + c
+s: Integrating (x + 1/x)² between limits
+let: b = rint(2, 4)
+let: val = F(b**3, 3) + 2*b - F(1, b) - F(4, 3)
+q: Evaluate ∫ from 1 to {b} of (x + 1/x)² dx. Give your answer to 3 significant figures.
+step: M1 | (x + 1/x)² = x² + 2 + x^(-2)
+step: M1 | ∫ = [x^3/3 + 2x - 1/x]
+step: A1 | At x = {b}: [{F(b**3, 3) + 2*b - F(1, b)}]; at x = 1: [{F(4, 3)}]
+a: [{float(val)} ; 3sf]
+slip: {float(val - 2*(b - 1))} :: Don't forget the middle term 2: (x + 1/x)² = x² + 2 + 1/x².
+x: [x³/3 + 2x − 1/x] from 1 to {b} = {F(b**3, 3) + 2*b - F(1, b)} − {F(4, 3)} = {sf(float(val), 3)}.
+
+s: Splitting a fraction before integrating
+let: a = nz(-6, 6)
+let: k = rint(2, 5)
+q: Find ∫ ({k}x {s(a)})/x dx. (You need not include the constant.)
+a: ∫ ... dx = [{k}x + {a} ln(|x|)]
+slip: {k}x + {a}/x :: ∫(1/x) dx is ln|x|, not 1/x.
+x: ({k}x {s(a)})/x = {k} {s(a)}/x, which integrates to {k}x + {a} ln|x|.
+mc: A student writes ∫x²(x + 1) dx = (x³/3)(x²/2 + x). The error is…
+* integrating each factor and multiplying; expand first
+- missing a constant only
+- using the wrong power
+- nothing; it is right
+tier: exam
+alt: A student writes ∫(x + 1)(x − 2) dx = (x²/2 + x)(x²/2 − 2x). The error is…
+* integrating each factor and multiplying; expand first
+- forgetting the constant only
+- using the wrong sign
+- nothing; it is right
+x: Expand to x² − x − 2 and integrate term by term: x³/3 − x²/2 − 2x + c.
+alt: To integrate x²(x + 1), the correct first step is to…
+* expand to x³ + x² and integrate term by term
+- integrate x² and x + 1 separately and multiply
+- use the quotient rule
+- differentiate first
+x: There is no product rule for integration, so expand first.
+
+s: Finding a limit from an integral
+tier: exam
+let: c0 = pick(2, 4, 6)
+let: k = rint(2, 6)
+let: V = c0*k*k//2
+q: ∫ from 0 to k of {c0}x dx = {V}, where k > 0. Find k.
+step: M1 | [{c0}x²/2] from 0 to k = [{c0//2}k^2]
+a: k = [{k}]
+slip: {k*k} :: That is k². Take the square root.
+x: {c0//2}k² = {V}, so k² = {k*k} and k = {k}.
+
+i: The constant of integration :: Indefinite integrals need the constant c. Find it by substituting a point the curve passes through.
+d: flow dy/dx = 4x | y = 2x² + c | Through (1, 5) :: 5 = 2 + c | y = 2x² + 3
+mc: A student integrates dy/dx = 6x and writes y = 3x². Marks are lost because…
+* the constant of integration + c is missing
+- the power should be 3
+- the 6 should be kept
+- it should be 6x²
+alt: A student integrates dy/dx = 4x³ − 2x and writes y = x⁴ − x². Marks are lost because…
+* the constant of integration + c is missing
+- the power should be 3
+- the 2 should be kept
+- it should be 4x⁴ − 2x²
+x: Every indefinite integral needs + c.
+alt: Why does an indefinite integral include + c?
+* differentiating any constant gives 0, so the original function is only known up to a constant
+- to make the answer positive
+- because the limits are unknown powers
+- because integration always adds 1
+x: Many functions share the same derivative; they differ by a constant.
+
+s: Finding the equation of a curve
+let: b = nz(-6, 6)
+let: x1 = rint(1, 3)
+let: y1 = rint(-5, 9)
+let: c0 = y1 - x1*x1 - b*x1
+where: c0 != 0
+q: A curve has gradient dy/dx = 2x {s(b)} and passes through ({x1}, {y1}). Find the equation of the curve.
+step: M1 | y = [{poly((1, 2), (b, 1))}] + c
+a: y = [{poly((1, 2), (b, 1), (c0, 0))}]
+slip: {poly((1, 2), (b, 1))} :: Find the constant c using the point ({x1}, {y1}).
+x: y = x² {sc(b)}x + c. At ({x1}, {y1}): {y1} = {x1*x1 + b*x1} + c, so c = {c0}.
+
+s: Finding a constant of integration
+tier: exam
+let: b = rint(1, 6)
+let: Y = rint(2, 12)
+q: Given that dy/dx = x² + {b} and y = {Y} when x = 1, find the constant of integration. Give your answer as a fraction.
+step: M1 | y = x^3/3 + {b}x + c
+a: c = [{Y - F(1, 3) - b} ; exact]
+slip: {Y - b} :: Don't forget that x³/3 = 1/3 when x = 1.
+x: At x = 1: {Y} = 1/3 + {b} + c, so c = {Y - F(1, 3) - b}.
+
+s: y-intercept of a curve from its gradient
+tier: exam
+let: k = rint(1, 5)
+let: x1 = rint(1, 3)
+let: y1 = rint(-6, 8)
+let: c0 = y1 - x1**3 + k*x1
+where: c0 != 0
+q: The gradient of a curve is 3x² − {k} and it passes through ({x1}, {y1}). Find the y-value where it crosses the y-axis.
+step: M1 | y = x³ − {k}x + c
+step: A1 | At ({x1}, {y1}): c = [{c0}]
+a: [{c0}]
+slip: {y1} :: That is y at x = {x1}. Find c, which is y when x = 0.
+x: y = x³ − {k}x + c, and c = {y1} − {x1**3 - k*x1} = {c0}, so y = {c0} when x = 0.
+
+i: Definite integrals :: ∫ from a to b of f(x) dx = [F(x)] from a to b = F(b) − F(a), where F is an integral of f and a, b are the limits. No constant is needed.
+d: flow ∫ from 1 to 2 of 2x dx | [x²] from 1 to 2 | 4 − 1 = 3
+mc: In a definite integral the constant of integration…
+* cancels, so it is not needed
+- must be found from the limits
+- is always zero
+- is added at the end
+tier: exam
+alt: Why is no constant of integration needed in a definite integral?
+* it appears in both F(b) and F(a) and cancels
+- the limits are always zero
+- the constant is always 1
+- definite integrals have no antiderivative
+x: F(b) + c − (F(a) + c) = F(b) − F(a).
+alt: In ∫ from 1 to 3 of 2x dx = [x² + c] from 1 to 3 = (9 + c) − (1 + c), the c…
+* cancels, giving 8
+- is added to give 8 + c
+- must be found from the limits
+- is always 3
+x: The constant cancels, so definite integrals do not need it.
+
+s: Evaluating a simple definite integral
+let: a = rint(1, 4)
+let: n = rint(1, 3)
+let: lo = rint(0, 2)
+let: hi = lo + rint(1, 3)
+q: Evaluate ∫ from {lo} to {hi} of {term((n + 1)*a, 'x', n)} dx.
+a: [{a*(hi**(n + 1) - lo**(n + 1))}]
+slip: {(n + 1)*a*(hi**n - lo**n)} :: Integrate first: the integral is {term(a, 'x', n + 1)}.
+x: [{term(a, 'x', n + 1)}] from {lo} to {hi} = {a*hi**(n + 1)} − {a*lo**(n + 1)} = {a*(hi**(n + 1) - lo**(n + 1))}.
+
+s: Definite integral of a polynomial
+let: m = rint(1, 3)
+let: b = nz(-4, 4)
+let: c0 = nz(-5, 5)
+let: hi = rint(2, 4)
+let: F1 = m + F(b, 2) + c0
+let: F2 = m*hi**3 + F(b*hi**2, 2) + c0*hi
+q: Evaluate ∫ from 1 to {hi} of ({poly((3*m, 2), (b, 1), (c0, 0))}) dx. Give your answer as a fraction or integer.
+step: M1 | ∫ = [{poly((m, 3), (F(b, 2), 2), (c0, 1))}]
+step: A1 | At x = {hi}: [{F2}]; at x = 1: [{F1}]
+a: [{F2 - F1} ; exact]
+slip: {F2 + F1} :: Subtract: F({hi}) − F(1).
+x: F({hi}) − F(1) = {F2} − {br(F1)} = {F2 - F1}.
+
+s: Definite integral with reversed limits
+tier: exam
+let: a = rint(1, 4)
+let: n = rint(1, 3)
+let: hi = rint(1, 3)
+q: Evaluate ∫ from {hi} to 0 of {term((n + 1)*a, 'x', n)} dx.
+a: [{-a*hi**(n + 1)}]
+slip: {a*hi**(n + 1)} :: The limits are reversed, so the answer is negative.
+x: Reversing the limits changes the sign: −∫ from 0 to {hi} = −{a*hi**(n + 1)}.
+
+i: Fundamental Theorem of Calculus :: Differentiation and integration are inverse processes: if F′(x) = f(x), then ∫ from a to b of f(x) dx = F(b) − F(a).
+d: eq ∫ from a to b of f(x) dx = F(b) − F(a) | F′(x) :: f(x) | a, b :: the limits | F :: an antiderivative
+mc: Which statement expresses the Fundamental Theorem of Calculus?
+* Integration is the reverse of differentiation, so definite integrals can be found from an antiderivative
+- Every function has an integral equal to its derivative
+- ∫f(x) dx always equals f′(x)
+- Area under a curve is always positive
+tier: exam
+alt: If F′(x) = f(x), then ∫ from a to b of f(x) dx equals…
+* F(b) − F(a)
+- F(a) − F(b)
+- F′(b) − F′(a)
+- f(b) − f(a)
+x: The definite integral is the change in an antiderivative F between a and b.
+alt: Which statement about differentiation and integration is correct?
+* Differentiating the integral of f(x) gives back f(x)
+- Integrating f(x) always gives f′(x)
+- Integration and differentiation are unrelated
+- Integration is only used to find areas
+x: They are inverse processes: d/dx(∫f(x) dx) = f(x).
+
+s: Finding F from its derivative
+tier: exam
+let: a = rint(1, 4)
+let: n = rint(1, 4)
+let: F0 = nz(-5, 6)
+let: t = rint(1, 3)
+q: F′(x) = {term((n + 1)*a, 'x', n)} and F(0) = {F0}. Find F({t}).
+step: M1 | F(x) = [{term(a, 'x', n + 1)}] + c
+a: [{a*t**(n + 1) + F0}]
+slip: {a*t**(n + 1)} :: Use F(0) = {F0} to find the constant.
+x: F(x) = {term(a, 'x', n + 1)} {s(F0)}, so F({t}) = {a*t**(n + 1) + F0}.
+
+i: Reversing and equal limits :: Reversing the limits changes the sign: ∫ from b to a = −∫ from a to b. If both limits are the same, ∫ from a to a = 0.
+d: grid Property ; Result | ∫(b→a) f ; −∫(a→b) f | ∫(a→a) f ; 0
+s: Reversing the limits
+tier: exam
+let: a = rint(1, 5)
+let: b = a + rint(2, 6)
+let: I = nz(-9, 12)
+let: k = rint(2, 4)
+q: ∫ from {a} to {b} of f(x) dx = {I}. Find ∫ from {b} to {a} of {k}f(x) dx.
+a: [{-k*I}]
+slip: {k*I} :: Reversing the limits changes the sign.
+x: ∫ from {b} to {a} of {k}f(x) dx = −{k} × ∫ from {a} to {b} of f(x) dx = {-k*I}.
+
+i: Splitting a definite integral :: For any c between a and b, ∫ from a to c plus ∫ from c to b gives ∫ from a to b. So an area can be found in pieces.
+d: flow ∫(a→c) f dx | + ∫(c→b) f dx | = ∫(a→b) f dx
+s: Splitting a definite integral
+tier: exam
+let: a = 0
+let: c1 = rint(2, 4)
+let: b = c1 + rint(2, 4)
+let: I1 = rint(1, 9)
+let: I2 = rint(1, 9)
+let: way = pick(0, 1)
+q: {'∫ from 0 to ' + str(c1) + ' of f(x) dx = ' + str(I1) + ' and ∫ from ' + str(c1) + ' to ' + str(b) + ' of f(x) dx = ' + str(I2) + '. Find ∫ from 0 to ' + str(b) + ' of f(x) dx.' if way == 0 else '∫ from 0 to ' + str(b) + ' of f(x) dx = ' + str(I1 + I2) + ' and ∫ from 0 to ' + str(c1) + ' of f(x) dx = ' + str(I1) + '. Find ∫ from ' + str(c1) + ' to ' + str(b) + ' of f(x) dx.'}
+a: [{I1 + I2 if way == 0 else I2}]
+slip: {I1 - I2 if way == 0 else I1} :: The integrals add: ∫ from 0 to {b} = ∫ from 0 to {c1} + ∫ from {c1} to {b}.
+x: ∫ from 0 to {b} = ∫ from 0 to {c1} + ∫ from {c1} to {b} = {I1} + {I2}.
+
+i: Indefinite and definite integrals :: An indefinite integral ∫f(x) dx has no limits and gives a function plus a constant c. A definite integral ∫ from a to b has limits and gives a number: F(b) − F(a).
+d: vs Indefinite | ∫f(x) dx | function + c || Definite | ∫ from a to b of f(x) dx | a number
+mc: Which is a definite integral?
+* ∫ from 1 to 3 of (3x² + 5x − 1) dx
+- ∫(3x² + 5x − 1) dx
+- (x³ + 5x²/2 − x) + c
+- d/dx(3x² + 5x − 1)
+tier: core
+alt: Which of these expressions has a numerical value (no x in the answer)?
+* ∫ from 0 to 2 of x dx
+- ∫x dx
+- x²/2 + c
+- d/dx(x²)
+x: Only an integral with limits gives a number: [x²/2] from 0 to 2 = 2.
+alt: Which of these is an indefinite integral?
+* ∫(2x + 1) dx
+- ∫ from 0 to 1 of (2x + 1) dx
+- [x² + x] from 0 to 1
+- 2
+x: An indefinite integral has no limits and gives a function plus c.
+mc: The result of a definite integral is…
+* a number
+- a function with a constant
+- a gradient
+- always positive
+tier: core
+alt: The result of an indefinite integral is…
+* a function plus a constant c
+- a number
+- a gradient
+- always positive
+alt: Evaluating ∫ from 2 to 5 of f(x) dx gives…
+* a single number
+- a function of x
+- a function plus a constant
+- a gradient
+
+i: Area under a curve :: For a curve above the x-axis, the definite integral ∫ from a to b of y dx is the area between the curve, the x-axis and the lines x = a and x = b.
+d: eq area = ∫ from a to b of y dx | y :: height of the curve | a, b :: the x-limits | area :: between curve and x-axis
+mc: The definite integral ∫ from 2 to 5 of y dx is the area between the curve, the x-axis and…
+* the lines x = 2 and x = 5
+- the lines y = 2 and y = 5
+- the y-axis and the line x = 5
+- the lines x = 0 and x = 7
+x: The limits 2 and 5 are x-values, so the area is bounded by the vertical lines x = 2 and x = 5.
+alt: The definite integral ∫ from 1 to 4 of y dx is the area between the curve, the x-axis and…
+* the lines x = 1 and x = 4
+- the lines y = 1 and y = 4
+- the y-axis and the line x = 4
+- the lines x = 0 and x = 5
+x: The limits 1 and 4 are x-values, so the area is bounded by the vertical lines x = 1 and x = 4.
+
+s: Area under a parabola
+let: k = rint(1, 6)
+let: b = rint(1, 4)
+let: top = b*b + k
+q: The diagram shows the curve y = x² + {k}. Find the area of the shaded region between the curve, the x-axis and the lines x = 0 and x = {b}.
+dg: graph -1 {b + 1} -1 {top + 3}; plot x^2 + {k}; shade x^2 + {k} from 0 to {b}
+step: M1 | Area = ∫ from 0 to {b} of (x² + {k}) dx = [x^3/3 + {k}x]
+a: [{F(b**3, 3) + k*b} ; exact]
+slip: {b*b*b + k*b} :: ∫x² dx = x³/3: divide by the new power.
+x: [x³/3 + {k}x] from 0 to {b} = {F(b**3, 3)} + {k*b} = {F(b**3, 3) + k*b}.
+
+i: Areas below the x-axis :: Areas below the x-axis come out negative. So integrate the parts above and below the axis separately, and add their sizes (ignore the minus signs).
+d: graph x^2 - 1 :: area above is +, below is − ; pt -1,0 ; pt 1,0 @ -2 2.2 -1.5 3.5 @ x @ y
+s: Area between a parabola and the x-axis
+let: k = rint(1, 4)
+q: The diagram shows the curve y = x² − {k*k}. Find the area of the region enclosed between the curve and the x-axis.
+dg: graph {-k - 1} {k + 1} {-k*k - 2} {k + 3}; plot x^2 - {k*k}; hline 0
+step: M1 | ∫ from {-k} to {k} of (x² − {k*k}) dx = [x^3/3 - {k*k}x] from {-k} to {k}
+step: A1 | The integral is [{F(-4*k**3, 3)}]
+or: By symmetry, area = 2∫ from 0 to {k} of ({k*k} − x²) dx = [{F(4*k**3, 3)}]
+a: [{F(4*k**3, 3)} ; exact]
+slip: {F(-4*k**3, 3)} :: The curve is below the axis, so the integral is negative: the area is positive.
+x: The integral is {F(-4*k**3, 3)}, and the area is the positive value {F(4*k**3, 3)}.
+
+s: Total area when the curve crosses the axis
+tier: exam
+let: m = pick(2, 3, 4)
+let: b = m + rint(1, 3)
+let: below = F(m**3, 6)
+let: above = F(b**3, 3) - F(m*b*b, 2) + F(m**3, 6)
+let: tot = below + above
+q: The diagram shows y = x² − {m}x. Find the total area enclosed between the curve and the x-axis from x = 0 to x = {b}. Give your answer to 3 significant figures.
+dg: graph -1 {b + 1} {-m*m/4 - 1.5} {b*b - m*b + 2}; plot x^2 - {m}x; hline 0
+step: M1 | ∫ from 0 to {m} of (x² − {m}x) dx = [x^3/3 - {F(m, 2)}x^2] from 0 to {m}
+step: A1 | The area below the axis is [{below}]
+step: M1 | The area above the axis is ∫ from {m} to {b} = [{above}]
+a: [{float(tot)} ; 3sf]
+slip: {float(above - below)} :: The part below the axis gives a negative integral. Add its size, don't subtract it.
+x: Below the axis, 0 < x < {m}: area {below}. Above, {m} < x < {b}: area {above}. Total {tot}.
+mc: ∫ from 0 to 3 of (x² − 2x) dx = 0. The total area between y = x² − 2x and the x-axis from x = 0 to 3 is therefore…
+* 8/3, found by integrating each side of the axis separately
+- 0
+- −8/3
+- 4/3
+tier: exam
+alt: ∫ from −2 to 2 of x³ dx = 0. The total area between y = x³ and the x-axis from x = −2 to 2 is therefore…
+* 8, found by integrating each side of the axis separately
+- 0
+- −8
+- 4
+alt: ∫ from 0 to 2π of sin x dx = 0. The total area between y = sin x and the x-axis from 0 to 2π is therefore…
+* 4, found by integrating each side of the axis separately
+- 0
+- −4
+- 2
+
+s: Integrating an odd function
+tier: stretch
+let: k = rint(1, 3)
+let: a = rint(1, 4)
+q: Evaluate ∫ from {-k} to {k} of (x³ + {c(a)}x²) dx. Give your answer as a fraction or integer.
+a: [{F(2*a*k**3, 3)} ; exact]
+slip: {F(a*k**3, 3)} :: The x³ part cancels, but the x² part doubles: integrate from 0 to {k} and double.
+x: x³ is odd, so its integral from {-k} to {k} is 0. The x² part gives 2 × {c(a)}{k}³/3 = {F(2*a*k**3, 3)}.
+
+i: Area between a curve and the y-axis :: To find the area between a curve and the y-axis from y = a to y = b, write x as a function of y and integrate: area = ∫ from a to b of x dy.
+d: eq Area = ∫ from a to b of x dy | x :: written in terms of y | a, b :: y-limits | dy :: strips are horizontal
+s: Area between a curve and the y-axis
+let: Y = pick(4, 9, 16, 25)
+let: rt = int(sqrt(Y))
+q: Find the area bounded by the curve y = x², the y-axis and the line y = {Y}, for x ≥ 0. Give your answer as a fraction or integer.
+step: M1 | x = √y, so the area = ∫ from 0 to {Y} of y^(1/2) dy
+step: A1 | = [(2/3)y^(3/2)] from 0 to {Y}
+a: [{F(2*rt**3, 3)} ; exact]
+slip: {F(Y*Y, 3)} :: Use horizontal strips: x = √y, not x = y².
+x: Area = (2/3){Y}^(3/2) = (2/3) × {rt**3} = {F(2*rt**3, 3)}.
+mc: To find the area bounded by y = ln x, the y-axis and the lines y = 0 and y = 2, the most direct integral is…
+* ∫ from 0 to 2 of eʸ dy
+- ∫ from 0 to 2 of ln x dx
+- ∫ from 1 to e² of eʸ dy
+- ∫ from 0 to 2 of ln y dy
+tier: exam
+x: x = eʸ, strips are horizontal, y from 0 to 2: area = e² − 1.
+alt: To find the area bounded by y = x² (for x ≥ 0), the y-axis and the lines y = 1 and y = 4, the most direct integral is…
+* ∫ from 1 to 4 of √y dy
+- ∫ from 1 to 4 of x² dx
+- ∫ from 1 to 2 of √y dy
+- ∫ from 1 to 4 of y² dy
+x: Strips are horizontal, so write x = √y and integrate with respect to y between y = 1 and y = 4.
+alt: To find the area bounded by y = ln x, the y-axis and the lines y = 1 and y = 3, the most direct integral is…
+* ∫ from 1 to 3 of eʸ dy
+- ∫ from 1 to 3 of ln x dx
+- ∫ from 0 to 1 of eʸ dy
+- ∫ from 1 to 3 of ln y dy
+x: x = eʸ, horizontal strips, y from 1 to 3.
+
+s: Area between y = ln x and the y-axis
+tier: stretch
+let: lo = rint(0, 2)
+let: hi = lo + rint(1, 2)
+q: Find the area bounded by y = ln x, the y-axis and the lines y = {lo} and y = {hi}. Give your answer to 3 significant figures.
+step: M1 | x = e^y, so the area = ∫ from {lo} to {hi} of e^y dy
+step: A1 | = [e^y] from {lo} to {hi}
+a: [{exp(hi) - exp(lo)} ; 3sf]
+slip: {hi - lo} :: Horizontal strips: integrate x = e^y with respect to y.
+x: Area = e^{hi} − e^{lo} = {sf(exp(hi) - exp(lo), 3)}.
+
+i: Interpreting the area under a graph :: The area under a graph has units (y-units × x-units). Under a velocity–time graph (m s⁻¹ against s) it is a displacement in m; under flow rate (litres per min) against minutes it is litres.
+d: eq area = ∫ y dx | y :: velocity, m s⁻¹ | dx :: time, s | area :: distance, m
+mc: The area under a graph of rate of flow (litres per minute) against time (minutes) represents…
+* the volume of liquid, in litres
+- the rate of flow
+- the time taken
+- the gradient
+tier: core
+alt: The area under a velocity–time graph (m s⁻¹ against s) represents…
+* the displacement, in metres
+- the acceleration
+- the time taken
+- the gradient
+alt: The area under a graph of a population's rate of growth (thousands per year) against time (years) represents…
+* the increase in the population, in thousands
+- the rate of growth
+- the number of years
+- the gradient
+
+s: Distance from a velocity–time graph
+tier: exam
+let: a = 2*rint(1, 4)
+let: T = rint(2, 6)
+q: The diagram shows the velocity–time graph v = {a}t m s⁻¹ for 0 ≤ t ≤ {T}. Find the distance travelled in this time (m).
+dg: graph -1 {T + 1} -1 {a*T + 3}; plot {a}x; shade {a}x from 0 to {T}
+step: M1 | Distance = ∫ from 0 to {T} of {a}t dt = [{c(a//2)}t^2]
+a: [{a*T*T//2}] m
+slip: {a*T} :: That is the final velocity. The distance is the area under the graph.
+x: [{c(a//2)}t²] from 0 to {T} = {a*T*T//2}.
+
+i: Integration as a sum :: Slice the area under a curve into thin rectangles of width δx (a tiny step in x) and height y. Their total Σ y δx (Σ means “sum of”) tends to ∫ y dx as δx → 0.
+d: bars 0.5 :: 0.25 | 1.0 :: 1 | 1.5 :: 2.25 | 2.0 :: 4 | 2.5 :: 6.25 @ height
+mc: In the limit-of-a-sum definition, the area under y = f(x) from a to b is…
+* the limit as δx → 0 of Σ y δx
+- the sum of y values
+- the limit as δx → 0 of Σ δx
+- the limit as y → 0 of Σ y
+tier: core
+alt: Which expression gives the area under y = f(x) from a to b as a limit of rectangles?
+* the limit as δx → 0 of Σ f(x) δx
+- the sum of f(x) values
+- the limit as δx → 0 of Σ δx
+- the limit as f(x) → 0 of Σ f(x)
+alt: The area under y = f(x) from x = a to x = b can be written as…
+* ∫ from a to b of f(x) dx
+- d/dx f(x)
+- f(b) − f(a)
+- f(a) × f(b)
+mc: In ∫ from a to b of y dx, the dx represents…
+* the width of an infinitely thin rectangle (δx → 0)
+- the value of y
+- the gradient of the curve
+- the area of the rectangle
+tier: exam
+alt: The integral sign ∫ originally comes from…
+* a long S, standing for sum
+- the letter I for infinity
+- a bracket
+- the letter J
+alt: In ∫ y dx, the product y dx represents…
+* the area of a thin rectangle of height y and width dx
+- the gradient of the curve
+- the total area under the curve
+- the value of x
+
+i: Notation for the limit of a sum :: The area under y = f(x) from a to b is the limit as δx → 0 of Σ f(x) δx, written ∫ from a to b of f(x) dx. The ∫ sign is a stretched S for sum.
+d: eq lim (δx→0) Σ y δx = ∫ y dx | y δx :: area of one thin strip | Σ :: add all strips | ∫ :: the limit of the sum
+mc: As the number of rectangles increases and δx → 0, the sum of rectangle areas tends to…
+* the exact area under the curve
+- zero
+- infinity
+- the area of the widest rectangle
+tier: core
+alt: As the number of rectangles increases and their widths tend to 0, the error in the estimate of the area under a curve tends to…
+* zero
+- infinity
+- the area of the widest rectangle
+- the total area
+alt: Using more and thinner rectangles to estimate an area under a curve makes the estimate…
+* closer to the exact area, tending to it as δx → 0
+- smaller each time
+- tend to zero
+- equal to the area of the widest rectangle
+
+i: The area function and the Fundamental Theorem :: If A(x) = ∫ from a to x of f(t) dt is the area up to x, then dA/dx = f(x). This is why the area under a curve can be found by reversing differentiation.
+d: eq d/dx ∫ from a to x of f(t) dt = f(x) | A(x) :: area from a to x | f(x) :: the curve's height | dA/dx :: rate area grows
+s: Derivative of an area function
+tier: stretch
+let: n = rint(2, 5)
+let: lo = rint(0, 3)
+q: Find d/dx of ∫ from {lo} to x of t^{n} dt.
+a: [x^{n}]
+slip: x^{n+1}/{n+1} :: By the Fundamental Theorem the derivative of the area is the integrand evaluated at x: no integration is needed.
+x: d/dx ∫ from {lo} to x of f(t) dt = f(x), so the answer is x^{n}.
+
+s: Derivative of an area function at a point
+tier: stretch
+let: k = rint(1, 3)
+let: p = rint(1, 2)
+q: Find the value at x = {p} of d/dx of ∫ from 0 to x of e^({c(k)}t²) dt. Give your answer to 3 significant figures.
+a: [{exp(k*p*p)} ; 3sf]
+slip: {exp(k*p*p)/(2*k*p)} :: You do not need to integrate: the derivative is the integrand at x.
+x: The derivative is e^({c(k)}x²), which is e^{k*p*p} = {sf(exp(k*p*p), 3)} at x = {p}.
+
+i: Sums with n strips :: Divide [a, b] into n strips of width δx = (b − a)/n. A sum Σ f(xᵢ)δx with xᵢ = a + iδx (right-hand ends) tends to ∫ from a to b of f(x) dx as n → ∞.
+d: flow Strips of width δx = (b − a)/n | Heights f(xᵢ), xᵢ = a + iδx | Sum Σ f(xᵢ)δx | n → ∞ gives ∫ f(x) dx
+tier: stretch
+mc: As n → ∞, the sum Σ from i = 1 to n of (i/n)² × (1/n) tends to…
+* ∫ from 0 to 1 of x² dx = 1/3
+- ∫ from 0 to n of x² dx
+- 0
+- 1
+tier: stretch
+x: Each term is (height at x = i/n) × (width 1/n), a right-end rectangle sum for y = x² on [0, 1].
+alt: As n → ∞, the sum Σ from i = 1 to n of (i/n)³ × (1/n) tends to…
+* ∫ from 0 to 1 of x³ dx = 1/4
+- ∫ from 0 to n of x³ dx
+- 0
+- 1
+x: Each term is (height at x = i/n) × (width 1/n), a right-end rectangle sum for y = x³ on [0, 1].
+alt: As n → ∞, the sum Σ from i = 1 to n of (2i/n) × (2/n) tends to…
+* ∫ from 0 to 2 of x dx = 2
+- ∫ from 0 to 1 of x dx = 1/2
+- ∫ from 0 to n of x dx
+- 4
+x: Strips have width 2/n and heights x = 2i/n, so this is a sum for y = x on [0, 2].
+
+i: Integrating eᵏˣ :: ∫eᵏˣ dx = (1/k)eᵏˣ + c, where k is a constant: the exponential stays and you divide by k. For example, ∫e^(2x) dx = ½e^(2x) + c.
+d: eq ∫eᵏˣ dx = (1/k)eᵏˣ + c | eᵏˣ :: stays unchanged | 1/k :: divide by the number multiplying x
+s: Integrating e^(kx)
+let: a = nz(-6, 6)
+let: k = nz(-5, 5)
+where: k != 1
+q: Find ∫ {c(a*k)}e^({c(k)}x) dx. (You need not include the constant.)
+a: ∫ ... dx = [{c(a)}e^({c(k)}x)]
+slip: {c(a*k*k)}e^({c(k)}x) :: Divide by {k}, the number multiplying x.
+x: ∫e^(kx) dx = e^(kx)/k, so the integral is {c(a*k)}/{k} × e^({c(k)}x) = {c(a)}e^({c(k)}x).
+
+s: Definite integral of e^(kx)
+let: m = pick(2, 3)
+let: k = rint(2, 3)
+q: Evaluate ∫ from 0 to ln {m} of e^({k}x) dx. Give your answer as a fraction.
+step: M1 | ∫e^({k}x) dx = [(1/{k})e^({k}x)]
+step: A1 | e^({k} ln {m}) = [{m**k}]
+a: [{F(m**k - 1, k)} ; exact]
+slip: {m**k - 1} :: Divide by {k}, the number multiplying x.
+x: [(1/{k})e^({k}x)] from 0 to ln {m} = ({m**k} − 1)/{k} = {F(m**k - 1, k)}.
+
+i: Integrating 1/x :: ∫(1/x) dx = ln|x| + c. This is the case n = −1 that the power rule cannot do. The modulus bars allow x to be negative.
+d: eq ∫(1/x) dx = ln∣x∣ + c | 1/x :: the power x⁻¹ | ln∣x∣ :: modulus allows negative x
+s: Integrating 1/x between limits
+let: n = rint(1, 4)
+q: Evaluate ∫ from 1 to e^{n} of (1/x) dx.
+a: [{n}]
+slip: {exp(n)} :: ∫(1/x) dx = ln|x|, so the answer is ln e^{n} − ln 1.
+x: [ln x] from 1 to e^{n} = {n} − 0 = {n}.
+
+s: Integrating a/(bx)
+tier: exam
+let: a = rint(1, 6)
+let: b = rint(2, 5)
+where: gcd(a, b) == 1
+q: Find ∫ {a}/({b}x) dx. (You need not include the constant.)
+a: ∫ ... dx = [({a}/{b}) ln(|x|)]
+slip: {a} ln(|{b}x|) :: {a}/({b}x) = ({a}/{b}) × (1/x).
+x: {a}/({b}x) = ({a}/{b})(1/x), so the integral is ({a}/{b}) ln|x|.
+
+s: Integrating 1/x over negative values
+tier: stretch
+let: lo = rint(1, 3)
+let: hi = lo + rint(1, 4)
+q: Evaluate ∫ from {-hi} to {-lo} of (1/x) dx. Give your answer to 3 significant figures.
+step: M1 | [ln(|x|)] from {-hi} to {-lo}
+a: [{ln(lo) - ln(hi)} ; 3sf]
+slip: {ln(hi) - ln(lo)} :: Substitute the upper limit first: ln|{-lo}| − ln|{-hi}|.
+x: ln|{-lo}| − ln|{-hi}| = ln {lo} − ln {hi} = {sf(ln(lo) - ln(hi), 3)}.
+
+s: Solving for the upper limit
+tier: stretch
+let: n = pick(1.5, 2, 2.5, 3)
+q: ∫ from 1 to k of (1/x) dx = {n}, where k > 1. Find k. Give your answer to 3 significant figures.
+a: [{exp(n)} ; 3sf]
+slip: {n} :: ln k = {n}, so k = e^{n}.
+x: ln k − ln 1 = {n}, so k = e^{n} = {sf(exp(n), 3)}.
+
+i: Linear inside a power :: If the inside is a linear expression ax + b (a and b constants), divide by a: ∫(ax + b)ⁿ dx = (ax + b)ⁿ⁺¹ / [a(n + 1)] + c, for n ≠ −1.
+d: eq ∫(ax + b)ⁿ dx = (ax + b)ⁿ⁺¹ / [a(n + 1)] + c | ax + b :: a linear inside | a :: divide by it
+s: Definite integral of (ax + 1)ⁿ
+let: a = rint(2, 4)
+let: n = rint(2, 4)
+q: Evaluate ∫ from 0 to 1 of ({a}x + 1)^{n} dx. Give your answer as a fraction or integer.
+step: M1 | ∫ = [({a}x + 1)^{n+1}/{a*(n + 1)}]
+step: A1 | At x = 1: [{(a + 1)**(n + 1)}]/{a*(n + 1)}
+a: [{F((a + 1)**(n + 1) - 1, a*(n + 1))} ; exact]
+slip: {F((a + 1)**(n + 1) - 1, n + 1)} :: Divide by {a}, the number multiplying x, as well.
+x: [({a}x + 1)^{n+1}/{a*(n + 1)}] from 0 to 1 = ({(a + 1)**(n + 1)} − 1)/{a*(n + 1)}.
+
+s: Integrating (ax + b)ⁿ
+let: a = rint(2, 5)
+let: b = nz(-5, 5)
+let: n = rint(3, 7)
+q: Find ∫ ({poly((a, 1), (b, 0))})^{n} dx. (You need not include the constant.)
+a: ∫ ... dx = [({poly((a, 1), (b, 0))})^{n+1}/{a*(n + 1)}]
+slip: ({poly((a, 1), (b, 0))})^{n+1}/{n + 1} :: Divide by the derivative of the inside, {a}, as well.
+x: Add 1 to the power and divide by {n + 1} × {a}.
+
+i: Integrating 1/(ax + b) :: ∫1/(ax + b) dx = (1/a) ln|ax + b| + c. Again divide by a, the number multiplying x.
+d: eq ∫1/(ax + b) dx = (1/a) ln∣ax + b∣ + c | ax + b :: a linear inside | 1/a :: divide by a
+s: Definite integral of 1/(ax + 1)
+tier: exam
+let: a = rint(2, 6)
+q: Evaluate ∫ from 0 to 1 of 1/({a}x + 1) dx. Give your answer to 3 significant figures.
+step: M1 | ∫ = [(1/{a}) ln(|{a}x + 1|)]
+step: A1 | At x = 1: (1/{a}) ln {a + 1}
+a: [{ln(a + 1)/a} ; 3sf]
+slip: {ln(a + 1)} :: Divide by {a}, the number multiplying x.
+x: [(1/{a}) ln|{a}x + 1|] from 0 to 1 = ln {a + 1}/{a} = {sf(ln(a + 1)/a, 3)}.
+
+i: Integrating e^(ax + b) :: ∫e^(ax + b) dx = (1/a) e^(ax + b) + c. Again divide by a, the number multiplying x.
+d: eq ∫e^(ax + b) dx = (1/a) e^(ax + b) + c | ax + b :: a linear power | 1/a :: divide by a
+s: Integrating e^(ax + b)
+tier: exam
+let: a = rint(2, 6)
+let: b = nz(-5, 5)
+q: Find ∫ e^({poly((a, 1), (b, 0))}) dx. (You need not include the constant.)
+a: ∫ ... dx = [(1/{a})e^({poly((a, 1), (b, 0))})]
+slip: e^({poly((a, 1), (b, 0))})/({poly((a, 1), (b, 0))}) :: The inside is linear: divide by {a}, the number multiplying x.
+x: Divide by {a}: (1/{a})e^({poly((a, 1), (b, 0))}).
+
+i: Integrating aˣ :: ∫aˣ dx = aˣ/ln a + c, because d/dx(aˣ) = aˣ ln a. Divide by ln a, not multiply. For k in the exponent, ∫a^(kx) dx = a^(kx)/(k ln a) + c.
+d: eq ∫aˣ dx = aˣ / ln a + c | a :: positive constant, a ≠ 1 | ln a :: constant divisor | e^x :: a = e gives eˣ + c
+s: Definite integral of aˣ
+let: a = pick(2, 3, 5, 10)
+q: Evaluate ∫ from 0 to 1 of {a}^x dx. Give your answer to 3 significant figures.
+step: M1 | ∫{a}^x dx = [{a}^x/ln {a}]
+a: [{(a - 1)/ln(a)} ; 3sf]
+slip: {(a - 1)*ln(a)} :: Divide by ln {a}, don't multiply.
+x: [{a}^x/ln {a}] from 0 to 1 = ({a} − 1)/ln {a} = {sf((a - 1)/ln(a), 3)}.
+
+s: Integrating a^(kx)
+tier: exam
+let: a = pick(2, 3, 5, 7)
+let: k = rint(2, 4)
+q: Find ∫ {a}^({k}x) dx. (You need not include the constant.)
+a: ∫ ... dx = [{a}^({k}x)/({k} ln {a})]
+slip: {a}^({k}x)/ln {a} :: Divide by {k}, the number multiplying x, as well.
+x: ∫a^(kx) dx = a^(kx)/(k ln a).
+
+i: Integrating sin kx :: ∫sin kx dx = −(1/k) cos kx + c, where k is the number multiplying x. Note the minus sign.
+d: eq ∫sin kx dx = −(1/k) cos kx + c | k :: number multiplying x | −  :: minus sign appears
+s: Integrating sin kx
+tier: exam
+let: k = rint(2, 6)
+let: a = nz(-4, 4)
+q: Find ∫ {c(a)}sin {k}x dx. (You need not include the constant.)
+a: ∫ ... dx = [{-a}/{k} cos {k}x]
+slip: {a}/{k} cos {k}x :: Integrating sin gives −cos.
+slip: -{a*k} cos {k}x :: Divide by {k}, don't multiply.
+x: ∫sin kx dx = −(1/k) cos kx, so the integral is −({a}/{k}) cos {k}x.
+
+s: Definite integral of sin kx
+let: k = rint(2, 5)
+let: way = pick(1, 2)
+q: Evaluate ∫ from 0 to π/{k*(3 - way)} of sin {k}x dx.
+step: M1 | ∫ = [−(1/{k}) cos {k}x]
+a: [{F(way, k)} ; exact]
+slip: {F(-way, k)} :: cos(0) = 1, so the lower limit adds 1/{k}.
+x: [−(1/{k}) cos {k}x] from 0 to π/{k*(3 - way)} = (1/{k})({1 if way == 2 else 0} + 1) = {F(way, k)}.
+
+i: Integrating cos kx :: ∫cos kx dx = (1/k) sin kx + c, where k is the number multiplying x. No minus sign this time.
+d: eq ∫cos kx dx = (1/k) sin kx + c | k :: number multiplying x | sin kx :: no minus sign
+s: Integrating cos kx
+let: k = rint(2, 6)
+let: a = nz(-4, 4)
+q: Find ∫ {c(a)}cos {k}x dx. (You need not include the constant.)
+a: ∫ ... dx = [{a}/{k} sin {k}x]
+slip: -{a}/{k} sin {k}x :: Integrating cos gives +sin: there's no minus sign.
+x: ∫cos kx dx = (1/k) sin kx, so the integral is ({a}/{k}) sin {k}x.
+
+i: Integrating sec² kx :: ∫sec² kx dx = (1/k) tan kx + c, where sec x = 1/cos x. All three trig integrals work with sums and constant multiples too.
+d: eq ∫sec² kx dx = (1/k) tan kx + c | sec x :: 1/cos x | k :: number multiplying x
+s: Definite integral of sec² kx
+let: k = rint(1, 4)
+q: Evaluate ∫ from 0 to π/{4*k} of sec² {k}x dx. Give your answer as a fraction or integer.
+f: f(x) = tan kx gives f′(x) = k sec² kx
+step: M1 | ∫ = [(1/{k}) tan {k}x]
+a: [{F(1, k)} ; exact]
+slip: {k} :: Divide by {k}, the number multiplying x.
+x: [(1/{k}) tan {k}x] from 0 to π/{4*k} = (1/{k})(tan(π/4) − 0) = {F(1, k)}.
+
+i: Area between two curves :: Area between y = f(x) (above) and y = g(x) (below) from a to b = ∫ from a to b of (f(x) − g(x)) dx. Find a and b where the curves meet.
+d: graph 2*x :: y = 2x, upper ; x^2 :: y = x², lower ; pt 0,0 ; pt 2,4 @ -0.5 2.5 -0.5 5 @ x @ y
+mc: The area between y = f(x) and y = g(x), where f(x) ≥ g(x) from a to b, is…
+* ∫ from a to b of [f(x) − g(x)] dx
+- ∫ from a to b of f(x) dx × ∫ from a to b of g(x) dx
+- ∫ from a to b of [g(x) − f(x)] dx
+- ∫ from a to b of f(x) dx + ∫ from a to b of g(x) dx
+tier: core
+alt: The curves y = f(x) and y = g(x) meet at x = a and x = b, and g(x) ≥ f(x) between them. The area enclosed is…
+* ∫ from a to b of [g(x) − f(x)] dx
+- ∫ from a to b of [f(x) − g(x)] dx
+- ∫ from a to b of f(x) dx + ∫ from a to b of g(x) dx
+- ∫ from a to b of g(x) dx ÷ ∫ from a to b of f(x) dx
+x: Upper curve minus lower curve.
+alt: Which integral gives the area between y = x² (below) and y = x (above) from x = 0 to 1?
+* ∫ from 0 to 1 of (x − x²) dx
+- ∫ from 0 to 1 of (x² − x) dx
+- ∫ from 0 to 1 of x dx × ∫ from 0 to 1 of x² dx
+- ∫ from 0 to 1 of (x + x²) dx
+x: Upper minus lower.
+
+s: Area between a line and a parabola
+let: m = rint(1, 6)
+q: Find the area enclosed between the line y = {c(m)}x and the curve y = x². Give your answer as a fraction or integer.
+step: M1 | The curves meet where x² = {c(m)}x: x = [0] and x = [{m}]
+step: M1 | Area = ∫ from 0 to {m} of ({c(m)}x − x²) dx = [{c(F(m, 2))}x^2 - x^3/3]
+a: [{F(m**3, 6)} ; exact]
+slip: {F(-m**3, 6)} :: Take the lower curve from the upper curve, so that the area is positive.
+x: [{F(m, 2)}x² − x³/3] from 0 to {m} = {F(m**3, 2)} − {F(m**3, 3)} = {F(m**3, 6)}.
+
+s: Area between a line and a parabola meeting at two points
+tier: exam
+let: p = rint(-3, 1)
+let: q = p + rint(2, 4)
+let: area = F((q - p)**3, 6)
+q: The line y = {poly((p + q, 1), (-p*q, 0))} meets the curve y = x² at two points. Find the area enclosed between them. Give your answer as a fraction or integer.
+step: M1 | x² = {poly((p + q, 1), (-p*q, 0))}, so x² {sc(-(p + q))}x {s(p*q)} = 0
+step: A1 | The curves meet at x = [{p}] and x = [{q}]
+step: M1 | Area = ∫ from {p} to {q} of ({poly((p + q, 1), (-p*q, 0))} − x²) dx
+a: [{area} ; exact]
+slip: {F(-(q - p)**3, 6)} :: Take the lower curve from the upper curve.
+x: The area is ∫ from {p} to {q} of −(x − {br(p)})(x − {q}) dx = ({q} − {br(p)})³/6 = {area}.
+
+s: Area between a parabola and a horizontal line
+tier: exam
+let: k = rint(1, 5)
+q: Find the area enclosed between the curve y = x² and the line y = {k*k}. Give your answer as a fraction or integer.
+step: M1 | They meet where x² = {k*k}: x = [{-k}] and x = [{k}]
+step: M1 | Area = ∫ from {-k} to {k} of ({k*k} − x²) dx = [{k*k}x - x^3/3]
+a: [{F(4*k**3, 3)} ; exact]
+slip: {F(2*k**3, 3)} :: The limits are −{k} and {k}: the area is double the integral from 0 to {k}.
+x: [{k*k}x − x³/3] from {-k} to {k} = ({k**3*2} − {F(k**3, 3)}) − (−{k**3*2} + {F(k**3, 3)}) = {F(4*k**3, 3)}.
+
+i: Curves that cross between the limits :: If the curves cross between the limits, split the integral at the crossing point and take the larger curve minus the smaller each time. One integral of f − g would cancel areas.
+d: graph x^3 :: y = x³ ; x :: y = x ; pt 0,0 :: crossing @ -1.5 1.5 -2 2 @ x @ y
+mc: ∫ from −1 to 1 of (x − x³) dx = 0. This is not the area because…
+* the curves swap which is higher at x = 0
+- the integral is negative
+- the curves never meet
+- x³ is bigger than x
+tier: exam
+alt: ∫ from −2 to 2 of (4x − x³) dx = 0. This is not the area between y = 4x and y = x³ because…
+* the curves swap which is higher at x = 0
+- the integral is negative
+- the curves never meet
+- x³ is always bigger than 4x
+x: Areas on either side of x = 0 cancel, so split the integral.
+alt: Two curves cross at x = c between the limits a and b. To find the area enclosed between them you should…
+* split at x = c and integrate (upper − lower) on each part, adding the sizes
+- integrate f − g once from a to b
+- integrate f + g from a to b
+- integrate only the part from a to c
+x: Which curve is upper changes at the crossing point.
+
+s: Area between y = x³ and a line through the origin
+tier: exam
+let: k = rint(1, 4)
+let: area = F(k**4, 2)
+q: Find the total area enclosed between the curve y = x³ and the line y = {k*k}x, from x = {-k} to x = {k}. Give your answer as a fraction or integer.
+dg: graph {-k - 1} {k + 1} {-k**3 - 2} {k**3 + 2}; plot x^3; plot {k*k}x
+step: M1 | By symmetry, area = 2∫ from 0 to {k} of ({k*k}x − x³) dx
+step: M1 | = 2[{F(k*k, 2)}x^2 - x^4/4] from 0 to {k}
+step: A1 | = 2 × [{F(k**4, 4)}]
+a: [{area} ; exact]
+slip: 0 :: The integral from {-k} to {k} is 0, but the area is not: find each part separately.
+x: Between 0 and {k} the line is above the curve; between {-k} and 0 the curve is above the line. The two areas are equal, each {F(k**4, 4)}, so the total is {area}.
+
+i: Substitution: renaming the inside :: Substitution reverses the chain rule: rename a complicated inside part as u to simplify the integral. In ∫2x(x² + 3)⁵ dx, let u = x² + 3. Then du = 2x dx, giving ∫u⁵ du.
+d: flow ∫2x(x² + 3)⁵ dx | u = x² + 3, du = 2x dx | ∫u⁵ du = u⁶/6 + c | (x² + 3)⁶/6 + c
+mc: In ∫2x(x² + 3)⁵ dx we let u = x² + 3. Then du equals…
+* 2x dx
+- 2x
+- x dx
+- 3 dx
+x: Differentiating u = x² + 3 gives du/dx = 2x, so du = 2x dx.
+alt: In ∫3x²(x³ + 1)⁴ dx we let u = x³ + 1. Then du equals…
+* 3x² dx
+- 3x²
+- x³ dx
+- 3x dx
+x: Differentiating u = x³ + 1 gives du/dx = 3x², so du = 3x² dx.
+
+i: Integration by substitution :: Use substitution when the integrand is a composite times the derivative of its inside: choose u, replace dx using du/dx, and change the limits (or substitute back).
+d: flow Choose u :: the inside | Find du/dx :: replace dx | Change the limits | Integrate in u
+mc: In the substitution u = x² + 3, the limits x = 0 and x = 2 become…
+* u = 3 and u = 7
+- u = 0 and u = 2
+- u = 3 and u = 5
+- u = 9 and u = 7
+tier: exam
+x: u = x² + 3: at x = 0, u = 3; at x = 2, u = 7.
+alt: In the substitution u = x² + 1, the limits x = 0 and x = 3 become…
+* u = 1 and u = 10
+- u = 0 and u = 3
+- u = 1 and u = 4
+- u = 1 and u = 9
+x: At x = 0, u = 1; at x = 3, u = 10.
+alt: In the substitution u = x³ + 2, the limits x = 1 and x = 2 become…
+* u = 3 and u = 10
+- u = 1 and u = 2
+- u = 3 and u = 4
+- u = 2 and u = 8
+x: At x = 1, u = 3; at x = 2, u = 10.
+
+s: Integrating with a substitution
+let: b = rint(1, 6)
+let: n = rint(3, 6)
+q: Find ∫ 2x(x² + {b})^{n} dx. (You need not include the constant.)
+f: ∫ f′(x)(f(x))ⁿ dx = 1/(n + 1) (f(x))ⁿ⁺¹ + c
+a: ∫ ... dx = [(x^2 + {b})^{n+1}/{n + 1}]
+slip: (x^2 + {b})^{n+1}/{2*(n + 1)} :: The 2x is the derivative of x² + {b}: it doesn't need dividing by.
+x: Let u = x² + {b}, so du = 2x dx. Then ∫u^{n} du = u^{n+1}/{n + 1}.
+
+s: Definite integral by substitution
+let: b = rint(1, 4)
+let: n = rint(2, 4)
+q: Use the substitution u = x² + {b} to evaluate ∫ from 0 to 1 of 2x(x² + {b})^{n} dx. Give your answer as a fraction or integer.
+step: M1 | When x = 0, u = [{b}]; when x = 1, u = [{b + 1}]
+step: M1 | ∫ from {b} to {b + 1} of u^{n} du = [u^{n+1}/{n + 1}]
+or: Reverse chain rule without changing the limits: [(x^2 + {b})^{n+1}/{n + 1}] from x = 0 to x = 1
+a: [{F((b + 1)**(n + 1) - b**(n + 1), n + 1)} ; exact]
+slip: {F((1 + b)**(n + 1) - b**(n + 1), 2*(n + 1))} :: du = 2x dx, so the factor 2x is used up.
+x: [u^{n+1}/{n + 1}] from {b} to {b + 1} = ({(b + 1)**(n + 1)} − {b**(n + 1)})/{n + 1}.
+
+s: Changing the limits
+let: b = rint(1, 5)
+let: hi = rint(1, 4)
+q: In the substitution u = x² + {b}, the limits x = 0 and x = {hi} become u = … and u = …
+a: u = [{b}] and u = [{hi*hi + b}]
+slip: {hi} :: Put x = {hi} into u = x² + {b}.
+x: x = 0 gives u = {b}, and x = {hi} gives u = {hi*hi} + {b} = {hi*hi + b}.
+
+i: Reverse chain rule: powers :: If the integrand is f′(x)[f(x)]ⁿ, a power of f(x) times its derivative, then ∫ = [f(x)]ⁿ⁺¹/(n + 1) + c (n ≠ −1). Check by differentiating, and adjust for constant multiples.
+d: eq ∫f′(x)[f(x)]ⁿ dx = [f(x)]ⁿ⁺¹/(n + 1) + c | f′(x) :: derivative of f(x) | n ≠ −1 :: otherwise a log
+s: Reverse chain rule with a power
+let: b = rint(1, 4)
+let: n = rint(2, 4)
+q: Evaluate ∫ from 0 to 1 of x(x² + {b})^{n} dx. Give your answer as a fraction or integer.
+f: ∫ f′(x)(f(x))ⁿ dx = 1/(n + 1) (f(x))ⁿ⁺¹ + c
+step: M1 | ∫ = [(x^2 + {b})^{n+1}/{2*(n + 1)}]
+or: Let u = x² + {b}, du = 2x dx: ∫ from {b} to {b + 1} of (1/2)u^{n} du = [u^{n+1}/{2*(n + 1)}]
+step: A1 | At x = 1: [{(b + 1)**(n + 1)}]/{2*(n + 1)}
+a: [{F((b + 1)**(n + 1) - b**(n + 1), 2*(n + 1))} ; exact]
+slip: {F((b + 1)**(n + 1) - b**(n + 1), n + 1)} :: The derivative of x² + {b} is 2x, so you need to divide by 2 as well.
+x: [(x² + {b})^{n+1}/{2*(n + 1)}] from 0 to 1 = ({(b + 1)**(n + 1)} − {b**(n + 1)})/{2*(n + 1)}.
+
+s: Integrating sin x cos x to a power
+tier: stretch
+let: n = rint(2, 5)
+let: f = pick('sin x cos', 'cos x sin')
+q: Evaluate ∫ from 0 to π/2 of {f}^{n} x dx. Give your answer as a fraction.
+f: ∫ f′(x)(f(x))ⁿ dx = 1/(n + 1) (f(x))ⁿ⁺¹ + c
+step: M1 | ∫ = [{'−' if f == 'sin x cos' else ''}(1/{n + 1}) {'cos' if f == 'sin x cos' else 'sin'}^{n+1} x]
+a: [{F(1, n + 1)} ; exact]
+slip: {F(1, n)} :: Add 1 to the power and divide by the new power, {n + 1}.
+x: The derivative of {'cos' if f == 'sin x cos' else 'sin'} x is {'−sin' if f == 'sin x cos' else 'cos'} x, so the integral is {'−' if f == 'sin x cos' else ''}{'cos' if f == 'sin x cos' else 'sin'}^{n+1}x/{n + 1}. Between 0 and π/2 this is 1/{n + 1}.
+
+i: Reverse chain rule: exponentials :: ∫f′(x)e^(f(x)) dx = e^(f(x)) + c: when the derivative of the power is a factor outside, the exponential stays. For example, ∫2x e^(x²) dx = e^(x²) + c.
+d: eq ∫f′(x)e^(f(x)) dx = e^(f(x)) + c | f′(x) :: derivative of the power | e^(f(x)) :: stays unchanged
+mc: ∫xe^(x²) dx = ?
+* ½e^(x²) + c
+- e^(x²) + c
+- 2e^(x²) + c
+- x²e^(x²)/2 + c
+tier: exam
+alt: Find ∫x e^(−x²) dx.
+* −½e^(−x²) + c
+- ½e^(−x²) + c
+- −2e^(−x²) + c
+- e^(−x²) + c
+alt: Find ∫3x² e^(x³) dx.
+* e^(x³) + c
+- 3e^(x³) + c
+- ⅓e^(x³) + c
+- x³e^(x³) + c
+x: The integrand is f′(x)e^(f(x)) with f = x³.
+
+s: Reverse chain rule with an exponential
+let: c0 = rint(1, 4)
+q: Evaluate ∫ from 0 to 1 of {2*c0}x e^(x²) dx. Give your answer to 3 significant figures.
+step: M1 | ∫ = [{c0}e^(x^2)]
+or: Let u = x², du = 2x dx: ∫ from 0 to 1 of {c0}e^u du = [{c0}e^u]
+a: [{c0*(math.e - 1)} ; 3sf]
+slip: {2*c0*(math.e - 1)} :: Check the derivative of x² is 2x: {2*c0}x e^(x²) = {c0} × 2x e^(x²).
+x: {2*c0}x e^(x²) = {c0} × 2x e^(x²), so ∫ = [{c0}e^(x²)] from 0 to 1 = {c0}(e − 1) = {sf(c0*(math.e - 1), 3)}.
+
+s: Integrating x e^(kx²)
+tier: exam
+let: k = rint(1, 4)
+let: a = nz(-3, 3)
+q: Find ∫ {c(2*a*k)}x e^({c(k)}x²) dx. (You need not include the constant.)
+a: ∫ ... dx = [{c(a)}e^({c(k)}x^2)]
+slip: {c(2*a*k)}e^({c(k)}x^2) :: Divide by the derivative of the power, {2*k}x.
+x: The derivative of {c(k)}x² is {2*k}x, so ∫{c(2*a*k)}x e^({c(k)}x²) dx = {c(a)}e^({c(k)}x²).
+
+i: Reverse chain rule :: Recognise reverse chain rule patterns: ∫f′(x)/f(x) dx = ln|f(x)| + c.
+d: eq ∫ f′(x) / f(x) dx = ln∣f(x)∣ + c | f′(x) :: derivative of the bottom | f(x) :: the bottom
+s: Reverse chain rule with a logarithm
+let: n = rint(2, 4)
+let: b = rint(1, 5)
+let: a = rint(1, 3)
+q: Find ∫ {c(a*n)}x^{n-1}/(x^{n} + {b}) dx. (You need not include the constant.)
+f: ∫ f′(x)/f(x) dx = ln|f(x)| + c
+a: ∫ ... dx = [{c(a)} ln(|x^{n} + {b}|)]
+slip: {c(a*n)} ln(|x^{n} + {b}|) :: The top is {a} × (the derivative of the bottom), {n}x^{n-1}.
+x: The derivative of x^{n} + {b} is {n}x^{n-1}, so ∫ = {c(a)} ln|x^{n} + {b}|.
+
+s: Reverse chain rule: a multiple of x over x² + b
+let: a = rint(1, 6)
+let: b = rint(1, 9)
+q: Find ∫ {c(2*a)}x/(x² + {b}) dx. (You need not include the constant.)
+f: ∫ f′(x)/f(x) dx = ln|f(x)| + c
+a: ∫ ... dx = [{c(a)} ln(|x^2 + {b}|)]
+slip: {c(2*a)} ln(|x^2 + {b}|) :: The top is {a} × (the derivative of the bottom), 2x.
+x: {c(2*a)}x/(x² + {b}) = {c(a)} × 2x/(x² + {b}), so ∫ = {c(a)} ln|x² + {b}|.
+
+s: Definite integral giving a logarithm
+tier: exam
+let: b = rint(1, 5)
+q: Evaluate ∫ from 0 to 1 of x/(x² + {b}) dx. Give your answer to 3 significant figures.
+f: ∫ f′(x)/f(x) dx = ln|f(x)| + c
+step: M1 | ∫ = [(1/2) ln(|x^2 + {b}|)]
+or: Let u = x² + {b}: (1/2)∫du/u = [(1/2) ln(|u|)]
+step: A1 | = (1/2)(ln {b + 1} − ln {b})
+a: [{math.log((b + 1)/b)/2} ; 3sf]
+slip: {math.log((b + 1)/b)} :: The derivative of x² + {b} is 2x, so you need a factor 1/2.
+x: (1/2)[ln(x² + {b})] from 0 to 1 = (1/2) ln({b + 1}/{b}) = {sf(math.log((b + 1)/b)/2, 3)}.
+
+s: Integrating tan kx
+tier: stretch
+let: k = rint(2, 5)
+q: Find ∫ tan {k}x dx. (You need not include the constant.)
+f: ∫ f′(x)/f(x) dx = ln|f(x)| + c
+a: ∫ ... dx = [-(1/{k}) ln(|cos {k}x|)]
+slip: (1/{k}) ln(|cos {k}x|) :: tan kx = sin kx/cos kx, and the derivative of cos kx is −k sin kx: watch the minus sign.
+x: tan {k}x = sin {k}x/cos {k}x. The derivative of cos {k}x is −{k} sin {k}x, so ∫ = −(1/{k}) ln|cos {k}x|.
+
+i: Substitution in other cases :: If it is not a reverse chain rule, try u = a linear factor. For x/(x + 1)³ let u = x + 1, so x = u − 1 and dx = du, giving ∫(u⁻² − u⁻³) du.
+d: flow ∫x/(x + 1)³ dx | u = x + 1, x = u − 1 | ∫(u⁻² − u⁻³) du | −1/u + 1/(2u²) + c
+s: Substitution u = x + b
+tier: exam
+let: b = rint(1, 4)
+q: Using u = x + {b}, find ∫ x/(x + {b})³ dx. (You need not include the constant.)
+step: M1 | x = u − {b}, so the integrand is (u − {b})/u³ = u^(-2) − {b}u^(-3)
+a: ∫ ... dx = [-1/(x + {b}) + {b}/(2(x + {b})^2)]
+slip: 1/(x + {b}) - {b}/(2(x + {b})^2) :: ∫u⁻² du = −u⁻¹.
+x: ∫(u⁻² − {b}u⁻³) du = −1/u + {b}/(2u²), with u = x + {b}.
+
+s: Definite integral with a square root
+tier: exam
+let: m = rint(2, 4)
+let: val = F(2*(m**3 - 1), 3) - 2*(m - 1)
+q: Use the substitution u = x + 1 to evaluate ∫ from 0 to {m*m - 1} of x/√(x + 1) dx. Give your answer as a fraction or integer.
+step: M1 | x = u − 1, limits u = [1] to u = [{m*m}]
+step: M1 | The integrand is (u − 1)u^(-1/2) = [u^(1/2) - u^(-1/2)]
+step: A1 | ∫ = [(2/3)u^(3/2) - 2u^(1/2)]
+a: [{val} ; exact]
+slip: {F(2*(m**3 - 1), 3)} :: Don't forget the second term: ∫u^(-1/2) du = 2u^(1/2).
+x: [(2/3)u^(3/2) − 2u^(1/2)] from 1 to {m*m} = ({F(2*m**3, 3)} − {2*m}) − ({F(2, 3)} − 2) = {val}.
+
+s: Substitution u = 1 − x
+tier: stretch
+let: n = rint(2, 6)
+let: val = F(1, (n + 1)*(n + 2))
+q: Use the substitution u = 1 − x to evaluate ∫ from 0 to 1 of x(1 − x)^{n} dx. Give your answer as a fraction.
+step: M1 | x = 1 − u, and the limits become u = [1] to u = [0]
+step: M1 | ∫ from 0 to 1 of (1 − u)u^{n} du = ∫ (u^{n} − u^{n+1}) du
+step: A1 | = [1/{n + 1} − 1/{n + 2}]
+a: [{val} ; exact]
+slip: {F(1, n + 1)} :: Don't forget the second term, u^{n+1}.
+x: dx = −du, so reversing the limits cancels the minus. ∫ = 1/{n + 1} − 1/{n + 2} = {val}.
+
+s: Integrating 1/(x ln x)
+tier: stretch
+let: a = rint(1, 6)
+q: Find ∫ {a}/(x ln x) dx. (You need not include the constant.)
+f: ∫ f′(x)/f(x) dx = ln|f(x)| + c
+a: ∫ ... dx = [{c(a)} ln(|ln x|)]
+slip: {c(a)} ln(|x ln x|) :: The derivative of ln x is 1/x, so the top is already the derivative of the bottom ln x.
+x: With f(x) = ln x, f′(x) = 1/x, so ∫{a}f′/f dx = {c(a)} ln|ln x|.
+
+s: Integrating x√(c − x²)
+tier: stretch
+let: c0 = pick(2, 5, 10, 17)
+let: val = (c0**1.5 - (c0 - 1)**1.5)/3
+q: Evaluate ∫ from 0 to 1 of x√({c0} − x²) dx. Give your answer to 3 significant figures.
+f: ∫ f′(x)(f(x))ⁿ dx = 1/(n + 1) (f(x))ⁿ⁺¹ + c
+step: M1 | ∫ = [−(1/3)({c0} − x^2)^(3/2)]
+step: A1 | At x = 1 and x = 0: (1/3)({c0}^(3/2) − {c0 - 1}^(3/2))
+a: [{val} ; 3sf]
+slip: {(c0**1.5 - (c0 - 1)**1.5)/6} :: The derivative of {c0} − x² is −2x, which means a factor −1/2 and then 2/3: the total is −1/3.
+x: With u = {c0} − x², du = −2x dx: ∫ = −(1/2)∫u^(1/2) du = −(1/3)u^(3/2). Result {sf(val, 3)}.
+
+i: Integration by parts :: Integration by parts reverses the product rule. Split the integrand into u and dv/dx: ∫u (dv/dx) dx = uv − ∫v (du/dx) dx, where v is the integral of dv/dx.
+d: flow ∫x cos x dx | u = x, dv/dx = cos x | x sin x − ∫sin x dx | x sin x + cos x + c
+s: By parts: x e^(kx)
+let: k = rint(2, 4)
+q: Find ∫ x e^({k}x) dx. (You need not include the constant.)
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+a: ∫ ... dx = [x e^({k}x)/{k} - e^({k}x)/{k*k}]
+slip: x e^({k}x)/{k} :: ∫(1/{k})e^({k}x) dx is still to be taken away.
+x: u = x, dv/dx = e^({k}x): uv − ∫v du/dx dx = x e^({k}x)/{k} − (1/{k})∫e^({k}x) dx.
+
+s: By parts: definite integral of x sin kx
+let: k = rint(1, 4)
+let: val = math.pi/k*(-1)**(k + 1)
+q: Evaluate ∫ from 0 to π of x sin {k}x dx. Give your answer to 3 significant figures.
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+step: M1 | u = x, dv/dx = sin {k}x, so v = −(1/{k}) cos {k}x
+step: A1 | ∫ = [−x cos({k}x)/{k} + sin({k}x)/{k*k}]
+a: [{val} ; 3sf]
+slip: {-val} :: cos({k}π) = {(-1)**k}, so the first term is −π × {(-1)**k}/{k}.
+x: [−x cos({k}x)/{k} + sin({k}x)/{k*k}] from 0 to π = −π cos({k}π)/{k} = {sf(val, 3)}.
+
+s: By parts: definite integral of x e^(kx)
+let: k = rint(1, 3)
+let: val = ((k - 1)*math.e**k + 1)/k**2
+q: Evaluate ∫ from 0 to 1 of x e^({c(k)}x) dx. Give your answer to 3 significant figures.
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+step: M1 | u = x, dv/dx = e^({c(k)}x): ∫ = [x e^({c(k)}x)/{k} - e^({c(k)}x)/{k*k}]
+step: A1 | At x = 1: e^{k}/{k} − e^{k}/{k*k}; at x = 0: −1/{k*k}
+a: [{val} ; 3sf]
+slip: {math.e**k/k} :: Subtract ∫v du/dx dx as well.
+x: [x e^({c(k)}x)/{k} − e^({c(k)}x)/{k*k}] from 0 to 1 = {sf(val, 3)}.
+
+s: By parts: x e^(−kx)
+tier: exam
+let: k = rint(1, 4)
+q: Find ∫ x e^(−{c(k)}x) dx. (You need not include the constant.)
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+a: ∫ ... dx = [-x e^(-{c(k)}x)/{k} - e^(-{c(k)}x)/{k*k}]
+slip: -x e^(-{c(k)}x)/{k} + e^(-{c(k)}x)/{k*k} :: Check the sign of the second term: −∫(−1/{k})e^(−{c(k)}x) dx.
+x: u = x, dv/dx = e^(−{c(k)}x), v = −e^(−{c(k)}x)/{k}.
+
+s: By parts: x cos kx
+tier: exam
+let: k = rint(2, 5)
+q: Find ∫ x cos {k}x dx. (You need not include the constant.)
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+a: ∫ ... dx = [x sin({k}x)/{k} + cos({k}x)/{k*k}]
+slip: x sin({k}x)/{k} - cos({k}x)/{k*k} :: ∫sin kx dx = −(1/k) cos kx: the two minus signs make a plus.
+x: u = x, dv/dx = cos {k}x, v = sin({k}x)/{k}. uv − ∫v dx = x sin({k}x)/{k} + cos({k}x)/{k*k}.
+
+i: Which part is u? :: Choose u as the factor that gets simpler when differentiated, usually a power of x, but u = ln x when ln x appears. The rest is dv/dx.
+d: vs u (differentiate it) | ln x if present | otherwise a power of x || dv/dx (integrate it) | the easy part | eˣ, sin x or cos x
+mc: When integrating x ln x by parts, which should be u?
+* ln x
+- x
+- x ln x
+- 1
+alt: When integrating x³ ln x by parts, which should be u?
+* ln x
+- x³
+- x³ ln x
+- 1
+alt: To find ∫ln x dx by parts, the choice is…
+* u = ln x, dv/dx = 1
+- u = 1, dv/dx = ln x
+- u = x, dv/dx = ln x
+- u = ln x, dv/dx = x
+x: ln x cannot be integrated directly but is simple to differentiate.
+mc: A student integrates x ln x as (x²/2)(1/x). The mistake is…
+* integrating a product by multiplying the integrals: ∫uv ≠ (∫u)(∫v)
+- ln x cannot be integrated
+- the power should be x³
+- it needs the quotient rule
+tier: exam
+alt: A student writes ∫x eˣ dx = (x²/2)(eˣ). The mistake is…
+* multiplying the integrals of the factors: ∫uv ≠ (∫u)(∫v)
+- eˣ cannot be integrated
+- the power should be x³
+- it needs the chain rule
+x: Use by parts: xeˣ − eˣ + c.
+alt: What is wrong with writing ∫x ln x dx = ∫x dx × ∫ln x dx?
+* the integral of a product is not the product of the integrals
+- ln x cannot be integrated
+- x should be differentiated twice
+- the limits are missing
+x: Use by parts with u = ln x and dv/dx = x.
+
+i: Integrating ln x :: Write ln x as ln x × 1 and use parts with u = ln x and dv/dx = 1: ∫ln x dx = x ln x − x + c.
+d: flow ∫ln x × 1 dx | u = ln x, v′ = 1 | x ln x − ∫1 dx | x ln x − x + c
+s: Definite integral of ln x
+let: n = rint(1, 3)
+let: val = (n - 1)*math.e**n + 1
+q: Evaluate ∫ from 1 to e^{n} of ln x dx. Give your answer to 3 significant figures.
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+step: M1 | ∫ln x dx = [x ln x - x]
+step: A1 | At x = e^{n}: [{n - 1}e^{n}]
+a: [{val} ; 3sf]
+slip: {(n - 1)*math.e**n} :: Subtract the value at the lower limit, x = 1: 1 × ln 1 − 1 = −1.
+x: [x ln x − x] from 1 to e^{n} = ({n}e^{n} − e^{n}) − (0 − 1) = {sf(val, 3)}.
+
+s: Integrating ln(kx)
+tier: exam
+let: k = rint(2, 6)
+q: Find ∫ ln({k}x) dx. (You need not include the constant.)
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+a: ∫ ... dx = [x ln({k}x) - x]
+slip: x ln({k}x) :: With u = ln({k}x) and dv/dx = 1, ∫v du/dx dx = ∫1 dx = x.
+x: u = ln({k}x), dv/dx = 1: x ln({k}x) − ∫x × (1/x) dx = x ln({k}x) − x.
+
+i: Integrating x ln x :: Similarly, ∫x ln x dx = (x²/2) ln x − x²/4 + c, using u = ln x and dv/dx = x.
+d: flow u = ln x, dv/dx = x | (x²/2) ln x − ∫x/2 dx | (x²/2) ln x − x²/4 + c
+s: Definite integral of x ln x
+tier: exam
+let: n = rint(1, 2)
+let: val = n*math.e**(2*n)/2 - math.e**(2*n)/4 + 0.25
+q: Evaluate ∫ from 1 to e^{n} of x ln x dx. Give your answer to 3 significant figures.
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+step: M1 | u = ln x, dv/dx = x, so v = x²/2
+step: M1 | ∫ = [x^2 ln x/2 - x^2/4]
+step: A1 | At x = e^{n}: [{n/2}e^{2*n} − e^{2*n}/4]
+a: [{val} ; 3sf]
+slip: {val - 0.25} :: Subtract the value at x = 1, which is −1/4.
+x: [(x²/2) ln x − x²/4] from 1 to e^{n} = ({n}e^{2*n}/2 − e^{2*n}/4) − (0 − 1/4) = {sf(val, 3)}.
+
+i: Integrating by parts twice :: If u = x², differentiating leaves a factor x, so use parts a second time: ∫x²eˣ dx = x²eˣ − 2∫xeˣ dx = eˣ(x² − 2x + 2) + c.
+d: flow ∫x²eˣ dx | x²eˣ − 2∫xeˣ dx | x²eˣ − 2(xeˣ − eˣ) | eˣ(x² − 2x + 2) + c
+s: Integrating by parts twice
+tier: exam
+let: k = rint(1, 3)
+let: val = math.e**k*(1/k - 2/k**2 + 2/k**3) - 2/k**3
+q: Evaluate ∫ from 0 to 1 of x²e^({c(k)}x) dx. Give your answer to 3 significant figures.
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+step: M1 | First parts: x²e^({c(k)}x)/{k} − (2/{k})∫x e^({c(k)}x) dx
+step: M1 | Second parts on ∫x e^({c(k)}x) dx
+step: A1 | ∫ = [e^({c(k)}x)(x^2/{k} - 2x/{k*k} + 2/{k**3})]
+a: [{val} ; 3sf]
+slip: {math.e**k*(1/k - 2/k**2 + 2/k**3)} :: Subtract the value at x = 0, which is {2/k**3}.
+x: Evaluate the antiderivative at 1 and at 0: {sf(val, 3)}.
+
+i: Cyclic integration by parts :: For ∫eˣ sin x dx, apply parts twice: the second integral returns to the original integral I. Then solve for I: 2I = eˣ(sin x − cos x), so I = ½eˣ(sin x − cos x) + c.
+d: flow I = ∫eˣ sin x dx | Parts twice: I = eˣ sin x − eˣ cos x − I | 2I = eˣ(sin x − cos x) | I = ½eˣ(sin x − cos x) + c
+tier: stretch
+s: Cyclic integration by parts
+tier: stretch
+let: k = rint(1, 3)
+let: val = (math.e**(k*math.pi) + 1)/(k*k + 1)
+q: Evaluate ∫ from 0 to π of e^({c(k)}x) sin x dx. Give your answer to 3 significant figures.
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+step: M1 | First parts: I = e^({c(k)}x)(−cos x) + {k}∫e^({c(k)}x) cos x dx
+step: M1 | Second parts returns to I: I = e^({c(k)}x)({k} sin x − cos x) − {k*k}I
+step: A1 | I = [e^({c(k)}x)({k} sin x - cos x)/{k*k + 1}]
+a: [{val} ; 3sf]
+slip: {math.e**(k*math.pi)/(k*k + 1)} :: Subtract the value at x = 0, which is −1/{k*k + 1}.
+x: ({k*k + 1})I = e^({c(k)}x)({k} sin x − cos x), so I from 0 to π is (e^({k}π) + 1)/{k*k + 1} = {sf(val, 3)}.
+
+i: Choosing u in integration by parts :: Pick u as ln x if present; otherwise a power of x (which reduces when differentiated). Take dv/dx as the part you can integrate easily, such as eˣ, sin x or cos x.
+d: grid Integral ; u ; dv/dx | x ln x ; ln x ; x | x eˣ ; x ; eˣ | x² sin x ; x² ; sin x | ln x ; ln x ; 1
+mc: For ∫x² ln x dx by parts, the best choice is…
+* u = ln x, dv/dx = x²
+- u = x², dv/dx = ln x
+- u = x² ln x, dv/dx = 1
+- u = 1, dv/dx = x² ln x
+alt: For ∫x³ ln x dx by parts, the best choice is…
+* u = ln x, dv/dx = x³
+- u = x³, dv/dx = ln x
+- u = x³ ln x, dv/dx = 1
+- u = 1, dv/dx = x³ ln x
+alt: For ∫x² cos x dx by parts, the best choice is…
+* u = x², dv/dx = cos x
+- u = cos x, dv/dx = x²
+- u = x² cos x, dv/dx = 1
+- u = 1, dv/dx = x² cos x
+x: Differentiating x² reduces the power; cos x is easy to integrate.
+mc: For ∫x e^(2x) dx, the best choice is…
+* u = x, dv/dx = e^(2x)
+- u = e^(2x), dv/dx = x
+- u = x e^(2x), dv/dx = 1
+- u = 2x, dv/dx = e^x
+tier: exam
+x: Differentiating x gives 1, which simplifies; integrating e^(2x) is easy.
+alt: For ∫x sin 3x dx, the best choice is…
+* u = x, dv/dx = sin 3x
+- u = sin 3x, dv/dx = x
+- u = x sin 3x, dv/dx = 1
+- u = 3x, dv/dx = sin x
+x: Differentiating x gives 1; sin 3x is easy to integrate.
+alt: For ∫x cos(x/2) dx, the best choice is…
+* u = x, dv/dx = cos(x/2)
+- u = cos(x/2), dv/dx = x
+- u = x cos(x/2), dv/dx = 1
+- u = x/2, dv/dx = cos x
+x: Differentiating x simplifies it; cos(x/2) integrates easily.
+
+s: Definite integral of x cos kx
+tier: stretch
+let: k = rint(1, 3)
+let: val = math.pi/(2*k*k) - 1/(k*k)
+q: Evaluate ∫ from 0 to π/{2*k} of x cos {c(k)}x dx. Give your answer to 3 significant figures.
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+step: M1 | u = x, dv/dx = cos {c(k)}x: ∫ = [x sin({c(k)}x)/{k} + cos({c(k)}x)/{k*k}]
+step: A1 | At x = π/{2*k}: π/{2*k*k}; at x = 0: 1/{k*k}
+a: [{val} ; 3sf]
+slip: {math.pi/(2*k*k)} :: Subtract the value at x = 0, which is 1/{k*k}.
+x: [x sin({c(k)}x)/{k} + cos({c(k)}x)/{k*k}] from 0 to π/{2*k} = π/{2*k*k} − 1/{k*k} = {sf(val, 3)}.
+
+s: Area under y = xe^(−kx)
+tier: stretch
+let: k = rint(1, 3)
+let: val = (1 - math.e**(-k)*(k + 1))/k**2
+q: Find the area under the curve y = x e^(−{c(k)}x) from x = 0 to x = 1. Give your answer to 3 significant figures.
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+dg: graph -0.5 2 -0.1 {0.5/k}; plot x e^(-{c(k)}x); shade x e^(-{c(k)}x) from 0 to 1
+step: M1 | ∫ = [−x e^(−{c(k)}x)/{k} − e^(−{c(k)}x)/{k*k}]
+step: A1 | At x = 1: −e^(−{k})({k + 1})/{k*k}; at x = 0: −1/{k*k}
+a: [{val} ; 3sf]
+slip: {-math.e**(-k)*(k + 1)/k**2} :: Subtract the value at x = 0, which is −1/{k*k}.
+x: Area = 1/{k*k} − e^(−{k})({k + 1})/{k*k} = {sf(val, 3)}.
+
+s: Integrating (ln x)²
+tier: stretch
+let: n = rint(1, 3)
+let: val = math.e**n*(n*n - 2*n + 2) - 2
+q: Evaluate ∫ from 1 to e^{n} of (ln x)² dx. Give your answer to 3 significant figures.
+f: Integration by parts: ∫ u dv/dx dx = uv − ∫ v du/dx dx
+step: M1 | u = (ln x)², dv/dx = 1: ∫ = x(ln x)² − 2∫ln x dx
+step: M1 | ∫ln x dx = x ln x − x
+step: A1 | ∫ = [x(ln x)^2 - 2x ln x + 2x]
+a: [{val} ; 3sf]
+slip: {math.e**n*(n*n - 2*n + 2)} :: Subtract the value at x = 1, which is 2.
+x: [x(ln x)² − 2x ln x + 2x] from 1 to e^{n} = e^{n}({n*n} − {2*n} + 2) − 2 = {sf(val, 3)}.
+
+i: Integrating with partial fractions :: Split a rational function with linear factors into partial fractions, then integrate each: ∫A/(ax + b) dx = (A/a) ln|ax + b| + c.
+d: flow ∫2 / (x + 1)(x + 3) dx | ∫1/(x + 1) − 1/(x + 3) dx | ln∣x + 1∣ − ln∣x + 3∣ + c
+s: Integrating a partial fraction
+let: a = rint(1, 5)
+q: Find ∫ 1/((x + {a})(x + {a + 1})) dx. (You need not include the constant.)
+step: M1 | 1/((x + {a})(x + {a + 1})) = 1/(x + {a}) − 1/(x + {a + 1})
+a: ∫ ... dx = [ln(|x + {a}|) - ln(|x + {a + 1}|)]
+slip: ln(|x + {a}|) + ln(|x + {a + 1}|) :: The second fraction has a minus sign.
+x: Partial fractions give 1/(x + {a}) − 1/(x + {a + 1}), which integrate to ln|x + {a}| − ln|x + {a + 1}|.
+
+s: Integrating 1/(ax + b) as a single logarithm
+let: a = rint(2, 6)
+let: b = nz(-5, 5)
+q: Find ∫ 1/({poly((a, 1), (b, 0))}) dx. (You need not include the constant.)
+a: ∫ ... dx = [(1/{a}) ln(|{poly((a, 1), (b, 0))}|)]
+slip: ln(|{poly((a, 1), (b, 0))}|) :: Divide by {a}, the number multiplying x.
+x: ∫1/(ax + b) dx = (1/a) ln|ax + b|.
+
+s: Definite integral from given partial fractions
+tier: exam
+let: a = rint(1, 3)
+let: b = a + rint(1, 3)
+let: A = nz(-4, 4)
+let: B = nz(-4, 4)
+let: val = A*math.log((1 + a)/a) + B*math.log((1 + b)/b)
+q: Express ({poly((A + B, 1), (A*b + B*a, 0))})/((x + {a})(x + {b})) in partial fractions, and hence evaluate ∫ from 0 to 1 of ({poly((A + B, 1), (A*b + B*a, 0))})/((x + {a})(x + {b})) dx. Give your answer to 3 significant figures.
+step: M1 | Partial fractions: A = [{A}] and B = [{B}]
+step: M1 | ∫ = [{A} ln(|x + {a}|) + {B} ln(|x + {b}|)]
+step: A1 | At x = 1 and x = 0: {A} ln {1 + a} + {B} ln {1 + b} − {A} ln {a} − {B} ln {b}
+a: [{val} ; 3sf]
+slip: {A*math.log(1 + a) + B*math.log(1 + b)} :: Subtract the values at x = 0 as well.
+x: {A} ln({1 + a}/{a}) + {B} ln({1 + b}/{b}) = {sf(val, 3)}.
+
+s: Partial fractions with a product of x and a linear factor
+tier: exam
+let: k = rint(1, 4)
+let: val = (math.log(2) - math.log((2 + k)/(1 + k)))/k
+q: Evaluate ∫ from 1 to 2 of 1/(x(x + {k})) dx. Give your answer to 3 significant figures.
+step: B1 | 1/(x(x + {k})) = A/x + B/(x + {k}): A = [{F(1, k)}] and B = [{F(-1, k)}]
+step: M1 | ∫ = [(1/{k}) ln(|x|) - (1/{k}) ln(|x + {k}|)]
+step: A1 | At x = 2: (1/{k})(ln 2 − ln {2 + k}); at x = 1: (1/{k})(0 − ln {1 + k})
+a: [{val} ; 3sf]
+slip: {(math.log(2) - math.log(2 + k))/k} :: Subtract the value at x = 1 as well.
+x: (1/{k})[ln(x/(x + {k}))] from 1 to 2 = (1/{k})(ln(2/{2 + k}) − ln(1/{1 + k})) = {sf(val, 3)}.
+
+i: Trig identities in integration :: To integrate sin²x or cos²x, use cos 2x = 1 − 2sin²x = 2cos²x − 1: sin²x = ½(1 − cos 2x), cos²x = ½(1 + cos 2x). Then ∫sin²x dx = x/2 − (sin 2x)/4 + c.
+d: grid Identity ; Use | sin²x ; ½(1 − cos 2x) | cos²x ; ½(1 + cos 2x) | sin x cos x ; ½ sin 2x
+mc: To integrate sin²x, the best method is to…
+* use sin²x = ½(1 − cos 2x)
+- use the reverse chain rule to get ⅓sin³x
+- integrate sin x and square the result
+- use integration by parts with u = sin x only
+tier: exam
+alt: To integrate cos²x, the best method is to…
+* use cos²x = ½(1 + cos 2x)
+- use the reverse chain rule to get ⅓cos³x
+- integrate cos x and square the result
+- use integration by parts with u = cos x only
+alt: Which identity makes ∫sin²x dx straightforward?
+* cos 2x = 1 − 2sin²x
+- sin 2x = 2 sin x cos x
+- sin²x + cos²x = 1 alone
+- tan x = sin x/cos x
+x: Rearranged, sin²x = ½(1 − cos 2x), which integrates easily.
+
+s: Integrating sin² or cos² between limits
+let: f = pick('sin', 'cos')
+let: a = rint(1, 6)
+let: up = pick(1, 2)
+q: Evaluate ∫ from 0 to π{'' if up == 2 else '/2'} of {c(a)}{f}²x dx. Give your answer to 3 significant figures.
+step: M1 | {f}²x = {'½(1 − cos 2x)' if f == 'sin' else '½(1 + cos 2x)'}
+step: M1 | ∫ = [{'x/2 - sin(2x)/4' if f == 'sin' else 'x/2 + sin(2x)/4'}]
+a: [{a*math.pi/2/(1 if up == 2 else 2)} ; 3sf]
+slip: {a*math.pi/2/(2 if up == 2 else 1)} :: Check the upper limit: ½x at π/2 is π/4, at π it is π/2.
+x: The sin 2x term is 0 at both limits, so the integral is {a} × ½ × {'π' if up == 2 else 'π/2'} = {sf(a*math.pi/2/(1 if up == 2 else 2), 3)}.
+
+s: Integrating cos²x
+tier: exam
+let: a = rint(1, 6)
+q: Find ∫ {c(a)}cos²x dx. (You need not include the constant.)
+a: ∫ ... dx = [{F(a, 2)}x + {F(a, 4)} sin(2x)]
+slip: {F(a, 3)}cos³x :: There is no power rule here: use cos²x = ½(1 + cos 2x).
+x: cos²x = ½(1 + cos 2x), so ∫{c(a)}cos²x dx = ({a}/2)(x + ½ sin 2x).
+
+s: Integrating sin kx cos kx
+tier: stretch
+let: k = rint(1, 4)
+q: Evaluate ∫ from 0 to π/{2*k} of sin {c(k)}x cos {c(k)}x dx. Give your answer as a fraction.
+step: M1 | sin {c(k)}x cos {c(k)}x = ½ sin {2*k}x
+a: [{F(1, 2*k)} ; exact]
+slip: {F(1, k)} :: ∫½ sin {2*k}x dx = −cos({2*k}x)/{4*k}.
+x: ∫½ sin {2*k}x dx = −cos({2*k}x)/{4*k}; from 0 to π/{2*k} this is 2/{4*k} = {F(1, 2*k)}.
+
+i: Integrating a rate of change :: Integrating a rate of change gives the total change. Velocity integrated gives displacement; flow rate gives volume. A definite integral from t = a to b gives the change in the quantity over that time.
+d: eq Change in Q = ∫ from a to b of (dQ/dt) dt | dQ/dt :: rate of change | a, b :: start and end times | result :: total change in Q
+s: Displacement from a velocity
+let: a = rint(1, 4)
+let: b = rint(1, 5)
+let: T = rint(1, 4)
+q: A particle has velocity v = {poly((a, 2), (b, 0), var='t')} m s⁻¹ at time t seconds. Find its displacement from t = 0 to t = {T} (m).
+step: M1 | ∫v dt = [{poly((F(a, 3), 3), (b, 1), var='t')}]
+a: [{F(a*T**3, 3) + b*T} ; exact] m
+slip: {a*T*T + b} :: That is v at t = {T}. Integrate v with respect to t.
+x: [{poly((F(a, 3), 3), (b, 1), var='t')}] from 0 to {T} = {F(a*T**3, 3) + b*T}.
+
+s: Volume from a rate of flow
+tier: exam
+let: c0 = rint(3, 9)
+let: T = 2*rint(1, 3)
+q: Water enters a tank at {c0*2} − t litres per minute for the first {T} minutes. How many litres enter the tank in that time?
+step: M1 | ∫ from 0 to {T} of ({c0*2} − t) dt = [{c0*2}t - t^2/2]
+a: [{c0*2*T - T*T//2}] litres
+slip: {c0*2 - T} :: That is the rate at the end. Integrate the rate to find the volume.
+x: [{c0*2}t − t²/2] from 0 to {T} = {c0*2*T} − {T*T//2} = {c0*2*T - T*T//2}.
+
+s: Population growth
+tier: exam
+let: A0 = pick(20, 50, 80)
+let: k = pick(0.1, 0.2, 0.05)
+let: T = pick(5, 10)
+let: val = A0/k*(math.exp(k*T) - 1)
+q: A population grows at rate {A0}e^({k}t) per year. Find the increase in the first {T} years, to 3 significant figures.
+step: M1 | ∫{A0}e^({k}t) dt = [{A0/k}e^({k}t)]
+step: A1 | [{A0/k}](e^{k*T} − 1)
+a: [{val} ; 3sf]
+slip: {A0*(math.exp(k*T) - 1)} :: Divide by {k}, the number multiplying t.
+x: [{A0/k}e^({k}t)] from 0 to {T} = {A0/k}(e^{k*T} − 1) = {sf(val, 3)}.
+
+i: Finding partial fractions :: For (px + q)/((x + a)(x + b)), write A/(x + a) + B/(x + b). Multiply through by the denominator, then put x = −a to find A and x = −b to find B.
+d: flow (4x + 1)/((x + 1)(x − 2)) | 4x + 1 = A(x − 2) + B(x + 1) | x = −1: A = 1 ; x = 2: B = 3 | 1/(x + 1) + 3/(x − 2)
+s: Finding a partial fraction constant
+let: a = rint(1, 4)
+let: b = a + rint(1, 3)
+let: A = nz(-5, 5)
+let: B = nz(-5, 5)
+let: p = A + B
+let: q0 = A*b + B*a
+q: ({poly((p, 1), (q0, 0))})/((x + {a})(x + {b})) = A/(x + {a}) + B/(x + {b}). Find B.
+step: M1 | {poly((p, 1), (q0, 0))} = A(x + {b}) + B(x + {a}); put x = [{-a}]
+a: B = [{B}]
+slip: {A} :: That is A. Put x = −{b} to find A, and x = −{a} to find B.
+x: Put x = −{a}: {poly((p, 1), (q0, 0))} = {p*(-a) + q0} = B({-a + b}), so B = {B}.
+
+s: Definite integral from partial fractions
+tier: exam
+let: a = rint(1, 3)
+let: c1 = rint(1, 3)
+let: lo = c1 + 1
+let: hi = lo + 1
+let: A = nz(-4, 4)
+let: B = nz(-4, 4)
+let: val = A*math.log((hi + a)/(lo + a)) + B*math.log((hi - c1)/(lo - c1))
+q: Express ({poly((A + B, 1), (-A*c1 + B*a, 0))})/((x + {a})(x − {c1})) in partial fractions, and hence evaluate ∫ from {lo} to {hi} of ({poly((A + B, 1), (-A*c1 + B*a, 0))})/((x + {a})(x − {c1})) dx. Give your answer to 3 significant figures.
+step: M1 | Partial fractions: A = [{A}] and B = [{B}]
+step: M1 | ∫ = [{A} ln(|x + {a}|) + {B} ln(|x - {c1}|)]
+a: [{val} ; 3sf]
+slip: {A*math.log(hi + a) + B*math.log(hi - c1)} :: Subtract the values at x = {lo} as well.
+x: {A} ln({hi + a}/{lo + a}) + {B} ln({hi - c1}/{lo - c1}) = {sf(val, 3)}.
+
+s: Integrating 1/(x² − k²)
+tier: stretch
+let: k = rint(1, 3)
+let: val = (math.log((k + 2 - k)/(k + 2 + k)) - math.log(1/(2*k + 1)))/(2*k)
+q: Evaluate ∫ from {k + 1} to {k + 2} of 1/(x² − {k*k}) dx. Give your answer to 3 significant figures.
+step: B1 | 1/(x² − {k*k}) = A/(x − {k}) + B/(x + {k}): A = [{F(1, 2*k)}] and B = [{F(-1, 2*k)}]
+step: M1 | ∫ = [(1/{2*k}) ln(|x - {k}|) - (1/{2*k}) ln(|x + {k}|)]
+a: [{val} ; 3sf]
+slip: {(math.log(2/(2*k + 2)))/(2*k)} :: Subtract the value at x = {k + 1} as well.
+x: (1/{2*k})[ln((x − {k})/(x + {k}))] from {k + 1} to {k + 2} = {sf(val, 3)}.
+
+i: Integration in kinematics :: Reversing differentiation: v = ∫a dt and s = ∫v dt, each with a constant found from initial conditions. A definite integral of v gives displacement; the area under a v–t graph is the displacement.
+d: flow a = 6t − 2 | v = 3t² − 2t + c | v(0) = 1 gives c = 1 | v = 3t² − 2t + 1
+s: Velocity from acceleration
+let: p = 2*rint(1, 3)
+let: q0 = nz(-6, 6)
+let: v0 = nz(-4, 5)
+let: t0 = rint(1, 3)
+q: A particle has acceleration a = {poly((p, 1), (q0, 0), var='t')} m s⁻² at time t seconds, and v = {v0} m s⁻¹ when t = 0. Find v when t = {t0} (m s⁻¹).
+step: M1 | v = ∫a dt = [{poly((p//2, 2), (q0, 1), var='t')}] + c
+step: A1 | v = 0 gives c = [{v0}]
+a: [{p//2*t0*t0 + q0*t0 + v0}] m s⁻¹
+slip: {p//2*t0*t0 + q0*t0} :: Use v = {v0} at t = 0 to find the constant.
+x: v = {poly((p//2, 2), (q0, 1), (v0, 0), var='t')}, which is {p//2*t0*t0 + q0*t0 + v0} at t = {t0}.
+
+i: Distance and displacement :: Displacement is ∫v dt. The total distance travelled is ∫|v| dt: split at times when v = 0 (the particle turns round) and add the sizes of the parts.
+d: flow v = 4 − t, 0 to 6 | v = 0 at t = 4 | 8 for 0 to 4 and 2 for 4 to 6 | Distance 10, displacement 6
+tier: stretch
+s: Distance travelled by a particle that turns round
+tier: stretch
+let: T0 = 2*rint(1, 3)
+let: T1 = T0 + rint(1, 3)
+let: dist = T0*T0/2 + (T1 - T0)**2/2
+q: A particle has velocity v = {T0} − t m s⁻¹. Find the total distance travelled from t = 0 to t = {T1} (m).
+step: M1 | v = 0 when t = [{T0}]
+step: M1 | ∫ from 0 to {T0} = [{T0*T0//2}]
+step: A1 | ∫ from {T0} to {T1} = [{-(T1 - T0)**2/2}], so its size is {(T1 - T0)**2/2}
+a: [{dist}] m
+slip: {T0*T1 - T1*T1/2} :: That is the displacement. Split the integral where v = 0 and add the sizes.
+x: The particle turns round at t = {T0}. Distance = {T0*T0//2} + {(T1 - T0)**2/2} = {dist}.

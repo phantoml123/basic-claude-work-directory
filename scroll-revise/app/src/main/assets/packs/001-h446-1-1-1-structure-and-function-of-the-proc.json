@@ -1,0 +1,5600 @@
+{
+ "id": "h446-1-1-1-structure-and-function-of-the-proc",
+ "subject": "Computer Science (H446)",
+ "name": "1.1.1 Structure and function of the processor",
+ "description": "ALU, CU, registers, buses, fetch-decode-execute, performance, pipelining, architectures",
+ "cards": [
+  {
+   "type": "info",
+   "text": "The processor (CPU) carries out instructions. An instruction is one tiny command, such as \"add these two numbers\". A program is a list of instructions that the CPU follows one after another, very fast.",
+   "title": "What a processor does",
+   "image": "images/t/a1cad95786b3.gif",
+   "id": "b70f60de70"
+  },
+  {
+   "type": "question",
+   "question": "A program is best described as…",
+   "choices": [
+    "A list of instructions that the CPU follows",
+    "One tiny command for the CPU",
+    "A fast storage area inside the CPU",
+    "The wires between the CPU and memory"
+   ],
+   "answer": "A list of instructions that the CPU follows",
+   "explanation": "A program is a list of instructions, and the CPU carries them out one after another.",
+   "variants": [
+    {
+     "question": "Which of these is a single instruction for a CPU?",
+     "choices": [
+      "Add two numbers together",
+      "Play a whole video game",
+      "Run an entire operating system",
+      "Show a complete web page"
+     ],
+     "answer": "Add two numbers together",
+     "explanation": "An instruction is one tiny command such as adding two numbers; programs are built from many of them."
+    }
+   ],
+   "id": "3c18abb1a6"
+  },
+  {
+   "type": "info",
+   "text": "Memory (RAM) holds the programs and data in use, like a long row of numbered boxes. Each box's number is its address: to read the box numbered 20, the CPU asks for address 20.",
+   "title": "Memory and addresses",
+   "image": "images/t/fc911415c479.gif",
+   "id": "0b163efd0a"
+  },
+  {
+   "type": "question",
+   "question": "The CPU asks memory for address 20. Location 20 holds 7 and location 21 holds 13. What value comes back?",
+   "answer": [
+    "7",
+    "seven"
+   ],
+   "explanation": "The address names the box, and the value in box 20 is 7.",
+   "variants": [
+    {
+     "question": "The CPU asks memory for address 6. Location 5 holds 9 and location 6 holds 4. What value comes back?",
+     "answer": [
+      "4",
+      "four"
+     ],
+     "explanation": "The address names the box, and the value in box 6 is 4."
+    }
+   ],
+   "id": "3ac2f1cb62"
+  },
+  {
+   "type": "info",
+   "text": "For every instruction the CPU does three steps. Fetch: get the instruction from memory. Decode: work out what it means. Execute: carry it out. Then it starts again with the next instruction.",
+   "title": "Fetch, decode, execute",
+   "image": "images/t/5271618230bf.gif",
+   "id": "b2794e1597"
+  },
+  {
+   "type": "question",
+   "question": "A CPU has just fetched an instruction. What does it do next?",
+   "choices": [
+    "Decode it, to work out what it means",
+    "Execute the instruction that follows it",
+    "Fetch a second copy of the same instruction",
+    "Write it back into memory"
+   ],
+   "answer": "Decode it, to work out what it means",
+   "explanation": "The order is fetch, then decode, then execute: an instruction must be understood before it can be carried out.",
+   "variants": [
+    {
+     "question": "Which step of the cycle works out what an instruction means?",
+     "choices": [
+      "Decode",
+      "Fetch",
+      "Execute",
+      "Store"
+     ],
+     "answer": "Decode",
+     "explanation": "Decode is the step where the CPU works out what the fetched instruction means."
+    }
+   ],
+   "id": "3d2aa0a5a8"
+  },
+  {
+   "type": "info",
+   "text": "The Arithmetic Logic Unit (ALU) does arithmetic (add, subtract), logical operations (AND, OR, NOT, XOR), shifts (moving bits left or right) and comparisons.",
+   "title": "The ALU",
+   "image": "images/t/7aa1bd90f84d.gif",
+   "id": "a0469fd34e"
+  },
+  {
+   "type": "question",
+   "question": "Comparing two values to see which is bigger is done by the…",
+   "choices": [
+    "ALU",
+    "Control Unit",
+    "MAR",
+    "Address bus"
+   ],
+   "answer": "ALU",
+   "variants": [
+    {
+     "question": "Which part of the CPU carries out the AND, OR and NOT operations?",
+     "choices": [
+      "ALU",
+      "Control Unit",
+      "PC",
+      "Data bus"
+     ],
+     "answer": "ALU"
+    },
+    {
+     "question": "A binary number is shifted left by two places. Which part of the CPU performs this?",
+     "choices": [
+      "ALU",
+      "Control Unit",
+      "MDR",
+      "Address bus"
+     ],
+     "answer": "ALU"
+    }
+   ],
+   "id": "da697491f7"
+  },
+  {
+   "type": "info",
+   "text": "The Control Unit (CU) decodes instructions and sends control signals, small electrical messages telling each part what to do and when. It manages the fetch-decode-execute cycle.",
+   "title": "The Control Unit",
+   "image": "images/t/25eaab803073.gif",
+   "id": "a708621ec5"
+  },
+  {
+   "type": "question",
+   "question": "Which part of the CPU decodes instructions and sends control signals?",
+   "choices": [
+    "Control Unit",
+    "Arithmetic Logic Unit",
+    "Memory Data Register",
+    "Program Counter"
+   ],
+   "answer": "Control Unit",
+   "variants": [
+    {
+     "question": "Which component coordinates the other parts of the CPU and manages the fetch-decode-execute cycle?",
+     "choices": [
+      "Control Unit",
+      "ALU",
+      "ACC",
+      "Cache"
+     ],
+     "answer": "Control Unit"
+    },
+    {
+     "question": "The instruction in the CIR is decoded by which component?",
+     "choices": [
+      "Control Unit",
+      "Arithmetic Logic Unit",
+      "Program Counter",
+      "Memory Address Register"
+     ],
+     "answer": "Control Unit"
+    }
+   ],
+   "id": "c09656511e"
+  },
+  {
+   "type": "info",
+   "text": "A register is a tiny storage box inside the CPU. It holds one value the CPU is using right now, like a number you keep in your head while doing a sum.",
+   "title": "What a register is",
+   "image": "images/t/70ac857bdec6.gif",
+   "id": "53500217e4"
+  },
+  {
+   "type": "question",
+   "question": "The CPU is adding two numbers and must hold one of them for a moment. Where is it kept?",
+   "choices": [
+    "In a register",
+    "On the hard disk",
+    "On a DVD",
+    "In a ROM chip"
+   ],
+   "answer": "In a register",
+   "explanation": "A register is the CPU's tiny, quick scratchpad for the value it is using right now.",
+   "variants": [
+    {
+     "question": "What is a register used for?",
+     "choices": [
+      "Holding a value the CPU is using right now",
+      "Storing files for years",
+      "Joining the CPU to memory",
+      "Showing output to the user"
+     ],
+     "answer": "Holding a value the CPU is using right now",
+     "explanation": "Registers are tiny storage boxes inside the CPU for values in current use."
+    }
+   ],
+   "id": "82f0bdb2be"
+  },
+  {
+   "type": "info",
+   "text": "Registers are tiny, very fast storage locations inside the CPU. The special-purpose registers (PC, MAR, MDR, CIR, ACC) each have one job. Registers are faster than cache, which is faster than RAM.",
+   "title": "Registers",
+   "image": "images/t/ffbfce300989.gif",
+   "id": "3e17c8c249"
+  },
+  {
+   "type": "question",
+   "question": "Which is the fastest storage the CPU can use?",
+   "choices": [
+    "Registers",
+    "L1 cache",
+    "RAM",
+    "An SSD"
+   ],
+   "answer": "Registers",
+   "variants": [
+    {
+     "question": "Which of these is the slowest for the CPU to access?",
+     "choices": [
+      "RAM",
+      "Registers",
+      "L1 cache",
+      "L2 cache"
+     ],
+     "answer": "RAM"
+    },
+    {
+     "question": "Which of these can the CPU access more quickly than L3 cache?",
+     "choices": [
+      "A register",
+      "RAM",
+      "A hard disk",
+      "An SSD"
+     ],
+     "answer": "A register"
+    }
+   ],
+   "id": "76b0289b62"
+  },
+  {
+   "type": "question",
+   "question": "What name is given to the very small, fast storage locations built into the CPU itself?",
+   "answer": [
+    "registers",
+    "register"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "The PC, MAR, MDR and CIR are all examples of what kind of CPU component?",
+     "answer": [
+      "registers",
+      "register"
+     ]
+    },
+    {
+     "question": "What type of CPU component is the ACC?",
+     "answer": [
+      "register",
+      "registers"
+     ]
+    }
+   ],
+   "id": "b71108c3c9"
+  },
+  {
+   "type": "question",
+   "question": "A program is written to use the registers as much as possible. Why does this make it faster than using RAM for every value?",
+   "answer": [
+    "registers are faster",
+    "faster",
+    "registers are faster than ram",
+    "registers are quicker"
+   ],
+   "tier": "stretch",
+   "explanation": "Registers sit inside the CPU, so access takes about one clock cycle, whereas a RAM access takes many cycles.",
+   "variants": [
+    {
+     "question": "A compiler keeps a loop counter in a register instead of in RAM. Why does the loop run faster?",
+     "answer": [
+      "registers are faster",
+      "faster",
+      "registers are quicker",
+      "quicker",
+      "register is faster"
+     ],
+     "explanation": "Registers are inside the CPU and can be accessed in about one clock cycle, much quicker than RAM."
+    },
+    {
+     "question": "Why is it quicker for the ALU to read an operand held in a register than one held in main memory?",
+     "answer": [
+      "registers are faster",
+      "faster",
+      "registers are quicker",
+      "quicker",
+      "register is faster"
+     ],
+     "explanation": "A register sits inside the CPU, so access takes about one cycle. RAM access takes many cycles."
+    }
+   ],
+   "id": "60c4a51c81"
+  },
+  {
+   "type": "info",
+   "text": "The Program Counter (PC) holds the address of the next instruction to fetch. The Accumulator (ACC) holds the results of calculations done by the ALU.",
+   "title": "PC and ACC",
+   "image": "images/t/3a32b9fc8d20.gif",
+   "id": "86657f30d9"
+  },
+  {
+   "type": "question",
+   "question": "Which register holds the address of the next instruction to be fetched?",
+   "choices": [
+    "PC",
+    "MAR",
+    "CIR",
+    "ACC"
+   ],
+   "answer": "PC",
+   "variants": [
+    {
+     "question": "Which register stores the result of calculations done by the ALU?",
+     "choices": [
+      "ACC",
+      "PC",
+      "MDR",
+      "CIR"
+     ],
+     "answer": "ACC"
+    },
+    {
+     "question": "What does the Program Counter hold?",
+     "choices": [
+      "The address of the next instruction",
+      "The instruction currently being decoded",
+      "The result of the last calculation",
+      "The data just fetched from memory"
+     ],
+     "answer": "The address of the next instruction"
+    }
+   ],
+   "id": "6d10e78c3c"
+  },
+  {
+   "type": "info",
+   "text": "The Memory Address Register (MAR) holds the address to read from or write to. The Memory Data Register (MDR) holds the data or instruction just fetched, or about to be written.",
+   "title": "MAR and MDR",
+   "image": "images/t/d87708592dfb.gif",
+   "id": "cd5fd22db6"
+  },
+  {
+   "type": "question",
+   "question": "Which register temporarily holds data or instructions that have just been fetched from memory?",
+   "choices": [
+    "MDR",
+    "MAR",
+    "PC",
+    "CIR"
+   ],
+   "answer": "MDR",
+   "variants": [
+    {
+     "question": "Which register holds the address of the memory location that is about to be read from or written to?",
+     "choices": [
+      "MAR",
+      "MDR",
+      "PC",
+      "ACC"
+     ],
+     "answer": "MAR"
+    },
+    {
+     "question": "Which register holds the data that is about to be written to memory?",
+     "choices": [
+      "MDR",
+      "MAR",
+      "PC",
+      "CIR"
+     ],
+     "answer": "MDR"
+    }
+   ],
+   "id": "d69c6d3a6f"
+  },
+  {
+   "type": "written",
+   "question": "Describe the role of the MAR and the MDR.",
+   "points": [
+    {
+     "text": "MAR holds the address of the memory location being accessed",
+     "keywords": [
+      "mar address",
+      "memory address register address",
+      "address"
+     ]
+    },
+    {
+     "text": "MDR holds the data/instruction read from or to be written to memory",
+     "keywords": [
+      "mdr data",
+      "memory data register data",
+      "data being",
+      "data read",
+      "data to be written",
+      "data fetched"
+     ]
+    }
+   ],
+   "model_answer": "The MAR holds the address of the memory location that is about to be read from or written to. The MDR holds the data or instruction that has been fetched from that location, or that is about to be written to it.",
+   "variants": [
+    {
+     "question": "Explain the difference between what the MAR holds and what the MDR holds when a value is read from memory.",
+     "points": [
+      {
+       "text": "MAR holds the address of the location being accessed",
+       "keywords": [
+        "mar address",
+        "memory address register address",
+        "address"
+       ]
+      },
+      {
+       "text": "MDR holds the data/instruction read from that location",
+       "keywords": [
+        "mdr data",
+        "memory data register data",
+        "data read",
+        "data fetched",
+        "data being",
+        "instruction"
+       ]
+      }
+     ],
+     "model_answer": "The MAR holds the address of the memory location being read. The MDR holds the data or instruction that was read from that location."
+    },
+    {
+     "question": "A value is about to be written to memory. State what is placed in the MAR and what is placed in the MDR.",
+     "points": [
+      {
+       "text": "The MAR holds the address of the location to write to",
+       "keywords": [
+        "mar address",
+        "address",
+        "memory address register"
+       ]
+      },
+      {
+       "text": "The MDR holds the value to be written",
+       "keywords": [
+        "mdr value",
+        "mdr data",
+        "data to be written",
+        "data",
+        "memory data register"
+       ]
+      }
+     ],
+     "model_answer": "The address of the memory location is placed in the MAR and the value to be written is placed in the MDR."
+    }
+   ],
+   "id": "ca224e81e8"
+  },
+  {
+   "type": "info",
+   "text": "The Current Instruction Register (CIR) holds the instruction that is currently being decoded and executed.",
+   "title": "The CIR",
+   "image": "images/t/fbf951e4c104.gif",
+   "id": "35b0138484"
+  },
+  {
+   "type": "question",
+   "question": "Which register holds the instruction currently being decoded and executed? (give the abbreviation)",
+   "answer": [
+    "CIR",
+    "current instruction register"
+   ],
+   "variants": [
+    {
+     "question": "The Control Unit decodes the instruction held in which register? (give the abbreviation)",
+     "answer": [
+      "CIR",
+      "current instruction register"
+     ]
+    },
+    {
+     "question": "What does the abbreviation CIR stand for?",
+     "answer": [
+      "current instruction register",
+      "the current instruction register"
+     ]
+    }
+   ],
+   "id": "9169acdd3d"
+  },
+  {
+   "type": "info",
+   "text": "In memory an instruction is binary, but we write it as a short code word (a mnemonic) plus a number. LDA 20 means: load the value held at address 20 into the ACC.",
+   "title": "Instructions as code words",
+   "image": "images/t/029df6e92768.gif",
+   "id": "bef27cbb0d"
+  },
+  {
+   "type": "question",
+   "question": "LDA 30 loads the value held at address 30. Where does the CPU read that value from?",
+   "choices": [
+    "The memory location with address 30",
+    "The number 30 itself",
+    "The 30th instruction of the program",
+    "A register called 30"
+   ],
+   "answer": "The memory location with address 30",
+   "explanation": "The number after the code word is an address, and LDA copies the value stored there.",
+   "variants": [
+    {
+     "question": "ADD 8 adds the value held at address 8 to the ACC. Where is the value that gets added?",
+     "choices": [
+      "In the memory location with address 8",
+      "It is the number 8 itself",
+      "In the 8th instruction of the program",
+      "In a register called 8"
+     ],
+     "answer": "In the memory location with address 8",
+     "explanation": "The 8 is an address, so the value to add is the one stored in memory location 8."
+    }
+   ],
+   "id": "23efb003d5"
+  },
+  {
+   "type": "info",
+   "text": "An instruction has an opcode, which says what to do, and an operand, which is the data or address to do it on. In LDA 20, LDA is the opcode and 20 is the operand.",
+   "title": "Opcode and operand",
+   "image": "images/t/8dfc28390875.gif",
+   "id": "5573a7705e"
+  },
+  {
+   "type": "question",
+   "question": "In the assembly instruction STA 15, what is 15?",
+   "choices": [
+    "The operand, a memory address",
+    "The opcode",
+    "The value stored in the ACC",
+    "The number of bytes stored"
+   ],
+   "answer": "The operand, a memory address",
+   "variants": [
+    {
+     "question": "In the assembly instruction LDA 7, what is LDA?",
+     "choices": [
+      "The opcode",
+      "The operand",
+      "A memory address",
+      "The value stored in the ACC"
+     ],
+     "answer": "The opcode"
+    },
+    {
+     "question": "In the instruction ADD 30, which part says where the data to be added can be found?",
+     "choices": [
+      "The operand",
+      "The opcode",
+      "The CIR",
+      "The mnemonic ADD"
+     ],
+     "answer": "The operand"
+    }
+   ],
+   "id": "9da746e269"
+  },
+  {
+   "type": "question",
+   "question": "In the instruction ADD 12, what name is given to the ADD part?",
+   "answer": [
+    "opcode",
+    "operation code",
+    "op code"
+   ],
+   "variants": [
+    {
+     "question": "In the instruction SUB 9, what name is given to the 9?",
+     "answer": [
+      "operand"
+     ]
+    },
+    {
+     "question": "Which part of an instruction says which operation is to be carried out?",
+     "answer": [
+      "opcode",
+      "operation code",
+      "op code"
+     ]
+    }
+   ],
+   "id": "e9fa602b21"
+  },
+  {
+   "type": "question",
+   "question": "An instruction is 16 bits: a 4-bit opcode and a 12-bit operand. How many different opcodes are possible?",
+   "answer": [
+    "16",
+    "2^4"
+   ],
+   "tier": "exam",
+   "explanation": "4 bits give 2⁴ = 16 different patterns.",
+   "variants": [
+    {
+     "question": "An instruction is 16 bits: a 5-bit opcode and an 11-bit operand. How many different opcodes are possible?",
+     "answer": [
+      "32",
+      "2^5"
+     ],
+     "explanation": "5 bits give 2⁵ = 32 different patterns."
+    },
+    {
+     "question": "An instruction is 16 bits: an 8-bit opcode and an 8-bit operand. How many different opcodes are possible?",
+     "answer": [
+      "256",
+      "2^8"
+     ],
+     "explanation": "8 bits give 2⁸ = 256 different patterns."
+    }
+   ],
+   "id": "e68226c076"
+  },
+  {
+   "type": "info",
+   "text": "In a fixed-length instruction the operand bits hold the address. A 12-bit operand reaches 2¹² = 4096 locations. Using more bits for the opcode leaves fewer for the operand, so less memory can be addressed directly.",
+   "title": "Operand width limits memory",
+   "image": "images/t/f6de87389c19.gif",
+   "tier": "stretch",
+   "id": "131d11087b"
+  },
+  {
+   "type": "question",
+   "question": "An instruction is 16 bits: a 4-bit opcode and a 12-bit operand used as an address. How many memory locations can it address directly?",
+   "answer": [
+    "4096",
+    "2^12"
+   ],
+   "tier": "stretch",
+   "explanation": "12 bits give 2¹² = 4096 addresses. Increasing the opcode bits would shrink the operand and so the addressable memory.",
+   "variants": [
+    {
+     "question": "An instruction is 16 bits: a 5-bit opcode and an 11-bit operand used as an address. How many memory locations can it address directly?",
+     "answer": [
+      "2048",
+      "2^11"
+     ],
+     "explanation": "11 bits give 2¹¹ = 2048 addresses."
+    },
+    {
+     "question": "An instruction is 20 bits: a 6-bit opcode and a 14-bit operand used as an address. How many memory locations can it address directly?",
+     "answer": [
+      "16384",
+      "2^14"
+     ],
+     "explanation": "14 bits give 2¹⁴ = 16 384 addresses."
+    }
+   ],
+   "id": "a0ce5b45c1"
+  },
+  {
+   "type": "info",
+   "text": "In assembly programs the ACC is the working register. LDA copies a value from memory into the ACC, ADD and SUB combine a memory value with the ACC, and STA stores the ACC in memory.",
+   "title": "The ACC in assembly",
+   "image": "images/t/74272adca51d.gif",
+   "id": "3c1523349f"
+  },
+  {
+   "type": "question",
+   "question": "After LDA 10 and then ADD 11, where does the ALU's result end up?",
+   "choices": [
+    "In the ACC",
+    "In memory location 11",
+    "In the MAR",
+    "In the CIR"
+   ],
+   "answer": "In the ACC",
+   "variants": [
+    {
+     "question": "After LDA 3 and then SUB 4, where does the ALU's result end up?",
+     "choices": [
+      "In the ACC",
+      "In memory location 4",
+      "In the MAR",
+      "In the PC"
+     ],
+     "answer": "In the ACC"
+    },
+    {
+     "question": "In an assembly program, which register does LDA copy a value into?",
+     "choices": [
+      "The ACC",
+      "The PC",
+      "The CIR",
+      "The MAR"
+     ],
+     "answer": "The ACC"
+    }
+   ],
+   "id": "3a3cb0f55d"
+  },
+  {
+   "type": "question",
+   "question": "Location 10 holds 7 and location 11 holds 5. After LDA 10, ADD 11 and SUB 10, what is in the ACC?",
+   "answer": [
+    "5"
+   ],
+   "tier": "exam",
+   "explanation": "7 + 5 = 12, then 12 − 7 = 5.",
+   "variants": [
+    {
+     "question": "Location 20 holds 8 and location 21 holds 3. After LDA 20, SUB 21 and ADD 20, what is in the ACC?",
+     "answer": [
+      "13"
+     ],
+     "explanation": "8 − 3 = 5, then 5 + 8 = 13."
+    },
+    {
+     "question": "Location 6 holds 4 and location 7 holds 9. After LDA 7, SUB 6 and ADD 7, what is in the ACC?",
+     "answer": [
+      "14"
+     ],
+     "explanation": "9 − 4 = 5, then 5 + 9 = 14."
+    }
+   ],
+   "id": "d968c8c256"
+  },
+  {
+   "type": "question",
+   "question": "The ACC holds 30. After STA 50, which statement is true?",
+   "choices": [
+    "Location 50 holds 30 and the ACC still holds 30",
+    "Location 50 holds 30 and the ACC is cleared",
+    "The ACC holds 50 and location 50 is unchanged",
+    "Location 50 holds 50"
+   ],
+   "answer": "Location 50 holds 30 and the ACC still holds 30",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "The ACC holds 12. After STA 7, which statement is true?",
+     "choices": [
+      "Location 7 holds 12 and the ACC still holds 12",
+      "Location 7 holds 12 and the ACC is cleared",
+      "The ACC holds 7 and location 7 is unchanged",
+      "Location 12 holds 7"
+     ],
+     "answer": "Location 7 holds 12 and the ACC still holds 12"
+    },
+    {
+     "question": "The ACC holds 8 and location 9 holds 3. After STA 9, which statement is true?",
+     "choices": [
+      "The ACC holds 8 and location 9 holds 8",
+      "The ACC holds 3 and location 9 holds 8",
+      "The ACC holds 11 and location 9 holds 8",
+      "The ACC holds 8 and location 9 still holds 3"
+     ],
+     "answer": "The ACC holds 8 and location 9 holds 8"
+    }
+   ],
+   "id": "6f476a3e1a"
+  },
+  {
+   "type": "info",
+   "text": "The PC normally moves on to the next instruction's address each cycle. A branch instruction that is taken overwrites the PC with its operand, so the next fetch comes from the branch target.",
+   "title": "How the PC changes",
+   "image": "images/t/d92be529a468.gif",
+   "id": "661051c593"
+  },
+  {
+   "type": "question",
+   "question": "BRZ 30 is executed while the ACC holds 5. What happens?",
+   "choices": [
+    "The PC is not changed, so the next instruction in sequence is fetched",
+    "The PC is set to 30",
+    "The ACC is set to zero",
+    "The pipeline is flushed and the program halts"
+   ],
+   "answer": "The PC is not changed, so the next instruction in sequence is fetched",
+   "tier": "exam",
+   "explanation": "BRZ only branches when the ACC is zero. Otherwise execution simply carries on.",
+   "variants": [
+    {
+     "question": "BRZ 30 is executed while the ACC holds 0. What happens?",
+     "choices": [
+      "The PC is set to 30",
+      "The PC is not changed",
+      "The ACC is set to 30",
+      "The program halts"
+     ],
+     "answer": "The PC is set to 30"
+    },
+    {
+     "question": "BRP 18 is executed while the ACC holds a negative number. What happens?",
+     "choices": [
+      "The PC is not changed, so the next instruction in sequence is fetched",
+      "The PC is set to 18",
+      "The ACC is set to 18",
+      "The program halts"
+     ],
+     "answer": "The PC is not changed, so the next instruction in sequence is fetched"
+    }
+   ],
+   "id": "38eb9529da"
+  },
+  {
+   "type": "question",
+   "question": "A program loops back using BRA 4. What value is loaded into the PC each time the branch is executed?",
+   "answer": [
+    "4"
+   ],
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A program loops back using BRA 17. What value is loaded into the PC each time the branch is executed?",
+     "answer": [
+      "17"
+     ]
+    },
+    {
+     "question": "BRZ 9 is executed when the ACC holds 0. What value is loaded into the PC?",
+     "answer": [
+      "9"
+     ]
+    }
+   ],
+   "id": "dbfbea3000"
+  },
+  {
+   "type": "info",
+   "text": "A bus is a set of wires carrying signals between parts of the computer, like lanes on a road. Each wire carries one bit at a time, so an 8-wire bus moves 8 bits at once.",
+   "title": "What a bus is",
+   "image": "images/t/9e1aea752960.gif",
+   "id": "c2f32029c4"
+  },
+  {
+   "type": "question",
+   "question": "A bus has 16 wires. How many bits can it carry at once?",
+   "answer": [
+    "16",
+    "sixteen"
+   ],
+   "explanation": "Each wire carries one bit at a time, so 16 wires carry 16 bits.",
+   "variants": [
+    {
+     "question": "A bus has 32 wires. How many bits can it carry at once?",
+     "answer": [
+      "32",
+      "thirty-two",
+      "thirty two"
+     ],
+     "explanation": "Each wire carries one bit at a time, so 32 wires carry 32 bits."
+    }
+   ],
+   "id": "eba4a73e25"
+  },
+  {
+   "type": "info",
+   "text": "The data bus carries data and instructions between the CPU and memory, both ways. The control bus carries signals such as read/write, clock and interrupts, both ways.",
+   "title": "Data and control buses",
+   "image": "images/t/256118bb8e7d.gif",
+   "id": "3e66f4aaa8"
+  },
+  {
+   "type": "question",
+   "question": "A processor fetches an instruction from memory. Which bus carries the instruction itself? (name the bus)",
+   "answer": [
+    "data bus",
+    "data"
+   ],
+   "explanation": "Instructions travel along the data bus between memory and the CPU.",
+   "variants": [
+    {
+     "question": "A processor writes a calculated result to memory. Which bus carries the value being written? (name the bus)",
+     "answer": [
+      "data bus",
+      "data"
+     ],
+     "explanation": "Values being read or written travel along the data bus."
+    }
+   ],
+   "id": "be45899899"
+  },
+  {
+   "type": "question",
+   "question": "Which bus carries the clock signal that keeps the parts of the computer in step?",
+   "choices": [
+    "The control bus",
+    "The data bus",
+    "The address bus",
+    "The ALU"
+   ],
+   "answer": "The control bus",
+   "explanation": "The control bus carries timing and command signals such as the clock.",
+   "variants": [
+    {
+     "question": "Which bus carries interrupt requests?",
+     "choices": [
+      "The control bus",
+      "The data bus",
+      "The address bus",
+      "The ALU"
+     ],
+     "answer": "The control bus",
+     "explanation": "Interrupt requests are control signals, so they use the control bus."
+    }
+   ],
+   "id": "7390ff4640"
+  },
+  {
+   "type": "info",
+   "text": "The address bus carries memory addresses one way, from the CPU to memory. Its width sets how many locations can be addressed: n lines give 2ⁿ addresses.",
+   "title": "The address bus",
+   "image": "images/t/31ce2a532101.gif",
+   "id": "c7b33567e5"
+  },
+  {
+   "type": "question",
+   "question": "Which bus is one-way (unidirectional), from the CPU to memory?",
+   "choices": [
+    "Address bus",
+    "Data bus",
+    "Control bus"
+   ],
+   "answer": "Address bus",
+   "variants": [
+    {
+     "question": "Which bus carries the location in memory that the CPU wants to access?",
+     "choices": [
+      "Address bus",
+      "Data bus",
+      "Control bus"
+     ],
+     "answer": "Address bus"
+    },
+    {
+     "question": "Which bus carries data and instructions in both directions between the CPU and memory?",
+     "choices": [
+      "Data bus",
+      "Address bus",
+      "Program counter"
+     ],
+     "answer": "Data bus"
+    }
+   ],
+   "id": "b82a36182f"
+  },
+  {
+   "type": "question",
+   "question": "An address bus has 16 lines. How many different memory locations can it address?",
+   "answer": [
+    "65536",
+    "2^16"
+   ],
+   "explanation": "2^16 = 65 536 addresses. There's no calculator in the H446 exams, so it's worth knowing the powers of 2 up to 2^16.",
+   "variants": [
+    {
+     "question": "An address bus has 10 lines. How many different memory locations can it address?",
+     "answer": [
+      "1024",
+      "2^10"
+     ],
+     "explanation": "2^10 = 1024."
+    },
+    {
+     "question": "An address bus has 14 lines. How many different memory locations can it address?",
+     "answer": [
+      "16384",
+      "2^14"
+     ],
+     "explanation": "2^14 = 16 384."
+    }
+   ],
+   "id": "415603c7be"
+  },
+  {
+   "type": "written",
+   "question": "Explain the effect of increasing the width of the address bus.",
+   "points": [
+    {
+     "text": "More bits per address / wider addresses",
+     "keywords": [
+      "more bits",
+      "more lines",
+      "more wires",
+      "larger address"
+     ]
+    },
+    {
+     "text": "So more memory locations can be addressed",
+     "keywords": [
+      "more memory",
+      "more locations",
+      "more addresses",
+      "larger memory",
+      "more ram",
+      "address more"
+     ]
+    }
+   ],
+   "model_answer": "A wider address bus means each address has more bits, so more unique addresses (2^n) are possible and more memory locations can be addressed.",
+   "variants": [
+    {
+     "question": "A manufacturer widens the address bus of a processor from 32 lines to 36 lines. Explain the effect of this.",
+     "points": [
+      {
+       "text": "More bits per address / wider addresses",
+       "keywords": [
+        "more bits",
+        "more lines",
+        "more wires",
+        "larger address"
+       ]
+      },
+      {
+       "text": "So more memory locations can be addressed",
+       "keywords": [
+        "more memory",
+        "more locations",
+        "more addresses",
+        "larger memory",
+        "more ram",
+        "address more"
+       ]
+      }
+     ],
+     "model_answer": "Each address now has more bits, so more unique addresses are possible (2^36 rather than 2^32) and more memory locations can be addressed."
+    },
+    {
+     "question": "Explain why a processor with a wider address bus is able to use more RAM.",
+     "points": [
+      {
+       "text": "Each address has more bits / more address lines",
+       "keywords": [
+        "more bits",
+        "more lines",
+        "more wires",
+        "wider address",
+        "larger address"
+       ]
+      },
+      {
+       "text": "So more unique addresses / locations can be addressed",
+       "keywords": [
+        "more addresses",
+        "more locations",
+        "unique",
+        "more memory",
+        "more ram",
+        "address more"
+       ]
+      }
+     ],
+     "model_answer": "A wider address bus has more lines, so each address has more bits. This gives more unique addresses, so more memory locations (and so more RAM) can be addressed."
+    }
+   ],
+   "id": "bc78377f2f"
+  },
+  {
+   "type": "info",
+   "text": "n address lines give 2ⁿ locations, and each extra line doubles the number. With one byte per location, 20 lines address 1 048 576 bytes and 32 lines address 4 294 967 296 bytes (4 GiB).",
+   "title": "Addressable memory",
+   "image": "images/t/ee969424bdf8.gif",
+   "id": "ce7f3c9b22"
+  },
+  {
+   "type": "question",
+   "question": "How many address lines are needed to address 4096 locations?",
+   "answer": [
+    "12"
+   ],
+   "explanation": "2¹² = 4096.",
+   "variants": [
+    {
+     "question": "How many address lines are needed to address 1024 locations?",
+     "answer": [
+      "10"
+     ],
+     "explanation": "2¹⁰ = 1024."
+    },
+    {
+     "question": "How many address lines are needed to address 65 536 locations?",
+     "answer": [
+      "16"
+     ],
+     "explanation": "2¹⁶ = 65 536."
+    }
+   ],
+   "id": "6d46704884"
+  },
+  {
+   "type": "question",
+   "question": "An address bus is widened from 10 lines to 11 lines. By what factor does the number of addressable locations increase?",
+   "answer": [
+    "2",
+    "two",
+    "doubles"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "An address bus is widened from 20 lines to 22 lines. By what factor does the number of addressable locations increase?",
+     "answer": [
+      "4",
+      "four",
+      "quadruples"
+     ],
+     "explanation": "Two extra lines double the number twice: 2² = 4."
+    },
+    {
+     "question": "An address bus is widened from 8 lines to 11 lines. By what factor does the number of addressable locations increase?",
+     "answer": [
+      "8",
+      "eight"
+     ],
+     "explanation": "Three extra lines: 2³ = 8."
+    }
+   ],
+   "id": "db271b40e1"
+  },
+  {
+   "type": "question",
+   "question": "A CPU has a 24-line address bus and one byte per location. What is the maximum memory in MiB? (2²⁰ bytes = 1 MiB)",
+   "answer": [
+    "16"
+   ],
+   "tier": "exam",
+   "explanation": "2²⁴ = 16 777 216 bytes. Dividing by 2²⁰ gives 2⁴ = 16 MiB.",
+   "variants": [
+    {
+     "question": "A CPU has a 22-line address bus and one byte per location. What is the maximum memory in MiB? (2²⁰ bytes = 1 MiB)",
+     "answer": [
+      "4"
+     ],
+     "explanation": "2²² bytes ÷ 2²⁰ = 2² = 4 MiB."
+    },
+    {
+     "question": "A CPU has a 25-line address bus and one byte per location. What is the maximum memory in MiB? (2²⁰ bytes = 1 MiB)",
+     "answer": [
+      "32"
+     ],
+     "explanation": "2²⁵ bytes ÷ 2²⁰ = 2⁵ = 32 MiB."
+    }
+   ],
+   "id": "fc8c6fef18"
+  },
+  {
+   "type": "info",
+   "text": "Write the memory size as 2ⁿ bytes: n is the number of address lines needed. 1 KiB = 2¹⁰ bytes, 1 MiB = 2²⁰ bytes, 1 GiB = 2³⁰ bytes. So 64 MiB = 2²⁶ bytes needs 26 lines.",
+   "title": "Memory size to address lines",
+   "image": "images/t/912663e84c64.gif",
+   "tier": "stretch",
+   "id": "a8e582004e"
+  },
+  {
+   "type": "question",
+   "question": "A computer needs to address 64 MiB of byte-addressed memory. What is the smallest number of address lines it needs?",
+   "answer": [
+    "26"
+   ],
+   "tier": "stretch",
+   "explanation": "64 MiB = 2⁶ × 2²⁰ = 2²⁶ bytes, so 26 lines.",
+   "variants": [
+    {
+     "question": "A computer needs to address 256 MiB of byte-addressed memory. What is the smallest number of address lines it needs?",
+     "answer": [
+      "28"
+     ],
+     "explanation": "256 MiB = 2⁸ × 2²⁰ = 2²⁸ bytes, so 28 lines."
+    },
+    {
+     "question": "A computer needs to address 8 MiB of byte-addressed memory. What is the smallest number of address lines it needs?",
+     "answer": [
+      "23"
+     ],
+     "explanation": "8 MiB = 2³ × 2²⁰ = 2²³ bytes, so 23 lines."
+    }
+   ],
+   "id": "c384c1ca1e"
+  },
+  {
+   "type": "info",
+   "text": "The data bus width is the number of bits transferred at once. A wider data bus moves more data per transfer: a 64-bit value needs one transfer on a 64-bit bus but two on a 32-bit bus.",
+   "title": "Data bus width",
+   "image": "images/t/ac22ce4831b5.gif",
+   "id": "385447eeda"
+  },
+  {
+   "type": "question",
+   "question": "A 16-bit data bus must transfer a 64-bit value. How many transfers are needed?",
+   "answer": [
+    "4"
+   ],
+   "variants": [
+    {
+     "question": "An 8-bit data bus must transfer a 64-bit value. How many transfers are needed?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "64 ÷ 8 = 8 transfers."
+    },
+    {
+     "question": "A 32-bit data bus must transfer a 96-bit value. How many transfers are needed?",
+     "answer": [
+      "3"
+     ],
+     "explanation": "96 ÷ 32 = 3 transfers."
+    }
+   ],
+   "id": "ab22725ea1"
+  },
+  {
+   "type": "question",
+   "question": "Doubling the width of the data bus mainly increases…",
+   "choices": [
+    "The amount of data moved per transfer",
+    "The number of memory locations that can be addressed",
+    "The clock speed",
+    "The size of the cache"
+   ],
+   "answer": "The amount of data moved per transfer",
+   "variants": [
+    {
+     "question": "Which measurement tells you how many bits can be transferred between the CPU and memory at once?",
+     "choices": [
+      "The width of the data bus",
+      "The width of the address bus",
+      "The clock speed",
+      "The number of cores"
+     ],
+     "answer": "The width of the data bus"
+    },
+    {
+     "question": "Which change lets a 64-bit value be fetched in one transfer instead of two?",
+     "choices": [
+      "Widening the data bus from 32 to 64 bits",
+      "Widening the address bus",
+      "Doubling the size of the cache",
+      "Adding another core"
+     ],
+     "answer": "Widening the data bus from 32 to 64 bits"
+    }
+   ],
+   "id": "941e72168e"
+  },
+  {
+   "type": "question",
+   "question": "A designer widens the address bus but leaves the data bus unchanged. What changes?",
+   "choices": [
+    "More memory locations can be addressed, but each transfer carries the same amount of data",
+    "Each transfer carries more data",
+    "The CPU runs faster",
+    "Instructions are decoded faster"
+   ],
+   "answer": "More memory locations can be addressed, but each transfer carries the same amount of data",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A designer widens the data bus but leaves the address bus unchanged. What changes?",
+     "choices": [
+      "Each transfer carries more data, but the number of addressable locations is the same",
+      "More memory locations can be addressed",
+      "The clock speed increases",
+      "The cache becomes larger"
+     ],
+     "answer": "Each transfer carries more data, but the number of addressable locations is the same"
+    },
+    {
+     "question": "A CPU's address bus is replaced by one with two more lines. The data bus stays at 64 bits. Which statement is true?",
+     "choices": [
+      "Four times as many locations can be addressed, and each transfer still carries 64 bits",
+      "Each transfer carries four times as much data",
+      "Twice as many locations can be addressed",
+      "The CPU can run at four times the clock speed"
+     ],
+     "answer": "Four times as many locations can be addressed, and each transfer still carries 64 bits"
+    }
+   ],
+   "id": "7bcce0c550"
+  },
+  {
+   "type": "written",
+   "question": "Explain why widening the data bus can improve performance.",
+   "points": [
+    {
+     "text": "More bits are transferred at the same time / per transfer",
+     "keywords": [
+      "more bits",
+      "per transfer",
+      "at once",
+      "wider",
+      "at a time"
+     ]
+    },
+    {
+     "text": "So fewer transfers/fetches are needed for the same data",
+     "keywords": [
+      "fewer",
+      "less",
+      "reduce*",
+      "faster",
+      "quicker"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A wider data bus carries more bits in each transfer, so fewer transfers are needed to move the same amount of data and the CPU spends less time waiting for memory.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A CPU's data bus is widened from 32 bits to 64 bits. Explain how this can make programs run faster.",
+     "points": [
+      {
+       "text": "More bits are transferred at the same time / per transfer",
+       "keywords": [
+        "more bits",
+        "per transfer",
+        "at once",
+        "wider",
+        "at a time",
+        "double*",
+        "each transfer",
+        "twice"
+       ]
+      },
+      {
+       "text": "So fewer transfers are needed for the same data",
+       "keywords": [
+        "fewer",
+        "less",
+        "reduce*",
+        "faster",
+        "quicker",
+        "one transfer"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Twice as many bits can be moved in each transfer, so fewer transfers are needed to fetch the same amount of data and the CPU waits less time for memory."
+    },
+    {
+     "question": "Explain why moving 128 bits of data is quicker over a 64-bit data bus than over a 16-bit data bus.",
+     "points": [
+      {
+       "text": "More bits are transferred in each transfer",
+       "keywords": [
+        "more bits",
+        "per transfer",
+        "at once",
+        "wider",
+        "at a time",
+        "each transfer"
+       ]
+      },
+      {
+       "text": "So fewer transfers are needed (2 rather than 8)",
+       "keywords": [
+        "fewer",
+        "less",
+        "two",
+        "2",
+        "reduce*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The 64-bit bus carries more bits at once, so only 2 transfers are needed rather than 8, which takes less time."
+    }
+   ],
+   "id": "ed1548ca7e"
+  },
+  {
+   "type": "info",
+   "text": "The control bus carries command and timing signals between the CPU and other components, such as memory read, memory write, the clock signal, interrupt requests and reset. It says what is to happen and when.",
+   "title": "Control bus signals",
+   "image": "images/t/6ec05766282f.gif",
+   "id": "02df196d23"
+  },
+  {
+   "type": "question",
+   "question": "Which signal on the control bus tells memory to send the data at an address back to the CPU?",
+   "choices": [
+    "Memory read",
+    "Memory write",
+    "Address",
+    "Opcode"
+   ],
+   "answer": "Memory read",
+   "variants": [
+    {
+     "question": "Which control bus signal tells memory to store the data that is on the data bus?",
+     "choices": [
+      "Memory write",
+      "Memory read",
+      "Address",
+      "Clock"
+     ],
+     "answer": "Memory write"
+    },
+    {
+     "question": "Which control bus signal is used to keep the timing of the components in step?",
+     "choices": [
+      "Clock",
+      "Memory read",
+      "Memory write",
+      "Operand"
+     ],
+     "answer": "Clock"
+    }
+   ],
+   "id": "de16b34981"
+  },
+  {
+   "type": "written",
+   "question": "Describe the purpose of each of the three buses in a computer.",
+   "points": [
+    {
+     "text": "Address bus carries the address of the memory location, one way from the CPU",
+     "keywords": [
+      "address bus address",
+      "addresses",
+      "memory location"
+     ]
+    },
+    {
+     "text": "Data bus carries data and instructions, in both directions",
+     "keywords": [
+      "data bus data",
+      "instructions",
+      "both ways",
+      "two way",
+      "bidirectional"
+     ]
+    },
+    {
+     "text": "Control bus carries control signals such as read/write and the clock",
+     "keywords": [
+      "control signal*",
+      "read",
+      "write",
+      "clock",
+      "command*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The address bus carries the address of the location to access, one way from the CPU to memory. The data bus carries data and instructions in both directions. The control bus carries signals such as read, write and the clock.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "State what is carried by the address bus, the data bus and the control bus.",
+     "points": [
+      {
+       "text": "The address bus carries memory addresses",
+       "keywords": [
+        "address bus address",
+        "addresses",
+        "memory location"
+       ]
+      },
+      {
+       "text": "The data bus carries data and instructions",
+       "keywords": [
+        "data bus data",
+        "instructions",
+        "data"
+       ]
+      },
+      {
+       "text": "The control bus carries control signals such as read, write or the clock",
+       "keywords": [
+        "control signal*",
+        "read",
+        "write",
+        "clock",
+        "command*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The address bus carries the addresses of memory locations. The data bus carries data and instructions. The control bus carries control signals such as read, write and the clock."
+    },
+    {
+     "question": "Explain what the address bus, the data bus and the control bus each carry, and say which of them is one-way.",
+     "points": [
+      {
+       "text": "Address bus carries addresses and is one way, from the CPU",
+       "keywords": [
+        "address bus address",
+        "one way",
+        "one-way",
+        "unidirectional",
+        "cpu to memory"
+       ]
+      },
+      {
+       "text": "Data bus carries data and instructions in both directions",
+       "keywords": [
+        "data bus data",
+        "instructions",
+        "both ways",
+        "two way",
+        "bidirectional"
+       ]
+      },
+      {
+       "text": "Control bus carries signals such as read/write and the clock",
+       "keywords": [
+        "control signal*",
+        "read",
+        "write",
+        "clock",
+        "command*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The address bus carries memory addresses and is one-way, from the CPU to memory. The data bus carries data and instructions in both directions. The control bus carries signals such as read, write and the clock."
+    }
+   ],
+   "id": "7a8faecd27"
+  },
+  {
+   "type": "info",
+   "text": "To execute LDA 20, the operand 20 goes from the MAR along the address bus. A read signal goes on the control bus, and the value in location 20 returns along the data bus to the MDR.",
+   "title": "Buses in assembly",
+   "image": "images/t/7e843741a013.gif",
+   "id": "5031736646"
+  },
+  {
+   "type": "question",
+   "question": "When STA 20 is executed, which bus carries the ACC's contents to memory? (name the bus)",
+   "answer": [
+    "data bus",
+    "data"
+   ],
+   "variants": [
+    {
+     "question": "When LDA 20 is executed, which bus carries the value from location 20 back to the CPU? (name the bus)",
+     "answer": [
+      "data bus",
+      "data"
+     ]
+    },
+    {
+     "question": "When LDA 20 is executed, which bus carries the address 20 to memory? (name the bus)",
+     "answer": [
+      "address bus",
+      "address"
+     ]
+    }
+   ],
+   "id": "50c37701f9"
+  },
+  {
+   "type": "question",
+   "question": "When STA 20 is executed, which signal is sent on the control bus?",
+   "choices": [
+    "Memory write",
+    "Memory read",
+    "Interrupt",
+    "Reset"
+   ],
+   "answer": "Memory write",
+   "variants": [
+    {
+     "question": "Which signal is sent on the control bus when LDA 20 is executed?",
+     "choices": [
+      "Memory read",
+      "Memory write",
+      "Interrupt",
+      "Reset"
+     ],
+     "answer": "Memory read"
+    },
+    {
+     "question": "STA 9 stores the ACC's value in memory. Which control bus signal makes memory store the value?",
+     "choices": [
+      "Memory write",
+      "Memory read",
+      "Clock only",
+      "Interrupt"
+     ],
+     "answer": "Memory write"
+    }
+   ],
+   "id": "8b00219a98"
+  },
+  {
+   "type": "written",
+   "question": "Describe how the buses are used when STA 30 is executed.",
+   "points": [
+    {
+     "text": "Address 30 is sent along the address bus",
+     "keywords": [
+      "address bus",
+      "address 30",
+      "30"
+     ]
+    },
+    {
+     "text": "The ACC value is sent along the data bus",
+     "keywords": [
+      "data bus",
+      "acc",
+      "accumulator",
+      "data"
+     ]
+    },
+    {
+     "text": "A write signal is sent along the control bus",
+     "keywords": [
+      "write",
+      "control bus"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The address 30 is placed on the address bus. The value from the ACC travels along the data bus to memory, and a write signal on the control bus tells memory to store it at location 30.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe how the buses are used when LDA 30 is executed.",
+     "points": [
+      {
+       "text": "The address 30 is sent along the address bus",
+       "keywords": [
+        "address bus",
+        "address 30",
+        "30"
+       ]
+      },
+      {
+       "text": "A read signal is sent along the control bus",
+       "keywords": [
+        "read",
+        "control bus"
+       ]
+      },
+      {
+       "text": "The value in location 30 returns along the data bus",
+       "keywords": [
+        "data bus",
+        "value",
+        "data"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The address 30 is placed on the address bus and a read signal is sent on the control bus. The value in location 30 then travels back along the data bus to the CPU."
+    },
+    {
+     "question": "The ACC holds 9. Describe how the buses are used when STA 45 is executed.",
+     "points": [
+      {
+       "text": "The address 45 is sent along the address bus",
+       "keywords": [
+        "address bus",
+        "address 45",
+        "45"
+       ]
+      },
+      {
+       "text": "The value 9 is sent along the data bus",
+       "keywords": [
+        "data bus",
+        "9",
+        "acc",
+        "data"
+       ]
+      },
+      {
+       "text": "A write signal is sent along the control bus",
+       "keywords": [
+        "write",
+        "control bus"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The address 45 is placed on the address bus. The value 9 from the ACC travels along the data bus to memory, and a write signal on the control bus makes memory store it at location 45."
+    }
+   ],
+   "id": "52d005f771"
+  },
+  {
+   "type": "info",
+   "text": "Fetch starts by copying the address in the PC to the MAR. The PC is then incremented, ready for the next instruction.",
+   "title": "Fetch: getting the address out",
+   "image": "images/t/b7795f210478.gif",
+   "id": "e778e023ba"
+  },
+  {
+   "type": "question",
+   "question": "In the fetch stage, where is the address in the PC copied to first?",
+   "choices": [
+    "MAR",
+    "MDR",
+    "CIR",
+    "ACC"
+   ],
+   "answer": "MAR",
+   "variants": [
+    {
+     "question": "Which register has its value increased by one during the fetch stage?",
+     "choices": [
+      "PC",
+      "MAR",
+      "MDR",
+      "CIR"
+     ],
+     "answer": "PC"
+    },
+    {
+     "question": "Which register supplies the address that goes into the MAR at the start of the fetch stage?",
+     "choices": [
+      "PC",
+      "CIR",
+      "ACC",
+      "MDR"
+     ],
+     "answer": "PC"
+    }
+   ],
+   "id": "b1ed1ec482"
+  },
+  {
+   "type": "info",
+   "text": "The address goes along the address bus with a read signal on the control bus. The instruction comes back along the data bus into the MDR, then is copied to the CIR.",
+   "title": "Fetch: bringing the instruction in",
+   "image": "images/fde_cycle.gif",
+   "id": "ca8f6c988a"
+  },
+  {
+   "type": "question",
+   "question": "In the fetch stage, the instruction is copied from the MDR into which register?",
+   "answer": [
+    "CIR",
+    "current instruction register"
+   ],
+   "variants": [
+    {
+     "question": "In the fetch stage, which register does the instruction pass through on its way from memory to the CIR? (give the abbreviation)",
+     "answer": [
+      "MDR",
+      "memory data register"
+     ]
+    },
+    {
+     "question": "Which register holds the instruction at the end of the fetch stage? (give the abbreviation)",
+     "answer": [
+      "CIR",
+      "current instruction register"
+     ]
+    }
+   ],
+   "id": "7dbcafb30a"
+  },
+  {
+   "type": "written",
+   "question": "Describe the fetch stage of the fetch-decode-execute cycle.",
+   "points": [
+    {
+     "text": "The contents of the PC are copied to the MAR",
+     "keywords": [
+      "pc mar",
+      "program counter mar",
+      "program counter memory address"
+     ]
+    },
+    {
+     "text": "The PC is incremented",
+     "keywords": [
+      "increment*",
+      "pc add*",
+      "pc goes up",
+      "pc increases",
+      "pc + 1"
+     ]
+    },
+    {
+     "text": "The instruction at the address in the MAR is copied/fetched into the MDR",
+     "keywords": [
+      "mdr",
+      "memory data register"
+     ]
+    },
+    {
+     "text": "The contents of the MDR are copied to the CIR",
+     "keywords": [
+      "cir",
+      "current instruction register"
+     ]
+    },
+    {
+     "text": "The address goes along the address bus / the instruction along the data bus",
+     "keywords": [
+      "address bus",
+      "data bus"
+     ]
+    }
+   ],
+   "marks": 4,
+   "model_answer": "The address in the PC is copied to the MAR and the PC is incremented. The address is sent along the address bus with a read signal on the control bus. The instruction at that location is sent along the data bus to the MDR, then copied into the CIR.",
+   "variants": [
+    {
+     "question": "Explain how an instruction gets from main memory into the CIR during the fetch stage.",
+     "points": [
+      {
+       "text": "The address in the PC is copied to the MAR",
+       "keywords": [
+        "pc mar",
+        "program counter mar",
+        "program counter memory address"
+       ]
+      },
+      {
+       "text": "The address is sent along the address bus and a read signal on the control bus",
+       "keywords": [
+        "address bus",
+        "read",
+        "control bus"
+       ]
+      },
+      {
+       "text": "The instruction comes back along the data bus into the MDR",
+       "keywords": [
+        "data bus",
+        "mdr",
+        "memory data register"
+       ]
+      },
+      {
+       "text": "The MDR contents are copied to the CIR",
+       "keywords": [
+        "cir",
+        "current instruction register"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "The address in the PC is copied to the MAR and sent along the address bus with a read signal on the control bus. The instruction comes back along the data bus into the MDR and is then copied to the CIR."
+    },
+    {
+     "question": "Describe the steps of the fetch stage, in order, including what happens to the PC.",
+     "points": [
+      {
+       "text": "The PC is copied to the MAR",
+       "keywords": [
+        "pc mar",
+        "program counter mar",
+        "program counter memory address"
+       ]
+      },
+      {
+       "text": "The PC is incremented",
+       "keywords": [
+        "increment*",
+        "pc add*",
+        "pc goes up",
+        "pc increases",
+        "pc + 1"
+       ]
+      },
+      {
+       "text": "The instruction at that address is fetched into the MDR",
+       "keywords": [
+        "mdr",
+        "memory data register"
+       ]
+      },
+      {
+       "text": "The MDR contents are copied to the CIR",
+       "keywords": [
+        "cir",
+        "current instruction register"
+       ]
+      }
+     ],
+     "marks": 4,
+     "model_answer": "The contents of the PC are copied to the MAR and the PC is incremented. The instruction at the address in the MAR is fetched into the MDR, and then copied to the CIR."
+    }
+   ],
+   "id": "699538e5fb"
+  },
+  {
+   "type": "info",
+   "text": "Fetch is four register transfers: MAR ← PC, PC ← PC + 1, MDR ← memory[MAR], CIR ← MDR. Each step copies a value between registers or from memory.",
+   "title": "Fetch as register transfers",
+   "image": "images/t/77ec18ea2313.gif",
+   "id": "c4f44b66d4"
+  },
+  {
+   "type": "question",
+   "question": "Which shows the correct order of transfers in the fetch stage?",
+   "choices": [
+    "PC to MAR, memory to MDR, MDR to CIR",
+    "ACC to MAR, memory to MDR, MDR to CIR",
+    "PC to MDR, memory to MAR, MAR to CIR",
+    "PC to CIR, CIR to MAR, memory to MDR"
+   ],
+   "answer": "PC to MAR, memory to MDR, MDR to CIR",
+   "variants": [
+    {
+     "question": "Which of these is NOT part of the fetch stage?",
+     "choices": [
+      "The contents of the ACC are copied to the MAR",
+      "The contents of the PC are copied to the MAR",
+      "The contents of the MDR are copied to the CIR",
+      "The PC is incremented"
+     ],
+     "answer": "The contents of the ACC are copied to the MAR"
+    },
+    {
+     "question": "Which of these happens last in the fetch stage?",
+     "choices": [
+      "The MDR is copied to the CIR",
+      "The PC is copied to the MAR",
+      "The memory contents are copied to the MDR",
+      "The PC is incremented"
+     ],
+     "answer": "The MDR is copied to the CIR"
+    }
+   ],
+   "id": "09f10fcefa"
+  },
+  {
+   "type": "question",
+   "question": "The PC holds 100 at the start of fetch. What does the PC hold at the end of the fetch stage? (one word per location)",
+   "answer": [
+    "101"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "The PC holds 250 at the start of fetch. What does the PC hold at the end of the fetch stage? (one word per location)",
+     "answer": [
+      "251"
+     ]
+    },
+    {
+     "question": "The PC holds 64 at the start of fetch. What does the PC hold at the end of the fetch stage? (one word per location)",
+     "answer": [
+      "65"
+     ]
+    }
+   ],
+   "id": "66a8acf5ff"
+  },
+  {
+   "type": "question",
+   "question": "The PC holds 100 at the start of fetch. What does the MAR hold after the first transfer?",
+   "answer": [
+    "100"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "The PC holds 37 at the start of fetch. What does the MAR hold after the first transfer?",
+     "answer": [
+      "37"
+     ]
+    },
+    {
+     "question": "The PC holds 512 at the start of fetch. What does the MAR hold after the first transfer?",
+     "answer": [
+      "512"
+     ]
+    }
+   ],
+   "id": "5626ce2d00"
+  },
+  {
+   "type": "written",
+   "question": "Describe what happens to the MAR, MDR and CIR during fetch.",
+   "points": [
+    {
+     "text": "MAR receives the address from the PC",
+     "keywords": [
+      "mar",
+      "pc",
+      "address"
+     ]
+    },
+    {
+     "text": "MDR receives the instruction from the memory location addressed by the MAR",
+     "keywords": [
+      "mdr",
+      "memory data register",
+      "instruction"
+     ]
+    },
+    {
+     "text": "CIR receives the instruction copied from the MDR",
+     "keywords": [
+      "cir",
+      "current instruction register"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The MAR receives the address from the PC. The instruction at that address is read into the MDR. The contents of the MDR are then copied into the CIR.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe what the MAR, MDR and CIR each hold by the end of the fetch stage.",
+     "points": [
+      {
+       "text": "MAR holds the address of the instruction (copied from the PC)",
+       "keywords": [
+        "mar",
+        "pc",
+        "address"
+       ]
+      },
+      {
+       "text": "MDR holds the instruction read from that address",
+       "keywords": [
+        "mdr",
+        "memory data register",
+        "instruction"
+       ]
+      },
+      {
+       "text": "CIR holds a copy of the instruction from the MDR",
+       "keywords": [
+        "cir",
+        "current instruction register"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The MAR holds the address of the instruction, which came from the PC. The MDR holds the instruction read from that address. The CIR holds a copy of that instruction, copied from the MDR."
+    },
+    {
+     "question": "Describe the order in which the MAR, MDR and CIR are used during fetch.",
+     "points": [
+      {
+       "text": "The MAR is used first: it receives the address from the PC",
+       "keywords": [
+        "mar",
+        "pc",
+        "address"
+       ]
+      },
+      {
+       "text": "The MDR is next: it receives the instruction from memory",
+       "keywords": [
+        "mdr",
+        "memory data register",
+        "instruction"
+       ]
+      },
+      {
+       "text": "The CIR is last: it receives the instruction from the MDR",
+       "keywords": [
+        "cir",
+        "current instruction register"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "First the MAR receives the address from the PC. Then the instruction at that address is read into the MDR. Finally the instruction is copied from the MDR into the CIR."
+    }
+   ],
+   "id": "64841bb5d7"
+  },
+  {
+   "type": "info",
+   "text": "The PC is incremented during fetch, before execute. If there is no branch, it already points at the next instruction. If there is a branch, execute simply overwrites the PC with the target address.",
+   "title": "Why the PC increments early",
+   "image": "images/t/d8c6ed5be360.gif",
+   "id": "e75a003412"
+  },
+  {
+   "type": "question",
+   "question": "A non-branching instruction is being executed. Where does the PC already point?",
+   "choices": [
+    "At the next instruction to fetch",
+    "At the instruction being executed",
+    "At the previous instruction",
+    "At the last instruction in the program"
+   ],
+   "answer": "At the next instruction to fetch",
+   "explanation": "The PC was incremented during fetch, so it already holds the address of the next instruction.",
+   "variants": [
+    {
+     "question": "When a branch instruction is executed, what happens to the PC value that was incremented during fetch?",
+     "choices": [
+      "It is overwritten with the branch target address",
+      "It is kept and the branch target is ignored",
+      "It is decremented back to its old value",
+      "It is added to the branch target address"
+     ],
+     "answer": "It is overwritten with the branch target address",
+     "explanation": "Execute simply overwrites the PC with the target address, so the incremented value is discarded."
+    }
+   ],
+   "id": "0ed034f315"
+  },
+  {
+   "type": "written",
+   "question": "Explain why the PC is incremented during the fetch stage rather than after execution.",
+   "points": [
+    {
+     "text": "So it already points to the next instruction when execute starts",
+     "keywords": [
+      "next instruction",
+      "already",
+      "ready"
+     ]
+    },
+    {
+     "text": "So a branch can overwrite it with the target address",
+     "keywords": [
+      "branch",
+      "overwrite*",
+      "jump",
+      "target"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Incrementing during fetch means the PC already holds the address of the next instruction. A branch instruction can then just overwrite the PC with its target address during execute.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Explain the advantage of incrementing the PC during fetch, before the instruction is executed.",
+     "points": [
+      {
+       "text": "The PC then already points to the next instruction",
+       "keywords": [
+        "next instruction",
+        "already",
+        "ready",
+        "points"
+       ]
+      },
+      {
+       "text": "A branch can simply overwrite it with the target address",
+       "keywords": [
+        "branch",
+        "overwrite*",
+        "jump",
+        "target"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The PC already holds the address of the next instruction when execute starts. If the instruction is a branch it can just overwrite the PC with the target address."
+    },
+    {
+     "question": "A branch instruction is executed. Explain why it does not matter that the PC was incremented earlier in the cycle.",
+     "points": [
+      {
+       "text": "Execute overwrites the PC with the branch target",
+       "keywords": [
+        "overwrite*",
+        "replaced",
+        "target",
+        "operand",
+        "set"
+       ]
+      },
+      {
+       "text": "So the incremented value is discarded / not used",
+       "keywords": [
+        "discard*",
+        "not used",
+        "lost",
+        "ignored",
+        "no longer",
+        "irrelevant"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Execution of the branch overwrites the PC with the branch target, so the incremented value is discarded and never used."
+    }
+   ],
+   "id": "161b29e808"
+  },
+  {
+   "type": "info",
+   "text": "The CU decodes the instruction in the CIR. Then it is executed: the ALU does a calculation, data is loaded or stored, or a branch changes the PC.",
+   "title": "Decode and execute",
+   "image": "images/t/7cf84188f6a0.gif",
+   "id": "2ffa4b970f"
+  },
+  {
+   "type": "question",
+   "question": "A branch instruction is executed. Which register's contents are changed to make the jump happen?",
+   "choices": [
+    "PC",
+    "MAR",
+    "CIR",
+    "MDR"
+   ],
+   "answer": "PC",
+   "variants": [
+    {
+     "question": "Which register holds the address that the next fetch will use, and is overwritten when a branch is taken?",
+     "choices": [
+      "PC",
+      "MAR",
+      "CIR",
+      "MDR"
+     ],
+     "answer": "PC"
+    },
+    {
+     "question": "After BRA 25 is executed, which register holds the value 25?",
+     "choices": [
+      "PC",
+      "ACC",
+      "CIR",
+      "MDR"
+     ],
+     "answer": "PC"
+    }
+   ],
+   "id": "27ef5a6db3"
+  },
+  {
+   "type": "info",
+   "text": "The CU decodes the instruction in the CIR by splitting it into opcode and operand. The opcode selects the operation and control signals needed. The operand gives the address or value to work on.",
+   "title": "Decode in detail",
+   "image": "images/t/1687a17598ed.gif",
+   "id": "db98aaf309"
+  },
+  {
+   "type": "question",
+   "question": "During decode, which part of the instruction does the CU use to choose the operation?",
+   "choices": [
+    "The opcode",
+    "The operand",
+    "The PC",
+    "The MDR"
+   ],
+   "answer": "The opcode",
+   "variants": [
+    {
+     "question": "During decode, which part of the instruction gives the address or value the operation works on?",
+     "choices": [
+      "The operand",
+      "The opcode",
+      "The PC",
+      "The MAR"
+     ],
+     "answer": "The operand"
+    },
+    {
+     "question": "Which part of the instruction in the CIR does the CU use to work out which control signals are needed?",
+     "choices": [
+      "The opcode",
+      "The operand",
+      "The ACC",
+      "The MDR"
+     ],
+     "answer": "The opcode"
+    }
+   ],
+   "id": "eabb80939f"
+  },
+  {
+   "type": "question",
+   "question": "During decode, the instruction in the CIR is split into two parts. What is the part that holds the address or value to work on called?",
+   "answer": [
+    "operand"
+   ],
+   "variants": [
+    {
+     "question": "During decode, the instruction in the CIR is split into two parts. What is the part that says which operation to carry out called?",
+     "answer": [
+      "opcode",
+      "operation code",
+      "op code"
+     ]
+    },
+    {
+     "question": "During decode, the instruction in the CIR is split into an opcode and what other part?",
+     "answer": [
+      "operand"
+     ]
+    }
+   ],
+   "id": "f5e541c7bc"
+  },
+  {
+   "type": "info",
+   "text": "For LDA x, the operand x is copied to the MAR. The contents of location x are read into the MDR, then copied to the ACC. This uses the address bus, the data bus and a read signal.",
+   "title": "Executing LDA",
+   "image": "images/t/bcad15d5cab6.gif",
+   "id": "4a5c3662d8"
+  },
+  {
+   "type": "question",
+   "question": "After LDA 40 is executed, what is in the ACC?",
+   "choices": [
+    "The contents of memory location 40",
+    "The number 40",
+    "The address of location 40",
+    "The instruction LDA 40"
+   ],
+   "answer": "The contents of memory location 40",
+   "variants": [
+    {
+     "question": "Which statement describes what LDA 12 does?",
+     "choices": [
+      "It copies the contents of location 12 into the ACC",
+      "It copies the ACC into location 12",
+      "It loads the number 12 into the ACC",
+      "It adds 12 to the ACC"
+     ],
+     "answer": "It copies the contents of location 12 into the ACC"
+    },
+    {
+     "question": "Location 5 holds 21. After LDA 5 is executed, what is in the ACC?",
+     "choices": [
+      "21",
+      "5",
+      "26",
+      "0"
+     ],
+     "answer": "21"
+    }
+   ],
+   "id": "5d263272b5"
+  },
+  {
+   "type": "question",
+   "question": "When LDA 40 is executed, which register first receives the data from memory? (give the abbreviation)",
+   "answer": [
+    "MDR",
+    "memory data register"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "When LDA 40 is executed, which register holds the address 40 while memory is read? (give the abbreviation)",
+     "answer": [
+      "MAR",
+      "memory address register"
+     ]
+    },
+    {
+     "question": "When LDA 40 is executed, which register is the data copied from into the ACC? (give the abbreviation)",
+     "answer": [
+      "MDR",
+      "memory data register"
+     ]
+    }
+   ],
+   "id": "1469e87c50"
+  },
+  {
+   "type": "question",
+   "question": "Memory location 40 holds 9 and the ACC holds 3. What do the ACC and location 40 hold after LDA 40?",
+   "choices": [
+    "ACC 9, location 40 holds 9",
+    "ACC 12, location 40 holds 9",
+    "ACC 3, location 40 holds 3",
+    "ACC 9, location 40 holds 0"
+   ],
+   "answer": "ACC 9, location 40 holds 9",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Memory location 15 holds 6 and the ACC holds 11. What do the ACC and location 15 hold after LDA 15?",
+     "choices": [
+      "ACC 6, location 15 holds 6",
+      "ACC 17, location 15 holds 6",
+      "ACC 11, location 15 holds 11",
+      "ACC 6, location 15 holds 0"
+     ],
+     "answer": "ACC 6, location 15 holds 6"
+    },
+    {
+     "question": "Memory location 2 holds 14 and the ACC holds 0. What do the ACC and location 2 hold after LDA 2?",
+     "choices": [
+      "ACC 14, location 2 holds 14",
+      "ACC 0, location 2 holds 0",
+      "ACC 14, location 2 holds 0",
+      "ACC 2, location 2 holds 14"
+     ],
+     "answer": "ACC 14, location 2 holds 14"
+    }
+   ],
+   "id": "29bcefb17c"
+  },
+  {
+   "type": "info",
+   "text": "For STA x, the operand x is copied to the MAR and the ACC's value to the MDR. A write signal then stores the MDR's contents in location x. The ACC is unchanged.",
+   "title": "Executing STA",
+   "image": "images/t/855e09bf91f0.gif",
+   "id": "0c6fac6dd6"
+  },
+  {
+   "type": "question",
+   "question": "After STA 25 is executed, which register still holds the same value as before? (give the abbreviation)",
+   "answer": [
+    "ACC",
+    "accumulator"
+   ],
+   "variants": [
+    {
+     "question": "The ACC holds 8. What does the ACC hold after STA 30 is executed?",
+     "answer": [
+      "8"
+     ]
+    },
+    {
+     "question": "The ACC holds 17. After STA 12 is executed, what value is held in memory location 12?",
+     "answer": [
+      "17"
+     ]
+    }
+   ],
+   "id": "bcb64ba409"
+  },
+  {
+   "type": "written",
+   "question": "Describe how the STA instruction is executed.",
+   "points": [
+    {
+     "text": "The operand (address) is copied to the MAR",
+     "keywords": [
+      "mar",
+      "address",
+      "operand"
+     ]
+    },
+    {
+     "text": "The ACC value is copied to the MDR",
+     "keywords": [
+      "mdr",
+      "acc",
+      "accumulator"
+     ]
+    },
+    {
+     "text": "The MDR contents are written to the memory location (write signal)",
+     "keywords": [
+      "written",
+      "write",
+      "stored",
+      "store*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The operand address is copied into the MAR and the value in the ACC is copied into the MDR. A write signal then stores the MDR's contents in the addressed memory location.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe the steps that store the ACC's contents in location 60 when STA 60 is executed.",
+     "points": [
+      {
+       "text": "The operand 60 is copied to the MAR",
+       "keywords": [
+        "mar",
+        "60",
+        "operand",
+        "address"
+       ]
+      },
+      {
+       "text": "The ACC value is copied to the MDR",
+       "keywords": [
+        "mdr",
+        "acc",
+        "accumulator"
+       ]
+      },
+      {
+       "text": "The value is written to location 60 (write signal)",
+       "keywords": [
+        "written",
+        "write",
+        "stored",
+        "store*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The operand 60 is copied to the MAR and the value in the ACC is copied to the MDR. A write signal then stores the MDR's contents in location 60."
+    },
+    {
+     "question": "Explain how a value is moved from the ACC to memory when STA 18 is executed, naming the registers used.",
+     "points": [
+      {
+       "text": "The address 18 (the operand) is placed in the MAR",
+       "keywords": [
+        "mar",
+        "18",
+        "operand",
+        "address"
+       ]
+      },
+      {
+       "text": "The ACC value is passed to the MDR",
+       "keywords": [
+        "mdr",
+        "acc",
+        "accumulator"
+       ]
+      },
+      {
+       "text": "The MDR's contents are stored in location 18",
+       "keywords": [
+        "written",
+        "write",
+        "stored",
+        "store*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The operand 18 is placed in the MAR and the ACC's value is copied into the MDR. The MDR's contents are then written to memory location 18."
+    }
+   ],
+   "id": "c8ad464fe6"
+  },
+  {
+   "type": "info",
+   "text": "For ADD x, the contents of location x are fetched through the MAR and MDR. The ALU adds them to the ACC and the result replaces the old ACC value. Location x is unchanged.",
+   "title": "Executing ADD",
+   "image": "images/t/849d76598fde.gif",
+   "id": "60bdc1455c"
+  },
+  {
+   "type": "question",
+   "question": "The ACC holds 9 and location 4 holds 6. After ADD 4, what does the ACC hold?",
+   "answer": [
+    "15"
+   ],
+   "variants": [
+    {
+     "question": "The ACC holds 12 and location 7 holds 5. After ADD 7, what does the ACC hold?",
+     "answer": [
+      "17"
+     ]
+    },
+    {
+     "question": "The ACC holds 20 and location 3 holds 13. After ADD 3, what does the ACC hold?",
+     "answer": [
+      "33"
+     ]
+    }
+   ],
+   "id": "f54c81e966"
+  },
+  {
+   "type": "question",
+   "question": "The ACC holds 9 and location 4 holds 6. After ADD 4, what does location 4 hold?",
+   "answer": [
+    "6"
+   ],
+   "tier": "exam",
+   "explanation": "ADD reads location 4 but only writes the ACC.",
+   "variants": [
+    {
+     "question": "The ACC holds 12 and location 7 holds 5. After ADD 7, what does location 7 hold?",
+     "answer": [
+      "5"
+     ],
+     "explanation": "ADD reads location 7 but only writes the ACC."
+    },
+    {
+     "question": "The ACC holds 3 and location 9 holds 11. After ADD 9, what does location 9 hold?",
+     "answer": [
+      "11"
+     ],
+     "explanation": "ADD reads location 9 but only writes the ACC."
+    }
+   ],
+   "id": "4bcff6217a"
+  },
+  {
+   "type": "written",
+   "question": "Describe how ADD 8 is executed.",
+   "points": [
+    {
+     "text": "The operand 8 is copied to the MAR",
+     "keywords": [
+      "mar",
+      "8",
+      "operand",
+      "address"
+     ]
+    },
+    {
+     "text": "The contents of location 8 are fetched into the MDR",
+     "keywords": [
+      "mdr",
+      "contents",
+      "memory"
+     ]
+    },
+    {
+     "text": "The ALU adds it to the ACC and the result is stored in the ACC",
+     "keywords": [
+      "alu",
+      "acc",
+      "accumulator",
+      "add*"
+     ]
+    }
+   ],
+   "marks": 3,
+   "model_answer": "The operand 8 is copied to the MAR and the contents of location 8 are read into the MDR. The ALU then adds the MDR's value to the ACC and the result is stored in the ACC.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Describe how ADD 22 is executed.",
+     "points": [
+      {
+       "text": "The operand 22 is copied to the MAR",
+       "keywords": [
+        "mar",
+        "22",
+        "operand",
+        "address"
+       ]
+      },
+      {
+       "text": "The contents of location 22 are fetched into the MDR",
+       "keywords": [
+        "mdr",
+        "contents",
+        "memory"
+       ]
+      },
+      {
+       "text": "The ALU adds it to the ACC and the result is stored in the ACC",
+       "keywords": [
+        "alu",
+        "acc",
+        "accumulator",
+        "add*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The operand 22 is copied to the MAR and the contents of location 22 are read into the MDR. The ALU adds the MDR's value to the ACC and the result is stored in the ACC."
+    },
+    {
+     "question": "Explain how the value in location 15 is added to the ACC when ADD 15 is executed.",
+     "points": [
+      {
+       "text": "The address 15 is copied to the MAR",
+       "keywords": [
+        "mar",
+        "15",
+        "operand",
+        "address"
+       ]
+      },
+      {
+       "text": "The value in location 15 is read into the MDR",
+       "keywords": [
+        "mdr",
+        "value",
+        "contents",
+        "memory"
+       ]
+      },
+      {
+       "text": "The ALU adds the MDR's value to the ACC and the ACC holds the result",
+       "keywords": [
+        "alu",
+        "acc",
+        "accumulator",
+        "add*"
+       ]
+      }
+     ],
+     "marks": 3,
+     "model_answer": "The address 15 is copied to the MAR and the value in location 15 is read into the MDR. The ALU adds this to the ACC and the sum is stored back in the ACC."
+    }
+   ],
+   "id": "41daba7642"
+  },
+  {
+   "type": "info",
+   "text": "BRA x copies the operand into the PC. BRZ x does this only if the ACC is zero, and BRP x only if the ACC is positive (zero counts in LMC). Otherwise the PC is unchanged.",
+   "title": "Executing branches",
+   "image": "images/t/934596501e8e.gif",
+   "id": "e873018b56"
+  },
+  {
+   "type": "question",
+   "question": "Which instruction always changes the PC to its operand?",
+   "choices": [
+    "BRA",
+    "BRZ",
+    "BRP",
+    "LDA"
+   ],
+   "answer": "BRA",
+   "variants": [
+    {
+     "question": "Which branch instruction changes the PC only when the ACC holds zero?",
+     "choices": [
+      "BRZ",
+      "BRA",
+      "BRP",
+      "LDA"
+     ],
+     "answer": "BRZ"
+    },
+    {
+     "question": "Which instruction changes the PC to its operand only if the ACC is zero or positive?",
+     "choices": [
+      "BRP",
+      "BRA",
+      "BRZ",
+      "STA"
+     ],
+     "answer": "BRP"
+    }
+   ],
+   "id": "cc9bfd93ef"
+  },
+  {
+   "type": "question",
+   "question": "BRZ 12 is executed when the ACC holds 0. What value does the PC hold afterwards?",
+   "answer": [
+    "12"
+   ],
+   "variants": [
+    {
+     "question": "BRA 30 is executed. What value does the PC hold afterwards?",
+     "answer": [
+      "30"
+     ]
+    },
+    {
+     "question": "BRP 7 is executed when the ACC holds 5. What value does the PC hold afterwards?",
+     "answer": [
+      "7"
+     ]
+    }
+   ],
+   "id": "471c9ee138"
+  },
+  {
+   "type": "question",
+   "question": "Which register does execute change for every branch that is taken? (give the abbreviation)",
+   "answer": [
+    "PC",
+    "program counter"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A taken branch changes the contents of which register? (give the full name)",
+     "answer": [
+      "program counter",
+      "the program counter"
+     ]
+    },
+    {
+     "question": "Which register holds the target address after a BRA instruction is executed? (give the abbreviation)",
+     "answer": [
+      "PC",
+      "program counter"
+     ]
+    }
+   ],
+   "id": "ca6153cf3c"
+  },
+  {
+   "type": "info",
+   "text": "The CPU repeats fetch-decode-execute continuously while the computer is on. A program ends when a halt instruction (HLT in LMC) is executed, and then the processor stops running that program.",
+   "title": "The cycle repeats",
+   "image": "images/t/0c0dd9d26309.gif",
+   "id": "696d4100b9"
+  },
+  {
+   "type": "question",
+   "question": "Which LMC instruction ends a program? (give the mnemonic)",
+   "answer": [
+    "HLT",
+    "END",
+    "COB"
+   ],
+   "variants": [
+    {
+     "question": "An LMC program must finish with an instruction that makes the processor stop running it. What is this mnemonic?",
+     "answer": [
+      "HLT",
+      "END",
+      "COB"
+     ]
+    },
+    {
+     "question": "What does the mnemonic HLT stand for?",
+     "answer": [
+      "halt"
+     ]
+    }
+   ],
+   "id": "b86de401fc"
+  },
+  {
+   "type": "question",
+   "question": "The fetch-decode-execute cycle is repeated…",
+   "choices": [
+    "For every instruction, until the program halts or the power is off",
+    "Once, then the program runs from cache",
+    "Only when an interrupt occurs",
+    "Only for branch instructions"
+   ],
+   "answer": "For every instruction, until the program halts or the power is off",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "How often does a computer carry out the fetch-decode-execute cycle?",
+     "choices": [
+      "Continuously, once for every instruction, until the program halts or the power is off",
+      "Once for each program",
+      "Only when a key is pressed",
+      "Once every second"
+     ],
+     "answer": "Continuously, once for every instruction, until the program halts or the power is off"
+    },
+    {
+     "question": "Which event causes the processor to stop repeating the cycle for a program?",
+     "choices": [
+      "A halt instruction is executed",
+      "The cache becomes full",
+      "A branch instruction is taken",
+      "The ACC reaches zero"
+     ],
+     "answer": "A halt instruction is executed"
+    }
+   ],
+   "id": "06c88aaaa6"
+  },
+  {
+   "type": "info",
+   "text": "Fetch always changes the PC, MAR, MDR and CIR. Decode only reads the CIR. Execute changes different registers depending on the instruction: ACC for LDA and ADD, memory (via MAR and MDR) for STA, the PC for branches.",
+   "title": "Registers in each stage",
+   "image": "images/t/16269f196452.gif",
+   "id": "7000ba832b"
+  },
+  {
+   "type": "question",
+   "question": "In which stage is the CIR written to?",
+   "choices": [
+    "Fetch",
+    "Decode",
+    "Execute for every instruction",
+    "It is never written to"
+   ],
+   "answer": "Fetch",
+   "variants": [
+    {
+     "question": "In which stage does the CU read the CIR without any register being changed?",
+     "choices": [
+      "Decode",
+      "Fetch",
+      "Execute for every instruction",
+      "It is never read"
+     ],
+     "answer": "Decode"
+    },
+    {
+     "question": "Which registers are changed during every fetch stage?",
+     "choices": [
+      "PC, MAR, MDR and CIR",
+      "ACC and MAR only",
+      "PC only",
+      "None, only the ALU changes"
+     ],
+     "answer": "PC, MAR, MDR and CIR"
+    }
+   ],
+   "id": "7c0710d3a7"
+  },
+  {
+   "type": "question",
+   "question": "In which stage of the cycle does the MDR hold the instruction rather than data? (fetch, decode or execute)",
+   "answer": [
+    "fetch"
+   ],
+   "tier": "exam",
+   "explanation": "During fetch the MDR holds the instruction on its way to the CIR. During execute it holds operand data.",
+   "variants": [
+    {
+     "question": "In which stage of the cycle does the MDR hold operand data, rather than the instruction? (fetch, decode or execute)",
+     "answer": [
+      "execute"
+     ]
+    },
+    {
+     "question": "In which stage of the cycle is the ACC changed by LDA or ADD? (fetch, decode or execute)",
+     "answer": [
+      "execute"
+     ]
+    }
+   ],
+   "id": "b070d13458"
+  },
+  {
+   "type": "info",
+   "text": "The CPU's clock ticks steadily. Each tick is one clock cycle, in which the CPU does one small step of work. A simple instruction may need one cycle; a complex one needs several.",
+   "title": "The clock and clock cycles",
+   "image": "images/t/5cbb27e2fd8c.gif",
+   "id": "a554ec4087"
+  },
+  {
+   "type": "question",
+   "question": "A CPU does one small step per clock cycle. An instruction made of 4 small steps needs how many clock cycles?",
+   "answer": [
+    "4",
+    "four"
+   ],
+   "explanation": "One step per cycle, so 4 steps take 4 clock cycles.",
+   "variants": [
+    {
+     "question": "A CPU does one small step per clock cycle. An instruction made of 6 small steps needs how many clock cycles?",
+     "answer": [
+      "6",
+      "six"
+     ],
+     "explanation": "One step per cycle, so 6 steps take 6 clock cycles."
+    }
+   ],
+   "id": "90a94c312e"
+  },
+  {
+   "type": "info",
+   "text": "Clock speed is the number of cycles the clock completes each second, e.g. 3 GHz is 3 billion. It paces the fetch-decode-execute cycle, so a higher clock speed means more instructions per second.",
+   "title": "Clock speed",
+   "image": "images/t/d9889f998c29.gif",
+   "id": "ef35596244"
+  },
+  {
+   "type": "question",
+   "question": "A 3.2 GHz processor can carry out roughly how many fetch-decode-execute cycles per second?",
+   "choices": [
+    "3.2 billion",
+    "3.2 million",
+    "3.2 thousand",
+    "320 million"
+   ],
+   "answer": "3.2 billion",
+   "variants": [
+    {
+     "question": "A processor runs at 2.4 GHz. Roughly how many fetch-decode-execute cycles per second can it carry out?",
+     "choices": [
+      "2.4 billion",
+      "2.4 million",
+      "2.4 thousand",
+      "240 million"
+     ],
+     "answer": "2.4 billion"
+    },
+    {
+     "question": "Roughly how many fetch-decode-execute cycles per second does a 1.5 GHz processor carry out?",
+     "choices": [
+      "1.5 billion",
+      "1.5 million",
+      "150 million",
+      "15 billion"
+     ],
+     "answer": "1.5 billion"
+    }
+   ],
+   "id": "9adafa888f"
+  },
+  {
+   "type": "info",
+   "text": "A higher clock speed makes the CPU produce more heat and use more power. Beyond a point it overheats and becomes unstable, so cooling is needed. RAM is slower than the CPU, so the CPU can still end up waiting.",
+   "title": "Limits of clock speed",
+   "image": "images/t/295ece6311a0.gif",
+   "id": "7a63ca776e"
+  },
+  {
+   "type": "question",
+   "question": "What physical problem most limits how high CPU clock speeds can be raised? (one word)",
+   "answer": [
+    "heat",
+    "overheating"
+   ],
+   "variants": [
+    {
+     "question": "Raising a CPU's clock speed makes it use more power and produce more of what, which must be removed by cooling? (one word)",
+     "answer": [
+      "heat",
+      "overheating"
+     ]
+    },
+    {
+     "question": "An overclocked processor shuts itself down to protect itself. What is the most likely cause? (one word)",
+     "answer": [
+      "heat",
+      "overheating"
+     ]
+    }
+   ],
+   "id": "22f67a17d5"
+  },
+  {
+   "type": "question",
+   "question": "Why does doubling the clock speed not double the performance of a computer?",
+   "choices": [
+    "The CPU may wait for the slower RAM",
+    "Cache is switched off at higher speeds",
+    "The extra cores are disabled",
+    "The instructions get longer"
+   ],
+   "answer": "The CPU may wait for the slower RAM",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Why does raising the clock speed of a CPU eventually become impractical?",
+     "choices": [
+      "It produces more heat and uses more power",
+      "It makes the cache smaller",
+      "It disables the extra cores",
+      "It makes the instructions longer"
+     ],
+     "answer": "It produces more heat and uses more power"
+    },
+    {
+     "question": "A CPU's clock speed is doubled but programs run less than twice as fast. What is the most likely reason?",
+     "choices": [
+      "The CPU spends time waiting for data from the slower RAM",
+      "Cache memory is switched off",
+      "The registers become smaller",
+      "The address bus becomes narrower"
+     ],
+     "answer": "The CPU spends time waiting for data from the slower RAM"
+    }
+   ],
+   "id": "621bc6add5"
+  },
+  {
+   "type": "written",
+   "question": "Give two disadvantages of increasing a CPU's clock speed.",
+   "points": [
+    {
+     "text": "More heat produced, so cooling is needed or risk of damage",
+     "keywords": [
+      "heat",
+      "hot",
+      "cool*",
+      "overheat*"
+     ]
+    },
+    {
+     "text": "More power is used, so a shorter battery life / higher running cost",
+     "keywords": [
+      "power",
+      "battery",
+      "energy",
+      "electricity"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A faster clock makes the CPU produce more heat, so better cooling is needed or it may overheat. It also uses more power, which shortens battery life.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain two problems of overclocking a CPU.",
+     "points": [
+      {
+       "text": "More heat is produced, so it may overheat or need cooling",
+       "keywords": [
+        "heat",
+        "hot",
+        "cool*",
+        "overheat*"
+       ]
+      },
+      {
+       "text": "More power is used, so battery life is shorter or running costs rise",
+       "keywords": [
+        "power",
+        "battery",
+        "energy",
+        "electricity"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Overclocking makes the CPU produce more heat, so it may overheat or need better cooling. It also uses more power, so battery life is shorter."
+    },
+    {
+     "question": "A gamer increases the clock speed of their laptop's processor. State two negative effects they may notice.",
+     "points": [
+      {
+       "text": "The laptop gets hotter / fans work harder",
+       "keywords": [
+        "heat",
+        "hot",
+        "cool*",
+        "fan*",
+        "warm"
+       ]
+      },
+      {
+       "text": "The battery drains faster / more power used",
+       "keywords": [
+        "power",
+        "battery",
+        "energy",
+        "electricity"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The processor produces more heat, so the laptop gets hotter and the fans work harder. It also uses more power, so the battery drains faster."
+    }
+   ],
+   "id": "e9654d2616"
+  },
+  {
+   "type": "info",
+   "text": "A core is a complete processing unit with its own ALU, control unit and registers. A quad-core chip is like four processors in one, each able to work on its own instructions at once.",
+   "title": "What a core is",
+   "image": "images/t/cf62c518a7e5.gif",
+   "id": "acd30e5641"
+  },
+  {
+   "type": "question",
+   "question": "A dual-core processor can…",
+   "choices": [
+    "Work on two sets of instructions at the same time",
+    "Run every program twice as fast",
+    "Hold twice as much data in memory",
+    "Run at twice the clock speed"
+   ],
+   "answer": "Work on two sets of instructions at the same time",
+   "explanation": "Each core can run its own instructions, but that does not make every program twice as fast.",
+   "variants": [
+    {
+     "question": "A quad-core CPU has…",
+     "choices": [
+      "Four sets of ALU, control unit and registers",
+      "One ALU shared by four programs",
+      "Four times the clock speed",
+      "Four times as much RAM"
+     ],
+     "answer": "Four sets of ALU, control unit and registers",
+     "explanation": "Each core is a complete processing unit, so a quad-core chip has four of them."
+    }
+   ],
+   "id": "7c8c8f32d9"
+  },
+  {
+   "type": "info",
+   "text": "Each core can process instructions independently, so more can run at once. But this only helps if the software can be split into tasks that run in parallel.",
+   "title": "Cores",
+   "image": "images/t/76a3dde25bb2.gif",
+   "id": "292d19c216"
+  },
+  {
+   "type": "question",
+   "question": "Why might doubling the number of cores NOT double the performance?",
+   "choices": [
+    "Not all programs can be split into tasks that run in parallel",
+    "Cores share the same clock, so they slow each other down",
+    "Extra cores reduce the clock speed by half",
+    "Cache memory is lost when cores are added"
+   ],
+   "answer": "Not all programs can be split into tasks that run in parallel",
+   "variants": [
+    {
+     "question": "A program's steps must be carried out one after another. What is the effect of running it on 8 cores instead of 2?",
+     "choices": [
+      "Little or no speed-up, because the steps cannot be run in parallel",
+      "It runs four times faster",
+      "It runs at four times the clock speed",
+      "It uses a larger cache"
+     ],
+     "answer": "Little or no speed-up, because the steps cannot be run in parallel"
+    },
+    {
+     "question": "Which type of software benefits most from a processor with many cores?",
+     "choices": [
+      "Software that can be split into tasks that run at the same time",
+      "Software where each step needs the result of the one before",
+      "Software that only uses the registers",
+      "Software that is stored in ROM"
+     ],
+     "answer": "Software that can be split into tasks that run at the same time"
+    }
+   ],
+   "id": "c014a3766e"
+  },
+  {
+   "type": "info",
+   "text": "A quad-core 3 GHz CPU is not a 12 GHz CPU: each core still runs at 3 GHz. More cores help with multitasking, or with programs written to split their work. They do not speed up one sequential task.",
+   "title": "Cores are not additive",
+   "image": "images/t/e087132fd033.gif",
+   "id": "a0c085787c"
+  },
+  {
+   "type": "question",
+   "question": "Each core of a quad-core processor runs at 2.5 GHz. What clock speed, in GHz, does each core run at?",
+   "answer": [
+    "2.5"
+   ],
+   "variants": [
+    {
+     "question": "Each core of a dual-core processor runs at 3.6 GHz. What clock speed, in GHz, does each core run at?",
+     "answer": [
+      "3.6"
+     ]
+    },
+    {
+     "question": "A student adds up the clock speeds of the four 2.0 GHz cores of a quad-core CPU. What (incorrect) total, in GHz, do they get?",
+     "answer": [
+      "8",
+      "8.0"
+     ],
+     "explanation": "4 × 2.0 = 8, but this is wrong: each core still runs at 2.0 GHz."
+    }
+   ],
+   "id": "cf370324fb"
+  },
+  {
+   "type": "written",
+   "question": "A program runs one task and each step uses the result of the previous one. Explain why a CPU with more cores may not make it faster.",
+   "points": [
+    {
+     "text": "The steps depend on each other, so can't be run at the same time",
+     "keywords": [
+      "depend*",
+      "sequential",
+      "one after",
+      "previous",
+      "can't",
+      "cannot"
+     ]
+    },
+    {
+     "text": "Only one core can be used / the other cores are idle",
+     "keywords": [
+      "one core",
+      "idle",
+      "unused",
+      "not used",
+      "single core"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Each step needs the result of the one before, so the steps cannot run at the same time. Only one core can be used and the others sit idle.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A program renders frames where each frame needs the previous frame. Explain why upgrading from 2 cores to 8 cores gives little speed-up.",
+     "points": [
+      {
+       "text": "Each frame depends on the previous one, so they can't be run at the same time",
+       "keywords": [
+        "depend*",
+        "sequential",
+        "one after",
+        "previous",
+        "can't",
+        "cannot"
+       ]
+      },
+      {
+       "text": "Only one core can be used / the other cores are idle",
+       "keywords": [
+        "one core",
+        "idle",
+        "unused",
+        "not used",
+        "single core"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each frame needs the result of the one before, so they cannot be processed at the same time. Only one core can be used and the others sit idle."
+    },
+    {
+     "question": "A loop needs the value from its previous iteration each time. Explain why it runs no faster on a 16-core processor than on a single core.",
+     "points": [
+      {
+       "text": "Each iteration depends on the one before so they can't be run at once",
+       "keywords": [
+        "depend*",
+        "sequential",
+        "one after",
+        "previous",
+        "can't",
+        "cannot"
+       ]
+      },
+      {
+       "text": "Only one core is used / the other cores are idle",
+       "keywords": [
+        "one core",
+        "idle",
+        "unused",
+        "not used",
+        "single core"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Each iteration needs the result of the previous one, so iterations cannot run at the same time. Only one core does the work and the other cores are idle."
+    }
+   ],
+   "id": "0b4a4dde99"
+  },
+  {
+   "type": "info",
+   "text": "Cache is a small, very fast memory on or near the CPU. It holds frequently used data and instructions, so fewer slow fetches from RAM are needed. Levels: L1, L2, L3.",
+   "title": "Cache",
+   "image": "images/t/a4db141d631e.gif",
+   "id": "ca5cd00df0"
+  },
+  {
+   "type": "question",
+   "question": "Why does adding a cache make a CPU run programs faster?",
+   "choices": [
+    "Frequently used data and instructions can be read without a slow fetch from RAM",
+    "Cache is larger than RAM so more programs can be stored",
+    "Cache permanently stores the programs when the computer is off",
+    "Cache increases the number of cores in the CPU"
+   ],
+   "answer": "Frequently used data and instructions can be read without a slow fetch from RAM",
+   "explanation": "Cache is small but very fast, so common data avoids slower RAM accesses.",
+   "variants": [
+    {
+     "question": "Which memory is the fastest to access?",
+     "choices": [
+      "L1 cache",
+      "L3 cache",
+      "RAM",
+      "Hard disk"
+     ],
+     "answer": "L1 cache",
+     "explanation": "L1 is the smallest and closest to the CPU, so it is the fastest of these."
+    }
+   ],
+   "id": "1a24d46e9b"
+  },
+  {
+   "type": "written",
+   "question": "Explain how cache memory improves CPU performance.",
+   "points": [
+    {
+     "text": "Cache is faster (to access) than RAM",
+     "keywords": [
+      "faster",
+      "quicker",
+      "fast"
+     ]
+    },
+    {
+     "text": "Stores frequently used data/instructions",
+     "keywords": [
+      "frequent*",
+      "often",
+      "recent*",
+      "common*",
+      "repeat*"
+     ]
+    },
+    {
+     "text": "So fewer/slower fetches from RAM are needed",
+     "keywords": [
+      "less ram",
+      "fewer",
+      "not fetch",
+      "reduce*",
+      "without accessing",
+      "instead of ram",
+      "from ram"
+     ]
+    }
+   ],
+   "model_answer": "Cache is much faster to access than RAM. It stores frequently used data and instructions close to the CPU, so they don't need to be fetched from the slower main memory as often.",
+   "variants": [
+    {
+     "question": "A program repeatedly uses the same array of values. Explain how cache memory speeds it up.",
+     "points": [
+      {
+       "text": "Cache is faster (to access) than RAM",
+       "keywords": [
+        "faster",
+        "quicker",
+        "fast"
+       ]
+      },
+      {
+       "text": "The repeatedly used values are stored in the cache",
+       "keywords": [
+        "frequent*",
+        "often",
+        "recent*",
+        "stored",
+        "repeat*"
+       ]
+      },
+      {
+       "text": "So fewer slower fetches from RAM are needed",
+       "keywords": [
+        "less ram",
+        "fewer",
+        "not fetch",
+        "reduce*",
+        "without accessing",
+        "instead of ram",
+        "from ram"
+       ]
+      }
+     ],
+     "model_answer": "The repeatedly used values are kept in cache, which is much faster to access than RAM, so they don't have to be fetched from the slower main memory each time."
+    },
+    {
+     "question": "Explain why a CPU keeps frequently used instructions in cache instead of fetching them from RAM every time.",
+     "points": [
+      {
+       "text": "Cache is faster to access than RAM",
+       "keywords": [
+        "faster",
+        "quicker",
+        "fast"
+       ]
+      },
+      {
+       "text": "Frequently used instructions are stored close to the CPU",
+       "keywords": [
+        "frequent*",
+        "often",
+        "recent*",
+        "stored",
+        "close",
+        "common*"
+       ]
+      },
+      {
+       "text": "So fewer slow RAM fetches are needed / the CPU waits less",
+       "keywords": [
+        "less ram",
+        "fewer",
+        "not fetch",
+        "reduce*",
+        "waits less",
+        "less waiting",
+        "idle"
+       ]
+      }
+     ],
+     "model_answer": "Cache is faster than RAM and holds frequently used instructions close to the CPU, so fewer slow fetches from RAM are needed and the CPU spends less time waiting."
+    }
+   ],
+   "id": "d397262337"
+  },
+  {
+   "type": "info",
+   "text": "L1 is the smallest and fastest, usually one per core. L2 is larger and slower. L3 is larger and slower again, and usually shared between cores. The CPU checks L1, then L2, then L3, then RAM.",
+   "title": "Cache levels",
+   "image": "images/t/a6728e14fcb1.gif",
+   "id": "e01fa890b7"
+  },
+  {
+   "type": "question",
+   "question": "Which level of cache is the smallest and fastest?",
+   "answer": [
+    "L1",
+    "level 1"
+   ],
+   "variants": [
+    {
+     "question": "Which level of cache does the CPU check first?",
+     "answer": [
+      "L1",
+      "level 1"
+     ]
+    },
+    {
+     "question": "Which level of cache does the CPU check after L1?",
+     "answer": [
+      "L2",
+      "level 2"
+     ]
+    }
+   ],
+   "id": "1883bf1484"
+  },
+  {
+   "type": "question",
+   "question": "Which level of cache is usually shared by all the cores?",
+   "choices": [
+    "L3",
+    "L1",
+    "L2",
+    "None, all cache is per core"
+   ],
+   "answer": "L3",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which level of cache is the smallest and normally private to each core?",
+     "choices": [
+      "L1",
+      "L2",
+      "L3",
+      "None, all cache is shared"
+     ],
+     "answer": "L1"
+    },
+    {
+     "question": "Which level of cache is the largest and slowest of the three?",
+     "choices": [
+      "L3",
+      "L1",
+      "L2",
+      "Registers"
+     ],
+     "answer": "L3"
+    }
+   ],
+   "id": "0e7a3f1ecd"
+  },
+  {
+   "type": "info",
+   "text": "A cache hit means the data the CPU needs is found in cache, so it is fast. A miss means the next level or RAM must be searched, which is slower. Performance depends on the hit rate.",
+   "title": "Cache hits and misses",
+   "image": "images/t/a9a8db23b5f2.gif",
+   "id": "efac68fe9b"
+  },
+  {
+   "type": "question",
+   "question": "What term describes the data the CPU needs being found in the cache?",
+   "answer": [
+    "cache hit",
+    "hit"
+   ],
+   "variants": [
+    {
+     "question": "The CPU looks for data in the cache and does not find it. What is this called?",
+     "answer": [
+      "cache miss",
+      "miss"
+     ]
+    },
+    {
+     "question": "A high proportion of the CPU's requests are found in the cache. What is the performance measure called? (two words)",
+     "answer": [
+      "hit rate",
+      "cache hit rate"
+     ]
+    }
+   ],
+   "id": "efefd19c74"
+  },
+  {
+   "type": "written",
+   "question": "Describe what happens when there is a cache miss.",
+   "points": [
+    {
+     "text": "The next level of cache or RAM is searched",
+     "keywords": [
+      "next level",
+      "l2",
+      "l3",
+      "ram",
+      "main memory"
+     ]
+    },
+    {
+     "text": "The data is fetched, which is slower, and a copy is stored in the cache",
+     "keywords": [
+      "copy",
+      "stored",
+      "slower",
+      "delay*",
+      "fetch*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The CPU searches the next level of cache or RAM for the data. This is slower, and a copy of the data is then stored in the cache for next time.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain why a cache miss makes the CPU slower than a cache hit.",
+     "points": [
+      {
+       "text": "The data isn't in cache, so RAM or the next level must be searched",
+       "keywords": [
+        "next level",
+        "l2",
+        "l3",
+        "ram",
+        "main memory",
+        "not found"
+       ]
+      },
+      {
+       "text": "This takes longer than getting it from the cache",
+       "keywords": [
+        "slower",
+        "longer",
+        "delay*",
+        "wait*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The data is not in the cache, so the next level of cache or RAM must be searched. This is slower than getting the data from the cache."
+    },
+    {
+     "question": "The CPU requests data that is not in the L1 cache. Describe what happens next.",
+     "points": [
+      {
+       "text": "The next level of cache or RAM is searched",
+       "keywords": [
+        "next level",
+        "l2",
+        "l3",
+        "ram",
+        "main memory"
+       ]
+      },
+      {
+       "text": "The data is fetched and a copy is stored in the cache",
+       "keywords": [
+        "copy",
+        "stored",
+        "store*",
+        "fetch*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The CPU searches the next level of cache, or RAM, for the data. When found it is fetched, and a copy is stored in the cache for next time."
+    }
+   ],
+   "id": "df84619dc2"
+  },
+  {
+   "type": "info",
+   "text": "A bigger cache holds more data, so there are more hits. But cache is fast, expensive memory that takes up chip space, and a larger cache takes longer to search. So it can't just be made huge.",
+   "title": "Cache size trade-off",
+   "image": "images/t/9f1a41ce4088.gif",
+   "id": "69828eadcd"
+  },
+  {
+   "type": "question",
+   "question": "Why isn't all of a computer's main memory made of cache-speed memory?",
+   "choices": [
+    "It is too expensive and takes up too much space",
+    "It is volatile",
+    "It can't store programs",
+    "It is slower than RAM"
+   ],
+   "answer": "It is too expensive and takes up too much space",
+   "variants": [
+    {
+     "question": "Why don't manufacturers simply fit a very large amount of cache to every CPU?",
+     "choices": [
+      "Cache is expensive and takes up space on the chip",
+      "Cache is volatile and RAM is not",
+      "Cache cannot store instructions",
+      "Cache is slower than RAM"
+     ],
+     "answer": "Cache is expensive and takes up space on the chip"
+    },
+    {
+     "question": "Which is a disadvantage of cache compared with RAM?",
+     "choices": [
+      "It costs more per byte",
+      "It is slower to access",
+      "It is non-volatile",
+      "The CPU cannot read it"
+     ],
+     "answer": "It costs more per byte"
+    }
+   ],
+   "id": "3da9ce8e6b"
+  },
+  {
+   "type": "question",
+   "question": "Cache is made of fast, expensive memory. Is it more or less expensive per byte than RAM?",
+   "answer": [
+    "more",
+    "more expensive"
+   ],
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is cheaper per byte, cache or RAM?",
+     "answer": [
+      "RAM",
+      "ram"
+     ]
+    },
+    {
+     "question": "Is RAM more or less expensive per byte than cache?",
+     "answer": [
+      "less",
+      "less expensive",
+      "cheaper"
+     ]
+    }
+   ],
+   "id": "6bc14a97ed"
+  },
+  {
+   "type": "written",
+   "question": "Explain why doubling the size of the cache does not double the performance of the CPU.",
+   "points": [
+    {
+     "text": "Many requests are already found in the smaller cache, so the extra hits are fewer",
+     "keywords": [
+      "already",
+      "hit rate",
+      "diminishing",
+      "extra hits",
+      "few*"
+     ]
+    },
+    {
+     "text": "A larger cache takes longer to search / other factors limit speed",
+     "keywords": [
+      "longer",
+      "slower",
+      "search",
+      "clock",
+      "ram",
+      "other"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The hit rate is already high, so a bigger cache only converts a few more misses into hits. It also takes slightly longer to search, and clock speed and other factors still limit performance.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Explain why increasing a cache from 8 MB to 16 MB gives a smaller improvement than the first 8 MB did.",
+     "points": [
+      {
+       "text": "Most requests are already hits, so few extra hits are gained",
+       "keywords": [
+        "already",
+        "hit rate",
+        "diminishing",
+        "extra hits",
+        "few*"
+       ]
+      },
+      {
+       "text": "A larger cache takes longer to search / other factors limit speed",
+       "keywords": [
+        "longer",
+        "slower",
+        "search",
+        "clock",
+        "ram",
+        "other"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The hit rate is already high with 8 MB, so the extra cache turns few misses into hits. A larger cache also takes longer to search, and other factors such as clock speed still limit performance."
+    },
+    {
+     "question": "A CPU has a 99% cache hit rate. Explain why adding more cache will make little difference.",
+     "points": [
+      {
+       "text": "Very few misses remain to be turned into hits",
+       "keywords": [
+        "few*",
+        "already",
+        "hit rate",
+        "diminishing",
+        "small",
+        "extra hits"
+       ]
+      },
+      {
+       "text": "A larger cache takes longer to search / other factors limit speed",
+       "keywords": [
+        "longer",
+        "slower",
+        "search",
+        "clock",
+        "ram",
+        "other"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Only 1% of requests are misses, so more cache can only turn a few of them into hits. A larger cache also takes longer to search, and clock speed and other factors still limit performance."
+    }
+   ],
+   "id": "7bff1a3082"
+  },
+  {
+   "type": "info",
+   "text": "Clock speed gives more cycles per second but is limited by heat. More cores run tasks at once but need parallel software. More cache avoids slow RAM fetches but costs more and has diminishing returns.",
+   "title": "Performance factors compared",
+   "image": "images/t/427c8abeb0cb.gif",
+   "id": "5d8c7b777a"
+  },
+  {
+   "type": "question",
+   "question": "Which factor's benefit depends most on how well the software can be split into tasks?",
+   "choices": [
+    "The number of cores",
+    "The clock speed",
+    "The cache size",
+    "The width of the address bus"
+   ],
+   "answer": "The number of cores",
+   "variants": [
+    {
+     "question": "Which factor's main drawback is that it makes the CPU produce more heat?",
+     "choices": [
+      "Clock speed",
+      "The number of cores",
+      "The cache size",
+      "The width of the address bus"
+     ],
+     "answer": "Clock speed"
+    },
+    {
+     "question": "Which factor's benefit is that there are fewer slow fetches from RAM?",
+     "choices": [
+      "The cache size",
+      "The clock speed",
+      "The number of cores",
+      "The width of the address bus"
+     ],
+     "answer": "The cache size"
+    }
+   ],
+   "id": "1031a5636d"
+  },
+  {
+   "type": "written",
+   "question": "A student says a 4 GHz dual-core CPU must beat a 3 GHz quad-core CPU. Give two reasons this is not necessarily true.",
+   "points": [
+    {
+     "text": "More cores can run more tasks/threads at once if the software supports it",
+     "keywords": [
+      "more cores",
+      "quad",
+      "four",
+      "parallel",
+      "multitask*"
+     ]
+    },
+    {
+     "text": "Cache size or other factors (architecture, cache, bus width) may differ",
+     "keywords": [
+      "cache",
+      "architecture",
+      "other factor*",
+      "bus",
+      "ram"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "The quad-core CPU can run more tasks at the same time if the software uses multiple cores. The cache size or architecture of the processors may also differ, so clock speed alone doesn't decide performance.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A student says a single-core 5 GHz CPU must be faster than a six-core 3 GHz CPU. Give two reasons this is not necessarily true.",
+     "points": [
+      {
+       "text": "Six cores can run more tasks/threads at once if the software supports it",
+       "keywords": [
+        "more cores",
+        "six",
+        "parallel",
+        "multitask*",
+        "at once"
+       ]
+      },
+      {
+       "text": "Cache size or other factors (architecture, bus width) may differ",
+       "keywords": [
+        "cache",
+        "architecture",
+        "other factor*",
+        "bus",
+        "ram"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The six-core CPU can run more tasks at the same time if the software uses several cores. The cache size or architecture may also differ, so clock speed alone doesn't decide performance."
+    },
+    {
+     "question": "A shop says a 3.5 GHz processor is better than a 3.0 GHz processor with a larger cache. Give two reasons this is not necessarily true.",
+     "points": [
+      {
+       "text": "The larger cache may give more cache hits, so fewer slow RAM fetches",
+       "keywords": [
+        "cache",
+        "more hits",
+        "fewer ram",
+        "larger cache",
+        "ram"
+       ]
+      },
+      {
+       "text": "Other factors (cores, architecture, bus width) may differ",
+       "keywords": [
+        "cores",
+        "architecture",
+        "other factor*",
+        "bus",
+        "parallel"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The larger cache may produce more cache hits and so fewer slow fetches from RAM. The number of cores, architecture or bus width may also differ, so clock speed alone doesn't decide performance."
+    }
+   ],
+   "id": "8679cffc89"
+  },
+  {
+   "type": "info",
+   "text": "Many tasks at once, or a program split into parts, gain from more cores. One long sequential task gains from a higher clock speed. Re-using the same data gains from more cache.",
+   "title": "Which upgrade helps most?",
+   "image": "images/t/55b1cf68dada.gif",
+   "id": "4da0f3ed70"
+  },
+  {
+   "type": "question",
+   "question": "A program does one long calculation where each step needs the result of the last. Which upgrade helps most?",
+   "choices": [
+    "A higher clock speed",
+    "Twice as many cores",
+    "A faster optical drive",
+    "A wider address bus"
+   ],
+   "answer": "A higher clock speed",
+   "explanation": "Dependent steps cannot be split between cores, so doing each step faster is what helps.",
+   "variants": [
+    {
+     "question": "A video editor renders eight independent clips at the same time. Which upgrade helps most?",
+     "choices": [
+      "More cores",
+      "A larger ROM",
+      "A faster optical drive",
+      "A narrower data bus"
+     ],
+     "answer": "More cores",
+     "explanation": "Independent clips can be rendered on different cores at the same time."
+    }
+   ],
+   "id": "7b6ce32ec5"
+  },
+  {
+   "type": "info",
+   "text": "Like a laundry: while one load dries, the next is washing, so neither machine is idle. A pipelined CPU keeps fetch, decode and execute busy at once, each on a different instruction.",
+   "title": "Pipelining as a laundry",
+   "image": "images/t/f664811c617d.gif",
+   "id": "bc7d1cf95d"
+  },
+  {
+   "type": "question",
+   "question": "In a pipelined CPU, instruction 1 is being decoded. What is instruction 2 doing?",
+   "choices": [
+    "Being fetched",
+    "Being executed",
+    "Being decoded as well",
+    "Waiting until instruction 1 has finished"
+   ],
+   "answer": "Being fetched",
+   "explanation": "Instruction 2 is one stage behind instruction 1, so it is being fetched.",
+   "variants": [
+    {
+     "question": "A 3-stage pipeline is full and instruction 1 is being executed. What is instruction 3 doing?",
+     "choices": [
+      "Being fetched",
+      "Being decoded",
+      "Being executed as well",
+      "Waiting until instruction 1 has finished"
+     ],
+     "answer": "Being fetched",
+     "explanation": "Each instruction is one stage behind the one before, so instruction 3 is being fetched."
+    }
+   ],
+   "id": "22310e71ce"
+  },
+  {
+   "type": "info",
+   "text": "Pipelining overlaps instructions: while one is executed, the next is decoded and the one after is fetched. The CPU is never idle, so more instructions are completed per second.",
+   "title": "Pipelining",
+   "image": "images/pipelining.gif",
+   "id": "708e21707d"
+  },
+  {
+   "type": "question",
+   "question": "In a pipelined CPU, what is happening in the same clock cycle?",
+   "choices": [
+    "One instruction is executed while the next is decoded and another is fetched",
+    "Three instructions are all executed together",
+    "The same instruction is fetched, decoded and executed",
+    "The CPU waits until one instruction finishes before starting the next"
+   ],
+   "answer": "One instruction is executed while the next is decoded and another is fetched",
+   "explanation": "Pipelining overlaps the stages of different instructions so the CPU is never idle.",
+   "variants": [
+    {
+     "question": "What is the main benefit of pipelining?",
+     "choices": [
+      "More instructions are completed per second",
+      "Each individual instruction finishes in fewer stages",
+      "The program needs less memory",
+      "Branch instructions never cause delays"
+     ],
+     "answer": "More instructions are completed per second",
+     "explanation": "Overlapping stages keeps the CPU busy, raising instruction throughput."
+    }
+   ],
+   "id": "6753e180e8"
+  },
+  {
+   "type": "written",
+   "question": "Explain how pipelining improves the performance of a processor.",
+   "points": [
+    {
+     "text": "Different stages of different instructions happen at the same time",
+     "keywords": [
+      "same time",
+      "simultaneous*",
+      "overlap*",
+      "parallel",
+      "while"
+     ]
+    },
+    {
+     "text": "e.g. the next instruction is fetched while the current one is decoded/executed",
+     "keywords": [
+      "fetch* next",
+      "next instruction",
+      "while"
+     ]
+    },
+    {
+     "text": "So the processor is not idle / more instructions per second",
+     "keywords": [
+      "idle",
+      "throughput",
+      "more instructions",
+      "faster",
+      "less time",
+      "quicker"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Pipelining lets the fetch, decode and execute stages of different instructions happen at the same time — the next instruction is fetched while the current one is being executed — so the processor isn't left idle and more instructions are completed per second.",
+   "variants": [
+    {
+     "question": "In a pipelined processor, the next instruction is fetched while the current one is decoded. Explain why this improves performance.",
+     "points": [
+      {
+       "text": "Different stages of different instructions happen at the same time",
+       "keywords": [
+        "same time",
+        "simultaneous*",
+        "overlap*",
+        "parallel",
+        "while"
+       ]
+      },
+      {
+       "text": "So the processor is not idle / more instructions per second",
+       "keywords": [
+        "idle",
+        "throughput",
+        "more instructions",
+        "faster",
+        "less time",
+        "quicker"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Different stages of different instructions are carried out at the same time, so no part of the processor is left idle and more instructions are completed per second."
+    },
+    {
+     "question": "A processor without a pipeline leaves parts of the CPU idle. Explain how adding a pipeline increases the number of instructions completed per second.",
+     "points": [
+      {
+       "text": "Fetch, decode and execute of different instructions overlap",
+       "keywords": [
+        "same time",
+        "simultaneous*",
+        "overlap*",
+        "parallel",
+        "while"
+       ]
+      },
+      {
+       "text": "So fewer parts are idle and more instructions are finished each second",
+       "keywords": [
+        "idle",
+        "throughput",
+        "more instructions",
+        "faster",
+        "less time",
+        "quicker"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A pipeline lets the fetch, decode and execute stages of different instructions overlap, so every part of the processor is kept busy and more instructions are completed each second."
+    }
+   ],
+   "id": "784a6ce49f"
+  },
+  {
+   "type": "info",
+   "text": "With three stages of one cycle each, a full pipeline finishes one instruction per cycle. Three instructions take 5 cycles instead of 9. Each instruction still takes 3 cycles: throughput rises, not speed per instruction.",
+   "title": "Pipeline timing",
+   "image": "images/t/12e3071a9e9e.gif",
+   "id": "91290a94ef"
+  },
+  {
+   "type": "question",
+   "question": "A 3-stage pipeline (fetch, decode, execute, one cycle each) has no hazards. How many cycles does it take to complete 4 instructions?",
+   "answer": [
+    "6"
+   ],
+   "explanation": "The first instruction takes 3 cycles and each later one adds 1: 3 + 3 = 6.",
+   "variants": [
+    {
+     "question": "A 3-stage pipeline (fetch, decode, execute, one cycle each) has no hazards. How many cycles does it take to complete 5 instructions?",
+     "answer": [
+      "7"
+     ],
+     "explanation": "The first instruction takes 3 cycles and each later one adds 1: 3 + 4 = 7."
+    },
+    {
+     "question": "A 3-stage pipeline (fetch, decode, execute, one cycle each) has no hazards. How many cycles does it take to complete 6 instructions?",
+     "answer": [
+      "8"
+     ],
+     "explanation": "The first instruction takes 3 cycles and each later one adds 1: 3 + 5 = 8."
+    }
+   ],
+   "id": "0ccc3d8ced"
+  },
+  {
+   "type": "question",
+   "question": "How many cycles does a 3-stage pipeline take to complete 10 instructions if there are no hazards?",
+   "answer": [
+    "12"
+   ],
+   "tier": "exam",
+   "explanation": "3 + 9 = 12, compared with 30 without pipelining.",
+   "variants": [
+    {
+     "question": "How many cycles does a 3-stage pipeline take to complete 15 instructions if there are no hazards?",
+     "answer": [
+      "17"
+     ],
+     "explanation": "3 + 14 = 17, compared with 45 without pipelining."
+    },
+    {
+     "question": "How many cycles does a 3-stage pipeline take to complete 30 instructions if there are no hazards?",
+     "answer": [
+      "32"
+     ],
+     "explanation": "3 + 29 = 32, compared with 90 without pipelining."
+    }
+   ],
+   "id": "8f58012c81"
+  },
+  {
+   "type": "question",
+   "question": "Pipelining improves…",
+   "choices": [
+    "The number of instructions completed per second",
+    "The time taken to complete one instruction",
+    "The clock speed",
+    "The number of cores"
+   ],
+   "answer": "The number of instructions completed per second",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is a benefit of pipelining?",
+     "choices": [
+      "More instructions are completed per second",
+      "Each instruction takes fewer cycles from start to finish",
+      "The clock speed is increased",
+      "The size of the cache is increased"
+     ],
+     "answer": "More instructions are completed per second"
+    },
+    {
+     "question": "In a pipelined processor with no hazards, which statement about one instruction is correct?",
+     "choices": [
+      "It still takes the same number of cycles from start to finish",
+      "It takes only one cycle in total",
+      "It no longer needs to be decoded",
+      "It is always executed twice as fast"
+     ],
+     "answer": "It still takes the same number of cycles from start to finish"
+    }
+   ],
+   "id": "691792050c"
+  },
+  {
+   "type": "info",
+   "text": "With k stages of one cycle each and no hazards, n instructions take k + (n − 1) cycles: the first needs k cycles, then one more instruction finishes every cycle. Without pipelining they would take k × n cycles.",
+   "title": "Pipeline cycle count",
+   "image": "images/t/e58b06952e78.gif",
+   "tier": "stretch",
+   "id": "e587bfad29"
+  },
+  {
+   "type": "question",
+   "question": "A 3-stage pipeline has no hazards. How many cycles does it need for 100 instructions?",
+   "answer": [
+    "102"
+   ],
+   "tier": "stretch",
+   "explanation": "3 + 99 = 102 cycles, almost one instruction per cycle.",
+   "variants": [
+    {
+     "question": "A 4-stage pipeline has no hazards. How many cycles does it need for 100 instructions?",
+     "answer": [
+      "103"
+     ],
+     "explanation": "4 + 99 = 103 cycles."
+    },
+    {
+     "question": "A 5-stage pipeline has no hazards. How many cycles does it need for 20 instructions?",
+     "answer": [
+      "24"
+     ],
+     "explanation": "5 + 19 = 24 cycles."
+    }
+   ],
+   "id": "b9494767e0"
+  },
+  {
+   "type": "info",
+   "text": "If a branch is taken, the instructions already fetched into the pipeline are the wrong ones. The pipeline is flushed and refilled, which wastes time.",
+   "title": "Branches and pipelines",
+   "image": "images/t/81980182d916.gif",
+   "id": "fdc8e4371d"
+  },
+  {
+   "type": "question",
+   "question": "What has to happen to a pipeline when a branch instruction changes the flow of a program?",
+   "choices": [
+    "It is flushed, because the instructions already fetched are no longer needed",
+    "It is paused until the cache is cleared",
+    "It runs twice as fast to catch up",
+    "Nothing, pipelines always predict branches correctly"
+   ],
+   "answer": "It is flushed, because the instructions already fetched are no longer needed",
+   "variants": [
+    {
+     "question": "A branch is taken, so the instructions already fetched are the wrong ones. What happens to them?",
+     "choices": [
+      "They are discarded and the pipeline is refilled from the new address",
+      "They are executed first, then the branch is carried out",
+      "They are moved into the cache",
+      "They are kept and executed later"
+     ],
+     "answer": "They are discarded and the pipeline is refilled from the new address"
+    },
+    {
+     "question": "Why do branch instructions reduce the efficiency of a pipeline?",
+     "choices": [
+      "Instructions already fetched after the branch may be wrong and must be discarded",
+      "Branches use more registers than other instructions",
+      "Branches cannot be decoded in a pipeline",
+      "Branches make the clock slower"
+     ],
+     "answer": "Instructions already fetched after the branch may be wrong and must be discarded"
+    }
+   ],
+   "id": "f47e2f1202"
+  },
+  {
+   "type": "info",
+   "text": "A data hazard occurs when an instruction needs the result of an earlier instruction that is not finished yet. The pipeline must stall, waiting for the result, which wastes clock cycles.",
+   "title": "Data hazards",
+   "image": "images/t/933d30802200.gif",
+   "id": "68fce8bb0a"
+  },
+  {
+   "type": "question",
+   "question": "Which is an example of a data hazard in a pipeline?",
+   "choices": [
+    "An instruction needs the result of the previous instruction before it has been produced",
+    "A branch changes the PC",
+    "The cache is too small",
+    "Two instructions have the same opcode"
+   ],
+   "answer": "An instruction needs the result of the previous instruction before it has been produced",
+   "variants": [
+    {
+     "question": "A pipeline stalls because a later instruction needs the ACC value that an earlier ADD has not yet produced. What is this called?",
+     "choices": [
+      "A data hazard",
+      "A cache miss",
+      "A branch misprediction",
+      "A bus conflict"
+     ],
+     "answer": "A data hazard"
+    },
+    {
+     "question": "Which sequence causes a data hazard in a pipeline?",
+     "choices": [
+      "An instruction that stores the ACC straight after an instruction that is still calculating it",
+      "Two instructions that use different registers",
+      "Two instructions fetched one after the other",
+      "A halt instruction at the end of a program"
+     ],
+     "answer": "An instruction that stores the ACC straight after an instruction that is still calculating it"
+    }
+   ],
+   "id": "3b2d0f2d50"
+  },
+  {
+   "type": "written",
+   "question": "Describe two situations in which a pipeline loses efficiency.",
+   "points": [
+    {
+     "text": "A branch is taken, so the pipeline is flushed and refilled",
+     "keywords": [
+      "branch*",
+      "flush*",
+      "jump",
+      "wrong instruction*"
+     ]
+    },
+    {
+     "text": "An instruction needs the result of an earlier one, so it must wait / stall",
+     "keywords": [
+      "depend*",
+      "stall*",
+      "wait*",
+      "result",
+      "hazard"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "When a branch is taken, instructions already in the pipeline are wrong, so it is flushed and refilled. When an instruction depends on the result of an earlier one, the pipeline must stall until that result is ready.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain two reasons why a pipelined processor may not complete one instruction every cycle.",
+     "points": [
+      {
+       "text": "A branch is taken, so the pipeline must be flushed and refilled",
+       "keywords": [
+        "branch*",
+        "flush*",
+        "jump",
+        "wrong instruction*"
+       ]
+      },
+      {
+       "text": "An instruction waits for the result of an earlier one (stall)",
+       "keywords": [
+        "depend*",
+        "stall*",
+        "wait*",
+        "result",
+        "hazard"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "When a branch is taken the instructions in the pipeline are wrong, so it is flushed and refilled. When an instruction needs the result of an earlier one it must stall until the result is ready."
+    },
+    {
+     "question": "State two events that cause a pipeline to waste clock cycles.",
+     "points": [
+      {
+       "text": "A branch instruction changes the PC, so the pipeline is flushed",
+       "keywords": [
+        "branch*",
+        "flush*",
+        "jump",
+        "wrong instruction*",
+        "refill*"
+       ]
+      },
+      {
+       "text": "A data hazard: an instruction has to wait for an earlier result",
+       "keywords": [
+        "depend*",
+        "stall*",
+        "wait*",
+        "result",
+        "hazard",
+        "data"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A taken branch means the instructions already in the pipeline are wrong, so it is flushed and refilled. A data hazard makes an instruction wait (stall) for the result of an earlier instruction."
+    }
+   ],
+   "id": "24044e5e84"
+  },
+  {
+   "type": "info",
+   "text": "The CPU guesses which way a branch will go and fetches instructions from that path early. If right, the pipeline stays full. If wrong, the pipeline is flushed and refilled, wasting cycles.",
+   "title": "Branch prediction",
+   "image": "images/t/fe4a38ade270.gif",
+   "id": "0bf373f002"
+  },
+  {
+   "type": "question",
+   "question": "A branch prediction turns out to be wrong. What happens?",
+   "choices": [
+    "The instructions already fetched are discarded and the pipeline refills from the correct address",
+    "The program crashes",
+    "The correct instructions have already been executed",
+    "The pipeline carries on with the wrong instructions"
+   ],
+   "answer": "The instructions already fetched are discarded and the pipeline refills from the correct address",
+   "variants": [
+    {
+     "question": "A processor predicts a branch correctly. What is the benefit?",
+     "choices": [
+      "The pipeline stays full, so no cycles are wasted",
+      "The pipeline is flushed and refilled",
+      "The clock speed is increased",
+      "The cache is emptied"
+     ],
+     "answer": "The pipeline stays full, so no cycles are wasted"
+    },
+    {
+     "question": "Why do processors use branch prediction?",
+     "choices": [
+      "To keep fetching the instructions that are likely to be needed, so the pipeline isn't left empty",
+      "To remove the need for a program counter",
+      "To increase the width of the address bus",
+      "To store the results of branches in the ACC"
+     ],
+     "answer": "To keep fetching the instructions that are likely to be needed, so the pipeline isn't left empty"
+    }
+   ],
+   "id": "e207ca985f"
+  },
+  {
+   "type": "info",
+   "text": "A longer pipeline holds more partly completed instructions at once. After a wrong branch prediction all of them are discarded and more cycles are needed to refill it, so the penalty grows with pipeline length.",
+   "title": "Pipeline length and branch penalty",
+   "image": "images/t/a540a732005b.gif",
+   "tier": "stretch",
+   "id": "8025f355f6"
+  },
+  {
+   "type": "question",
+   "question": "A pipeline is made longer. What happens to the cost of a wrong branch prediction?",
+   "choices": [
+    "It increases, because more instructions are discarded and refilling takes more cycles",
+    "It decreases, because there are more stages to recover",
+    "It stays the same, because only one instruction is wrong",
+    "It disappears, because the pipeline is no longer flushed"
+   ],
+   "answer": "It increases, because more instructions are discarded and refilling takes more cycles",
+   "tier": "stretch",
+   "explanation": "More partly completed instructions are thrown away and the longer pipeline takes more cycles to refill.",
+   "variants": [
+    {
+     "question": "Processor A has a 5-stage pipeline and processor B has a 20-stage pipeline. Which loses more cycles to a wrong prediction?",
+     "choices": [
+      "B, because it must discard and refill more stages",
+      "A, because it has fewer stages to share the work",
+      "Both lose the same, as one prediction is wrong",
+      "Neither, because prediction removes all penalties"
+     ],
+     "answer": "B, because it must discard and refill more stages",
+     "explanation": "The deeper the pipeline, the more instructions are flushed and the longer the refill."
+    }
+   ],
+   "id": "1d3b19c261"
+  },
+  {
+   "type": "written",
+   "question": "Explain why a longer pipeline makes a wrong branch prediction more costly.",
+   "points": [
+    {
+     "text": "More instructions are in the pipeline and must be discarded",
+     "keywords": [
+      "more instructions",
+      "more stages",
+      "discard*",
+      "flush*"
+     ]
+    },
+    {
+     "text": "More cycles are needed to refill it",
+     "keywords": [
+      "refill*",
+      "more cycles",
+      "longer",
+      "wasted"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "A longer pipeline has more instructions in it at once, and all of them are discarded after a wrong prediction. It then takes more cycles to refill the pipeline, so more time is wasted.",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "A processor with a 20-stage pipeline wastes more cycles after a mispredicted branch than one with a 5-stage pipeline. Explain why.",
+     "points": [
+      {
+       "text": "More instructions are in the pipeline and must be discarded",
+       "keywords": [
+        "more instructions",
+        "more stages",
+        "discard*",
+        "flush*"
+       ]
+      },
+      {
+       "text": "More cycles are needed to refill it",
+       "keywords": [
+        "refill*",
+        "more cycles",
+        "longer",
+        "wasted"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The 20-stage pipeline holds more partly completed instructions, all of which are discarded after a wrong prediction. It then needs more cycles to refill, so more time is wasted."
+    },
+    {
+     "question": "A pipeline is shortened. Explain what happens to the cost of a wrong branch prediction.",
+     "points": [
+      {
+       "text": "Fewer instructions are in the pipeline to discard",
+       "keywords": [
+        "fewer instructions",
+        "fewer stages",
+        "less",
+        "discard*",
+        "flush*"
+       ]
+      },
+      {
+       "text": "Fewer cycles are needed to refill it, so the penalty is smaller",
+       "keywords": [
+        "fewer cycles",
+        "refill*",
+        "shorter",
+        "smaller",
+        "less"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "The shorter pipeline holds fewer instructions, so fewer are discarded after a wrong prediction and fewer cycles are needed to refill it, so the penalty is smaller."
+    }
+   ],
+   "id": "907222f71d"
+  },
+  {
+   "type": "info",
+   "text": "Pipelining completes more instructions per second without a faster clock. The costs are more complex hardware and wasted cycles after wrong branches and data hazards. It works best with simple, same-length instructions, as in RISC.",
+   "title": "Is pipelining worth it?",
+   "image": "images/t/882255b733a9.gif",
+   "id": "6adb3913d5"
+  },
+  {
+   "type": "question",
+   "question": "Which is a cost of adding a pipeline to a processor?",
+   "choices": [
+    "More complex hardware, and cycles lost after wrong branches",
+    "Every instruction takes longer to finish",
+    "The clock speed has to be reduced",
+    "Programs must be rewritten in assembly"
+   ],
+   "answer": "More complex hardware, and cycles lost after wrong branches",
+   "explanation": "A pipeline needs extra hardware, and a wrong branch means wasted cycles while it refills.",
+   "variants": [
+    {
+     "question": "Which kind of instructions keep a pipeline fullest?",
+     "choices": [
+      "Simple instructions that each take one cycle",
+      "Complex instructions of different lengths",
+      "Instructions that take several cycles each",
+      "A branch after every instruction"
+     ],
+     "answer": "Simple instructions that each take one cycle",
+     "explanation": "Simple, same-length instructions line up neatly, so there are fewer stalls and flushes."
+    }
+   ],
+   "id": "bd8269fbd0"
+  },
+  {
+   "type": "info",
+   "text": "A processor architecture is the plan for how the CPU, memory and buses are arranged and connected. A key choice is whether instructions and data share one memory or each have their own.",
+   "title": "What an architecture is",
+   "image": "images/t/eb5ba427bb42.gif",
+   "id": "adc9ed9611"
+  },
+  {
+   "type": "question",
+   "question": "What does a processor architecture describe?",
+   "choices": [
+    "How the CPU, memory and buses are arranged and connected",
+    "How fast the clock ticks",
+    "How many programs are installed",
+    "How much data fits on the disk"
+   ],
+   "answer": "How the CPU, memory and buses are arranged and connected",
+   "explanation": "The architecture is the overall plan for how the parts are laid out and joined up.",
+   "variants": [
+    {
+     "question": "Deciding whether instructions and data share one memory is a decision about the…",
+     "choices": [
+      "Architecture",
+      "Clock speed",
+      "Number of cores",
+      "Size of the cache"
+     ],
+     "answer": "Architecture",
+     "explanation": "How memory and buses are arranged is the processor's architecture."
+    }
+   ],
+   "id": "d24e5408ec"
+  },
+  {
+   "type": "info",
+   "text": "Von Neumann uses one memory and one set of buses for data and instructions. It's simpler and cheaper, but data and instructions can't be fetched at the same time (the Von Neumann bottleneck).",
+   "title": "Von Neumann architecture",
+   "image": "images/t/45de2eec2816.gif",
+   "id": "b05e027bf2"
+  },
+  {
+   "type": "written",
+   "question": "Explain why the Von Neumann bottleneck occurs.",
+   "points": [
+    {
+     "text": "Instructions and data share the same bus/memory",
+     "keywords": [
+      "same bus",
+      "share*",
+      "single bus",
+      "one bus",
+      "same memory"
+     ]
+    },
+    {
+     "text": "So they can't be fetched at the same time and the CPU waits",
+     "keywords": [
+      "same time",
+      "wait*",
+      "one at a time",
+      "one after",
+      "slow*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Instructions and data share one memory and one set of buses, so only one can be fetched at a time. The CPU has to wait while data and instructions take turns, which limits speed.",
+   "variants": [
+    {
+     "question": "Explain why a Von Neumann CPU may have to wait when it fetches an instruction and then its data.",
+     "points": [
+      {
+       "text": "Instructions and data share the same bus/memory",
+       "keywords": [
+        "same bus",
+        "share*",
+        "single bus",
+        "one bus",
+        "same memory"
+       ]
+      },
+      {
+       "text": "So only one can be fetched at a time and the CPU waits",
+       "keywords": [
+        "same time",
+        "wait*",
+        "one at a time",
+        "one after",
+        "slow*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Instructions and data share one bus and one memory, so only one of them can be fetched at a time. The CPU has to wait while they take turns."
+    },
+    {
+     "question": "Explain how sharing one bus between instructions and data limits the speed of a processor.",
+     "points": [
+      {
+       "text": "Instructions and data have to use the same bus",
+       "keywords": [
+        "same bus",
+        "share*",
+        "single bus",
+        "one bus",
+        "same memory"
+       ]
+      },
+      {
+       "text": "So they can't be transferred at the same time, which slows the CPU",
+       "keywords": [
+        "same time",
+        "wait*",
+        "one at a time",
+        "one after",
+        "slow*",
+        "delay*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Because instructions and data use the same bus, they cannot be transferred at the same time. The CPU has to wait for each in turn, which slows it down."
+    }
+   ],
+   "id": "b1cf4b44dc"
+  },
+  {
+   "type": "question",
+   "question": "What name is given to the limit on speed caused by instructions and data sharing one bus?",
+   "answer": [
+    "von neumann bottleneck",
+    "bottleneck"
+   ],
+   "variants": [
+    {
+     "question": "Which architecture suffers from a bottleneck because instructions and data share one bus?",
+     "answer": [
+      "von neumann",
+      "von neumann architecture"
+     ]
+    },
+    {
+     "question": "Harvard architecture avoids a limit on speed that Von Neumann machines have. What is this limit called?",
+     "answer": [
+      "von neumann bottleneck",
+      "bottleneck"
+     ]
+    }
+   ],
+   "id": "331957d1b6"
+  },
+  {
+   "type": "question",
+   "question": "Which describes a Von Neumann architecture?",
+   "choices": [
+    "One memory and one set of buses shared by instructions and data",
+    "Separate memories for instructions and data",
+    "Separate buses but one memory",
+    "Only registers, with no main memory"
+   ],
+   "answer": "One memory and one set of buses shared by instructions and data",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which statement is true of a Von Neumann architecture?",
+     "choices": [
+      "Instructions and data are stored in the same memory",
+      "Instructions are stored in ROM and data in RAM on separate buses",
+      "It has separate instruction and data caches only",
+      "It has no main memory"
+     ],
+     "answer": "Instructions and data are stored in the same memory"
+    },
+    {
+     "question": "Why can't a Von Neumann CPU fetch an instruction and read data in the same cycle?",
+     "choices": [
+      "They share the same bus",
+      "The ALU is busy",
+      "The registers are too small",
+      "The clock is too slow"
+     ],
+     "answer": "They share the same bus"
+    }
+   ],
+   "id": "38cedf1315"
+  },
+  {
+   "type": "info",
+   "text": "In Von Neumann machines, programs are stored in memory as binary, in the same way as data. The CPU fetches instructions like data, so a program can be loaded, or treated as data by other programs such as compilers.",
+   "title": "Stored program concept",
+   "image": "images/t/cc6b6c81c9de.gif",
+   "id": "d2fdc3d038"
+  },
+  {
+   "type": "question",
+   "question": "Which feature of the Von Neumann design lets a compiler produce a program and then load it to run?",
+   "choices": [
+    "Instructions are stored in the same memory as data",
+    "Programs are stored only in ROM",
+    "The CPU has two separate memories",
+    "The ALU stores programs"
+   ],
+   "answer": "Instructions are stored in the same memory as data",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Which is a consequence of the stored program concept?",
+     "choices": [
+      "A program can be loaded into memory and treated as data by another program",
+      "Programs can only be held in ROM",
+      "Programs cannot be changed once loaded",
+      "Data can only be held in the registers"
+     ],
+     "answer": "A program can be loaded into memory and treated as data by another program"
+    },
+    {
+     "question": "In a Von Neumann machine, how are programs held in memory?",
+     "choices": [
+      "As binary, in the same way as data",
+      "As text, in a separate memory",
+      "Only in the cache",
+      "As hexadecimal in ROM"
+     ],
+     "answer": "As binary, in the same way as data"
+    }
+   ],
+   "id": "7c84eb0d87"
+  },
+  {
+   "type": "info",
+   "text": "One memory and one set of buses make Von Neumann simpler and cheaper to build. Spare memory can hold programs or data, so none is wasted, and programs are easy to load.",
+   "title": "Benefits of Von Neumann",
+   "image": "images/t/2d027e4ea754.gif",
+   "id": "14638e0417"
+  },
+  {
+   "type": "question",
+   "question": "A Von Neumann computer has spare memory free. What can it be used for?",
+   "choices": [
+    "Either programs or data",
+    "Only programs",
+    "Only data",
+    "Only the operating system"
+   ],
+   "answer": "Either programs or data",
+   "explanation": "In Von Neumann one memory holds both, so free space can be used for either.",
+   "variants": [
+    {
+     "question": "Which memory layout lets spare space hold either instructions or data?",
+     "choices": [
+      "One shared memory",
+      "Two separate memories",
+      "Registers only",
+      "ROM only"
+     ],
+     "answer": "One shared memory",
+     "explanation": "With one shared memory, any free space can hold instructions or data."
+    }
+   ],
+   "id": "cfd97996a8"
+  },
+  {
+   "type": "info",
+   "text": "In Von Neumann machines instructions and data share one writable memory. A faulty or malicious program can overwrite instructions, or data can be run as code. Harvard's separate instruction memory avoids this.",
+   "title": "Shared memory risk",
+   "image": "images/t/54f0188b5b9f.gif",
+   "tier": "stretch",
+   "id": "37c716e817"
+  },
+  {
+   "type": "question",
+   "question": "Why can a faulty program in a Von Neumann machine sometimes overwrite instructions of another program?",
+   "choices": [
+    "Instructions are held in the same writable memory as data",
+    "The address bus is too narrow",
+    "The control bus is two-way",
+    "The CPU has no registers"
+   ],
+   "answer": "Instructions are held in the same writable memory as data",
+   "tier": "stretch",
+   "variants": [
+    {
+     "question": "Why might data be run as if it were code in a Von Neumann machine?",
+     "choices": [
+      "Instructions and data are held in the same memory",
+      "The data bus is too wide",
+      "The ALU cannot tell opcodes apart",
+      "The CPU has no cache"
+     ],
+     "answer": "Instructions and data are held in the same memory"
+    },
+    {
+     "question": "Which architecture protects instructions from being overwritten by keeping them in a separate memory?",
+     "choices": [
+      "Harvard",
+      "Von Neumann",
+      "A single-memory design",
+      "Any design with a cache"
+     ],
+     "answer": "Harvard"
+    }
+   ],
+   "id": "aeb7257f0d"
+  },
+  {
+   "type": "info",
+   "text": "Harvard uses separate memories and buses for instructions and data, so both can be fetched at once. The memories can differ in size and type. Used in embedded systems (e.g. washing machines) and DSPs (signal-processing chips).",
+   "title": "Harvard architecture",
+   "image": "images/t/2c649bba1009.gif",
+   "id": "0b0e3d8df3"
+  },
+  {
+   "type": "question",
+   "question": "Which architecture uses separate memories and buses for data and instructions?",
+   "choices": [
+    "Harvard",
+    "Von Neumann",
+    "CISC",
+    "RISC"
+   ],
+   "answer": "Harvard",
+   "variants": [
+    {
+     "question": "Which architecture has one memory and one set of buses shared by instructions and data?",
+     "choices": [
+      "Von Neumann",
+      "Harvard",
+      "RISC",
+      "CISC"
+     ],
+     "answer": "Von Neumann"
+    },
+    {
+     "question": "Which statement describes a Harvard architecture?",
+     "choices": [
+      "Instructions and data have separate memories and buses",
+      "Instructions and data share one memory",
+      "It has no cache",
+      "It can only fetch one thing at a time"
+     ],
+     "answer": "Instructions and data have separate memories and buses"
+    }
+   ],
+   "id": "9c0e322985"
+  },
+  {
+   "type": "written",
+   "question": "Give two advantages of the Harvard architecture over the Von Neumann architecture.",
+   "points": [
+    {
+     "text": "Instructions and data can be fetched at the same time / in parallel",
+     "keywords": [
+      "same time",
+      "simultaneous*",
+      "parallel",
+      "both at once",
+      "concurrent*"
+     ]
+    },
+    {
+     "text": "The two memories can be different sizes/types/word lengths (e.g. instructions in ROM)",
+     "keywords": [
+      "different size*",
+      "different type*",
+      "different word",
+      "rom",
+      "optimis*",
+      "own size"
+     ]
+    },
+    {
+     "text": "Avoids the bottleneck of a shared bus / faster",
+     "keywords": [
+      "bottleneck",
+      "faster",
+      "quicker",
+      "performance"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Instructions and data can be fetched at the same time, so it's faster with no shared-bus bottleneck; and the instruction and data memories can be different sizes or types, e.g. program in ROM and data in RAM.",
+   "variants": [
+    {
+     "question": "Explain two reasons why a digital signal processor uses a Harvard architecture.",
+     "points": [
+      {
+       "text": "Instructions and data can be fetched at the same time",
+       "keywords": [
+        "same time",
+        "simultaneous*",
+        "parallel",
+        "both at once",
+        "concurrent*"
+       ]
+      },
+      {
+       "text": "The memories can be different sizes/types, e.g. program in ROM",
+       "keywords": [
+        "different size*",
+        "different type*",
+        "different word",
+        "rom",
+        "optimis*",
+        "own size"
+       ]
+      },
+      {
+       "text": "No shared-bus bottleneck, so it is faster",
+       "keywords": [
+        "bottleneck",
+        "faster",
+        "quicker",
+        "performance"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Instructions and data can be fetched at the same time, so there is no shared-bus bottleneck and it is faster. The memories can also be different sizes or types, such as the program in ROM and the data in RAM."
+    },
+    {
+     "question": "State two ways in which a Harvard architecture can be better than Von Neumann for an embedded system.",
+     "points": [
+      {
+       "text": "Instructions and data can be fetched at the same time",
+       "keywords": [
+        "same time",
+        "simultaneous*",
+        "parallel",
+        "both at once",
+        "concurrent*"
+       ]
+      },
+      {
+       "text": "Memory can be different sizes/types (e.g. fixed program in ROM)",
+       "keywords": [
+        "different size*",
+        "different type*",
+        "different word",
+        "rom",
+        "optimis*",
+        "own size"
+       ]
+      },
+      {
+       "text": "Faster as there is no bottleneck",
+       "keywords": [
+        "bottleneck",
+        "faster",
+        "quicker",
+        "performance"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Instructions and data can be fetched at the same time, so it is faster. The program can also be held in ROM and the data in RAM, each a size and type suited to its use."
+    }
+   ],
+   "id": "3c42d30b10"
+  },
+  {
+   "type": "question",
+   "question": "A washing machine's microcontroller has its fixed program in ROM and its working data in RAM, on separate buses. Which architecture is this?",
+   "choices": [
+    "Harvard",
+    "Von Neumann",
+    "CISC",
+    "Contemporary Von Neumann"
+   ],
+   "answer": "Harvard",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "A PC loads its programs from disk into the same RAM that it uses for data, over one set of buses. Which architecture is this?",
+     "choices": [
+      "Von Neumann",
+      "Harvard",
+      "CISC",
+      "Contemporary Harvard"
+     ],
+     "answer": "Von Neumann"
+    },
+    {
+     "question": "A thermostat's microcontroller keeps its program in flash memory and its data in separate SRAM, each on its own bus. Which architecture is this?",
+     "choices": [
+      "Harvard",
+      "Von Neumann",
+      "RISC",
+      "Contemporary Von Neumann"
+     ],
+     "answer": "Harvard"
+    }
+   ],
+   "id": "40b1a0f8c7"
+  },
+  {
+   "type": "question",
+   "question": "Name one type of device where Harvard architecture is commonly used.",
+   "answer": [
+    "embedded system",
+    "embedded",
+    "microcontroller",
+    "dsp",
+    "digital signal processor",
+    "washing machine"
+   ],
+   "variants": [
+    {
+     "question": "Name a type of processor designed for fast signal processing that commonly uses Harvard architecture.",
+     "answer": [
+      "dsp",
+      "digital signal processor",
+      "embedded system",
+      "embedded",
+      "microcontroller"
+     ]
+    },
+    {
+     "question": "Name a kind of small computer built into appliances such as microwaves that often uses Harvard architecture.",
+     "answer": [
+      "embedded system",
+      "embedded",
+      "microcontroller",
+      "dsp",
+      "digital signal processor",
+      "washing machine"
+     ]
+    }
+   ],
+   "id": "dfc018d171"
+  },
+  {
+   "type": "info",
+   "text": "Harvard needs two memories and two sets of buses, so the processor is more complex and costlier to build. Free space in one memory can't be used by the other, and a program can't easily be loaded as data.",
+   "title": "Harvard drawbacks",
+   "image": "images/t/88d1f1db2ef0.gif",
+   "id": "957880cea2"
+  },
+  {
+   "type": "question",
+   "question": "Which is a disadvantage of Harvard architecture compared with Von Neumann?",
+   "choices": [
+    "It needs two memories and two sets of buses, so it costs more to build",
+    "It cannot fetch an instruction and data at the same time",
+    "It uses one memory, so programs and data compete for space",
+    "It is slower because it has fewer buses"
+   ],
+   "answer": "It needs two memories and two sets of buses, so it costs more to build",
+   "explanation": "Separate instruction and data memories and buses make the processor more complex and costly.",
+   "variants": [
+    {
+     "question": "A Harvard machine has spare space in its data memory but its instruction memory is full. What is the problem?",
+     "choices": [
+      "The spare data memory cannot be used to hold more instructions",
+      "The spare space is automatically shared with instruction memory",
+      "The program is loaded as data and runs anyway",
+      "The buses are too slow to reach the spare space"
+     ],
+     "answer": "The spare data memory cannot be used to hold more instructions",
+     "explanation": "In Harvard architecture free space in one memory cannot be used by the other."
+    }
+   ],
+   "id": "7b2fed58b7"
+  },
+  {
+   "type": "written",
+   "question": "Give two disadvantages of Harvard architecture compared with Von Neumann.",
+   "points": [
+    {
+     "text": "More complex/costly as two memories and sets of buses are needed",
+     "keywords": [
+      "complex*",
+      "cost*",
+      "expensive",
+      "more buses",
+      "two buses",
+      "two memories"
+     ]
+    },
+    {
+     "text": "Spare memory in one can't be used by the other / harder to load programs as data",
+     "keywords": [
+      "spare",
+      "unused",
+      "wasted",
+      "cannot be shared",
+      "can't be shared",
+      "load*"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "It needs two memories and two sets of buses, so it is more complex and costs more. Unused space in the instruction memory cannot be used for data, and vice versa.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Explain why a Harvard architecture processor costs more to build than a Von Neumann one.",
+     "points": [
+      {
+       "text": "It needs two memories and two sets of buses",
+       "keywords": [
+        "two memories",
+        "two buses",
+        "more buses",
+        "separate memor*"
+       ]
+      },
+      {
+       "text": "So it is more complex and expensive",
+       "keywords": [
+        "complex*",
+        "cost*",
+        "expensive",
+        "more"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "A Harvard processor needs two separate memories and two sets of buses, which makes it more complex and so more expensive to build."
+    },
+    {
+     "question": "A designer chooses Von Neumann rather than Harvard for a general-purpose computer. Give two reasons.",
+     "points": [
+      {
+       "text": "It is simpler / cheaper as there is only one memory and one set of buses",
+       "keywords": [
+        "simpler",
+        "cheaper",
+        "cost*",
+        "one memory",
+        "one bus",
+        "simple"
+       ]
+      },
+      {
+       "text": "Spare memory can be used for either, and programs can be loaded as data",
+       "keywords": [
+        "spare",
+        "flexible",
+        "shared",
+        "either",
+        "load*"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Von Neumann is simpler and cheaper because it has one memory and one set of buses. Any spare memory can be used for either instructions or data, and programs can easily be loaded as data."
+    }
+   ],
+   "id": "d99576050d"
+  },
+  {
+   "type": "info",
+   "text": "Choose Von Neumann for general-purpose computers. The programs change all the time, so memory must be flexible and easy to load, and a lower cost matters more than the very last bit of speed.",
+   "title": "Choose Von Neumann when…",
+   "image": "images/t/3fe4da7a920a.gif",
+   "id": "3431d1d2d9"
+  },
+  {
+   "type": "question",
+   "question": "Which device suits a Von Neumann design best?",
+   "choices": [
+    "A laptop where users install new programs",
+    "A washing machine with one fixed program",
+    "A hearing aid's sound-processing chip",
+    "A microwave's timer controller"
+   ],
+   "answer": "A laptop where users install new programs",
+   "explanation": "A general-purpose laptop loads many different programs into one flexible memory.",
+   "variants": [
+    {
+     "question": "A computer will run many different programs that are installed and removed. Which architecture suits it?",
+     "choices": [
+      "Von Neumann, as one flexible memory holds any program or data",
+      "Harvard, as its program is fixed in ROM",
+      "Harvard, as it has the cheapest circuitry",
+      "Von Neumann, as it fetches both at once"
+     ],
+     "answer": "Von Neumann, as one flexible memory holds any program or data",
+     "explanation": "Changing programs need a flexible shared memory that is easy to load, which is Von Neumann."
+    }
+   ],
+   "id": "dac3a173d0"
+  },
+  {
+   "type": "info",
+   "text": "Choose Harvard for embedded systems and DSPs. The program is fixed (often in ROM), speed and steady timing matter, and the extra cost of two memories and buses is acceptable.",
+   "title": "Choose Harvard when…",
+   "image": "images/t/f1a8a74ca3bc.gif",
+   "id": "2766d0ba79"
+  },
+  {
+   "type": "question",
+   "question": "A hearing-aid chip must process sound with no delay, and its program never changes. Which architecture suits?",
+   "choices": [
+    "Harvard",
+    "Von Neumann",
+    "CISC",
+    "SIMD"
+   ],
+   "answer": "Harvard",
+   "explanation": "A fixed program, fast fetching and steady timing point to Harvard.",
+   "variants": [
+    {
+     "question": "An engine controller must fetch instructions and data at the same time, with a program that never changes. Which architecture suits?",
+     "choices": [
+      "Harvard",
+      "Von Neumann",
+      "RISC",
+      "MIMD"
+     ],
+     "answer": "Harvard",
+     "explanation": "Separate instruction and data memories let both be fetched at once, and the fixed program can sit in ROM."
+    }
+   ],
+   "id": "42ff88df79"
+  },
+  {
+   "type": "info",
+   "text": "Modern processors mix the two: separate instruction and data caches (Harvard) with a single main memory (Von Neumann).",
+   "title": "Contemporary architecture",
+   "image": "images/t/40e860f53288.gif",
+   "id": "d4790f264c"
+  },
+  {
+   "type": "question",
+   "question": "Most modern CPUs have separate instruction and data caches but one main memory. This is…",
+   "choices": [
+    "A mix of Harvard and Von Neumann ideas",
+    "Pure Von Neumann",
+    "Pure Harvard",
+    "A RISC-only design"
+   ],
+   "answer": "A mix of Harvard and Von Neumann ideas",
+   "variants": [
+    {
+     "question": "Which feature of a modern CPU is a Von Neumann idea?",
+     "choices": [
+      "A single main memory for instructions and data",
+      "Separate instruction and data caches",
+      "Separate buses to separate memories",
+      "Having no main memory"
+     ],
+     "answer": "A single main memory for instructions and data"
+    },
+    {
+     "question": "Which feature of a modern CPU is a Harvard idea?",
+     "choices": [
+      "Separate instruction and data caches",
+      "A single main memory",
+      "Instructions stored as data in RAM",
+      "Sharing one bus for all transfers"
+     ],
+     "answer": "Separate instruction and data caches"
+    }
+   ],
+   "id": "d2415bd1b4"
+  },
+  {
+   "type": "question",
+   "question": "Which parts of a Harvard-style design appear inside most modern CPUs? (one word: caches or registers)",
+   "answer": [
+    "caches",
+    "cache"
+   ],
+   "tier": "exam",
+   "explanation": "Separate instruction and data caches are the Harvard feature inside a contemporary CPU.",
+   "variants": [
+    {
+     "question": "In a contemporary CPU, instructions and data are kept together in a single Von Neumann-style memory. Is this the cache or the main memory? (two words or fewer)",
+     "answer": [
+      "main memory",
+      "memory",
+      "ram"
+     ]
+    },
+    {
+     "question": "Modern CPUs have separate L1 caches for instructions and for what other kind of information? (one word)",
+     "answer": [
+      "data"
+     ]
+    }
+   ],
+   "id": "5d879022aa"
+  },
+  {
+   "type": "info",
+   "text": "Split L1 caches let the CPU fetch an instruction and data at once (Harvard speed). A single main memory keeps programs and data flexible and easy to load (Von Neumann simplicity).",
+   "title": "Why contemporary designs mix them",
+   "image": "images/t/7164e728d439.gif",
+   "id": "7874fb30c7"
+  },
+  {
+   "type": "question",
+   "question": "Why do modern CPUs use split L1 caches for instructions and data?",
+   "choices": [
+    "So an instruction and data can be fetched at the same time",
+    "So programs and data are held in separate main memories",
+    "So the CPU needs only one bus",
+    "So programs cannot be loaded as data"
+   ],
+   "answer": "So an instruction and data can be fetched at the same time",
+   "explanation": "Split L1 caches give Harvard-style simultaneous access while main memory stays shared.",
+   "variants": [
+    {
+     "question": "Why is a single shared main memory kept in modern computers?",
+     "choices": [
+      "Programs and data stay flexible and easy to load",
+      "It lets instructions and data be fetched together",
+      "It removes the need for any cache",
+      "It needs two sets of buses"
+     ],
+     "answer": "Programs and data stay flexible and easy to load",
+     "explanation": "One shared memory gives Von Neumann simplicity and flexibility."
+    }
+   ],
+   "id": "8f0fdae3d7"
+  },
+  {
+   "type": "written",
+   "question": "Explain why most modern processors use a mixture of Von Neumann and Harvard architecture.",
+   "points": [
+    {
+     "text": "Separate instruction and data caches allow both to be fetched at the same time",
+     "keywords": [
+      "separate cache*",
+      "same time",
+      "simultaneous*",
+      "parallel",
+      "both"
+     ]
+    },
+    {
+     "text": "A single main memory is simpler / more flexible / any space can hold either",
+     "keywords": [
+      "single memory",
+      "one memory",
+      "flexible",
+      "simpler",
+      "cheaper",
+      "shared"
+     ]
+    }
+   ],
+   "marks": 2,
+   "model_answer": "Separate instruction and data caches mean both can be accessed at the same time, which avoids the Von Neumann bottleneck. A single main memory is simpler, cheaper and flexible because any space can hold programs or data.",
+   "tier": "exam",
+   "variants": [
+    {
+     "question": "Give one benefit of separate instruction and data caches, and one benefit of a single main memory.",
+     "points": [
+      {
+       "text": "Separate caches let instructions and data be fetched at the same time",
+       "keywords": [
+        "separate cache*",
+        "same time",
+        "simultaneous*",
+        "parallel",
+        "both"
+       ]
+      },
+      {
+       "text": "A single main memory is simpler/more flexible",
+       "keywords": [
+        "single memory",
+        "one memory",
+        "flexible",
+        "simpler",
+        "cheaper",
+        "shared"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Separate instruction and data caches let both be accessed at the same time. A single main memory is simpler and more flexible as any space can hold programs or data."
+    },
+    {
+     "question": "Describe how a modern CPU gets both the speed of Harvard and the flexibility of Von Neumann.",
+     "points": [
+      {
+       "text": "Split instruction and data caches allow both to be fetched at once",
+       "keywords": [
+        "separate cache*",
+        "split",
+        "same time",
+        "simultaneous*",
+        "parallel",
+        "both"
+       ]
+      },
+      {
+       "text": "One main memory means any space can hold programs or data",
+       "keywords": [
+        "single memory",
+        "one memory",
+        "flexible",
+        "any space",
+        "shared"
+       ]
+      }
+     ],
+     "marks": 2,
+     "model_answer": "Split instruction and data caches allow both to be fetched at once, which gives Harvard-style speed. A single main memory in which any space can hold programs or data gives Von Neumann-style flexibility."
+    }
+   ],
+   "id": "4db0b8f30f"
+  },
+  {
+   "type": "info",
+   "text": "Von Neumann has one memory and bus set. Harvard has separate memories and buses. Contemporary CPUs use Harvard-style split caches over a single Von Neumann-style main memory.",
+   "title": "Architectures compared",
+   "image": "images/t/43f4bc4c83bf.gif",
+   "id": "f52f57f3bd"
+  },
+  {
+   "type": "question",
+   "question": "Which architecture can fetch an instruction and data in the same cycle by using separate buses?",
+   "choices": [
+    "Harvard",
+    "Von Neumann",
+    "Both can, in every case",
+    "Neither can"
+   ],
+   "answer": "Harvard",
+   "variants": [
+    {
+     "question": "Which architecture uses one set of buses, so instruction and data fetches cannot overlap?",
+     "choices": [
+      "Von Neumann",
+      "Harvard",
+      "Contemporary",
+      "Neither, they always overlap"
+     ],
+     "answer": "Von Neumann"
+    },
+    {
+     "question": "Which architecture has split caches over a single main memory?",
+     "choices": [
+      "Contemporary",
+      "Pure Harvard",
+      "Pure Von Neumann",
+      "CISC"
+     ],
+     "answer": "Contemporary"
+    }
+   ],
+   "id": "a209f7d467"
+  },
+  {
+   "type": "question",
+   "question": "Which of Von Neumann, Harvard or contemporary architecture uses only one set of buses and one memory?",
+   "answer": [
+    "von neumann"
+   ],
+   "tier": "stretch",
+   "explanation": "Harvard has two of each; contemporary designs combine the two ideas.",
+   "variants": [
+    {
+     "question": "Which of Von Neumann, Harvard or contemporary architecture has completely separate memories for instructions and data? (one word)",
+     "answer": [
+      "harvard"
+     ]
+    },
+    {
+     "question": "Which of Von Neumann, Harvard or contemporary architecture has split caches over one main memory? (one word)",
+     "answer": [
+      "contemporary"
+     ]
+    }
+   ],
+   "id": "ded8ac2ae7"
+  }
+ ]
+}

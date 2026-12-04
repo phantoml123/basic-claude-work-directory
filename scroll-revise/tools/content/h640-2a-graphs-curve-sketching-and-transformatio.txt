@@ -1,0 +1,790 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Graphs, curve sketching and transformations
+>> Graphs of functions, intercepts, completing the square, polynomials, y = a/x and a/x², stationary points, transformations (MC1–C9)
+
+i: Sketching curves :: To sketch a curve, find where it crosses the axes (y-intercept: x = 0; roots: y = 0), its turning points (peaks and dips), and where it heads for very large x, written x → ±∞.
+d: list Axis crossings | Turning points | Ends as x → ±∞
+
+s: Turning point of a completed square
+let: p = nz(-7, 7)
+let: k = nz(-9, 9)
+q: Write down the coordinates of the turning point of y = (x {s(-p)})^2 {s(k)}.
+a: ( [{p}] , [{k}] )
+
+i: Completing the square :: y = a(x + p)² + q has turning point (−p, q) and line of symmetry x = −p. It is a minimum if a > 0 and a maximum if a < 0.
+d: graph (x-3)^2 + 2 :: y = (x − 3)² + 2 ; pt 3,2 :: minimum @ -1 7 -1 10 @ x @ y
+
+s: Completing the square
+let: h = nz(-6, 6)
+let: k = nz(-9, 9)
+let: b = 2*h
+let: d = h*h + k
+where: d != 0
+q: Write {poly((1, 2), (b, 1), (d, 0))} in the form (x + p)^2 + q.
+step: B1 | Half the x coefficient: p = [{h}]
+or: Expand (x + p)^2 + q and equate coefficients: 2p = {b}, so p = {h}
+step: M1 | q = {d} - {h*h} = [{k}]
+or: p^2 + q = {d}, so q = {d} - {h*h}
+a: p = [{h}] , q = [{k}]
+x: Half the x coefficient is p = {h}. Then q = {d} − {h}² = {k}.
+
+s: Minimum point of a quadratic
+let: h = nz(-5, 5)
+let: k = nz(-6, 8)
+let: b = -2*h
+let: d = h*h + k
+q: The diagram shows the curve y = {poly((1, 2), (b, 1), (d, 0))}. Its minimum point is P. Find the coordinates of P.
+dg: graph {h-4} {h+4} {k-3} {k+13}; plot {poly((1, 2), (b, 1), (d, 0))}; point {h} {k} "P"
+step: M1 | Complete the square: y = (x {s(-h)})^2 + [{k}]
+or: dy/dx = 2x {s(b)} = 0 gives x = {h}, then y = {k} at that point
+a: P = ( [{h}] , [{k}] )
+x: y = (x {s(-h)})² + {k}, so the minimum point is ({h}, {k}).
+
+s: Maximum value of a quadratic
+tier: exam
+let: h = nz(-5, 5)
+let: b = 2*h
+let: d = rint(-9, 9)
+q: Find the maximum value of y = {poly((-1, 2), (b, 1), (d, 0))}.
+step: M1 | Take out −1 and complete the square: y = −(x {s(-h)})^2 + [{h*h}] {s(d)}
+or: dy/dx = −2x {s(b)} = 0 gives x = {h}, then substitute into y
+step: A1 | The maximum is when the bracket is 0, at x = [{h}]
+a: Maximum value of y = [{h*h + d}]
+slip: {d} :: Complete the square: the bracket gives {h*h} as well as {d}.
+x: y = −(x {s(-h)})² + {h*h + d}, which is largest when the bracket is 0.
+
+i: Minimum of x² + bx + c :: Completing the square gives x² + bx + c = (x + b/2)² + c − b²/4. So its minimum value is c − b²/4, reached at x = −b/2.
+d: eq x² + bx + c = (x + b/2)² + c − b²/4 | b/2 :: half the x coefficient | c − b²/4 :: minimum value | x = −b/2 :: where it occurs
+tier: stretch
+
+s: Minimum value of x² + bx + c
+tier: stretch
+let: h = nz(-6, 6)
+let: b = 2*h
+let: k = rint(1, 15)
+let: d = h*h + k
+q: What is the minimum value of {poly((1, 2), (b, 1), (d, 0))}?
+step: M1 | Complete the square: (x {s(h)})^2 + [{k}]
+a: Minimum value = [{k}]
+slip: {d} :: That is c. Complete the square: the minimum is c − (b/2)².
+x: (x {s(h)})² + {k}, so the minimum is {d} − {h*h} = {k}.
+
+i: Finding c from a minimum :: If the minimum value is given, set c − b²/4 equal to it and solve for c. Example: x² + 6x + c has minimum c − 9.
+d: flow x² + 6x + c | (x + 3)² + (c − 9) | Minimum = c − 9 | Set equal to the given value
+tier: stretch
+
+s: Finding c from the minimum value
+tier: stretch
+let: h = nz(-6, 6)
+let: b = 2*h
+let: m = rint(-9, 9)
+q: {poly((1, 2), (b, 1))} + c has minimum value {m}. Find c.
+step: M1 | Complete the square: (x {s(h)})^2 + (c - [{h*h}])
+step: M1 | The minimum is c − {h*h}, so c − {h*h} = [{m}]
+a: c = [{m + h*h}]
+slip: {m - h*h} :: Add {h*h} to both sides of c − {h*h} = {m}.
+x: (x {s(h)})² + (c − {h*h}) has minimum c − {h*h}. Set it equal to {m}.
+
+i: Where a curve meets the axes :: A curve meets the y-axis where x = 0 (the y-intercept) and the x-axis where y = 0. So its x-intercepts are the roots of f(x) = 0.
+d: flow y = f(x) | Set y = 0 | Solve f(x) = 0 | x-intercepts
+
+s: y-intercept of a factorised cubic
+let: r1 = nz(-5, 5)
+let: r2 = nz(-5, 5)
+let: r3 = nz(-5, 5)
+q: Find the y-intercept of y = (x {s(r1)})(x {s(r2)})(x {s(r3)}).
+a: y = [{r1*r2*r3}]
+slip: {-r1*r2*r3} :: Put x = 0 in each bracket: the brackets give {r1}, {r2} and {r3}.
+x: Put x = 0: {br(r1)} × {br(r2)} × {br(r3)} = {r1*r2*r3}.
+
+s: Number of roots of a completed square
+tier: exam
+let: p = nz(-6, 6)
+let: k = rint(-5, 5)
+let: rhs = '' if k == 0 else ' ' + s(k)
+let: n = 0 if k > 0 else (1 if k == 0 else 2)
+q: How many roots does (x {s(-p)})^2{rhs} = 0 have?
+a: Number of roots = [{n}]
+x: (x {s(-p)})² is never negative, so its smallest value is {k}: the curve is above, touching or below the x-axis.
+
+i: Where two curves meet :: Curves y = f(x) and y = g(x) meet where their y-values are equal, so solve f(x) = g(x). Example: y = x³ and y = 4x meet where x³ = 4x.
+d: eq f(x) = g(x) | f(x), g(x) :: the two curves | solve :: gives the x-coordinates where they meet
+
+s: Intersections of y = x³ and y = kx
+tier: exam
+let: k = nz(-12, 12)
+q: How many times do y = x^3 and y = {k}x meet?
+a: Number of points = [{3 if k > 0 else 1}]
+x: x³ = {k}x gives x(x² {s(-k)}) = 0, so x = 0 and x² = {k}.
+
+i: Single and repeated roots :: A single root: the curve crosses the axis. A repeated root (a squared factor like (x − 1)²): it touches the axis and turns back. A triple root: it flattens as it crosses (a point of inflection).
+d: graph (x + 2) * (x - 1)^2 :: repeated root at 1 ; pt -2,0 :: single root @ -3 3 -3 8 @ x @ y
+
+s: Touching or crossing
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+where: a + b != 0
+let: at = pick(a, -b)
+let: ys = [(x/4 - a)**2*(x/4 + b) for x in range(4*min(a, -b) - 12, 4*max(a, -b) + 13)]
+let: lo = min(ys) - 2
+let: hi = max(ys) + 2
+q: The diagram shows the curve y = (x {s(-a)})^2(x {s(b)}). Does the curve touch or cross the x-axis at x = {at}?
+dg: graph {min(a, -b)-3} {max(a, -b)+3} {lo} {hi}; plot (x - ({a}))^2*(x + ({b})); point {at} 0
+a: The curve [{'Touches' if at == a else 'Crosses'} ; choose Touches|Crosses] the x-axis at x = {at}
+x: (x {s(-a)}) is squared, so at x = {a} the curve touches the axis; (x {s(b)}) is a single factor, so at x = {-b} it crosses.
+
+i: End behaviour of polynomials :: For large |x| the leading term (the highest power of x) dominates. Odd degree: the ends go opposite ways. Even degree: both ends go the same way. A positive leading coefficient means the right end goes up.
+d: grid Leading coeff. ; Odd degree ; Even degree | Positive ; down-left, up-right ; both ends up | Negative ; up-left, down-right ; both ends down
+
+s: End behaviour of a polynomial
+let: n = rint(2, 5)
+let: a = nz(-5, 5)
+let: k = nz(-9, 9)
+let: right = pick(True, False)
+let: up = (a > 0) if right else ((a > 0) == (n % 2 == 0))
+q: What happens to y = {poly((k, 1), (a, n))} as x → {'∞' if right else '−∞'}?
+a: y → [{'∞' if up else '−∞'} ; choose ∞|−∞]
+x: The leading term {term(a, 'x', n)} dominates for large |x|.
+
+mc: Which describes y = 2x⁴ − x as x → ±∞?
+* Both ends go up
+- Both ends go down
+- Left end down, right end up
+- Left end up, right end down
+tier: exam
+alt: Which describes y = −x⁴ + 5x² as x → ±∞?
+* Both ends go down
+- Both ends go up
+- Left end down, right end up
+- Left end up, right end down
+x: Even degree with negative leading coefficient: both ends go down.
+alt: Which describes y = x³ − 2x² as x → ±∞?
+* Left end down, right end up
+- Both ends go up
+- Both ends go down
+- Left end up, right end down
+x: Odd degree with positive leading coefficient: left end down, right end up.
+
+i: Order of a root :: A factor (x − a)ⁿ gives a root of order n. Odd n: the curve crosses the axis (n = 1 straight, n ≥ 3 flat). Even n: it touches the axis at a turning point.
+d: grid Factor ; Order ; At the root | (x − a) ; 1 ; crosses | (x − a)² ; 2 ; touches | (x − a)³ ; 3 ; flat crossing
+
+s: Distinct points on the x-axis
+let: r1 = nz(-5, 5)
+let: r2 = nz(-5, 5)
+let: r3 = nz(-5, 5)
+let: r4 = nz(-5, 5)
+where: len({r1, r2, r3, r4}) == 4
+let: nf = pick(2, 3, 4)
+let: e1 = rint(1, 3)
+let: e2 = rint(1, 3)
+let: e3 = rint(1, 3)
+let: e4 = rint(1, 3)
+let: fac = lambda r, e: '(x ' + s(-r) + ')' + ('' if e == 1 else '^' + str(e))
+let: txt = ''.join(fac(r, e) for r, e in zip([r1, r2, r3, r4][:nf], [e1, e2, e3, e4][:nf]))
+q: How many distinct points does y = {txt} meet the x-axis?
+a: Number of points = [{nf}]
+slip: {sum([e1, e2, e3, e4][:nf])} :: A repeated root is only one point: count each different factor once.
+x: Each different bracket gives one root, however many times it is squared or cubed.
+
+mc: At x = −1, the curve y = (x + 1)³(x − 2)² …
+* Crosses the x-axis with a flat (inflection) shape
+- Touches the x-axis and turns back
+- Crosses the x-axis steeply
+- Does not meet the x-axis
+tier: exam
+alt: At x = 4, the curve y = (x − 4)²(x + 1)³ …
+* Touches the x-axis and turns back
+- Crosses the x-axis with a flat (inflection) shape
+- Crosses the x-axis steeply
+- Does not meet the x-axis
+x: (x − 4)² is an even-order factor, so the curve touches the axis at x = 4.
+alt: At x = 1, the curve y = (x + 2)(x − 1) …
+* Crosses the x-axis steeply
+- Crosses the x-axis with a flat (inflection) shape
+- Touches the x-axis and turns back
+- Does not meet the x-axis
+x: (x − 1) is a single factor, so the curve crosses the axis at a non-zero gradient.
+
+i: Turning points of a polynomial :: A polynomial of degree n has at most n − 1 turning points. Between any two roots there is at least one turning point, and a repeated root of even order is itself a turning point.
+d: grid Degree ; Most turning points | 2 ; 1 | 3 ; 2 | 4 ; 3 | n ; n − 1
+tier: stretch
+
+s: Turning points of a polynomial
+tier: stretch
+let: t = rint(1, 2)
+let: cr = rint(1, 2)
+let: rs = [rint(-6, 6) for i in range(t + cr)]
+where: len({*rs}) == t + cr
+let: deg = 2*t + cr
+let: tt = ' and '.join('x = ' + str(r) for r in rs[:t])
+let: cc = ' and '.join('x = ' + str(r) for r in rs[t:])
+q: A polynomial of degree {deg} has a positive leading coefficient and no roots other than those given. It touches the x-axis at {tt} and crosses it at {cc}. How many turning points does it have?
+a: Number of turning points = [{deg - 1}]
+x: A polynomial of degree n has at most n − 1 turning points, and here every one is accounted for: one between each pair of roots and one at each touching root.
+
+i: Equation from a sketch :: A polynomial with roots a, b, c has equation y = k(x − a)(x − b)(x − c). Use another point, such as the y-intercept, to find k. A touching root gives a squared factor.
+d: graph 2*(x + 1)*(x - 2)*(x - 3) :: k = 2 ; pt 0,12 :: through (0, 12) @ -2 4 -20 25 @ x @ y
+
+s: Finding k from a cubic's roots
+let: k = nz(-3, 3)
+let: r1 = nz(-4, 4)
+let: r2 = nz(-4, 4)
+let: r3 = nz(-4, 4)
+where: len({r1, r2, r3}) == 3
+let: y0 = -k*r1*r2*r3
+let: ys = [k*(x/4 - r1)*(x/4 - r2)*(x/4 - r3) for x in range(4*min(r1, r2, r3) - 4, 4*max(r1, r2, r3) + 5)]
+let: lo = min(ys + [y0]) - 3
+let: hi = max(ys + [y0]) + 3
+q: The diagram shows the curve y = k(x {s(-r1)})(x {s(-r2)})(x {s(-r3)}). It crosses the y-axis at (0, {y0}). Find k.
+dg: graph {min(r1, r2, r3)-1} {max(r1, r2, r3)+1} {lo} {hi}; plot {k}*(x - ({r1}))*(x - ({r2}))*(x - ({r3})); point 0 {y0}
+step: M1 | Put x = 0, y = {y0}: [{-r1*r2*r3}]k = {y0}
+a: k = [{k}]
+slip: {-k} :: Put x = 0 into each bracket: the product is {-r1*r2*r3}.
+x: At x = 0 the brackets give {br(-r1)} × {br(-r2)} × {br(-r3)} = {-r1*r2*r3}, so {-r1*r2*r3}k = {y0}.
+
+s: Equation of a cubic with a repeated root
+tier: exam
+let: p = nz(-3, 3)
+let: r = nz(-3, 3)
+where: p != r
+let: k = nz(-3, 3)
+let: P = -p*p*r
+let: y0 = k*P
+let: t = rint(-2, 3)
+where: t != p and t != r
+let: g = (t - p)**2*(t - r)
+let: ys = [k*(x/4 - p)**2*(x/4 - r) for x in range(4*min(p, r) - 6, 4*max(p, r) + 7)]
+let: lo = min(ys + [y0]) - 3
+let: hi = max(ys + [y0]) + 3
+q: The diagram shows a cubic curve that touches the x-axis at x = {p} and crosses it at x = {r}. Its equation is y = k(x {s(-p)})^2(x {s(-r)}), and it passes through (0, {y0}). Find y when x = {t}.
+dg: graph {min(p, r)-3} {max(p, r)+3} {lo} {hi}; plot {k}*(x - ({p}))^2*(x - ({r})); point 0 {y0}
+step: M1 | Put x = 0, y = {y0}: [{P}]k = {y0}
+step: A1 | k = [{k}]
+step: M1 | Put x = {t}: y = {k} × [{g}]
+a: y = [{k*g}]
+slip: {k*(t - p)*(t - r)} :: The factor (x {s(-p)}) is squared.
+x: Use (0, {y0}) to find k = {k}, then substitute x = {t}.
+
+i: The gradient function dy/dx :: The gradient of a curve changes from point to point, and dy/dx is its formula. To find it, differentiate each term: xⁿ becomes nxⁿ⁻¹. So y = x³ − 3x has dy/dx = 3x² − 3.
+d: eq y = x³ − 3x ⇒ dy/dx = 3x² − 3 | dy/dx :: gradient of the curve | xⁿ → nxⁿ⁻¹ :: differentiating a power
+
+s: Gradient function of a polynomial
+let: n = rint(2, 6)
+let: a = nz(-4, 4)
+let: b = nz(-9, 9)
+q: Find dy/dx when y = {poly((a, n), (b, 1))}.
+a: dy/dx = [{poly((a*n, n-1), (b, 0))}]
+slip: {poly((a, n-1), (b, 0))} :: Multiply by the power as well as taking one off it.
+x: Each term xⁿ becomes nxⁿ⁻¹, and bx becomes b.
+
+i: Stationary points :: A stationary point is where the gradient is zero, so the curve is momentarily flat, like a hilltop or valley bottom. Solve dy/dx = 0 for x, then find y.
+d: flow Find dy/dx | Solve dy/dx = 0 | Find y at each x | Stationary points (x, y)
+
+s: Where a curve is stationary
+let: m = nz(-5, 5)
+let: h = nz(-9, 9)
+q: A curve has dy/dx = {poly((m, 1), (-m*h, 0))}. At what value of x is it stationary?
+a: x = [{h}]
+x: Stationary means dy/dx = 0.
+
+i: Stationary points when sketching :: To decide if a stationary point is a maximum or minimum, differentiate again to get d²y/dx²: positive means a minimum, negative a maximum. Include intercepts and end behaviour in the sketch.
+d: list Solve dy/dx = 0 | Find y at each stationary x | d²y/dx² > 0 min, < 0 max | Add intercepts and ends
+
+s: Minimum of x³ − 3a²x
+let: a = rint(1, 5)
+let: d0 = rint(-9, 9)
+q: Find the y-coordinate of the local minimum point of y = {poly((1, 3), (-3*a*a, 1), (d0, 0))}.
+step: M1 | dy/dx = 3x^2 - {3*a*a} = 0
+step: A1 | x = [{a}] is the minimum, since d²y/dx² = 6x > 0 there
+a: y = [{-2*a**3 + d0}]
+x: dy/dx = 0 gives x = ±{a}; d²y/dx² = 6x is positive at x = {a}, where y = {a**3} − {3*a**3} {s(d0)} = {-2*a**3 + d0}.
+
+s: Maximum value of a cubic
+tier: exam
+let: p = rint(-5, 1)
+let: g = rint(1, 3)
+let: q = p + 2*g
+let: m = p + g
+let: d0 = nz(-9, 9)
+let: y = lambda x: x**3 - 3*m*x**2 + 3*p*q*x + d0
+q: Find the maximum value of y = {poly((1, 3), (-3*m, 2), (3*p*q, 1), (d0, 0))}.
+step: M1 | dy/dx = [{poly((3, 2), (-6*m, 1), (3*p*q, 0))}]
+step: A1 | dy/dx = 0 gives x = [{p}] for the maximum
+step: M1 | d²y/dx² = [{6*p - 6*m}] < 0 at x = {p}, so it is a maximum
+a: Maximum value of y = [{y(p)}]
+x: dy/dx = 3(x {s(-p)})(x {s(-q)}), so the stationary points are x = {p} and x = {q}. The maximum is at x = {p}.
+
+i: Stationary points of inflection :: A stationary point of inflection is flat (dy/dx = 0) but the curve carries on the same way, so the gradient has the same sign on both sides. d²y/dx² = 0 alone is not enough to prove it.
+d: graph x^3 :: y = x³ ; pt 0,0 :: stationary inflection @ -2 2 -4 4 @ x @ y
+
+s: Stationary point of inflection
+let: a = nz(-4, 4)
+let: b = nz(-9, 9)
+let: d0 = b - a**3
+q: y = {poly((1, 3), (-3*a, 2), (3*a*a, 1), (d0, 0))} has one stationary point. Find its y-coordinate.
+step: M1 | dy/dx = [{poly((3, 2), (-6*a, 1), (3*a*a, 0))}]
+step: A1 | dy/dx = 3(x {s(-a)})^2 = 0 gives x = [{a}]
+a: y = [{b}]
+slip: {a} :: That is the x-coordinate. Substitute it into y.
+x: dy/dx = 3(x {s(-a)})² = 0 gives x = {a}, then y = {b}. The gradient is positive on both sides: inflection.
+
+i: Gradient test for nature :: When d²y/dx² = 0, check the sign of dy/dx either side of the stationary point. Negative then positive is a minimum; positive then negative a maximum; the same sign both sides is a stationary point of inflection.
+d: grid dy/dx either side ; Nature | − then + ; minimum | + then − ; maximum | same sign ; stationary inflection
+tier: stretch
+
+s: Nature of a stationary point from dy/dx
+tier: stretch
+let: m = rint(1, 4)
+let: cf = nz(-3, 3)
+let: a = rint(1, 4)
+let: nat = 'inflection' if m % 2 == 0 else ('maximum' if cf > 0 else 'minimum')
+q: A curve has dy/dx = {term(cf, 'x', m)}(x {s(-a)}). Determine the nature of the stationary point at x = 0.
+a: The point at x = 0 is a [{nat} ; choose maximum|minimum|inflection]
+x: Just either side of 0 the bracket (x {s(-a)}) is negative, so the sign of dy/dx depends on {term(cf, 'x', m)}.
+
+mc: At x = 0 on y = x⁴, d²y/dx² = 0. The point is…
+* A minimum, found by checking the sign of the gradient
+- A point of inflection, because d²y/dx² = 0
+- A maximum
+- Not stationary
+tier: stretch
+alt: At x = 0 on y = −x⁴, d²y/dx² = 0. The point is…
+* A maximum, found by checking the sign of the gradient
+- A point of inflection, because d²y/dx² = 0
+- A minimum
+- Not stationary
+x: dy/dx = −4x³ is positive for x < 0 and negative for x > 0: a maximum.
+alt: At x = 0 on y = x³, d²y/dx² = 0. The point is…
+* A stationary point of inflection, found by checking the sign of the gradient
+- A minimum, because d²y/dx² = 0
+- A maximum
+- Not stationary
+x: dy/dx = 3x² is positive on both sides of 0, so it is a stationary point of inflection.
+
+i: Asymptotes :: An asymptote is a line a curve gets closer and closer to but never touches. As x gets huge, y = 1/x gets close to 0, so y = 0 is an asymptote. So is x = 0.
+d: graph 1/x :: y = 1/x ; 0 :: asymptote y = 0 @ -4 4 -4 4 @ x @ y
+
+q: What value does y = 8/x get closer and closer to as x gets very large?
+= 0
+= zero
+x: 8 divided by a huge number is tiny, so y approaches 0.
+alt: What value does y = 5/x get closer and closer to as x gets very large?
+= 0
+= zero
+x: 5 divided by a huge number is tiny, so y approaches 0.
+
+i: Reciprocal graphs :: y = a/x has asymptotes x = 0 and y = 0. For a > 0, y = a/x² is always positive and symmetric in the y-axis.
+d: graph 2/x :: y = 2/x ; 2/x^2 :: y = 2/x² @ -4 4 -5 5 @ x @ y
+
+mc: Which are the asymptotes of y = 3/x?
+* x = 0 and y = 0
+- x = 3 and y = 0
+- x = 0 and y = 3
+- There are none
+alt: Which curve has the lines x = 0 and y = 0 as its asymptotes?
+* y = −2/x
+- y = 2/x + 1
+- y = 2/(x − 1)
+- y = 2x
+x: y = a/x has asymptotes x = 0 and y = 0 for any a. The others have y = 1, x = 1 or no such asymptotes.
+alt: Which are the asymptotes of y = −4/x²?
+* x = 0 and y = 0
+- x = −4 and y = 0
+- x = 0 and y = −4
+- There are none
+x: y = a/x² has the axes as asymptotes.
+
+i: Quadrants :: The axes divide the plane into four quadrants, numbered anticlockwise from the top right: 1st top right, 2nd top left, 3rd bottom left, 4th bottom right.
+d: grid Quadrant ; Position | 1st ; top right | 2nd ; top left | 3rd ; bottom left | 4th ; bottom right
+
+s: Which quadrant
+let: x0 = nz(-9, 9)
+let: y0 = nz(-9, 9)
+q: The numbered quadrants go anticlockwise from the top right. Which quadrant (1, 2, 3 or 4) contains the point ({x0}, {y0})?
+a: Quadrant [{1 if x0 > 0 and y0 > 0 else (2 if x0 < 0 and y0 > 0 else (3 if x0 < 0 and y0 < 0 else 4))}]
+
+i: Quadrants of reciprocal graphs :: For a > 0, y = a/x lies in the 1st and 3rd quadrants; for a < 0, the 2nd and 4th. y = a/x² lies above the x-axis for a > 0 and below it for a < 0.
+d: vs y = a/x | a > 0 :: quadrants 1 and 3 | a < 0 :: quadrants 2 and 4 || y = a/x² | a > 0 :: above x-axis | a < 0 :: below x-axis
+
+mc: Which lies entirely below the x-axis?
+* y = −3/x²
+- y = −3/x
+- y = 3/x²
+- y = 3/x
+alt: Which lies entirely in the 1st and 2nd quadrants?
+* y = 6/x²
+- y = −6/x²
+- y = 6/x
+- y = −6/x
+x: 6/x² > 0 for all x ≠ 0, so it lies above the x-axis.
+alt: Which lies only in the 1st and 3rd quadrants?
+* y = 4/x
+- y = −4/x
+- y = 4/x²
+- y = −4/x²
+x: For a > 0, y = a/x is positive when x > 0 and negative when x < 0.
+
+mc: In which quadrants does y = −2/x lie?
+* 2nd and 4th
+- 1st and 3rd
+- 1st and 2nd
+- 3rd and 4th
+alt: In which quadrants does y = 5/x lie?
+* 1st and 3rd
+- 2nd and 4th
+- 1st and 2nd
+- 3rd and 4th
+x: For a > 0, y = a/x lies in the 1st and 3rd quadrants.
+alt: In which quadrants does y = −4/x² lie?
+* 3rd and 4th
+- 1st and 2nd
+- 2nd and 4th
+- 1st and 3rd
+x: −4/x² < 0 for all x ≠ 0, so it lies below the x-axis.
+
+i: Proportional relationships :: y = a/x means y is inversely proportional to x, so xy = a. y = a/x² means y ∝ 1/x² and x²y = a. The constant a is found from one pair of values.
+d: eq y = a/x | a :: constant (xy = a) | x :: y ∝ 1/x
+
+s: Inverse proportion
+let: X = rint(2, 6)
+let: Y = rint(2, 9)
+let: a = X*Y
+let: Z = pick(*[d for d in range(1, a + 1) if a % d == 0 and d != X])
+q: y is inversely proportional to x. y = {Y} when x = {X}. Find y when x = {Z}.
+step: M1 | xy = a, so a = [{a}]
+a: y = [{a // Z}]
+slip: {Y*Z} :: Inverse proportion: xy stays the same, it is not y = kx.
+x: xy is constant: {X} × {Y} = {a}, so y = {a}/{Z}.
+
+s: Inverse square proportion
+tier: exam
+let: X = rint(2, 5)
+let: Z = rint(1, 5)
+where: X != Z
+let: t = rint(1, 4)
+let: Y = Z*Z*t
+let: a = Y*X*X
+q: y is proportional to 1/x^2. y = {Y} when x = {X}. Find y when x = {Z}.
+step: M1 | y = a/x^2, so a = {Y} × {X}^2 = [{a}]
+a: y = [{X*X*t}]
+x: a = x²y = {a}, so y = {a}/{Z*Z}.
+
+s: Intersections of y = 1/x² with a power
+tier: stretch
+let: c0 = nz(-6, 6)
+let: kind = pick(1, 2)
+let: n = 1 if kind == 1 else (2 if c0 > 0 else 0)
+q: How many times do y = 1/x^2 and y = {term(c0, 'x', kind)} meet?
+a: Number of points = [{n}]
+x: 1/x² is always positive. Setting {term(c0, 'x', kind)} = 1/x² gives x^{kind + 2} = {F(1, c0)}.
+
+i: Transformations :: A transformation changes a graph in a regular way. A translation slides the whole graph without turning or resizing it. Sliding y = x² up by 2 gives y = x² + 2.
+d: flow y = x² | Slide up 2 | y = x² + 2
+
+s: Translating up or down
+let: k = nz(-12, 12)
+q: The graph of y = x^2 is translated {abs(k)} units {'up' if k > 0 else 'down'}. Write down the equation of the new graph.
+a: y = [x^2 {s(k)}]
+
+i: Translations :: y = f(x) + a translates the graph up by a. y = f(x + a) translates it left by a, i.e. by the vector (−a, 0).
+d: graph x^2 :: y = x² ; x^2 + 2 :: y = x² + 2 ; (x - 2)^2 :: y = (x − 2)² @ -3 5 -1 8 @ x @ y
+
+mc: The graph of y = f(x − 3) is the graph of y = f(x)…
+* Translated 3 units to the right
+- Translated 3 units to the left
+- Translated 3 units up
+- Stretched by factor 3
+alt: The graph of y = f(x + 5) is the graph of y = f(x)…
+* Translated 5 units to the left
+- Translated 5 units to the right
+- Translated 5 units up
+- Stretched by factor 5
+x: f(x + a) is a translation by (−a, 0), here 5 left.
+alt: The graph of y = f(x) − 4 is the graph of y = f(x)…
+* Translated 4 units down
+- Translated 4 units up
+- Translated 4 units to the right
+- Stretched by factor 4
+x: f(x) + a translates up by a, so a = −4 moves it down 4.
+
+s: Translating a parabola
+let: p = nz(-5, 5)
+let: q0 = nz(-5, 5)
+q: The curve y = x^2 is translated by the vector ({p}, {q0}). Find the equation of the new curve.
+step: M1 | Replace x by (x {s(-p)}): y = [(x {s(-p)})^2]
+a: y = [(x {s(-p)})^2 {s(q0)}]
+x: A translation by ({p}, {q0}) maps y = f(x) onto y = f(x {s(-p)}) {s(q0)}.
+
+i: Translation by a vector :: A translation by the vector (p, q) maps y = f(x) onto y = f(x − p) + q. The x-shift has the opposite sign inside the bracket.
+d: eq y = f(x − p) + q | p :: right by p | q :: up by q
+
+s: Equation after translating y = f(x)
+let: p = nz(-6, 6)
+let: q0 = nz(-6, 6)
+q: The curve y = f(x) is translated by the vector ({p}, {q0}). Write down the equation of the new curve.
+a: y = [f(x {s(-p)}) {s(q0)}]
+
+s: Image of a point under y = f(x − p) + q
+tier: exam
+let: a0 = nz(-6, 6)
+let: b0 = nz(-6, 6)
+let: p = nz(-6, 6)
+let: q0 = nz(-6, 6)
+q: ({a0}, {b0}) lies on y = f(x). What is the y-coordinate of its image on y = f(x {s(-p)}) {s(q0)}?
+a: y = [{b0 + q0}]
+x: The x-shift does not change y; the {s(q0)} does.
+
+s: x-coordinate of an image
+let: a0 = nz(-6, 6)
+let: b0 = nz(-6, 6)
+let: p = nz(-6, 6)
+q: ({a0}, {b0}) lies on y = f(x). What is the x-coordinate of its image on y = f(x {s(p)})?
+a: x = [{a0 - p}]
+slip: {a0 + p} :: f(x {s(p)}) moves the graph the opposite way to the sign in the bracket.
+x: f(x {s(p)}) is a translation by ({-p}, 0).
+
+i: Stretches :: A stretch pulls the graph away from an axis (or squashes it towards it). y = af(x) stretches parallel to the y-axis by scale factor a; y = f(ax) stretches parallel to the x-axis by scale factor 1/a.
+img: transformations.gif
+
+mc: y = f(2x) is a stretch of y = f(x)…
+* Parallel to the x-axis, scale factor ½
+- Parallel to the x-axis, scale factor 2
+- Parallel to the y-axis, scale factor 2
+- Parallel to the y-axis, scale factor ½
+alt: y = f(x/4) is a stretch of y = f(x)…
+* Parallel to the x-axis, scale factor 4
+- Parallel to the x-axis, scale factor ¼
+- Parallel to the y-axis, scale factor 4
+- Parallel to the y-axis, scale factor ¼
+x: f(ax) is a stretch parallel to the x-axis with scale factor 1/a; here a = ¼.
+alt: y = 3f(x) is a stretch of y = f(x)…
+* Parallel to the y-axis, scale factor 3
+- Parallel to the y-axis, scale factor ⅓
+- Parallel to the x-axis, scale factor 3
+- Parallel to the x-axis, scale factor ⅓
+x: af(x) is a stretch parallel to the y-axis with scale factor a.
+
+i: How points move :: Under each transformation, a point (x, y) on y = f(x) moves as shown. Only the coordinate affected changes, and x-changes are the reverse of what the equation seems to say.
+d: grid Equation ; Point (x, y) goes to | y = f(x) + a ; (x, y + a) | y = f(x + a) ; (x − a, y) | y = af(x) ; (x, ay) | y = f(ax) ; (x/a, y)
+
+s: Image under f(x/k)
+let: a0 = nz(-9, 9)
+let: b0 = nz(-9, 9)
+let: k = rint(2, 5)
+q: ({a0}, {b0}) lies on y = f(x). What is the x-coordinate of its image on y = f(x/{k})?
+a: x = [{a0*k}]
+slip: {F(a0, k)} :: f(x/{k}) stretches the graph by scale factor {k}: multiply, don't divide.
+
+s: Image under f(kx)
+let: t0 = nz(-6, 6)
+let: b0 = nz(-9, 9)
+let: k = rint(2, 5)
+let: a0 = k*t0
+q: ({a0}, {b0}) lies on y = f(x). What is the x-coordinate of its image on y = f({k}x)?
+a: x = [{t0}]
+slip: {a0*k} :: f({k}x) is a stretch of scale factor 1/{k}: divide.
+
+s: Minimum point after a transformation
+tier: exam
+let: p = nz(-6, 6)
+let: q0 = nz(-6, 6)
+let: A = rint(2, 4)
+let: B = nz(-9, 9)
+q: y = f(x) has a minimum at ({p}, {q0}). Find the coordinates of the minimum of y = {A}f(x) {s(B)}.
+step: B1 | The x-coordinate does not change: [{p}]
+step: M1 | The y-coordinate: {A} × {br(q0)} {s(B)} = [{A*q0 + B}]
+a: ( [{p}] , [{A*q0 + B}] )
+
+i: Image under f(bx + c) :: A point (X, Y) on y = f(x) maps to a point with the same y-coordinate, and x found by solving bx + c = X, so x = (X − c)/b. This locates new turning points and intercepts.
+d: eq x = (X − c) / b | X :: x-coordinate on y = f(x) | b, c :: from f(bx + c) | x :: new x-coordinate
+tier: stretch
+
+s: Minimum of y = f(bx + c)
+tier: stretch
+let: b = pick(2, 3, 4)
+let: xn = nz(-5, 5)
+let: cc = nz(-9, 9)
+let: X = b*xn + cc
+q: y = f(x) has a minimum at x = {X}. At what value of x does y = f({b}x {s(cc)}) have its minimum?
+step: M1 | Solve {b}x {s(cc)} = {X}: {b}x = [{X - cc}]
+a: x = [{xn}]
+x: The minimum of f is when its input equals {X}, so {b}x {s(cc)} = {X}.
+
+i: Reflections :: y = −f(x) reflects the graph in the x-axis (y → −y); y = f(−x) reflects it in the y-axis (x → −x). A function with f(−x) = f(x) is unchanged by the second.
+d: graph x^3 + x^2 :: y = x³ + x² ; -x^3 + x^2 :: y = f(−x) ; -(x^3 + x^2) :: y = −f(x) @ -2 2 -4 4 @ x @ y
+
+s: Reflecting a cubic in the y-axis
+let: b = nz(-5, 5)
+let: cc = nz(-5, 5)
+q: The curve y = {poly((1, 3), (b, 2), (cc, 1))} is reflected in the y-axis. Find the equation of the new curve.
+step: M1 | Replace x by −x. The odd powers change sign: [{poly((-1, 3), (-cc, 1))}]
+a: y = [{poly((-1, 3), (b, 2), (-cc, 1))}]
+x: y = f(−x): replace x by −x, so x³ and x change sign and x² does not.
+
+s: Image of a point under a reflection
+let: a0 = nz(-8, 8)
+let: b0 = nz(-8, 8)
+let: refl = pick(1, 2)
+q: ({a0}, {b0}) lies on y = f(x). Find the coordinates of its image on y = {'−f(x)' if refl == 1 else 'f(−x)'}.
+a: ( [{a0 if refl == 1 else -a0}] , [{-b0 if refl == 1 else b0}] )
+
+mc: y = f(−x) gives the same graph as y = f(x) when f is…
+* Symmetric about the y-axis (even)
+- Symmetric about the x-axis
+- Always positive
+- A straight line through the origin
+tier: stretch
+alt: Which curve is unchanged by reflection in the y-axis?
+* y = x⁴ − 3x²
+- y = x³ − 3x
+- y = x² + x
+- y = (x − 1)²
+x: f(−x) = f(x) only for x⁴ − 3x², which has only even powers.
+alt: If f(−x) = f(x) for every x, the graph of y = f(x)…
+* Is symmetric about the y-axis
+- Is symmetric about the x-axis
+- Passes through the origin
+- Has no turning points
+x: f(−x) = f(x) means reflecting in the y-axis leaves the graph unchanged.
+
+i: Combining transformations :: In y = af(bx + c) + d, track a point step by step. Translating before or after a stretch changes the translation distance, so check the result with one point.
+d: flow y = x² | Translate by (1, 0) | Stretch parallel to y-axis × 2 | y = 2(x − 1)²
+
+w: Describe a sequence of transformations that maps y = sin x onto y = 3 sin(x + 30°).
++ A translation of 30° in the negative x direction / 30 to the left / by (−30, 0) {translat* | left | -30 | −30}
++ A stretch parallel to the y-axis, scale factor 3 {stretch | scale factor 3 | factor 3 | y-axis | vertical}
+marks: 2
+model: Translate by 30° in the negative x-direction (vector (−30, 0)), then stretch parallel to the y-axis with scale factor 3.
+alt: Describe a sequence of transformations that maps y = cos x onto y = 2 cos(x − 45°).
++ A translation of 45° in the positive x direction / 45 to the right / by (45, 0) {translat* | right | 45 | +45}
++ A stretch parallel to the y-axis, scale factor 2 {stretch | scale factor 2 | factor 2 | y-axis | vertical}
+marks: 2
+model: Translate by 45° in the positive x-direction (vector (45, 0)), then stretch parallel to the y-axis with scale factor 2.
+alt: Describe a sequence of transformations that maps y = x² onto y = 5(x + 1)².
++ A translation of 1 unit in the negative x direction / left / by (−1, 0) {translat* | left | −1 | -1}
++ A stretch parallel to the y-axis, scale factor 5 {stretch | scale factor 5 | factor 5 | y-axis | vertical}
+marks: 2
+model: Translate by (−1, 0), then stretch parallel to the y-axis with scale factor 5.
+
+s: Minimum after a combination
+tier: exam
+let: p = nz(-5, 5)
+let: q0 = nz(-6, 6)
+let: A = rint(2, 4)
+let: h = nz(-4, 4)
+let: B = nz(-9, 9)
+q: y = f(x) has a minimum at ({p}, {q0}). Find the coordinates of the minimum point of y = {A}f(x {s(h)}) {s(B)}.
+step: B1 | The translation by ({-h}, 0) changes x: {p} {s(-h)} = [{p - h}]
+step: M1 | The y-coordinate: {A} × {br(q0)} {s(B)} = [{A*q0 + B}]
+a: ( [{p - h}] , [{A*q0 + B}] )
+
+s: Maximum after a stretch
+tier: exam
+let: p = nz(-5, 5)
+let: q0 = nz(-6, 6)
+let: A = rint(2, 5)
+let: B = nz(-9, 9)
+let: b = rint(2, 3)
+let: kind = pick(0, 1)
+let: p = nz(-4, 4)*b
+let: inner = '{}x'.format(b) if kind == 0 else 'x/{}'.format(b)
+let: xn = p // b if kind == 0 else p*b
+q: y = f(x) has a maximum at ({p}, {q0}). Find the coordinates of the maximum point of y = {A}f({inner}) {s(B)}.
+step: B1 | The x-coordinate is {'divided' if kind == 0 else 'multiplied'} by {b}: [{xn}]
+step: M1 | The y-coordinate: {A} × {br(q0)} {s(B)} = [{A*q0 + B}]
+a: ( [{xn}] , [{A*q0 + B}] )
+x: The stretch inside the bracket changes x only, and the outside stretch and translation change y only.
+
+i: Order of x-transformations :: f(bx + c) can be made by translating by (−c, 0) then stretching by 1/b, or by stretching by 1/b then translating by (−c/b, 0). The sizes differ, so state the order.
+d: flow f(x) | Translate (−4, 0) | Stretch ×½ in x | f(2x + 4)
+
+mc: Which maps y = f(x) onto y = f(2x + 4)?
+* Stretch SF ½ parallel to x-axis, then translate (−2, 0)
+- Stretch SF ½ parallel to x-axis, then translate (−4, 0)
+- Stretch SF 2 parallel to x-axis, then translate (−2, 0)
+- Translate (−2, 0), then stretch SF ½ parallel to x-axis
+tier: stretch
+x: f(2x + 4) = f(2(x + 2)). Translating by −2 first would give f(2x + 2).
+alt: Which maps y = f(x) onto y = f(3x + 6)?
+* Stretch SF ⅓ parallel to x-axis, then translate (−2, 0)
+- Stretch SF ⅓ parallel to x-axis, then translate (−6, 0)
+- Stretch SF 3 parallel to x-axis, then translate (−2, 0)
+- Translate (−2, 0), then stretch SF ⅓ parallel to x-axis
+x: f(3x + 6) = f(3(x + 2)): stretch to f(3x), then translate by (−2, 0).
+alt: Which maps y = f(x) onto y = f(2x − 10)?
+* Stretch SF ½ parallel to x-axis, then translate (5, 0)
+- Stretch SF ½ parallel to x-axis, then translate (10, 0)
+- Stretch SF 2 parallel to x-axis, then translate (5, 0)
+- Translate (5, 0), then stretch SF ½ parallel to x-axis
+x: f(2x − 10) = f(2(x − 5)): stretch to f(2x), then translate by (5, 0).
+
+w: Describe two transformations that map y = x² onto y = (2x − 3)². Give them in order.
++ A stretch parallel to the x-axis, scale factor ½ {stretch* | scale factor ½ | 1/2 | 0.5}
++ A translation of 1.5 to the right (after the stretch) {translat* | 1.5 | 3/2 | right}
+marks: 2
+model: Stretch parallel to the x-axis with scale factor ½, then translate by (1.5, 0). Or translate by (3, 0) first, then stretch with scale factor ½.
+tier: stretch
+alt: Describe two transformations that map y = x² onto y = (3x + 6)². Give them in order.
++ A stretch parallel to the x-axis, scale factor ⅓ {stretch* | scale factor ⅓ | 1/3 | third}
++ A translation of 2 to the left (after the stretch) {translat* | 2 | left | −2}
+marks: 2
+model: Stretch parallel to the x-axis with scale factor ⅓, then translate by (−2, 0). Or translate by (−6, 0) first, then stretch with scale factor ⅓.
+alt: Describe two transformations that map y = x³ onto y = (4x − 8)³. Give them in order.
++ A stretch parallel to the x-axis, scale factor ¼ {stretch* | scale factor ¼ | 1/4 | quarter}
++ A translation of 2 to the right (after the stretch) {translat* | 2 | right}
+marks: 2
+model: Stretch parallel to the x-axis with scale factor ¼, then translate by (2, 0). Or translate by (8, 0) first, then stretch with scale factor ¼.
+
+i: Translating asymptotes :: Translations move a graph's asymptotes with it. y = f(x) + a raises a horizontal asymptote by a. y = f(x + a) moves a vertical asymptote left by a.
+d: graph 1/x :: y = 1/x ; 1/(x-2) + 3 :: y = 1/(x − 2) + 3 @ -4 6 -3 7 @ x @ y
+
+s: Asymptotes of a translated reciprocal
+let: p = nz(-4, 4)
+let: q0 = nz(-4, 4)
+let: a0 = pick(1, 2, 3, -1, -2)
+q: The diagram shows the curve y = {a0}/(x {s(-p)}) {s(q0)}. Write down the equations of its asymptotes.
+dg: graph {p-5} {p+5} {q0-5} {q0+5}; plot {a0}/(x - ({p})) + ({q0})
+step: B1 | The denominator is 0 when x = [{p}]
+a: x = [{p}] and y = [{q0}]
+x: The vertical asymptote is where x {s(-p)} = 0, and the horizontal asymptote is shifted to y = {q0}.
+
+i: Stretching asymptotes :: Stretches rescale asymptotes. y = af(x) multiplies a horizontal asymptote's height by a. y = f(ax) divides a vertical asymptote's x-value by a.
+d: grid Transformation ; Asymptote becomes | af(x) ; y = k becomes y = ak | f(ax) ; x = h becomes x = h/a
+
+s: Horizontal asymptote after a stretch and translation
+tier: exam
+let: h = nz(-6, 6)
+let: A = pick(2, 3, 4, -2, -3)
+let: B = nz(-9, 9)
+q: y = f(x) has horizontal asymptote y = {h}. What is the horizontal asymptote of y = {A}f(x) {s(B)}?
+step: M1 | Multiply by {A}: {A} × {br(h)} = [{A*h}]
+a: y = [{A*h + B}]
+
+s: Vertical asymptote after a stretch
+tier: exam
+let: xn = nz(-6, 6)
+let: b = rint(2, 5)
+let: kind = pick(0, 1)
+let: h = b*xn if kind == 0 else xn
+let: iv = '{}x'.format(b) if kind == 0 else 'x/{}'.format(b)
+q: y = f(x) has vertical asymptote x = {h}. At what value of x is the vertical asymptote of y = f({iv})?
+step: M1 | Solve {iv} = {h}: x = [{xn if kind == 0 else h*b}]
+or: f(ax) divides a vertical asymptote's x-value by a (and f(x/a) multiplies it by a)
+a: x = [{xn if kind == 0 else h*b}]
+x: Solve {iv} = {h}.
+
+i: Asymptotes of reciprocals :: For y = 1/(bx + c) the vertical asymptote is where the denominator is zero: x = −c/b. The horizontal asymptote is y = 0. For any y = 1/g(x), solve g(x) = 0.
+d: graph 1/(2*x-1) :: y = 1/(2x − 1), asymptote x = ½ @ -3 3 -4 4 @ x @ y
+tier: stretch
+
+s: Asymptotes of y = 1/(bx + c)
+tier: stretch
+let: b = pick(2, 3, 4, -2, -3)
+let: xn = nz(-4, 4)
+let: cc = -b*xn
+q: The diagram shows the curve y = 1/({poly((b, 1), (cc, 0))}). Write down the equations of its asymptotes.
+dg: graph {xn-5} {xn+5} -4 4; plot 1/({b}*x + ({cc}))
+step: B1 | The denominator is 0 when {poly((b, 1), (cc, 0))} = 0: x = [{xn}]
+a: x = [{xn}] and y = [0]

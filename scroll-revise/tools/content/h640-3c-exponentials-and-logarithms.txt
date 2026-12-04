@@ -1,0 +1,1413 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Exponentials and logarithms
+>> aˣ, logs, laws of logs, solving aˣ = b, linearising y = axⁿ and y = kbˣ, eˣ, ln x, growth and decay models (ME1–E11)
+
+i: Powers recap :: A power says how many times to multiply a number by itself: 2³ = 2 × 2 × 2 = 8. The number 2 is the base and 3 is the power (or index).
+d: eq 2³ = 2 × 2 × 2 = 8 | 2 :: base | 3 :: power (index) | 8 :: result
+s: Evaluating powers
+let: b = rint(2, 9)
+let: n = rint(2, 4)
+where: b**n <= 5000
+q: Evaluate {b}^{n}.
+a: [{b**n}]
+x: {b}^{n} means {n} lots of {b} multiplied together.
+
+i: Exponential functions: the idea :: In an exponential function y = aˣ the base a stays fixed and the power x is the variable. For y = 2ˣ, each step of 1 in x doubles y.
+d: grid x ; y = 2ˣ | 0 ; 1 | 1 ; 2 | 2 ; 4 | 3 ; 8
+s: Values of an exponential function
+let: b = rint(2, 5)
+let: n = rint(1, 3)
+q: For the exponential function y = {b}^x, y = {b**n} when x = {n}. Find y when x = {n+1}.
+a: y = [{b**(n+1)}]
+x: Each step of 1 in x multiplies y by {b}.
+
+i: Exponential functions :: y = aˣ (a > 0) passes through (0, 1), is always positive and has the x-axis as an asymptote. It's increasing if a > 1 and decreasing if 0 < a < 1.
+d: graph 2^x :: y = 2ˣ ; 0.5^x :: y = (½)ˣ ; pt 0,1 :: (0, 1) @ -3 3 0 8 @ x @ y
+mc: Which point does every graph y = aˣ pass through?
+* (0, 1)
+- (1, 0)
+- (0, 0)
+- (1, 1)
+alt: Which statement is true for every graph y = aˣ with a > 0?
+* It is always above the x-axis
+- It crosses the x-axis at (1, 0)
+- It passes through the origin
+- It is always increasing
+x: aˣ is positive for every x, so the graph never reaches the x-axis. It is decreasing if 0 < a < 1.
+alt: y = 4ˣ passes through which of these points?
+* (2, 16)
+- (2, 8)
+- (0, 4)
+- (4, 0)
+x: 4² = 16. It also passes through (0, 1), like every y = aˣ.
+
+i: A reverse question about powers :: 2³ = 8 answers: what is 2 to the power 3? The reverse question is: 2 to the power what is 8? The answer, 3, is called a logarithm.
+d: flow 2³ = ? :: gives 8 | 2 to the power ? = 8 :: reverse question | ? = 3 :: the logarithm
+s: The reverse of a power
+let: b = rint(2, 6)
+let: n = rint(2, 4)
+where: b**n <= 1300
+q: {b} to the power what is {b**n}?
+a: [{n}]
+x: {b}^{n} = {b**n}, so the power is {n}.
+
+i: What a logarithm asks :: A logarithm asks: what power must I raise the base to, to get this number? log₂ 8 = 3 because 2³ = 8. Read log₂ 8 as "log to base 2 of 8".
+d: eq log₂ 8 = 3 ⇔ 2³ = 8 | log₂ 8 :: log to base 2 of 8 | 3 :: the power needed
+s: What a logarithm asks
+let: b = rint(2, 5)
+let: n = rint(2, 5)
+let: B = '₀₁₂₃₄₅₆₇₈₉'[b]
+where: b**n <= 1300
+q: What is log{B} {b**n}?
+a: [{n}]
+x: log{B} {b**n} asks what power of {b} gives {b**n}. {b}^{n} = {b**n}.
+
+i: Working out simple logs :: log₁₀ 1000 = 3 because 10³ = 1000. log₂ 16 = 4 because 2⁴ = 16. log₃ 9 = 2 because 3² = 9. Ask: "base to what power gives this number?"
+d: grid Log ; Asks ; Answer | log₁₀ 1000 ; 10 to what power = 1000 ; 3 | log₂ 16 ; 2 to what power = 16 ; 4 | log₃ 9 ; 3 to what power = 9 ; 2
+s: Evaluating simple logs
+let: b = pick(3, 4, 5, 6, 7, 9, 10)
+let: n = rint(2, 4)
+let: B = '₁₀' if b == 10 else '₀₁₂₃₄₅₆₇₈₉'[b]
+where: b**n <= 10000
+q: Evaluate log{B} {b**n}.
+a: [{n}]
+x: {b}^{n} = {b**n}, so log{B} {b**n} = {n}.
+
+i: Log notation :: y = logₐ x means the same as aʸ = x. Here a is the base (a > 0, a ≠ 1), x is the number (x > 0) and y is the power. The two forms are equivalent (⇔).
+d: eq y = logₐ x ⇔ aʸ = x | a :: base | x :: the number | y :: the power
+s: Log notation
+let: b = rint(2, 6)
+let: n = rint(2, 4)
+let: B = '₀₁₂₃₄₅₆₇₈₉'[b]
+where: b**n <= 1300
+q: Given that log{B} x = {n}, find x.
+a: x = [{b**n}]
+x: log{B} x = {n} means {b}^{n} = x.
+
+i: Two special logs :: Since a¹ = a and a⁰ = 1, logₐ a = 1 and logₐ 1 = 0 for any base. For example log₇ 7 = 1 and log₅ 1 = 0.
+d: grid Result ; Because | logₐ a = 1 ; a¹ = a | logₐ 1 = 0 ; a⁰ = 1
+s: log of the base and log of 1
+let: b = rint(2, 9)
+let: k = rint(2, 8)
+let: B = '₀₁₂₃₄₅₆₇₈₉'[b]
+q: Evaluate {k} log{B} {b} + log{B} 1.
+a: [{k}]
+x: log{B} {b} = 1 and log{B} 1 = 0.
+
+i: Graph of a logarithm :: Logs undo exponentials, so y = logₐ x is the reflection of y = aˣ in the line y = x. It exists only for x > 0.
+d: graph 2^x :: y = 2ˣ ; log(x)/log(2) :: y = log₂ x ; x :: y = x @ -3 5 -3 5 equal @ x @ y
+mc: For which value of x is log₂ x not defined?
+* x = −2
+- x = 1
+- x = 0.5
+- x = 8
+x: y = logₐ x exists only for x > 0, so x = −2 is not allowed.
+alt: For which value of x is log₃ x not defined?
+* x = −1
+- x = 3
+- x = 0.1
+- x = 27
+x: y = logₐ x exists only for x > 0, so x = −1 is not allowed.
+
+i: The log button :: With no base written, log usually means log₁₀: log 1000 = 3 (the log button on a calculator). In the laws below, log can be any base, if every log has the same base.
+d: eq log 1000 = log₁₀ 1000 = 3 | log :: base 10 on a calculator
+s: The log button: powers of 10
+let: n = nz(-3, 6)
+q: Without a calculator, evaluate log {10**n}.
+a: [{n}]
+x: 10^{br(n)} = {10**n}, so log {10**n} = {n}.
+
+i: Adding logs :: log a + log b = log(ab). Check: log₂ 8 + log₂ 4 = 3 + 2 = 5 = log₂ 32. It works because multiplying powers adds their indices.
+d: eq log a + log b = log(ab) | log₂ 8 + log₂ 4 = log₂ 32 :: 3 + 2 = 5
+s: Adding logs
+let: p = rint(2, 9)
+let: r = rint(2, 9)
+q: Write log {p} + log {r} as a single logarithm.
+a: log [{p*r}]
+x: log a + log b = log(ab), so log {p} + log {r} = log {p*r}.
+
+i: Subtracting logs :: log a − log b = log(a/b). Check: log₂ 32 − log₂ 4 = 5 − 2 = 3 = log₂ 8. It works because dividing powers subtracts their indices.
+d: eq log a − log b = log(a/b) | log₂ 32 − log₂ 4 = log₂ 8 :: 5 − 2 = 3
+s: Subtracting logs
+let: m = rint(2, 9)
+let: r = rint(2, 9)
+q: Write log {m*r} - log {r} as a single logarithm.
+a: log [{m}]
+x: log a − log b = log(a/b), so log {m*r} − log {r} = log {m}.
+
+i: The power law of logs :: k log a = log(aᵏ). Check: 3 log₂ 4 = 3 × 2 = 6 = log₂ 64, and 4³ = 64. It works because raising a power to a power multiplies the indices.
+d: grid Law ; Example | log a + log b = log ab ; log 4 + log 5 = log 20 | log a − log b = log (a/b) ; log 12 − log 3 = log 4 | k log a = log aᵏ ; 3 log 2 = log 8
+s: Combining logarithms
+let: p = pick(2, 3, 4)
+let: k = rint(2, 3)
+let: r = pick(2, 3, 4, 6, 8, 9, 12)
+let: m = rint(2, 6)
+let: v = F(p**k * m, r)
+where: v.denominator == 1 and v != 1
+q: Write {k} log {p} + log {m} - log {r} as a single logarithm.
+step: M1 | {k} log {p} = log {p}^{k} = log [{p**k}]
+step: M1 | log ({p**k} × {m} ÷ {r})
+a: log [{v}]
+slip: {F(k*p*m, r)} :: Use k log a = log aᵏ, so {k} log {p} = log {p}^{k}, not log ({k} × {p}).
+x: Use the power law first: {k} log {p} = log {p**k}. Then add for × and subtract for ÷: log ({p**k} × {m} ÷ {r}) = log {v}.
+
+s: Solving k log x = log N
+let: k = rint(2, 3)
+let: m = rint(2, 9)
+q: Solve {k} log x = log {m**k}.
+step: M1 | {k} log x = log x^{k}, so x^{k} = [{m**k}]
+a: x = [{m}]
+slip: {F(m**k, k)} :: {k} log x = log x^{k}: the {k} becomes a power, not a divisor.
+x: {k} log x = log x^{k} = log {m**k}, so x^{k} = {m**k} and x = {m} (x must be positive).
+
+i: Solving aˣ = b :: Take logs of both sides: x log a = log b, so x = log b / log a.
+d: flow 5ˣ = 12 | x log 5 = log 12 | x = log 12 / log 5 ≈ 1.54
+s: Solving aˣ = b
+let: a = rint(2, 9)
+let: b = rint(5, 200)
+where: b != a and abs(log(b, a) - round(log(b, a))) > 0.05
+q: Solve {a}^x = {b}. Give your answer to 3 significant figures.
+calc
+step: M1 | Take logs of both sides: x log {a} = log {b}
+or: x ln {a} = ln {b}
+step: M1 | Divide: x = log {b} ÷ log {a}
+a: x = [{log(b)/log(a)} ; 3sf]
+slip: {b/a} :: Take logs first: x log {a} = log {b}, then divide by log {a}.
+x: Taking logs gives x log {a} = log {b}, so x = log {b} ÷ log {a}.
+
+i: y = axⁿ as a straight line :: If y = axⁿ, then log y = log a + n log x. Plot log y against log x: a straight line with gradient n and intercept log a.
+d: eq log y = n log x + log a | n :: gradient | log a :: intercept | log y, log x :: what you plot
+mc: Data fits y = axⁿ. Which graph is a straight line with gradient n?
+* log y against log x
+- log y against x
+- y against log x
+- y against xⁿ
+alt: Taking logs of y = 5x², which is the correct straight-line form?
+* log y = 2 log x + log 5
+- log y = x log 2 + log 5
+- log y = 5 log x + log 2
+- y = 2 log x + log 5
+x: log y = log 5 + log x² = 2 log x + log 5, a straight line in log x with gradient 2.
+alt: For y = axⁿ, the graph of log y against log x is a straight line. What is its gradient?
+* n
+- a
+- log a
+- log n
+x: log y = n log x + log a, so the gradient is n and the intercept is log a.
+
+i: y = kbˣ as a straight line :: If y = kbˣ, then log y = log k + x log b. Plot log y against x: gradient log b, intercept log k. Use experimental data to estimate the constants.
+d: eq log y = x log b + log k | log b :: gradient | log k :: intercept | log y, x :: what you plot
+s: Finding b from a log graph
+let: b = rint(2, 9)
+let: k = rint(2, 9)
+let: m = round(log(b, 10), 3)
+let: c = round(log(k, 10), 3)
+q: Data fit the model y = kb^x. A graph of log₁₀ y against x is a straight line with gradient {m} and intercept {c}. Find b, to 2 significant figures.
+calc
+step: M1 | log₁₀ y = log₁₀ k + x log₁₀ b, so the gradient is log₁₀ b = [{m}]
+a: b = [{b} ; 2sf]
+x: The gradient is log₁₀ b, so b = 10^{m}.
+
+s: Finding k from a log graph
+let: b = rint(2, 9)
+let: k = rint(2, 9)
+let: m = round(log(b, 10), 3)
+let: c = round(log(k, 10), 3)
+q: Data fit the model y = kb^x. A graph of log₁₀ y against x is a straight line with gradient {m} and intercept {c}. Find k, to 2 significant figures.
+calc
+a: k = [{k} ; 2sf]
+x: The intercept is log₁₀ k, so k = 10^{c}.
+
+i: The number e :: e ≈ 2.718 is a special irrational number, like π. y = eˣ is the exponential function with base e, so e⁰ = 1, e¹ ≈ 2.718 and e² ≈ 7.39.
+d: grid x ; y = eˣ | 0 ; 1 | 1 ; 2.718 | 2 ; 7.39
+mc: Which statement about e is correct?
+* It is an irrational number a little over 2.7
+- It equals exactly 2.7
+- It is a whole number
+- It is about 3.14
+x: e ≈ 2.718 is irrational, like π, so it is a little over 2.7.
+alt: Which statement about y = eˣ is correct?
+* When x = 1, y is a little over 2.7
+- When x = 0, y is 0
+- When x = 1, y is exactly 3
+- When x = 2, y is about 2.7
+x: At x = 1, y = e ≈ 2.718, a little over 2.7.
+
+i: eˣ :: The gradient of y = eˣ at every point equals its height y, and d/dx(eᵏˣ) = keᵏˣ (d/dx means "the gradient of"). Rate of change proportional to size models growth and decay.
+d: graph exp(x) :: y = eˣ ; exp(1)*(x - 1) + exp(1) :: gradient at x = 1 is e @ -2 2.2 0 8 @ x @ y
+s: Gradient of an exponential at x = 0
+let: A = rint(2, 9)
+let: k = nz(-5, 5)
+where: k != 1
+q: Find the gradient of the curve y = {A}e^({k}x) at the point where x = 0.
+a: [{A*k}]
+x: dy/dx = {A*k}e^({k}x), which is {A*k} when x = 0.
+
+i: What ln means :: ln x means logₑ x, the log to base e (the natural logarithm). It asks: e to what power gives x? So ln e = 1, ln 1 = 0 and ln(e³) = 3.
+d: flow ln x = logₑ x | e to what power gives x? | ln(e³) = 3
+s: What ln means
+let: n = nz(-9, 9)
+q: Evaluate ln(e^{br(n)}).
+a: [{n}]
+x: ln and e^ undo each other, so ln(e^{br(n)}) = {n}.
+
+i: ln x :: ln x is the inverse of eˣ: e^(ln x) = x and ln(eˣ) = x. The graphs are reflections in y = x.
+d: graph exp(x) :: y = eˣ ; log(x) :: y = ln x ; x :: y = x @ -3 4.5 -3 4.5 equal @ x @ y
+s: Solving eˣ = N
+let: N = rint(2, 60)
+q: Solve e^x = {N}. Give your answer to 3 significant figures.
+calc
+a: x = [{ln(N)} ; 3sf]
+x: Take ln of both sides: x = ln {N}.
+
+s: Solving ln(kx) = c
+let: k = rint(2, 7)
+let: c = rint(1, 4)
+q: Solve ln({k}x) = {c}. Give your answer to 3 significant figures.
+calc
+a: x = [{exp(c)/k} ; 3sf]
+slip: {c/k} :: Apply e to both sides: {k}x = e^{c}, not {c}.
+x: ln({k}x) = {c} means {k}x = e^{c}, so x = e^{c} ÷ {k}.
+
+i: Exponential growth :: N = N₀e^(kt) models growth: N is the amount at time t, N₀ the starting amount and k > 0 the growth rate. Find the constants from data, often by taking logs.
+d: graph exp(0.3*x) :: growth ; 6*exp(-0.4*x) :: decay @ 0 8 0 11 @ t @ N
+s: Exponential growth: finding P
+let: A = rint(2, 9)*50
+let: k = pick(0.03, 0.04, 0.05, 0.06, 0.08)
+let: t = rint(5, 15)
+let: P = A*exp(k*t)
+q: A population is modelled by P = {A}e^({k}t), where t is in years. Find P when t = {t}, giving your answer to the nearest whole number.
+calc
+a: P = [{P} ; 0dp]
+x: P = {A}e^({k} × {t}) = {A}e^({num(k*t)}).
+
+s: Exponential growth: finding t
+let: A = rint(2, 8)*50
+let: k = pick(0.02, 0.03, 0.04, 0.05, 0.06)
+let: m = pick(2, 3, 4, 5)
+q: A population is modelled by P = {A}e^({k}t), where t is in years. After how many years does the population reach {m*A}? Give your answer to 3 significant figures.
+calc
+step: M1 | {m*A} = {A}e^({k}t), so e^({k}t) = [{m}]
+step: M1 | Take ln of both sides: {k}t = ln {m}
+or: {k}t = log_e {m}
+a: t = [{ln(m)/k} ; 3sf]
+slip: {m/k} :: Take ln of both sides: {k}t = ln {m}.
+x: Divide by {A} to get e^({k}t) = {m}, take ln to get {k}t = ln {m}, then divide by {k}.
+
+i: Exponential decay :: N = N₀e^(−kt) with k > 0 models decay: N shrinks towards 0 but never reaches it. The starting amount is N₀, as in growth.
+d: graph 6*exp(-0.4*x) :: decay N = N₀e^(−kt) @ 0 8 0 11 @ t @ N
+mc: N = 50e^(−0.3t) models decay. What happens to N as t gets very large?
+* It gets closer and closer to 0 but never reaches it
+- It reaches 0 at some time
+- It increases without limit
+- It becomes negative
+x: With k > 0, N shrinks towards 0 but never reaches it.
+alt: N = 200e^(−0.1t) models decay. What happens to N as t gets very large?
+* It gets closer and closer to 0 but never reaches it
+- It reaches 0 at some time
+- It increases without limit
+- It becomes negative
+x: With k > 0, N shrinks towards 0 but never reaches it.
+
+i: Changing the rate k :: A larger k makes growth or decay faster. For growth the doubling time (ln 2)/k is shorter; for decay the quantity falls towards 0 more quickly.
+d: vs Larger k, growth | rises faster | shorter doubling time || Larger k, decay | falls faster | nearer 0 sooner
+mc: P = 100e^(0.05t) and Q = 100e^(0.08t). After 10 years, which is true?
+* Q is larger than P
+- P is larger than Q
+- P and Q are equal
+- Q is smaller than P
+x: Both start at 100, but the larger k makes Q grow faster.
+alt: N = 80e^(−0.1t) and M = 80e^(−0.3t). After 5 years, which is true?
+* M is smaller than N
+- M is larger than N
+- M and N are equal
+- N is smaller than M
+x: Both start at 80, but the larger k makes M decay faster.
+
+i: Limits of exponential models :: Exponential growth can't go on forever because resources run out, so a model may need refining, e.g. with a limiting value.
+d: graph exp(0.5*x) :: exponential ; 8/(1 + 7*exp(-0.7*x)) :: with a limit @ 0 8 0 9 @ t @ population
+mc: A model N = 50e^(0.2t) is refined with a limiting value. What does this change for large t?
+* N levels off near a maximum instead of growing without limit
+- N grows faster than before
+- N falls to zero
+- N becomes negative
+x: A limiting value stops unrealistic unlimited growth because real resources run out.
+alt: Why does unlimited exponential growth fail as a model of a real population over a long time?
+* Food, space and other resources run out, so growth must slow
+- Populations always shrink over time
+- Exponential graphs have a negative gradient
+- The population cannot be counted
+x: Real resources are finite, so growth levels off.
+
+w: Give one limitation of using P = 200e^(0.05t) to model a population over a long time.
++ It predicts unlimited/endless growth, which is unrealistic {unlimited | forever | infinite | indefinite* | keep* growing | without limit | endless}
++ Resources/space/food are limited, disease, predators, so growth slows {resource* | space | food | limit* | disease | predator* | competition}
+marks: 1
+model: The model predicts the population grows without limit, which is unrealistic because food and space are limited, so in reality growth would slow down.
+alt: Give one limitation of using N = 50e^(0.2t) to model the number of bacteria in a dish over several days.
++ It predicts unlimited/endless growth, which is unrealistic {unlimited | forever | infinite | indefinite* | keep* growing | without limit | endless}
++ Food/space/nutrients in the dish are limited, so growth slows {nutrient* | space | food | resource* | limit* | run* out}
+marks: 1
+model: The model predicts the number of bacteria grows without limit, which is unrealistic because the food and space in the dish are limited, so in reality growth would slow down.
+alt: Give one limitation of using V = 100e^(0.5t) to model the number of views of a video over a whole year (t in days).
++ It predicts unlimited views, eventually more than the number of people {unlimited | forever | infinite | indefinite* | without limit | endless | exceed*}
++ There is only a finite number of people who could watch it, so growth must slow {finite | limit* | population | people | saturat* | slow*}
+marks: 1
+model: The model predicts the views grow without limit, even exceeding the number of people in the world, which is unrealistic because only a finite number of people can watch, so growth would slow down.
+
+i: Laws of indices :: aᵐ × aⁿ = aᵐ⁺ⁿ, aᵐ ÷ aⁿ = aᵐ⁻ⁿ, (aᵐ)ⁿ = aᵐⁿ, a⁰ = 1, a⁻ⁿ = 1/aⁿ and a^(1/n) = ⁿ√a. These underpin the laws of logarithms.
+d: grid Law ; Example | aᵐ × aⁿ = aᵐ⁺ⁿ ; 2³ × 2⁴ = 2⁷ | (aᵐ)ⁿ = aᵐⁿ ; (3²)³ = 3⁶ | a⁻ⁿ = 1/aⁿ ; 2⁻³ = 1/8 | a^(1/n) = ⁿ√a ; 27^(1/3) = 3
+s: Fractional powers
+let: m = rint(2, 10)
+let: n = pick(2, 3)
+let: p = rint(1, 3)
+where: p != n
+q: Evaluate {m**n}^({p}/{n}).
+a: [{m**p}]
+x: {m**n}^(1/{n}) = {m}, so {m**n}^({p}/{n}) = {m}^{p} = {m**p}.
+
+s: Negative fractional powers
+tier: exam
+let: m = rint(2, 7)
+let: n = pick(2, 3)
+let: p = rint(1, 3)
+where: p != n
+q: Evaluate {m**n}^(-{p}/{n}) as a decimal. Give your answer to 3 significant figures if necessary.
+step: M1 | {m**n}^(-{p}/{n}) = 1 ÷ {m**n}^({p}/{n}) = 1 ÷ [{m**p}]
+a: [{1/m**p} ; 3sf]
+x: A negative power is a reciprocal: {m**n}^(−{p}/{n}) = 1 ÷ {m}^{p} = 1/{m**p}.
+
+mc: 2^(x+1) is equal to…
+* 2 × 2ˣ
+- 2ˣ + 2
+- 2ˣ⁺¹ = 2ˣ + 1
+- 4ˣ
+tier: exam
+alt: 3^(x+2) is equal to…
+* 9 × 3ˣ
+- 3ˣ + 9
+- 3ˣ + 2
+- 9ˣ
+x: 3^(x+2) = 3ˣ × 3² = 9 × 3ˣ.
+alt: 2^(x−1) is equal to…
+* 2ˣ/2
+- 2ˣ − 1
+- 2ˣ − 2
+- 1/2ˣ
+x: 2^(x−1) = 2ˣ ÷ 2¹ = 2ˣ/2.
+
+i: Transformed exponential graphs :: y = aˣ + c has asymptote y = c. y = k aˣ passes through (0, k).
+d: graph 2^x + 3 :: y = 2ˣ + 3 ; 3 :: asymptote y = 3 @ -3 3 0 12 @ x @ y
+s: Asymptote of y = aˣ + c
+let: b = rint(2, 5)
+let: c = nz(-6, 6)
+q: Write down the equation of the horizontal asymptote of y = {b}^x {s(c)}.
+a: y = [{c}]
+x: {b}^x tends to 0 as x → −∞, so y tends to {c}.
+
+s: Intercept of y = k × aˣ
+let: k = rint(2, 9)
+let: b = rint(2, 5)
+q: The curve y = {k} × {b}^x crosses the y-axis at (0, p). Find p.
+a: p = [{k}]
+x: When x = 0, {b}^0 = 1, so y = {k}.
+
+q: As x → −∞, what does y = 2ˣ approach?
+= 0
+tier: exam
+alt: As x → −∞, what does y = 3ˣ + 1 approach?
+= 1
+x: 3ˣ → 0 as x → −∞, so y → 1.
+alt: As x → −∞, what does y = 5 − 2ˣ approach?
+= 5
+x: 2ˣ → 0 as x → −∞, so y → 5.
+
+i: Shifting and reflecting exponentials :: y = a^(x − h) passes through (h, 1). y = a⁻ˣ is y = aˣ reflected in the y-axis.
+d: grid Graph ; Effect | y = a^(x − h) ; passes through (h, 1) | y = a⁻ˣ ; reflect in y-axis
+mc: y = 3^(x − 2) passes through which point?
+* (2, 1)
+- (0, 1)
+- (−2, 1)
+- (2, 0)
+tier: exam
+alt: y = 2^(x − 5) passes through which point?
+* (5, 1)
+- (0, 1)
+- (−5, 1)
+- (5, 0)
+x: At x = 5, 2^(x − 5) = 2⁰ = 1.
+alt: y = 4^(x + 1) passes through which point?
+* (−1, 1)
+- (0, 1)
+- (1, 1)
+- (−1, 0)
+x: At x = −1, 4^(x + 1) = 4⁰ = 1.
+
+mc: Which curve is the reflection of y = 2ˣ in the y-axis?
+* y = 2⁻ˣ
+- y = −2ˣ
+- y = log₂ x
+- y = 2ˣ⁻¹
+tier: exam
+alt: Which curve is the reflection of y = 2ˣ in the x-axis?
+* y = −2ˣ
+- y = 2⁻ˣ
+- y = log₂ x
+- y = 2ˣ − 1
+x: Reflection in the x-axis replaces y with −y.
+alt: Which curve is the reflection of y = 3ˣ in the line y = x?
+* y = log₃ x
+- y = 3⁻ˣ
+- y = −3ˣ
+- y = 3ˣ⁻¹
+x: Reflecting in y = x gives the inverse function, log₃ x.
+
+i: Index and log form :: aˣ = b ⇔ x = logₐ b (a > 0, b > 0). So 2⁵ = 32 ⇔ log₂ 32 = 5, and 3⁻² = 1/9 ⇔ log₃(1/9) = −2.
+d: flow 2⁵ = 32 | ⇔ | log₂ 32 = 5
+mc: log₃ 81 = 4 is equivalent to…
+* 3⁴ = 81
+- 4³ = 81
+- 81⁴ = 3
+- 3 × 4 = 81
+alt: log₂ 32 = 5 is equivalent to…
+* 2⁵ = 32
+- 5² = 32
+- 32⁵ = 2
+- 2 × 5 = 32
+x: logₐ b = x means aˣ = b.
+alt: 5³ = 125 is equivalent to…
+* log₅ 125 = 3
+- log₃ 125 = 5
+- log₁₂₅ 5 = 3
+- log₅ 3 = 125
+x: aˣ = b means x = logₐ b.
+
+s: The log of a root
+tier: exam
+let: m = rint(2, 5)
+let: n = pick(2, 3)
+let: b = m**n
+let: B = ''.join('₀₁₂₃₄₅₆₇₈₉'[int(d)] for d in str(b))
+q: Evaluate log{B} {m}. Give your answer as a fraction.
+step: M1 | Let y = log{B} {m}, so {b}^y = {m}. As {b} = {m}^{n}, {m}^([{n}]y) = {m}^1
+a: [{F(1, n)} ; exact]
+slip: {n} :: log{B} {m} is the power of {b} that gives {m}, a root of {b}, so it is less than 1.
+x: {b} = {m}^{n}, so ({m}^{n})^y = {m} gives {n}y = 1 and y = 1/{n}.
+
+s: The log of a reciprocal power
+tier: exam
+let: m = rint(2, 4)
+let: n = pick(2, 3)
+let: k = rint(1, 4)
+let: b = m**n
+let: B = ''.join('₀₁₂₃₄₅₆₇₈₉'[int(d)] for d in str(b))
+where: k % n != 0
+q: Evaluate log{B} (1/{m**k}). Give your answer as a fraction or integer.
+step: M1 | Let y = log{B} (1/{m**k}), so {b}^y = 1/{m**k} = {m}^(−{k})
+step: M1 | {m}^({n}y) = {m}^(−{k}), so [{n}]y = [{-k}]
+a: [{F(-k, n)} ; exact]
+x: {b}^y = {m}^(−{k}) with {b} = {m}^{n}, so {n}y = −{k}.
+
+s: A logarithm with base less than 1
+tier: stretch
+let: m = rint(2, 5)
+let: n = rint(2, 4)
+let: B = '₀₁₂₃₄₅₆₇₈₉'[m]
+q: Evaluate log₁/{B} {m**n}.
+step: M1 | Let y = log₁/{B} {m**n}: (1/{m})^y = {m**n}, and (1/{m})^y = {m}^(−y), so −y = [{n}]
+a: [{-n}]
+x: (1/{m})^y = {m}^(−y) = {m}^{n}, so y = −{n}.
+
+i: Special log values :: logₐ a = 1 and logₐ 1 = 0 for any a > 0, a ≠ 1. Also logₐ(aᵏ) = k and a^(logₐ x) = x.
+d: grid Result ; Example | logₐ a = 1 ; log₇ 7 = 1 | logₐ 1 = 0 ; log₅ 1 = 0 | logₐ(aᵏ) = k ; log₂ 2⁶ = 6 | a^(logₐ x) = x ; 10^(log 7) = 7
+s: log of the base and a power of another base
+let: a = rint(2, 9)
+let: b = rint(2, 9)
+let: n = rint(2, 6)
+let: A = '₀₁₂₃₄₅₆₇₈₉'[a]
+let: B = '₀₁₂₃₄₅₆₇₈₉'[b]
+q: Evaluate log{A} {a} + log{B} {b}^{n}.
+a: [{1+n}]
+x: log{A} {a} = 1 and log{B} {b}^{n} = {n}.
+
+s: a to the power log
+tier: exam
+let: a = rint(2, 9)
+let: x = rint(2, 20)
+let: A = '₀₁₂₃₄₅₆₇₈₉'[a]
+q: Evaluate {a}^(log{A} {x}).
+a: [{x}]
+x: a^(logₐ x) = x, so the answer is {x}.
+
+s: log of a power of the base
+tier: exam
+let: a = rint(2, 9)
+let: b = rint(2, 9)
+let: k = rint(2, 12)
+let: A = '₀₁₂₃₄₅₆₇₈₉'[a]
+let: B = '₀₁₂₃₄₅₆₇₈₉'[b]
+q: Evaluate log{A} {a}^{k} - log{B} 1.
+a: [{k}]
+x: log{A} {a}^{k} = {k} and log{B} 1 = 0.
+
+mc: Why can logₐ 0 not be evaluated?
+* No power of a gives 0
+- Because a⁰ = 1 means logₐ 0 = 1
+- Because 0 is not an integer
+- Because logs are only defined for integers
+tier: stretch
+alt: Why can log₂(−4) not be evaluated?
+* No power of 2 gives a negative number
+- Because 2⁻⁴ = 1/16
+- Because −4 is not an integer
+- Because logs are only defined for even numbers
+x: 2ʸ is always positive, so there is no y with 2ʸ = −4.
+alt: What is the domain of y = logₐ x?
+* x > 0
+- x ≥ 0
+- all real x
+- x > 1
+x: Powers of a are always positive, so logₐ x is only defined for x > 0.
+
+i: Powers and roots in logs :: logₐ(1/x) = −logₐ x and logₐ(√x) = ½ logₐ x. These are the cases k = −1 and k = ½ of k logₐ x = logₐ(xᵏ).
+d: grid Law ; Example | log(1/x) = −log x ; log(1/8) = −3 log 2 | log √x = ½ log x ; log √9 = ½ log 9 | log xᵏ = k log x ; log 5² = 2 log 5
+s: log of a reciprocal
+let: b = rint(2, 6)
+let: n = rint(2, 4)
+let: B = '₀₁₂₃₄₅₆₇₈₉'[b]
+where: b**n <= 1300
+q: Evaluate log{B} (1/{b**n}).
+a: [{-n}]
+x: 1/{b**n} = {b}^(−{n}), so the log is −{n}.
+
+s: Combining logs with a square root
+tier: exam
+let: p = pick(2, 4, 5, 8)
+let: t = rint(2, 6)
+let: r = pick(2, 3, 4, 5, 6)
+let: v = F(p*t, r)
+where: v.denominator == 1 and v != 1 and p != r
+q: Evaluate log₁₀ {p} + ½ log₁₀ {t*t} - log₁₀ {r}. Give your answer to 3 significant figures.
+calc
+step: M1 | ½ log₁₀ {t*t} = log₁₀ √{t*t} = log₁₀ [{t}]
+step: M1 | Combine: log₁₀ ({p} × {t} ÷ {r})
+step: A1 | The sum is log₁₀ [{v}]
+a: [{log(v, 10)} ; 3sf]
+x: The sum is log₁₀ ({p} × {t} ÷ {r}) = log₁₀ {v}.
+
+s: Logs in terms of log 2 and log 3
+tier: exam
+let: a = rint(1, 4)
+let: b = rint(1, 3)
+let: N = 2**a * 3**b
+where: N <= 200
+q: Given that log₁₀ 2 = p and log₁₀ 3 = q, find log₁₀ {N} in terms of p and q.
+step: M1 | {N} = 2^{a} × 3^{b}, so log₁₀ {N} = [{a}] log₁₀ 2 + [{b}] log₁₀ 3
+a: log₁₀ {N} = [{c(a)}p + {c(b)}q]
+x: log₁₀ {N} = log₁₀ (2^{a} × 3^{b}) = {a} log₁₀ 2 + {b} log₁₀ 3.
+
+s: Logs of a fraction in terms of log 2 and log 3
+tier: exam
+let: a = rint(1, 3)
+let: b = rint(1, 3)
+q: Given that log₁₀ 2 = p and log₁₀ 3 = q, find log₁₀ ({3**b}/{2**a}) in terms of p and q.
+step: M1 | log₁₀ ({3**b}/{2**a}) = log₁₀ 3^{b} − log₁₀ 2^{a} = [{b}] log₁₀ 3 − [{a}] log₁₀ 2
+a: [{c(b)}q - {c(a)}p]
+x: log(a/b) = log a − log b and log aᵏ = k log a.
+
+s: Logs of a square root in terms of log 2 and log 3
+tier: stretch
+let: a = rint(1, 3)
+let: b = rint(1, 3)
+let: N = 2**a * 3**b
+q: Given that log₁₀ 2 = p and log₁₀ 3 = q, find log₁₀ √{N} in terms of p and q.
+step: M1 | log₁₀ √{N} = ½ log₁₀ {N}
+step: M1 | {N} = 2^{a} × 3^{b}, so log₁₀ {N} = [{a}]p + [{b}]q
+a: [{c(F(a, 2))}p + {c(F(b, 2))}q]
+x: log √N = ½ log N, and {N} = 2^{a} × 3^{b}.
+
+i: Log laws: common errors :: log(a + b) ≠ log a + log b. log a / log b ≠ log(a/b). (log a)² ≠ 2 log a. log(a − b) ≠ log a − log b. The laws apply only to products, quotients and powers.
+d: vs Wrong | log(a + b) = log a + log b | log a / log b = log(a/b) || Right | log a + log b = log(ab) | log a − log b = log(a/b)
+mc: Which statement is true for a, b > 0?
+* log(a²) = 2 log a
+- log(a + b) = log a + log b
+- (log a)² = 2 log a
+- log a / log b = log(a − b)
+alt: Which of these is true for a, b > 0?
+* log(ab) = log a + log b
+- log(ab) = log a × log b
+- log(a + b) = log a × log b
+- log(ab) = log a + b
+x: The product law: log a + log b = log(ab).
+alt: Which law of logarithms is correct for a, b > 0?
+* log(a/b) = log a − log b
+- log(a/b) = log a / log b
+- log(a − b) = log a − log b
+- log(a/b) = log b − log a
+x: The quotient law: log a − log b = log(a/b).
+
+s: Ratio of logarithms
+tier: exam
+let: m = rint(2, 6)
+let: n = rint(2, 5)
+q: Evaluate ln {m**n} / ln {m}.
+a: [{n}]
+x: ln {m**n} = ln {m}^{n} = {n} ln {m}, so the ratio is {n}. It is not ln of a quotient.
+
+s: A log law that fails
+tier: stretch
+let: a = rint(2, 7)
+q: A student writes log(x + {a}) = log x + log {a}. Find the value of x for which both sides are equal.
+step: M1 | log x + log {a} = log ({a}x), so x + {a} = [{a}]x
+step: M1 | Collect the x terms: [{a-1}]x = {a}
+a: x = [{F(a, a-1)} ; exact]
+x: Equal logs mean equal arguments: x + {a} = {a}x, so x = {a}/{a-1}.
+
+i: Solving equations with aˣ = b: further types :: Take logs of both sides, even when x is in an expression such as 2^(3x − 1) = 50. For different bases, collect x terms, e.g. 3ˣ = 2^(x+1) gives x ln 3 = (x + 1) ln 2.
+d: flow 2^(3x−1) = 50 | (3x − 1) log 2 = log 50 | 3x − 1 = 5.644 | x = 2.21
+s: Solving aˣ = b with a calculator
+let: a = rint(2, 9)
+let: b = rint(3, 60)
+where: b != a
+q: Solve {a}^x = {b}. Give your answer to 3 significant figures.
+calc
+a: x = [{log(b)/log(a)} ; 3sf]
+x: x = log {b} ÷ log {a}.
+
+s: Solving a^(px − q) = N
+tier: exam
+let: a = rint(2, 6)
+let: p = rint(2, 4)
+let: d = rint(1, 4)
+let: N = rint(20, 200)
+where: abs(log(N, a) - round(log(N, a))) > 0.05
+q: Solve {a}^({p}x - {d}) = {N}. Give your answer to 3 significant figures.
+calc
+step: M1 | Take logs: ({p}x - {d}) log {a} = log {N}
+or: ({p}x - {d}) ln {a} = ln {N}
+step: M1 | {p}x - {d} = log {N} ÷ log {a} = [{log(N, a)} ; 3sf]
+step: A1 | {p}x = [{log(N, a) + d} ; 3sf]
+a: x = [{(log(N, a) + d)/p} ; 3sf]
+slip: {log(N, a)/p} :: Don't forget the −{d}: {p}x − {d} = {num(sf(log(N, a), 4))}, so add {d} before dividing by {p}.
+x: Take logs, divide by log {a}, add {d}, then divide by {p}.
+
+s: Solving aˣ = bˣ⁺ᵏ
+tier: exam
+let: a = rint(3, 7)
+let: b = rint(2, a - 1)
+let: k = rint(1, 3)
+q: Solve {a}^x = {b}^(x + {k}). Give your answer to 3 significant figures.
+calc
+step: M1 | Take logs: x log {a} = (x + {k}) log {b}
+or: x ln {a} = (x + {k}) ln {b}
+step: M1 | Collect the x terms: x(log {a} - log {b}) = {'' if k == 1 else str(k) + ' '}log {b}
+step: A1 | x = {'' if k == 1 else str(k) + ' '}log {b} ÷ [{log(a) - log(b)} ; 3sf]
+a: x = [{k*log(b)/(log(a) - log(b))} ; 3sf]
+x: Take logs, expand the bracket, and collect the x terms on one side.
+
+s: A quadratic in aˣ
+tier: stretch
+let: a = pick(2, 3)
+let: i = rint(0, 2)
+let: j = rint(i + 1, 3)
+let: S = a**i + a**j
+let: P = a**(i + j)
+q: Solve {a}^(2x) - {S} × {a}^x + {P} = 0. Give the larger solution.
+step: M1 | Let u = {a}^x: u² − {S}u + {P} = 0
+step: M1 | (u − [{a**i}])(u − [{a**j}]) = 0
+step: A1 | The larger root is u = [{a**j}], so {a}^x = {a**j}
+a: x = [{j}]
+x: With u = {a}^x the equation is a quadratic in u with roots {a**i} and {a**j}; {a}^x = {a**j} gives x = {j}.
+
+s: A quadratic in eˣ
+tier: stretch
+let: r1 = rint(1, 4)
+let: r2 = rint(r1 + 1, 6)
+let: S = r1 + r2
+let: P = r1*r2
+q: Solve e^(2x) - {S}e^x + {P} = 0. Give the larger solution to 3 significant figures.
+calc
+step: M1 | Let u = e^x: u² − {S}u + {P} = 0
+step: M1 | (u − [{r1}])(u − [{r2}]) = 0
+step: A1 | The larger root: e^x = [{r2}]
+a: x = [{ln(r2)} ; 3sf]
+x: With u = e^x, the roots are u = {r1} and u = {r2}. The larger is e^x = {r2}, so x = ln {r2}.
+
+i: Solving log equations :: Combine logs into one, convert to index form, solve, then check every answer: the argument of a log must be positive. Reject any solution that makes an argument zero or negative.
+d: flow log₂(x+3) + log₂(x−1) = 5 | (x+3)(x−1) = 32 | x² + 2x − 35 = 0 | x = 5 (x = −7 rejected)
+s: Solving a log equation
+tier: exam
+let: i = rint(0, 2)
+let: j = rint(i + 1, 4)
+let: x0 = 2**i
+let: p = 2**j - 2**i
+let: n = i + j
+q: Solve log₂ x + log₂ (x + {p}) = {n}.
+step: M1 | Combine: log₂ (x(x + {p})) = {n}, so x(x + {p}) = 2^{n} = [{2**n}]
+step: M1 | x² + {p}x − {2**n} = 0, so (x − [{x0}])(x + [{2**j}]) = 0
+or: x = (−{p} ± √({p}² + {4*2**n})) ÷ 2
+step: - | Reject x = −{2**j}, since log₂ x is only defined for x > 0.
+a: x = [{x0}]
+x: Add the logs, convert to index form, solve the quadratic and reject the negative root.
+
+s: Solving 2 ln x = ln(ax + b)
+tier: exam
+let: x0 = rint(3, 7)
+let: r = rint(1, x0 - 1)
+let: a = x0 - r
+let: b = x0*r
+q: Solve 2 ln x = ln({a}x + {b}).
+step: M1 | 2 ln x = ln x², so x² = {a}x + {b}
+step: M1 | x² − {a}x − {b} = 0, so (x − [{x0}])(x + [{r}]) = 0
+step: - | Reject x = −{r}, since ln x needs x > 0.
+a: x = [{x0}]
+x: Use the power law, equate the arguments, solve the quadratic and reject the negative root.
+
+s: Solving log x = n − log c
+tier: stretch
+let: b = rint(2, 4)
+let: n = rint(2, 4)
+let: k = rint(1, n - 1)
+let: c = b**k
+let: B = '₀₁₂₃₄₅₆₇₈₉'[b]
+q: Solve log{B} x = {n} - log{B} {c}.
+step: M1 | log{B} x + log{B} {c} = {n}, so log{B} ({c}x) = {n}
+step: M1 | {c}x = {b}^{n} = [{b**n}]
+a: x = [{b**(n-k)}]
+x: Collect the logs on one side, then convert to index form.
+
+i: Exponential and log inequalities :: Solve aˣ > b by taking logs: if a > 1 the inequality keeps its direction; if 0 < a < 1, log a is negative so the inequality reverses.
+d: flow 2ˣ > 50 | x > log 50 / log 2 | x > 5.64 || (½)ˣ < 0.1 | x > log 0.1 / log 0.5 | x > 3.32
+s: Smallest n with aⁿ ≥ N
+let: a = rint(2, 5)
+let: N = rint(20, 400)
+let: v = log(N, a)
+where: abs(v - round(v)) > 0.08
+q: Find the smallest integer n such that {a}^n ≥ {N}.
+calc
+step: M1 | Take logs: n log {a} ≥ log {N}
+or: n ln {a} ≥ ln {N}
+step: A1 | n ≥ [{v} ; 3sf]
+a: n = [{int(v) + 1}]
+x: n ≥ log {N} ÷ log {a} = {num(sf(v, 3))}, so the smallest integer is {int(v) + 1}.
+
+s: Solving aˣ > N
+let: a = rint(2, 5)
+let: N = rint(10, 200)
+q: Solve {a}^x > {N}. Give the critical value of x to 3 significant figures.
+calc
+a: [x > {log(N, a)} ; inequality, 3sf]
+x: Take logs: x > log {N} ÷ log {a}, and log {a} > 0 so the inequality keeps its direction.
+
+s: Smallest n with rⁿ < t
+tier: exam
+let: r = pick(0.5, 0.6, 0.7, 0.8, 0.9)
+let: t = pick(0.01, 0.02, 0.05, 0.1, 0.2)
+let: v = log(t)/log(r)
+where: abs(v - round(v)) > 0.08
+q: Find the smallest integer n such that ({r})^n < {t}.
+calc
+step: M1 | Take logs: n log {r} < log {t}
+step: M1 | log {r} is negative, so dividing reverses the inequality: n > [{v} ; 3sf]
+a: n = [{int(v) + 1}]
+x: Dividing by log {r}, which is negative, reverses the inequality.
+
+s: Solving rˣ < t
+tier: exam
+let: r = pick(0.5, 0.6, 0.7, 0.8, 0.9)
+let: t = pick(0.2, 0.3, 0.4, 0.5)
+let: v = log(t)/log(r)
+q: Solve ({r})^x < {t}. Give the critical value to 3 significant figures.
+calc
+step: M1 | Take logs: x log {r} < log {t}
+a: [x > {v} ; inequality, 3sf]
+x: log {r} is negative, so dividing by it reverses the inequality: x > log {t} ÷ log {r}.
+
+i: Logs of both sides in a model :: If a quantity doubles every year, the model is y = A × 2ᵗ (t years). To find when it reaches a target, take logs of both sides and solve for t.
+d: flow 500 × 2ᵗ = 4000 | 2ᵗ = 8 | t = log 8 / log 2 = 3
+s: Doubling every period
+let: A = pick(100, 200, 250, 500)
+let: k = rint(3, 7)
+q: A bacteria count of {A} doubles every hour. After how many hours does it reach {A*2**k}?
+a: [{k}]
+x: {A*2**k} ÷ {A} = {2**k} = 2^{k}, so {k} hours.
+
+s: Compound growth: first whole year
+tier: exam
+let: P = rint(10, 40)*100
+let: r = pick(2, 3, 4, 5, 6, 8)
+let: g = pick(1.5, 1.8, 2, 2.5, 3)
+let: T = P*g
+let: v = log(g)/log(1 + r/100)
+where: abs(v - round(v)) > 0.1
+q: £{P} is invested and grows by {r}% each year. After how many whole years will it first exceed £{T}?
+calc
+step: M1 | {P} × {1 + r/100}^n > {T}, so {1 + r/100}^n > [{g}]
+step: M1 | Take logs: n log {1 + r/100} > log {g}
+step: A1 | n > [{v} ; 3sf]
+a: n = [{int(v) + 1}]
+x: Divide by {P}, take logs and divide by log {1 + r/100}. n must be a whole number above {num(sf(v, 3))}.
+
+i: Why e? :: e ≈ 2.718 is the base for which y = aˣ has gradient 1 at (0, 1). For y = eˣ the gradient at every point equals y. The tangent at x = 0 is y = x + 1.
+d: graph exp(x) :: y = eˣ ; x + 1 :: tangent at (0, 1) @ -2 2.5 -1 8 @ x @ y
+mc: What is the equation of the tangent to y = eˣ at x = 0?
+* y = x + 1
+- y = x
+- y = eˣ
+- y = 1
+alt: What is the equation of the tangent to y = e²ˣ at x = 0?
+* y = 2x + 1
+- y = x + 1
+- y = 2x
+- y = e²ˣ
+x: At x = 0 the point is (0, 1) and the gradient is 2e⁰ = 2, so y = 2x + 1.
+alt: What is the equation of the tangent to y = 3eˣ at x = 0?
+* y = 3x + 3
+- y = x + 3
+- y = 3x + 1
+- y = 3eˣ
+x: At x = 0 the point is (0, 3) and the gradient is 3e⁰ = 3, so y = 3x + 3.
+
+q: To 3 s.f., what is the value of e?
+= 2.72
+tol: 0.2%
+alt: To 4 s.f., what is the value of e?
+= 2.718
+tol: 0.1%
+x: e ≈ 2.71828, which is 2.718 to 4 s.f.
+alt: To 2 s.f., what is the value of e?
+= 2.7
+tol: 1%
+x: e ≈ 2.71828, which is 2.7 to 2 s.f.
+
+mc: y = aˣ has gradient 1 at (0, 1) when a is…
+* e
+- 1
+- 10
+- 2
+tier: exam
+alt: Which function has gradient equal to its own value at every point?
+* eˣ
+- 2ˣ
+- x²
+- 10ˣ
+x: Only y = eˣ has dy/dx = y everywhere.
+alt: What is the gradient of y = eˣ at the point (2, e²)?
+* e²
+- 2
+- e
+- 1
+x: The gradient of eˣ equals its value, so at x = 2 it is e².
+
+i: Gradient of eᵏˣ :: d/dx(eᵏˣ) = k eᵏˣ. So the gradient of y = A eᵏˣ at any point is k times the y-value: the gradient is proportional to y.
+d: eq d/dx (A e^(kx)) = Ak e^(kx) = k y | k :: constant | y :: current value
+s: Gradient of Aeᵏˣ from the y-value
+let: A = rint(2, 9)
+let: k = nz(-5, 5)
+let: Y = rint(2, 12)
+where: k != 1
+q: Find the gradient of the curve y = {A}e^({k}x) at the point where y = {Y}.
+a: [{k*Y}]
+x: dy/dx = {k} × y for y = {A}e^({k}x), so the gradient is {k} × {Y} = {k*Y}.
+
+s: Gradient of Aeᵏˣ at a point
+tier: exam
+let: A = rint(2, 6)
+let: k = nz(-4, 4)
+let: c = rint(1, 3)
+where: k != 1 and -4 <= k*c <= 3
+q: Find the gradient of the curve y = {A}e^({k}x) at the point where x = {c}. Give your answer to 3 significant figures.
+calc
+step: M1 | dy/dx = [{A*k}]e^({k}x)
+a: [{A*k*exp(k*c)} ; 3sf]
+slip: {A*exp(k*c)} :: Differentiate first: the {k} comes down in front.
+x: dy/dx = {A*k}e^({k}x); put x = {c}.
+
+s: Where an exponential has a given gradient
+tier: stretch
+let: k = rint(2, 4)
+let: g = rint(5, 30)
+where: g != k
+q: Find the value of x at which y = e^({k}x) has gradient {g}. Give your answer to 3 significant figures.
+calc
+step: M1 | dy/dx = {k}e^({k}x) = {g}
+step: M1 | e^({k}x) = [{F(g, k)} ; exact], so {k}x = ln ({F(g, k)})
+step: A1 | {k}x = [{ln(g/k)} ; 3sf]
+a: x = [{ln(g/k)/k} ; 3sf]
+x: Differentiate, set the gradient equal to {g}, take ln, then divide by {k}.
+
+i: Gradient proportional to a coordinate :: If dy/dx is proportional to x, y is a quadratic graph. If dy/dx is proportional to y, y is an exponential graph: y = Aeᵏˣ.
+d: vs dy/dx ∝ x | gradient grows with x | y quadratic || dy/dx ∝ y | gradient grows with y | y exponential
+mc: A curve has gradient always equal to 3 times its y-value. Which graph does it have?
+* An exponential curve y = Ae^(3x)
+- A quadratic curve
+- A straight line
+- A logarithmic curve
+alt: A curve has gradient always equal to −2 times its y-value. Which graph does it have?
+* An exponential decay curve y = Ae^(−2x)
+- A quadratic curve
+- A straight line
+- A logarithmic curve
+x: dy/dx = ky gives y = Aeᵏˣ, here with k = −2.
+alt: The rate of change of a population is always proportional to its size. Which graph does the population have?
+* An exponential curve
+- A quadratic curve
+- A straight line
+- A circle
+x: dy/dx proportional to y gives an exponential graph y = Aeᵏˣ.
+
+mc: A curve has gradient 2x at every point. What type of curve?
+* A quadratic
+- An exponential
+- A straight line
+- A reciprocal
+tier: exam
+alt: A curve has gradient −3x at every point. What type of curve?
+* A quadratic
+- An exponential
+- A straight line
+- A reciprocal
+x: A gradient proportional to x means y is a quadratic function of x.
+alt: A curve has gradient x/2 at every point. What type of curve?
+* A quadratic
+- An exponential
+- A straight line
+- A reciprocal
+x: A gradient proportional to x means y is a quadratic function of x (here y = x²/4 + c).
+
+i: Properties of ln x :: y = ln x has domain x > 0, range all real numbers, a vertical asymptote at x = 0 and passes through (1, 0) and (e, 1). It is increasing.
+d: graph log(x) :: y = ln x @ 0.05 6 -3 2.5 @ x @ y
+mc: What is the domain of y = ln(x − 3)?
+* x > 3
+- x > 0
+- x ≥ 3
+- All real x
+alt: What is the domain of y = ln(x + 2)?
+* x > −2
+- x > 0
+- x ≥ −2
+- All real x
+x: The argument x + 2 must be positive.
+alt: What is the domain of y = ln(5 − x)?
+* x < 5
+- x > 5
+- x ≤ 5
+- x > 0
+x: The argument 5 − x must be positive, so x < 5.
+
+s: ln of a reciprocal power of e
+let: n = rint(1, 6)
+q: Evaluate ln(1/e^{n}).
+a: [{-n}]
+x: 1/e^{n} = e^(−{n}), so ln(1/e^{n}) = −{n}.
+
+s: Where ln x + c crosses the x-axis
+tier: exam
+let: c = nz(-5, 5)
+q: Find the x-coordinate of the point where y = ln x {s(c)} crosses the x-axis. Give your answer to 3 significant figures.
+calc
+a: x = [{exp(-c)} ; 3sf]
+x: Put y = 0 to get ln x = {-c}, then apply e.
+
+mc: Which is the vertical asymptote of y = ln(x + 2)?
+* x = −2
+- x = 2
+- y = −2
+- x = 0
+tier: exam
+alt: Which is the vertical asymptote of y = ln(x − 4)?
+* x = 4
+- x = −4
+- y = 4
+- x = 0
+x: The argument x − 4 → 0 at x = 4.
+alt: Which is the vertical asymptote of y = ln(x + 5)?
+* x = −5
+- x = 5
+- y = −5
+- x = 0
+x: The argument x + 5 → 0 at x = −5.
+
+s: e to the power k ln m
+tier: exam
+let: m = rint(2, 5)
+let: k = rint(2, 3)
+q: Evaluate e^({k} ln {m}).
+a: [{m**k}]
+x: e^(ln x) = x, so e^({k} ln {m}) = e^(ln {m**k}) = {m**k}.
+
+i: Solving with e and ln :: To solve eᵃˣ⁺ᵇ = c, take ln of both sides. To solve ln(f(x)) = c, apply e to both sides: f(x) = eᶜ.
+d: flow e^(2x+1) = 7 | 2x + 1 = ln 7 | x = (ln 7 − 1)/2 ≈ 0.473
+s: Solving e^(ax + b) = N
+let: a = rint(2, 5)
+let: b = nz(-3, 4)
+let: N = rint(2, 40)
+q: Solve e^({a}x {s(b)}) = {N}. Give your answer to 3 significant figures.
+calc
+a: x = [{(ln(N) - b)/a} ; 3sf]
+slip: {ln(N)/a - b} :: Subtract {b} from both sides before dividing by {a}.
+x: {a}x = ln {N} − ({b}), so x = (ln {N} − ({b})) ÷ {a}.
+
+s: Solving ln(px − q) = c
+tier: exam
+let: p = rint(2, 5)
+let: d = rint(1, 5)
+let: c = rint(1, 3)
+q: Solve ln({p}x - {d}) = {c}. Give your answer to 3 significant figures.
+calc
+a: x = [{(exp(c) + d)/p} ; 3sf]
+x: Apply e, add {d}, then divide by {p}.
+
+s: A quadratic in eˣ with e⁻ˣ
+tier: stretch
+let: r1 = rint(1, 4)
+let: r2 = rint(r1 + 1, 6)
+let: S = r1 + r2
+let: P = r1*r2
+q: Solve e^x + {P}e^(-x) = {S}. Give the larger solution to 3 significant figures.
+calc
+step: M1 | Multiply by e^x: e^(2x) + {P} = {S}e^x
+step: M1 | With u = e^x: u² − {S}u + {P} = 0, so (u − [{r1}])(u − [{r2}]) = 0
+step: A1 | The larger root: e^x = [{r2}]
+a: x = [{ln(r2)} ; 3sf]
+x: Multiply through by e^x to get a quadratic in e^x, factorise it, and take ln of the larger root.
+
+i: Continuous compound interest :: With continuous compounding at annual rate r, A = Pe^(rt). Investment of P grows by a factor e^(rt) after t years. Doubling time = ln 2 / r.
+d: eq A = P e^(rt) | P :: initial sum | r :: rate as decimal | t :: years
+s: Continuous compound interest: the value
+let: P = rint(5, 50)*100
+let: r = rint(2, 8)
+let: t = rint(3, 12)
+q: £{P} is invested at {r}% per year, compounded continuously, so its value after t years is £{P}e^({r/100}t). Find its value after {t} years, to the nearest penny.
+calc
+a: £[{P*exp(r*t/100)} ; 2dp]
+x: Value = {P}e^({r/100} × {t}) = {P}e^({num(r*t/100)}).
+
+s: Continuous compound interest: the time
+tier: exam
+let: r = rint(2, 8)
+let: m = pick(2, 3)
+q: Money is invested at {r}% per year, compounded continuously, so it is multiplied by e^({r/100}t) after t years. How long does it take to become {m} times as large? Give your answer in years to 3 significant figures.
+calc
+step: M1 | e^({r/100}t) = {m}
+step: M1 | Take ln of both sides: {r/100}t = ln {m}
+a: t = [{ln(m)/(r/100)} ; 3sf]
+x: Set e^({r/100}t) = {m}, take ln, then divide by {r/100}.
+
+i: Half-life and decay :: In N = N₀e^(−kt), the half-life T is the time for N to halve, so e^(−kT) = ½ and T = ln 2 / k. It is the same at every stage of the decay.
+d: eq T = ln 2 / k | T :: half-life | k :: decay constant
+s: Half-life and the constant k
+let: T = pick(5730, 1600, 28, 12, 88, 138, 24100)
+q: A radioactive isotope has half-life {T} years, so that its mass after t years is N₀e^(−kt). Find k, correct to 3 significant figures.
+calc
+a: k = [{ln(2)/T} ; 3sf]
+x: e^(−{T}k) = ½ gives {T}k = ln 2, so k = ln 2 ÷ {T}.
+
+s: Exponential decay: the value
+let: A = rint(2, 9)*10
+let: k = pick(0.1, 0.15, 0.2, 0.25, 0.3)
+let: t = rint(2, 8)
+q: A drug concentration is C = {A}e^(-{k}t) mg/l, where t is in hours. Find C after {t} hours, to 3 significant figures.
+calc
+a: C = [{A*exp(-k*t)} ; 3sf]
+x: C = {A}e^(−{k} × {t}).
+
+s: Fraction remaining
+tier: exam
+let: T = pick(1600, 5730, 28, 138)
+let: t = int(T*rdec(0.4, 2.5, 1))
+q: A radioactive isotope has half-life {T} years. Find the fraction of the original mass that remains after {t} years, to 3 significant figures.
+calc
+step: M1 | e^(−{T}k) = 1/2, so k = ln 2 ÷ {T} = [{ln(2)/T} ; 3sf]
+step: M1 | Fraction remaining = e^(−k × {t}), with k × {t} = [{ln(2)/T*t} ; 3sf]
+or: (1/2)^({t}/{T})
+a: [{exp(-ln(2)/T*t)} ; 3sf]
+x: The mass is multiplied by ½ every {T} years, so the fraction is (1/2)^({t}/{T}).
+
+s: Exponential decay: the time
+tier: exam
+let: A = rint(4, 9)*10
+let: k = pick(0.1, 0.15, 0.2, 0.25, 0.3)
+let: C1 = pick(5, 10, 15, 20)
+q: A drug concentration is C = {A}e^(-{k}t) mg/l, where t is in hours. After how many hours does C fall to {C1} mg/l? Give your answer to 3 significant figures.
+calc
+step: M1 | {C1} = {A}e^(−{k}t), so e^(−{k}t) = [{F(C1, A)} ; exact]
+step: M1 | Take ln of both sides: −{k}t = ln ({F(C1, A)})
+step: A1 | −{k}t = [{ln(C1/A)} ; 3sf]
+a: t = [{ln(A/C1)/k} ; 3sf]
+x: Divide by {A}, take ln, then divide by −{k}.
+
+i: Finding constants from data :: Substitute known points into N = Aeᵏᵗ. Use the initial value for A, then solve for k with a second point by taking natural logs.
+d: flow N(0) = 200 → A = 200 | N(4) = 500 → e^(4k) = 2.5 | k = ln 2.5 / 4 ≈ 0.229
+s: Finding k from two values (one at t = 0)
+tier: exam
+let: A0 = rint(1, 9)*50
+let: ratio = pick(1.5, 2, 2.5, 3, 4)
+let: t = rint(2, 6)
+q: A model N = Ae^(kt) has N = {A0} when t = 0 and N = {A0*ratio} when t = {t}. Find k to 3 significant figures.
+calc
+step: B1 | When t = 0, e^0 = 1, so A = [{A0}]
+step: M1 | {A0*ratio} = {A0}e^({t}k), so e^({t}k) = [{ratio}]
+step: A1 | {t}k = ln {ratio} = [{ln(ratio)} ; 3sf]
+a: k = [{ln(ratio)/t} ; 3sf]
+x: A = {A0}. Then e^({t}k) = {ratio}, so {t}k = ln {ratio}.
+
+s: Finding k from two values (neither at t = 0)
+tier: stretch
+let: t1 = rint(1, 4)
+let: t2 = t1 + rint(2, 5)
+let: N1 = rint(2, 9)*10
+let: ratio = pick(1.5, 2, 2.5, 3, 4)
+q: A model N = Ae^(kt) has N = {N1} when t = {t1} and N = {N1*ratio} when t = {t2}. Find k to 3 significant figures.
+calc
+step: M1 | Divide the equations: e^({t2 - t1}k) = {N1*ratio} ÷ {N1} = [{ratio}]
+or: A = {N1}e^(−{t1}k), so {N1*ratio} = {N1}e^(−{t1}k) × e^({t2}k) = {N1}e^({t2 - t1}k)
+step: M1 | Take ln of both sides: {t2 - t1}k = ln {ratio}
+step: A1 | {t2 - t1}k = [{ln(ratio)} ; 3sf]
+a: k = [{ln(ratio)/(t2 - t1)} ; 3sf]
+x: Dividing eliminates A: e^({t2 - t1}k) = {ratio}, then take ln.
+
+i: Long-term values :: As t → ∞, e^(−kt) → 0 for k > 0. A model like N = 50 − 30e^(−0.4t) therefore has a long-term value of 50, and starts at 20 when t = 0.
+d: graph 50 - 30*exp(-0.4*x) :: N = 50 − 30e^(−0.4t) ; 50 :: long-term value 50 @ 0 12 0 55 @ t @ N
+s: Long-term value of a model
+let: c = rint(20, 80)
+let: d = nz(-30, 30)
+where: abs(d) > 1
+let: k = pick(0.2, 0.3, 0.4, 0.5)
+q: What does N = {c} {s(d)}e^(-{k}t) approach as t → ∞?
+a: [{c}]
+x: e^(−{k}t) → 0 as t → ∞, so N → {c}.
+
+s: Room temperature from a cooling model
+tier: exam
+let: c = rint(10, 25)
+let: A = rint(4, 9)*10
+let: k = pick(0.02, 0.03, 0.04, 0.05, 0.06)
+q: The temperature of a cooling drink is T = {c} + {A}e^(-{k}t) °C, where t is the time in minutes. Find the room temperature.
+a: [{c}] °C
+x: The drink cools towards room temperature, and e^(−{k}t) → 0, so T → {c}.
+
+s: Time to reach a temperature
+tier: exam
+let: c = rint(10, 25)
+let: A = rint(4, 9)*10
+let: k = pick(0.02, 0.03, 0.04, 0.05, 0.06)
+let: T1 = c + rint(5, A - 10)
+q: The temperature of a cooling drink is T = {c} + {A}e^(-{k}t) °C, where t is the time in minutes. After how many minutes does T reach {T1} °C? Give your answer to 3 significant figures.
+calc
+step: M1 | {A}e^(−{k}t) = {T1} - {c} = {T1 - c}, so e^(−{k}t) = [{F(T1 - c, A)} ; exact]
+step: M1 | Take ln of both sides: −{k}t = ln ({F(T1 - c, A)})
+step: A1 | −{k}t = [{ln((T1 - c)/A)} ; 3sf]
+a: t = [{ln(A/(T1 - c))/k} ; 3sf]
+x: Subtract {c}, divide by {A}, take ln, then divide by −{k}.
+
+mc: Which feature shows that T = 20 + 70e^(−0.05t) is not a simple exponential decay T = Ae^(−kt)?
+* It levels off at 20, not 0
+- It decreases over time
+- It starts at a positive value
+- It involves e
+tier: stretch
+alt: Which feature shows that T = 5 + 80e^(−0.2t) is not a simple exponential decay T = Ae^(−kt)?
+* It levels off at 5, not 0
+- It decreases over time
+- It starts at a positive value
+- It contains the number e
+x: Simple exponential decay approaches 0, but here the term 80e^(−0.2t) → 0 so T → 5.
+alt: Which feature shows that N = 50 − 30e^(−0.4t) is not simple exponential growth N = Ae^(kt)?
+* It approaches a limit of 50 instead of growing without bound
+- It increases over time
+- It starts at a positive value
+- It contains the number e
+x: Simple exponential growth is unbounded, but here N → 50 as t → ∞.
+
+i: Choosing the model from graphs :: If y against x is curved, try logs. A straight line for log y against x suggests y = kbˣ. A straight line for log y against log x suggests y = axⁿ.
+d: vs Straight: log y vs x | y = k bˣ | exponential || Straight: log y vs log x | y = a xⁿ | power law
+mc: Data gives a straight line when ln y is plotted against x. The best model is…
+* y = abˣ
+- y = axⁿ
+- y = a + bx
+- y = a/x
+alt: A graph of ln y against x is a straight line with gradient ln 3 and intercept ln 5. The model is…
+* y = 5 × 3ˣ
+- y = 3 × 5ˣ
+- y = 5x³
+- y = 3x⁵
+x: ln y = x ln 3 + ln 5, so y = 5 × 3ˣ.
+alt: Which pair of variables gives a straight line for y = 4 × 7ˣ?
+* log y against x
+- log y against log x
+- y against log x
+- y against x
+x: log y = log 4 + x log 7, which is linear in x.
+
+mc: Data gives a straight line when log y is plotted against log x. The best model is…
+* y = axⁿ
+- y = abˣ
+- y = ax + b
+- y = a log x
+alt: A graph of log y against log x is a straight line with gradient 3 and intercept log 5. The model is…
+* y = 5x³
+- y = 3x⁵
+- y = 5 × 3ˣ
+- y = 3 × 5ˣ
+x: log y = 3 log x + log 5, so y = 5x³.
+alt: Which pair of variables gives a straight line for y = 4x⁷?
+* log y against log x
+- log y against x
+- y against log x
+- y against x
+x: log y = log 4 + 7 log x, which is linear in log x.
+
+mc: A graph of ln y against ln x is a straight line through the origin with gradient 3. The model is…
+* y = x³
+- y = 3x
+- y = e³ˣ
+- y = 3eˣ
+tier: exam
+x: ln y = 3 ln x gives y = x³. The intercept is ln a = 0, so a = 1.
+alt: A graph of ln y against ln x is a straight line through the origin with gradient 2. The model is…
+* y = x²
+- y = 2x
+- y = e²ˣ
+- y = 2eˣ
+x: ln y = 2 ln x gives y = x². The intercept is ln a = 0, so a = 1.
+alt: A graph of ln y against ln x is a straight line through the origin with gradient ½. The model is…
+* y = √x
+- y = ½x
+- y = e^(x/2)
+- y = ½eˣ
+x: ln y = ½ ln x gives y = x^(1/2) = √x. The intercept is ln a = 0, so a = 1.
+
+i: Reading constants from log graphs :: With log₁₀ plots, c is the intercept and m the gradient. For y = axⁿ: n = m and a = 10ᶜ. For y = abˣ: b = 10ᵐ and a = 10ᶜ.
+d: grid Model ; Plot ; Gradient ; Intercept | y = axⁿ ; log y vs log x ; n ; log a | y = abˣ ; log y vs x ; log b ; log a
+s: Finding n from a log–log graph
+tier: exam
+let: n = rint(1, 5)
+let: x1 = rint(1, 2)
+let: x2 = x1 + rint(1, 3)
+let: c = rint(1, 3)
+let: y1 = c + n*x1
+let: y2 = c + n*x2
+q: A graph of log₁₀ y against log₁₀ x is a straight line through ({x1}, {y1}) and ({x2}, {y2}). Given that y = ax^n, find n.
+step: M1 | log₁₀ y = n log₁₀ x + log₁₀ a, so n is the gradient: ({y2} − {y1}) ÷ ({x2} − {x1}) = [{n}]
+a: n = [{n}]
+x: n is the gradient of the straight line.
+
+s: Finding a from a log–log graph
+tier: exam
+let: n = rint(1, 5)
+let: A = rint(2, 9)
+let: c = round(log(A, 10), 3)
+q: A graph of log₁₀ y against log₁₀ x is a straight line with gradient {n} and intercept {c}. Given that y = ax^n, find a, to 2 significant figures.
+calc
+a: a = [{A} ; 2sf]
+x: The intercept is log₁₀ a, so a = 10^{c}.
+
+s: Finding a from a ln–ln graph
+tier: exam
+let: n = rint(1, 5)
+let: A = rint(2, 9)
+let: c = round(ln(A), 3)
+q: A graph of ln y against ln x is a straight line with gradient {n} and intercept {c}. Given that y = ax^n, find a, to 2 significant figures.
+calc
+a: a = [{A} ; 2sf]
+x: The intercept is ln a, so a = e^{c}.
+
+s: Finding b from a semi-log graph
+tier: exam
+let: b = pick(0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8)
+let: m = round(log(b, 10), 3)
+q: A graph of log₁₀ y against x is a straight line with gradient {m}. Given that y = ab^x, find b, to 2 significant figures.
+calc
+a: b = [{b} ; 2sf]
+x: The gradient is log₁₀ b, so b = 10^({m}).
+
+i: Constants from ln graphs :: With ln plots, c is the intercept and m the gradient. For y = axⁿ: n = m and a = eᶜ. For y = abˣ: b = eᵐ and a = eᶜ.
+d: grid Plot ; Gradient m ; Intercept c | ln y against ln x ; n ; ln a | ln y against x ; ln b ; ln a
+tier: stretch
+s: Finding a and b from a ln graph
+tier: stretch
+let: A = rint(2, 9)
+let: B = rint(2, 9)
+let: m = round(ln(B), 3)
+let: c = round(ln(A), 3)
+q: A graph of ln y against x is a straight line with gradient {m} and intercept {c}. Given that y = ab^x, find a and b, to 2 significant figures.
+calc
+step: M1 | ln y = ln a + x ln b, so ln b = the gradient = [{m}]
+step: M1 | ln a = the intercept = [{c}]
+a: a = [{A} ; 2sf], b = [{B} ; 2sf]
+x: The gradient is ln b and the intercept is ln a, so a = e^{c} and b = e^{m}.
+
+i: Constants from two data points :: With y = axⁿ, two points give n = (ln y₂ − ln y₁)/(ln x₂ − ln x₁). With y = abˣ, divide the equations to find b, then substitute to find a.
+d: flow (2, 12), (4, 48) | 48/12 = 2ⁿ → n = 2 | a = 12/4 = 3 | y = 3x²
+s: Finding n from two points
+tier: exam
+let: n = rint(2, 4)
+let: a0 = rint(2, 6)
+let: x1 = rint(1, 3)
+let: r = pick(2, 3)
+let: x2 = r*x1
+let: y1 = a0*x1**n
+let: y2 = a0*x2**n
+q: y = ax^n passes through ({x1}, {y1}) and ({x2}, {y2}). Find n.
+step: M1 | Divide: {y2} ÷ {y1} = ({x2} ÷ {x1})^n, so {r}^n = [{r**n}]
+or: n = (ln {y2} − ln {y1}) ÷ (ln {x2} − ln {x1})
+step: M1 | Compare powers: {r}^n = {r**n}
+a: n = [{n}]
+x: Dividing the two equations eliminates a.
+
+s: Finding b from two points
+tier: exam
+let: b = rint(2, 4)
+let: a0 = rint(2, 6)
+let: x1 = rint(1, 2)
+let: dx = rint(2, 3)
+let: x2 = x1 + dx
+q: y = ab^x passes through ({x1}, {a0*b**x1}) and ({x2}, {a0*b**x2}). Find b.
+step: M1 | Divide: {a0*b**x2} ÷ {a0*b**x1} = b^({dx}), so b^{dx} = [{b**dx}]
+or: ln y = ln a + x ln b, so ln b = (ln {a0*b**x2} − ln {a0*b**x1}) ÷ {dx}
+step: M1 | Take the {'square' if dx == 2 else 'cube'} root
+a: b = [{b}]
+x: Dividing the equations eliminates a, leaving b^{dx} = {b**dx}.
+
+s: Finding a when b is known
+tier: exam
+let: b = rint(2, 4)
+let: a0 = rint(2, 6)
+let: x1 = rint(1, 3)
+q: y = ab^x passes through ({x1}, {a0*b**x1}) and b = {b}. Find a.
+step: M1 | {a0*b**x1} = a × {b}^{x1} = a × [{b**x1}]
+a: a = [{a0}]
+x: Substitute the point into y = a × {b}^x and solve for a.
+
+i: Logarithmic scales :: A scale such as pH = −log₁₀[H⁺] compresses large ranges. A change of 1 on a log₁₀ scale means a ×10 change in the quantity.
+d: flow [H⁺] = 3.2 × 10⁻⁵ | pH = −log₁₀[H⁺] | pH ≈ 4.49
+s: pH from a concentration
+let: m = rdec(1.0, 9.9, 1)
+let: k = rint(2, 9)
+q: The hydrogen ion concentration of a solution is [H⁺] = {m} × 10^(-{k}) mol/dm³. Find its pH, where pH = −log₁₀[H⁺], to 3 significant figures.
+calc
+step: M1 | pH = −log₁₀ ({m} × 10^(−{k}))
+a: pH = [{-log(m*10**(-k), 10)} ; 3sf]
+x: pH = −log₁₀ ({m} × 10^(−{k})) = −log₁₀ {m} + {k}.
+
+mc: On a base-10 log scale, each increase of 2 units means the quantity is multiplied by…
+* 100
+- 20
+- 2
+- 10
+tier: exam
+alt: On a base-10 log scale, each increase of 3 units means the quantity is multiplied by…
+* 1000
+- 30
+- 3
+- 10
+x: An increase of 1 unit means ×10, so 3 units means ×10³ = 1000.
+alt: On a base-10 log scale, each decrease of 1 unit means the quantity is…
+* divided by 10
+- multiplied by 10
+- divided by 100
+- decreased by 10
+x: Each decrease of 1 unit on a base-10 log scale divides the quantity by 10.

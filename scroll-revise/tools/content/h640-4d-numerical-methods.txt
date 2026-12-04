@@ -1,0 +1,1086 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Numerical methods
+>> Change of sign, failure cases, fixed-point iteration, cobweb and staircase diagrams, Newton-Raphson, convergence, trapezium rule, rectangles (Me1–e6, Mc34–c35)
+
+i: Roots and numerical methods :: A root of f(x) is a value of x where f(x) = 0, where the graph crosses the x-axis. When an equation can't be solved exactly, numerical methods find the root approximately.
+d: flow Root of f(x) :: f(x) = 0 | Graph crosses the x-axis | Found by repeated approximations
+mc: The graph of y = f(x) crosses the x-axis at x = 2.5. What is true?
+* f(2.5) = 0
+- f(2.5) = 2.5
+- f(0) = 2.5
+- f′(2.5) = 0
+x: A root is a value of x where f(x) = 0, which is where the graph crosses the x-axis.
+alt: x = −1 is a root of f(x). Which of these must be true?
+* f(−1) = 0
+- f(−1) = 1
+- f(0) = −1
+- f(1) = 0
+x: A root is a value of x where f(x) = 0, so f(−1) = 0.
+
+i: Change of sign :: If f(x) is continuous (its graph has no breaks) on the interval [a, b] (x from a to b), and f(a) and f(b) have opposite signs, there is a root between a and b.
+d: graph x^3 - x - 1 :: y = x³ − x − 1 ; pt 1,-1 :: f(1) < 0 ; pt 2,5 :: f(2) > 0 @ -0.5 2.5 -2 6 @ x @ y
+s: Evaluating a function
+let: p = rint(1, 4)
+let: q0 = rint(2, 9)
+let: n = rint(1, 4)
+q: f(x) = x³ - {c(p)}x - {q0}. Evaluate f({n}).
+a: f({n}) = [{n**3 - p*n - q0}]
+x: Substitute x = {n}: {n}³ − {p} × {n} − {q0}.
+
+s: Locating a root between integers
+let: n = rint(1, 4)
+let: p = rint(1, 3)
+let: d = (n + 1)**3 - p*(n + 1) - (n**3 - p*n)
+let: q0 = n**3 - p*n + rint(1, d - 1)
+q: f(x) = x³ - {c(p)}x - {q0} has exactly one root. Find the two consecutive integers between which it lies.
+step: B1 | f({n}) = [{n**3 - p*n - q0}] and f({n+1}) = [{(n+1)**3 - p*(n+1) - q0}]
+a: The root lies between x = [{n}] and x = [{n+1}]
+x: f is negative at x = {n} and positive at x = {n+1}, so there is a sign change between them.
+
+mc: f(x) is continuous with f(1.2) = −0.3 and f(1.3) = 0.4. What can you conclude?
+* There is at least one root between 1.2 and 1.3
+- The root is exactly 1.25
+- There are no roots
+- There is exactly one root between 1.2 and 1.3
+tier: exam
+x: A sign change shows at least one root (an odd number of roots). It cannot show there is exactly one.
+alt: f(x) is continuous with f(2.4) = 0.5 and f(2.5) = −0.2. What can you conclude?
+* There is at least one root between 2.4 and 2.5
+- The root is exactly 2.45
+- There are no roots
+- There is exactly one root between 2.4 and 2.5
+x: A sign change shows at least one root (an odd number of roots). It cannot show there is exactly one.
+alt: f(x) is continuous, f(3) = −2 and f(4) = 5. Which statement is correct?
+* f has at least one root in the interval 3 < x < 4
+- f has exactly one root in 3 < x < 4
+- the root is at x = 3.5
+- f has no roots in 3 < x < 4
+x: The sign change guarantees at least one root, but not the exact number or its position.
+
+i: Locating a root to a given accuracy :: To show a root is α to n decimal places, show f changes sign across α ± half a unit in the last place. For 2 d.p., test α − 0.005 and α + 0.005.
+d: flow Root ≈ 1.80 (2 d.p.) | Test 1.795 and 1.805 | f(1.795) < 0, f(1.805) > 0 | Root in (1.795, 1.805)
+s: Evaluating f at a decimal
+tier: exam
+let: a = rint(1, 3)
+let: b = rint(3, 8)
+let: r = rdec(1.5, 2.5, 3)
+let: fv = r**3 - a*r - b
+where: abs(fv) > 0.001
+q: f(x) = x³ - {c(a)}x - {b}. Find f({r}), giving your answer to 3 significant figures.
+calc
+a: f({r}) = [{fv} ; 3sf]
+x: Substitute x = {r}: {r}³ − {a} × {r} − {b} = {num(sf(fv, 3))}.
+
+mc: To show that a root is 2.35 to 2 d.p., you should show that f changes sign between…
+* 2.345 and 2.355
+- 2.30 and 2.40
+- 2.34 and 2.36
+- 2.35 and 2.36
+tier: exam
+alt: To show that a root is 4.1 to 1 d.p., you should show that f changes sign between…
+* 4.05 and 4.15
+- 4.0 and 4.2
+- 4.09 and 4.11
+- 4.1 and 4.2
+alt: To show that a root is 0.762 to 3 d.p., you should show that f changes sign between…
+* 0.7615 and 0.7625
+- 0.761 and 0.763
+- 0.76 and 0.77
+- 0.762 and 0.763
+
+i: Interval bisection :: Take the midpoint of an interval [a, b] with a sign change. Evaluate f there; the root lies in the half where the sign changes. Repeat. Each step halves the interval.
+d: flow [1, 2] f(1) < 0 f(2) > 0 | Midpoint 1.5 | f(1.5) < 0 | Root in [1.5, 2]
+s: Bisection: the midpoint
+let: p = rint(1, 3)
+let: a = rint(1, 3)
+let: b = rint(3, 9)
+let: m = p + 0.5
+q: f(x) = x³ - {c(a)}x - {b}. Interval bisection is used on the interval [{p}, {p+1}]. Evaluate f at the midpoint of the interval.
+a: f({m}) = [{m**3 - a*m - b}]
+x: The midpoint is {m}. f({m}) = {m}³ − {a} × {m} − {b}.
+
+mc: Starting with an interval of length 1, how long is the interval after 4 bisections?
+* 1/16
+- 1/8
+- 1/4
+- 1/2
+tier: exam
+alt: Starting with an interval of length 2, how long is the interval after 3 bisections?
+* 1/4
+- 1/2
+- 1/8
+- 2/3
+x: 2 ÷ 2³ = 1/4.
+alt: Starting with an interval of length 1, how long is the interval after 5 bisections?
+* 1/32
+- 1/16
+- 1/10
+- 1/5
+x: Each bisection halves the length: 1/2⁵.
+
+i: Sign change at a discontinuity :: A sign change can mislead if the graph has a break, called a discontinuity: 1/x changes sign at 0 but has no root there.
+d: graph 1/x :: y = 1/x: sign change, no root ; (x - 1.5)^2 :: repeated root, no sign change @ -3 3 -4 4 @ x @ y
+mc: Why might a change of sign NOT show a root of f(x) = 1/(x − 2) between 1 and 3?
+* There is a vertical asymptote at x = 2, not a root
+- 1 and 3 are too far apart
+- The function is a polynomial
+- There are two roots
+alt: Why might a change of sign NOT show a root of f(x) = 1/x between −1 and 1?
+* There is a vertical asymptote at x = 0, not a root
+- −1 and 1 are too close together
+- The function is a polynomial
+- There are two roots
+alt: Why might a change of sign NOT show a root of f(x) = 1/(x + 3) between −4 and −2?
+* There is a vertical asymptote at x = −3, not a root
+- −4 and −2 are too far apart
+- The function is a polynomial
+- There are two roots
+
+mc: f(x) = tan x has f(π/4) = 1 and f(3π/4) = −1. A sign change shows a root between them, but…
+* tan x has an asymptote at π/2, not a root
+- tan x is a polynomial
+- there are two roots
+- tan x is always positive
+tier: exam
+alt: f(x) = tan x has f(1) > 0 and f(2) < 0. A sign change shows a root between them, but…
+* tan x has an asymptote at π/2, not a root
+- tan x is a polynomial
+- there are two roots
+- tan x is always positive
+alt: f(x) = (x + 1)/(x − 3) has f(2) = −3 and f(4) = 5. A sign change suggests a root between them, but…
+* there is an asymptote at x = 3, not a root
+- the function is a polynomial
+- there are two roots
+- f is always negative
+
+i: Roots a sign change misses :: Two roots close together give no sign change across both. A repeated root, where the curve only touches the axis, gives no sign change at all.
+d: vs Two close roots | same sign at both ends | roots missed || Repeated root | curve only touches the axis | no sign change
+mc: f(x) = (x − 1)(x − 2)(x − 3). f(0) < 0 and f(2.5) < 0, yet f has roots between. This shows…
+* two roots in an interval give no sign change
+- a sign change is needed for roots
+- the function is discontinuous
+- the roots are not real
+tier: exam
+x: f(2.5) = 1.5 × 0.5 × (−0.5) < 0 and f(0) = −6 < 0, but x = 1 and x = 2 are both roots.
+alt: f(x) = (x − 1)(x − 3). f(0) > 0 and f(4) > 0, yet f has roots between 0 and 4. This shows…
+* two roots in an interval give no sign change
+- a sign change is needed for roots
+- the function is discontinuous
+- the roots are not real
+x: f(0) = 3 and f(4) = 3, but x = 1 and x = 3 are both roots.
+alt: f(x) = x(x − 2)(x − 4). f(1) > 0 and f(5) > 0, yet f has roots between 1 and 5. This shows…
+* two roots in an interval give no sign change
+- the function is discontinuous
+- a sign change is needed for roots
+- the roots are not real
+x: f(1) = 3 and f(5) = 15, but x = 2 and x = 4 are both roots.
+
+mc: Why does a change of sign method fail to find the root of f(x) = (x − 3)²?
+* f touches the x-axis, so f is ≥ 0 either side of the root
+- f is discontinuous
+- the root is not real
+- f has an asymptote
+tier: exam
+alt: Why does a change of sign method fail to find the root of f(x) = (x + 2)²?
+* f touches the x-axis, so f is ≥ 0 either side of the root
+- f is discontinuous
+- the root is not real
+- f has an asymptote
+alt: Why does a change of sign method fail to find the root of f(x) = −(x − 1)²?
+* f touches the x-axis, so f is ≤ 0 either side of the root
+- f is discontinuous
+- the root is not real
+- f has an asymptote
+
+s: A repeated root and no sign change
+tier: stretch
+let: r = rint(2, 5)
+let: h = pick(0.1, 0.2, 0.05, 0.3)
+q: f(x) = {poly((1, 2), (-2*r, 1), (r*r, 0))} has a repeated root. Evaluate f({r - h}) × f({r + h}).
+step: M1 | f(x) = (x − {r})², so f({r - h}) = [{h*h}] and f({r + h}) = [{h*h}]
+a: [{h**4}]
+x: Both values are positive, so there is no sign change either side of the repeated root.
+
+i: Iteration :: Iterating means repeating a formula, feeding each answer back in: xₙ₊₁ = g(xₙ). Start from x₀ to get x₁, then x₂, and so on. For xₙ₊₁ = 2xₙ + 1 and x₀ = 1: 3, 7, 15.
+d: flow x₀ = 1 | x₁ = 2(1) + 1 = 3 | x₂ = 2(3) + 1 = 7 | x₃ = 2(7) + 1 = 15
+s: Using an iteration formula
+let: a = rint(2, 4)
+let: b = rint(1, 5)
+let: x0 = rint(1, 3)
+q: xₙ₊₁ = {a}xₙ + {b} with x₀ = {x0}. Find x₂.
+a: x₂ = [{a*(a*x0 + b) + b}]
+x: x₁ = {a} × {x0} + {b} = {a*x0 + b}, so x₂ = {a} × {a*x0 + b} + {b}.
+
+i: Fixed-point iteration :: To solve f(x) = 0, rearrange it into x = g(x) and iterate xₙ₊₁ = g(xₙ). If the values settle on one number, it is a root. Staircase and cobweb diagrams show how this happens.
+img: cobweb.gif
+s: One step of fixed-point iteration
+let: a = rint(2, 4)
+let: b = rint(1, 5)
+let: x0 = rint(1, 3)
+q: Use xₙ₊₁ = √({a}xₙ + {b}) with x₀ = {x0} to find x₁. Give your answer to 3 significant figures.
+calc
+a: x₁ = [{sqrt(a*x0 + b)} ; 3sf]
+x: x₁ = √({a} × {x0} + {b}) = √{a*x0 + b}.
+
+s: Two steps of fixed-point iteration
+let: a = rint(3, 8)
+let: x0 = rint(1, 3)
+q: Use xₙ₊₁ = ∛(xₙ + {a}) with x₀ = {x0} to find x₂. Give your answer to 3 significant figures.
+calc
+step: M1 | x₁ = ∛({x0} + {a}) = [{(x0 + a)**(1/3)} ; 3sf]
+a: x₂ = [{((x0 + a)**(1/3) + a)**(1/3)} ; 3sf]
+x: Work out x₁ and feed it back in: x₂ = ∛(x₁ + {a}). Use the unrounded x₁.
+
+mc: A fixed point x = g(x) of an iteration is found where…
+* the curve y = g(x) meets the line y = x
+- g(x) = 0
+- g′(x) = 1 everywhere
+- the curve crosses the y-axis
+tier: core
+alt: When an iteration xₙ₊₁ = g(xₙ) has reached a fixed point, which equation holds?
+* g(x) = x
+- g(x) = 0
+- g′(x) = 0
+- g(x) = 1
+alt: On a staircase or cobweb diagram, the iteration settles at the point where…
+* the curve y = g(x) meets the line y = x
+- the curve meets the x-axis
+- the line y = x meets the y-axis
+- the curve has a stationary point
+
+mc: Which rearrangement of x³ − x − 4 = 0 is valid?
+* x = x³ − 4
+- x = ∛x + 4
+- x = (x + 4)³
+- x = x³ + 4
+tier: exam
+x: x³ − x − 4 = 0 gives x = x³ − 4 (move −x across). Also x = ∛(x + 4).
+alt: Which rearrangement of x² − 3x − 2 = 0 is valid?
+* x = (x² − 2)/3
+- x = (x² + 2)/3
+- x = 3x + 2
+- x = √(3x − 2)
+x: Move 3x across: x² − 2 = 3x, so x = (x² − 2)/3.
+alt: Which rearrangement of x³ + 2x − 7 = 0 is valid?
+* x = (7 − x³)/2
+- x = (x³ − 7)/2
+- x = (7 + x³)/2
+- x = 7 − 2x³
+x: 2x = 7 − x³, so x = (7 − x³)/2.
+
+s: Repeated iteration with a calculator
+tier: exam
+let: a = rint(3, 8)
+let: x0 = rint(1, 3)
+let: x1 = (x0 + a)**(1/3)
+let: x2 = (x1 + a)**(1/3)
+let: x3 = (x2 + a)**(1/3)
+q: Use xₙ₊₁ = ∛(xₙ + {a}) with x₀ = {x0} to find x₃. Give your answer to 4 decimal places.
+calc
+step: B1 | x₁ = [{x1} ; 4dp]
+step: B1 | x₂ = [{x2} ; 4dp]
+a: x₃ = [{x3} ; 4dp]
+x: Type {x0} =, then ∛(ANS + {a}) =, and press = again for each further step.
+
+s: Iteration with cos
+tier: exam
+let: x0 = rdec(0.5, 1.5, 1)
+let: x1 = cos(x0)
+q: Use xₙ₊₁ = cos xₙ with x₀ = {x0} (radians) to find x₂. Give your answer to 3 significant figures.
+calc
+a: x₂ = [{cos(x1)} ; 3sf]
+x: x₁ = cos {x0}, then x₂ = cos x₁, with your calculator in radian mode.
+
+i: Drawing a staircase or cobweb :: Draw y = g(x) and y = x. From x₀, go vertically to the curve, then horizontally to the line y = x, and repeat. The curves cross at the root.
+d: flow Start at x₀ on the x-axis | Go vertically to y = g(x) | Go horizontally to y = x | Repeat
+mc: On a staircase or cobweb diagram, after going vertically from x₀ to the curve y = g(x), you go horizontally to…
+* the line y = x
+- the x-axis
+- the y-axis
+- the root
+x: Moving horizontally to y = x turns the y-value g(x₀) into the next x-value, x₁.
+alt: In the staircase or cobweb construction, what is the first move from x₀?
+* vertically to the curve y = g(x)
+- horizontally to the line y = x
+- vertically to the line y = x
+- horizontally to the curve y = g(x)
+x: From x₀ on the x-axis you go up to the curve to read off g(x₀).
+
+i: Staircase or cobweb? :: Near the root, if g′ > 0 the diagram is a staircase (steady); if g′ < 0 it is a cobweb (oscillating). |g′| < 1 converges.
+d: grid g′ near root ; Diagram ; Result | 0 < g′ < 1 ; staircase ; converges | −1 < g′ < 0 ; cobweb ; converges | g′ > 1 ; staircase ; diverges | g′ < −1 ; cobweb ; diverges
+mc: Near the root, g′(x) = −0.6. The iteration…
+* converges, with the iterates alternating either side of the root
+- converges from one side only
+- diverges as a cobweb
+- diverges as a staircase
+alt: Near the root, g′(x) = 0.4. The iteration…
+* converges as a staircase, approaching from one side
+- converges, alternating either side of the root
+- diverges as a staircase
+- diverges as a cobweb
+alt: Near the root, g′(x) = −0.2. The iteration…
+* converges, with the iterates alternating either side of the root
+- converges from one side only
+- diverges as a cobweb
+- diverges as a staircase
+
+mc: Near the root, g′(x) = 1.4. The iteration…
+* diverges as a staircase, moving away on one side
+- converges as a cobweb
+- converges as a staircase
+- diverges as a cobweb
+tier: exam
+alt: Near the root, g′(x) = −1.8. The iteration…
+* diverges as a cobweb, alternating and moving away
+- converges as a cobweb
+- converges as a staircase
+- diverges as a staircase
+alt: Near the root, g′(x) = 2.5. The iteration…
+* diverges as a staircase, moving away on one side
+- converges as a staircase
+- converges as a cobweb
+- diverges as a cobweb
+
+mc: A cobweb diagram is produced when…
+* g′ is negative near the root, so the iterates alternate sides
+- g′ is positive near the root
+- g(x) is a straight line with gradient 1
+- g′ = 0
+tier: exam
+alt: A staircase diagram is produced when…
+* g′ is positive near the root, so the iterates approach from one side
+- g′ is negative near the root
+- g′ = −1
+- g(x) is a constant
+alt: The iterates of xₙ₊₁ = g(xₙ) alternate either side of the root when…
+* g′ is negative near the root
+- g′ is positive near the root
+- g′ = 0
+- g(x) = x
+
+i: When iteration converges :: Iteration converges if the gradient of g near the root is between −1 and 1. Otherwise it may diverge, and a different rearrangement is needed.
+d: vs Converges | g′ between −1 and 1 near the root || Diverges | g′ steeper than that | try another rearrangement
+mc: A fixed-point iteration xₙ₊₁ = g(xₙ) converges to a root if near the root…
+* |g′(x)| < 1
+- g′(x) > 1
+- g(x) = 0
+- g′(x) = 0 exactly
+alt: Which value of g′(α) at the root guarantees that xₙ₊₁ = g(xₙ) converges?
+* 0.9
+- 1.2
+- −1.5
+- 2
+alt: Which value of g′(α) at the root means xₙ₊₁ = g(xₙ) will diverge?
+* −1.3
+- 0.5
+- −0.4
+- 0
+
+s: The gradient of g at the root: a cube root
+tier: exam
+let: al = rint(2, 5)
+let: a = al**3 - al
+q: For g(x) = ∛(x + {a}), the root of g(x) = x is α = {al}. Find g′(α), giving your answer to 2 significant figures.
+calc
+step: M1 | g′(x) = ⅓(x + {a})^(−2/3)
+a: g′(α) = [{1/(3*al**2)} ; 2sf]
+x: g′({al}) = {al**3}^(−2/3)/3 = 1/(3 × {al**2}).
+
+s: The gradient of g at the root: a cubic
+tier: exam
+let: al = rint(2, 6)
+let: a = al**3 - al
+q: x³ − x − {a} = 0 has the root α = {al}. It is rearranged as x = x³ − {a}, so g(x) = x³ − {a}. Find g′(α), where g′(x) = 3x².
+a: g′(α) = [{3*al*al}]
+x: g′({al}) = 3 × {al}² = {3*al*al}. This is greater than 1, so the iteration will not converge.
+
+mc: Starting at x₀ = 2, xₙ₊₁ = xₙ³ − 4 gives x₁ = 4, x₂ = 60, … This is because…
+* |g′| > 1 near the root, so the iteration diverges
+- the root does not exist
+- x₀ was too small
+- g is not continuous
+tier: exam
+alt: Starting at x₀ = 2, xₙ₊₁ = xₙ² − 1 gives x₁ = 3, x₂ = 8, x₃ = 63, … This is because…
+* |g′| > 1 near the root, so the iteration diverges
+- the root does not exist
+- x₀ was too small
+- g is not continuous
+alt: Starting at x₀ = 2, xₙ₊₁ = 2xₙ² − 3 gives 5, 47, 4415, … This happens because…
+* |g′| > 1 near the root, so the iteration diverges
+- the equation has no root
+- x₀ was too large
+- g is not continuous
+
+i: Speed of convergence :: For fixed-point iteration, the error is multiplied by about g′(α) each step, so convergence is linear: the smaller |g′(α)|, the faster. Newton–Raphson is faster (typically doubling the number of correct digits each step).
+d: vs Fixed-point | error × g′(α) each step | linear || Newton–Raphson | error roughly squared | digits double
+mc: Fixed-point iteration A has g′(α) = 0.1 and B has g′(α) = 0.8. Near the root…
+* A converges faster
+- B converges faster
+- both converge at the same rate
+- A diverges
+tier: exam
+alt: Fixed-point iteration A has g′(α) = 0.3 and B has g′(α) = −0.05. Near the root…
+* B converges faster
+- A converges faster
+- both converge at the same rate
+- B diverges
+x: The error is multiplied by about |g′(α)| each step, and 0.05 < 0.3.
+alt: Iteration A has g′(α) = −0.6 and B has g′(α) = 0.2. Near the root…
+* B converges faster
+- A converges faster
+- both converge at the same rate
+- A diverges
+x: |0.2| < |−0.6|, so B has the smaller multiplier.
+
+mc: An iteration has g′(α) = −0.5 and error 0.04. After one step the error is about…
+* 0.02, on the opposite side of the root
+- 0.02, on the same side
+- 0.08
+- 0.2
+tier: stretch
+alt: An iteration has g′(α) = 0.25 and error 0.08. After one step the error is about…
+* 0.02, on the same side of the root
+- 0.02, on the opposite side
+- 0.32
+- 0.08
+alt: An iteration has g′(α) = −0.1 and error 0.05. After one step the error is about…
+* 0.005, on the opposite side of the root
+- 0.005, on the same side
+- 0.5
+- 0.05
+
+i: Limit of an iteration :: If xₙ₊₁ = g(xₙ) converges to L, then L = g(L), since both xₙ₊₁ and xₙ tend to L. Solve this equation to find the limit of the sequence.
+d: eq L = g(L) | xₙ₊₁ → L :: and xₙ → L | solve :: for the limit
+s: The limit of an iteration
+let: a = pick(0.5, 0.25, 0.75, -0.5)
+let: m = rint(1, 5)
+let: L = 4*m
+let: b = L*(1 - a)
+q: The iteration xₙ₊₁ = {a}xₙ + {b} converges. Find its limit.
+a: [{L}]
+x: Put xₙ₊₁ = xₙ = L: L = {a}L + {b}, so {num(1 - a)}L = {b}.
+
+s: The limit of a square root iteration
+tier: exam
+let: L0 = rint(2, 8)
+let: r = rint(1, L0 - 1)
+let: a = L0 - r
+let: b = L0*r
+q: xₙ₊₁ = √({c(a)}xₙ + {b}), x₀ = 1, converges. Find its limit.
+step: M1 | At the limit, L = √({c(a)}L + {b}), so L² − {c(a)}L − {b} = 0
+step: M1 | (L − [{L0}])(L + [{r}]) = 0
+a: [{L0}]
+x: The limit satisfies L² = {c(a)}L + {b}. The negative root is rejected as √ is not negative.
+
+i: The Newton–Raphson method :: xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ). Each step follows the tangent at xₙ down to where it crosses the x-axis. It usually converges very fast.
+img: newton_raphson.gif
+s: Newton–Raphson for x² − N
+let: N = rint(3, 30)
+let: x0 = round(sqrt(N))
+where: x0 > 0 and x0*x0 != N
+f: Newton–Raphson: xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)
+q: Use the Newton–Raphson method with f(x) = x² − {N} and x₀ = {x0} to find x₁. Give your answer to 3 significant figures.
+calc
+step: M1 | f′(x) = 2x, so x₁ = {x0} − [{x0*x0 - N}]/[{2*x0}]
+a: x₁ = [{x0 - (x0*x0 - N)/(2*x0)} ; 3sf]
+slip: {x0 + (x0*x0 - N)/(2*x0)} :: Subtract f(x₀)/f′(x₀): x₁ = x₀ − f(x₀)/f′(x₀).
+x: x₁ = x₀ − f(x₀)/f′(x₀) with f(x) = x² − {N} and f′(x) = 2x.
+
+s: Newton–Raphson for a cubic
+f: Newton–Raphson: xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)
+let: p = rint(1, 4)
+let: q0 = rint(3, 9)
+let: x0 = rint(2, 3)
+let: fx = x0**3 - p*x0 - q0
+let: dfx = 3*x0**2 - p
+where: fx != 0
+q: Use the Newton–Raphson method with f(x) = x³ - {c(p)}x - {q0} and x₀ = {x0} to find x₁. Give your answer to 3 significant figures.
+calc
+step: M1 | f′(x) = 3x² − {p}
+step: B1 | f({x0}) = [{fx}] and f′({x0}) = [{dfx}]
+step: M1 | x₁ = {x0} − f({x0})/f′({x0})
+a: x₁ = [{x0 - fx/dfx} ; 3sf]
+slip: {x0 - fx} :: Divide by f′(x₀): x₁ = x₀ − f(x₀)/f′(x₀).
+x: f′(x) = 3x² − {p}. Then x₁ = x₀ − f(x₀)/f′(x₀).
+
+s: Two steps of Newton–Raphson
+tier: exam
+f: Newton–Raphson: xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)
+let: p = rint(1, 4)
+let: q0 = rint(3, 9)
+let: x0 = rint(2, 3)
+let: x1 = x0 - (x0**3 - p*x0 - q0)/(3*x0**2 - p)
+let: x2 = x1 - (x1**3 - p*x1 - q0)/(3*x1**2 - p)
+where: 3*x1**2 - p != 0 and x0**3 - p*x0 - q0 != 0
+q: Use the Newton–Raphson method with f(x) = x³ - {c(p)}x - {q0} and x₀ = {x0} to find x₂. Give your answer to 4 significant figures.
+calc
+step: M1 | f′(x) = 3x² − {p}
+step: A1 | x₁ = [{x1} ; 4sf]
+step: M1 | x₂ = x₁ − f(x₁)/f′(x₁)
+a: x₂ = [{x2} ; 4sf]
+x: Find f′(x), work out x₁, then use the unrounded x₁ in the formula again.
+
+mc: The Newton–Raphson formula for f(x) = x² − 7 is…
+* xₙ₊₁ = xₙ − (xₙ² − 7)/(2xₙ)
+- xₙ₊₁ = xₙ − (2xₙ)/(xₙ² − 7)
+- xₙ₊₁ = xₙ + (xₙ² − 7)/(2xₙ)
+- xₙ₊₁ = (xₙ² − 7)/(2xₙ)
+tier: exam
+alt: The Newton–Raphson formula for f(x) = x² − 11 is…
+* xₙ₊₁ = xₙ − (xₙ² − 11)/(2xₙ)
+- xₙ₊₁ = xₙ − (2xₙ)/(xₙ² − 11)
+- xₙ₊₁ = xₙ + (xₙ² − 11)/(2xₙ)
+- xₙ₊₁ = (xₙ² − 11)/(2xₙ)
+alt: The Newton–Raphson formula for f(x) = x³ − 5 is…
+* xₙ₊₁ = xₙ − (xₙ³ − 5)/(3xₙ²)
+- xₙ₊₁ = xₙ − (3xₙ²)/(xₙ³ − 5)
+- xₙ₊₁ = xₙ + (xₙ³ − 5)/(3xₙ²)
+- xₙ₊₁ = (xₙ³ − 5)/(3xₙ²)
+
+i: Newton–Raphson from the tangent :: The tangent at (xₙ, f(xₙ)) is y − f(xₙ) = f′(xₙ)(x − xₙ). It meets the x-axis (y = 0) at x = xₙ − f(xₙ)/f′(xₙ), which is the next approximation xₙ₊₁.
+d: flow Tangent at xₙ | y − f(xₙ) = f′(xₙ)(x − xₙ) | Put y = 0 | xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)
+s: Newton–Raphson for x² − N, simplified
+tier: exam
+let: N = rint(2, 30)
+let: x0 = rint(1, 7)
+q: Newton–Raphson for f(x) = x² − {N} with x₀ = {x0} gives x₁ = (x₀ + {N}/x₀)/2. Find x₁, giving your answer to 3 significant figures.
+calc
+a: x₁ = [{(x0 + N/x0)/2} ; 3sf]
+x: x₁ = ({x0} + {N}/{x0})/2.
+
+s: Newton–Raphson for eˣ − a
+tier: exam
+f: Newton–Raphson: xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)
+let: a = rint(2, 9)
+let: x0 = rint(1, 2)
+q: Use the Newton–Raphson method with f(x) = e^x - {a} and x₀ = {x0} to find x₁. Give your answer to 4 significant figures.
+calc
+step: M1 | f′(x) = e^x
+step: M1 | x₁ = {x0} − (e^{x0} − {a})/e^{x0}
+a: x₁ = [{x0 - (exp(x0) - a)/exp(x0)} ; 4sf]
+x: f′(x) = eˣ, so x₁ = x₀ − (e^{x0} − {a})/e^{x0}.
+
+s: Newton–Raphson for cos x − x
+tier: exam
+f: Newton–Raphson: xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)
+let: x0 = rdec(0.3, 1.5, 2)
+q: Use the Newton–Raphson method with f(x) = cos x - x and x₀ = {x0} (radians) to find x₁. Give your answer to 3 significant figures.
+calc
+step: M1 | f′(x) = −sin x − 1
+step: M1 | x₁ = {x0} − (cos {x0} − {x0})/(−sin {x0} − 1)
+a: x₁ = [{x0 - (cos(x0) - x0)/(-sin(x0) - 1)} ; 3sf]
+x: f′(x) = −sin x − 1, so x₁ = x₀ − f(x₀)/f′(x₀). Use radians.
+
+mc: The Newton–Raphson iteration for f(x) = x² − N simplifies to…
+* xₙ₊₁ = ½(xₙ + N/xₙ)
+- xₙ₊₁ = ½(xₙ − N/xₙ)
+- xₙ₊₁ = xₙ − 2xₙ/(xₙ² − N)
+- xₙ₊₁ = N/xₙ
+tier: stretch
+x: xₙ − (xₙ² − N)/(2xₙ) = (2xₙ² − xₙ² + N)/(2xₙ) = ½(xₙ + N/xₙ). It is the method for square roots.
+alt: Which Newton–Raphson iteration finds √13?
+* xₙ₊₁ = ½(xₙ + 13/xₙ)
+- xₙ₊₁ = ½(xₙ − 13/xₙ)
+- xₙ₊₁ = 13/xₙ
+- xₙ₊₁ = xₙ − 2xₙ/(xₙ² − 13)
+x: Using f(x) = x² − 13, f′(x) = 2x.
+alt: Newton–Raphson applied to f(x) = x³ − N simplifies to…
+* xₙ₊₁ = (2xₙ + N/xₙ²)/3
+- xₙ₊₁ = (xₙ + N/xₙ)/3
+- xₙ₊₁ = xₙ − 3xₙ²/(xₙ³ − N)
+- xₙ₊₁ = N/xₙ²
+x: xₙ − (xₙ³ − N)/(3xₙ²) = (3xₙ³ − xₙ³ + N)/(3xₙ²) = (2xₙ + N/xₙ²)/3. This finds cube roots.
+
+mc: Newton–Raphson converges quadratically near a simple root. If the error is 0.01, the next error is roughly…
+* of order 10⁻⁴
+- 0.005
+- 0.001
+- 0.01
+tier: stretch
+x: The error is roughly squared each step: 0.01² = 10⁻⁴ (times a constant depending on f).
+alt: Newton–Raphson converges quadratically near a simple root. If the error is 0.001, the next error is roughly…
+* of order 10⁻⁶
+- 0.0005
+- 0.0001
+- 0.001
+alt: Newton–Raphson converges quadratically near a simple root. If the error is 0.1, the next error is roughly…
+* of order 10⁻²
+- 0.05
+- 0.0001
+- 0.1
+x: The error is roughly squared each step: 0.1² = 0.01 (times a constant depending on f).
+
+i: When Newton–Raphson fails :: It can fail if f′(xₙ) is zero or nearly zero, so the tangent is almost flat, or if the starting value is far from the root.
+d: graph x^2 - 1 :: curve ; -1 :: flat tangent at x = 0: never meets the axis @ -2 2 -1.5 3 @ x @ y
+w: Explain why the Newton–Raphson method fails if x₀ is at a stationary point.
++ At a stationary point f′(x₀) = 0 {f′ | f' | derivative | gradient | zero}
++ So the formula divides by zero / the tangent is horizontal and never meets the x-axis {divide by zero | division by zero | horizontal | parallel | never meet* | undefined}
+marks: 2
+model: At a stationary point f′(x₀) = 0, so the formula would divide by zero — the tangent is horizontal and never crosses the x-axis.
+alt: f(x) = x³ − 3x + 1 and the starting value is x₀ = 1. Explain why Newton–Raphson fails.
+marks: 2
++ f′(1) = 0 {f′ | f' | derivative | gradient | zero | 3x2 − 3 | 3x² − 3}
++ So the tangent is horizontal and never meets the x-axis / division by zero {divide by zero | division by zero | horizontal | parallel | never meet* | undefined}
+model: f′(x) = 3x² − 3, so f′(1) = 0. The tangent at x₀ = 1 is horizontal and never crosses the x-axis, and the formula would divide by zero.
+alt: Explain why Newton–Raphson can give a very poor next approximation if f′(xₙ) is very small.
+marks: 2
++ The tangent is almost horizontal / flat {flat | horizontal | nearly parallel | shallow | small gradient}
++ so it meets the x-axis far from the root / xₙ₊₁ is far away {far | large | jumps | overshoot* | divide* | dividing}
+model: If f′(xₙ) is very small the tangent is almost flat, so it meets the x-axis a long way from the root, and dividing f(xₙ) by a tiny number gives a large jump to a poor xₙ₊₁.
+
+mc: Which is a reason Newton–Raphson might fail or converge to the wrong root?
+* the starting value is near a stationary point, so the next value is far away
+- f(x) is a polynomial
+- the root is positive
+- f(x) has been written in the form x = g(x)
+tier: exam
+alt: Which could stop Newton–Raphson from converging to the root you want?
+* f′(xₙ) is close to zero at one of the iterates
+- f(x) is a polynomial
+- the root is negative
+- the function has been rearranged as x = g(x)
+alt: Newton–Raphson may converge to a different root from the one wanted when…
+* the starting value is too far from the wanted root
+- f(x) has been written as a polynomial
+- the root is positive
+- f′(x) is never zero
+
+mc: Newton–Raphson with f(x) = x² − 1 and x₀ = 0.1 gives x₁ far from the roots, because…
+* f′(0.1) = 0.2 is small, so the tangent is nearly flat
+- f(0.1) is zero
+- the function has no roots
+- the formula needs x₀ > 1
+tier: exam
+x: x₁ = 0.1 − (0.01 − 1)/0.2 = 5.05, which is far from both roots ±1.
+alt: Newton–Raphson with f(x) = x² − 4 and x₀ = 0.2 gives x₁ far from the roots, because…
+* f′(0.2) = 0.4 is small, so the tangent is nearly flat
+- f(0.2) is zero
+- the function has no roots
+- the formula needs x₀ > 2
+x: x₁ = 0.2 − (0.04 − 4)/0.4 = 10.1, far from both roots ±2.
+alt: Newton–Raphson with f(x) = x² − 9 and x₀ = 0.1 gives x₁ = 45.05. This is because…
+* f′(0.1) = 0.2 is small, so the tangent is nearly flat
+- f(0.1) = 0
+- the roots are at ±45
+- x₀ must be bigger than 1
+x: The tangent at 0.1 has gradient 0.2, so it crosses the x-axis a long way off.
+
+s: Newton–Raphson from near a stationary point
+tier: exam
+f: Newton–Raphson: xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)
+let: N = rint(1, 4)
+let: x0 = rdec(0.05, 0.3, 2)
+q: Use the Newton–Raphson method on f(x) = x² - {N} from x₀ = {x0}. Find x₁, giving your answer to 3 significant figures.
+calc
+a: x₁ = [{x0 - (x0*x0 - N)/(2*x0)} ; 3sf]
+x: x₁ = {x0} − ({x0}² − {N})/(2 × {x0}), a long way from the root.
+
+s: Newton–Raphson going round in a cycle
+tier: stretch
+f: Newton–Raphson: xₙ₊₁ = xₙ − f(xₙ)/f′(xₙ)
+let: k = nz(-5, 5)
+let: x0 = pick(0, 1)
+q: f(x) = {poly((k, 3), (-2*k, 1), (2*k, 0))} and x₀ = {x0}. Use the Newton–Raphson method to find x₂.
+step: M1 | x₁ = {x0} − f({x0})/f′({x0}) = [{1 - x0}]
+step: M1 | x₂ = x₁ − f(x₁)/f′(x₁)
+a: x₂ = [{x0}]
+x: The iteration alternates between 0 and 1, so x₂ = x₀.
+
+i: Numerical methods in context :: In context, give answers to the accuracy asked, with units, and check a root is sensible. Convergence can be checked by evaluating f at values either side of the answer.
+d: list Rearrange or choose method | Iterate to required accuracy | Confirm with a sign change | State with units and context
+mc: An iteration gives a root x = 4.27. To confirm it to 2 d.p. you evaluate f at
+* 4.265 and 4.275 and look for a change of sign
+- 4.2 and 4.3 and look for equal values
+- 4.26 and 4.28 and look for a change of sign
+- 4.27 only and check it is positive
+x: A sign change between 4.265 and 4.275 shows the root lies within them, so it is 4.27 to 2 d.p.
+alt: A root is found as x = 0.58. To confirm it to 2 d.p., which two values should f be evaluated at?
+* 0.575 and 0.585
+- 0.57 and 0.59
+- 0.5 and 0.6
+- 0.58 and 0.59
+x: The values half a unit of the last decimal place either side, 0.575 and 0.585, show the sign change that confirms 0.58.
+
+w: An equation modelling a population gives a root of 12.37 years. How would you confirm the root to 1 d.p. is correct?
+marks: 2
++ Evaluate f at 12.35 and 12.45 {12.35 | 12.45 | either side | both sides}
++ Show a change of sign {change of sign | sign change | opposite sign*}
+model: Evaluate f(12.35) and f(12.45); a change of sign shows that the root lies between them, so it is 12.4 to 1 d.p.
+tier: exam
+alt: An equation modelling a cooling drink gives a root of 3.46 minutes. How would you confirm the root to 2 d.p. is correct?
+marks: 2
++ Evaluate f at 3.455 and 3.465 {3.455 | 3.465 | either side | both sides}
++ Show a change of sign {change of sign | sign change | opposite sign*}
+model: Evaluate f(3.455) and f(3.465); a change of sign shows that the root lies between them, so it is 3.46 to 2 d.p.
+alt: An iteration gives a root x = 0.836 for an equation f(x) = 0. How would you show that the root is correct to 3 d.p.?
+marks: 2
++ Evaluate f at 0.8355 and 0.8365 {0.8355 | 0.8365 | either side | both sides}
++ Show a change of sign {change of sign | sign change | opposite sign*}
+model: Evaluate f(0.8355) and f(0.8365); a change of sign shows the root lies between them, so it is 0.836 to 3 d.p.
+
+i: Sketching Newton–Raphson :: On a graph, go from xₙ vertically to the curve, draw the tangent there, and where it meets the x-axis is xₙ₊₁. Repeat. It converges quickly when the curve is steep and not too curved near the root.
+d: flow Start at xₙ on the axis | Go vertically to the curve | Draw the tangent | Meets the axis at xₙ₊₁
+mc: On a Newton–Raphson diagram, the point xₙ₊₁ is…
+* where the tangent at (xₙ, f(xₙ)) meets the x-axis
+- where the curve meets the x-axis
+- the midpoint of xₙ and the root
+- where the normal meets the x-axis
+tier: core
+alt: In the Newton–Raphson method, the tangent drawn at (xₙ, f(xₙ)) is used to find…
+* xₙ₊₁, where the tangent meets the x-axis
+- the root exactly
+- the midpoint of xₙ and xₙ₋₁
+- where the tangent meets the y-axis
+alt: On a Newton–Raphson diagram, which line is drawn from the point on the x-axis at xₙ to the curve?
+* a vertical line, up to (xₙ, f(xₙ))
+- a horizontal line
+- the normal to the curve
+- a line to the origin
+
+i: Newton–Raphson as an iteration :: Newton–Raphson is the fixed-point iteration xₙ₊₁ = g(xₙ) with g(x) = x − f(x)/f′(x). At a simple root g′ = f f″/(f′)² = 0, so |g′| < 1 and the convergence is very fast.
+d: eq g(x) = x − f(x)/f′(x) | g′(x) :: f(x)f″(x)/(f′(x))² | at the root :: f = 0, so g′ = 0 | result :: very fast convergence
+mc: At a simple root of f, the Newton–Raphson function g(x) = x − f/f′ has g′(α) equal to…
+* 0
+- 1
+- −1
+- f′(α)
+tier: stretch
+x: g′ = 1 − (f′² − f f″)/f′² = f f″/f′², which is 0 where f = 0.
+alt: Why does Newton–Raphson converge much faster than a typical fixed-point iteration?
+* its g′(α) = 0 at a simple root, so the error is roughly squared each step
+- its g′(α) = 1 at the root
+- it uses larger steps
+- it needs no starting value
+alt: Writing Newton–Raphson as xₙ₊₁ = g(xₙ), with g(x) = x − f(x)/f′(x), the value g′(α) at a simple root is…
+* 0
+- 1
+- −1
+- f(α)
+
+i: Strips and trapeziums :: To estimate an area, split it into n strips of equal width h. If each strip's top is a slanted straight line, each strip is a trapezium. y₀, y₁, …, yₙ are the heights (ordinates) at the strip edges.
+d: flow Split into n strips :: width h = (b − a)/n | Each top a slanted line :: a trapezium | Heights y₀, y₁, … yₙ :: at the strip edges
+s: Strip width
+let: n = rint(2, 8)
+let: h = pick(0.5, 1, 2, 3, 4, 0.25)
+let: a = rint(0, 3)
+let: b = a + n*h
+q: An area from x = {a} to x = {b} is split into {n} strips of equal width. What is the strip width h?
+a: h = [{h}]
+x: h = ({b} − {a}) ÷ {n}.
+
+i: The trapezium rule :: ∫ from a to b of y dx ≈ (h/2)[y₀ + 2(y₁ + … + yₙ₋₁) + yₙ], with strip width h = (b − a)/n. More strips give a better approximation.
+img: trapezium.gif
+s: Trapezium rule with 2 strips
+let: c0 = rint(0, 4)
+let: a = rint(0, 2)
+let: h = rint(1, 2)
+let: b = a + 2*h
+let: y0 = a**2 + c0
+let: y1 = (a + h)**2 + c0
+let: y2 = b**2 + c0
+let: ft = 'x^2' if c0 == 0 else '(x^2 + ' + str(c0) + ')'
+f: Trapezium rule: ∫ y dx from a to b ≈ ½h{(y₀ + yₙ) + 2(y₁ + y₂ + … + yₙ₋₁)}, where h = (b − a)/n
+q: Use the trapezium rule with 2 strips to estimate ∫ from {a} to {b} of {ft} dx.
+step: B1 | y₀ = [{y0}], y₁ = [{y1}], y₂ = [{y2}]
+step: M1 | ½ × {h} × ({y0} + {y2} + 2 × {y1})
+a: [{h/2*(y0 + y2 + 2*y1)}]
+x: h = {h}. The estimate is ½h((y₀ + y₂) + 2y₁).
+
+s: Trapezium rule with 4 strips
+let: k = rint(1, 4)
+let: h = pick(0.5, 1)
+let: a = rint(0, 2)
+let: b = a + 4*h
+let: ys = [k*(a + i*h)**2 for i in range(5)]
+let: Y0 = ys[0]
+let: Y1 = ys[1]
+let: Y2 = ys[2]
+let: Y3 = ys[3]
+let: Y4 = ys[4]
+f: Trapezium rule: ∫ y dx from a to b ≈ ½h{(y₀ + yₙ) + 2(y₁ + y₂ + … + yₙ₋₁)}, where h = (b − a)/n
+q: Use the trapezium rule with 4 strips to estimate ∫ from {a} to {b} of {c(k)}x^2 dx.
+step: B1 | y₀ + y₄ = [{Y0 + Y4}]
+step: B1 | y₁ + y₂ + y₃ = [{Y1 + Y2 + Y3}]
+step: M1 | ½ × {h} × ({Y0 + Y4} + 2 × {Y1 + Y2 + Y3})
+a: [{h/2*(Y0 + Y4 + 2*(Y1 + Y2 + Y3))}]
+x: With h = {h}, the estimate is ½h((y₀ + y₄) + 2(y₁ + y₂ + y₃)).
+
+w: Explain how to improve the accuracy of a trapezium rule estimate.
++ Use more strips / a smaller strip width {more strips | more trapezi* | smaller | narrower | increase the number}
+marks: 1
+model: Use more strips (a smaller strip width h), so the trapeziums follow the curve more closely.
+alt: Give one way to obtain a more accurate estimate of an area using the trapezium rule.
+marks: 1
++ Use more strips / narrower strips {more strips | more trapezi* | smaller | narrower | increase the number | thinner}
+model: Increase the number of strips (reduce the strip width h) so the trapeziums fit the curve more closely.
+alt: Explain why narrower strips give a better estimate with the trapezium rule.
+marks: 1
++ The tops of the trapeziums follow the curve more closely / less area is missed or added {follow* | closer | fit | approximate better | less error | smaller gap}
+model: With narrower strips the straight tops of the trapeziums follow the curve more closely, so there is less error between the trapeziums and the curve.
+
+s: Number of y-values in the trapezium rule
+let: n = rint(2, 12)
+q: The trapezium rule is used with {n} strips. How many y-values (ordinates) does it use?
+a: [{n + 1}]
+x: {n} strips have {n} + 1 = {n + 1} ordinates, including both ends.
+
+s: Trapezium rule with a calculator
+tier: exam
+let: fi = rint(0, 2)
+let: g = [lambda x: exp(x), lambda x: 1/(1 + x), lambda x: sqrt(x + 1)][fi]
+let: ft = ['e^x', '1/(1 + x)', '√(x + 1)'][fi]
+let: b = pick(1, 2)
+let: h = b/4
+let: ys = [g(i*h) for i in range(5)]
+let: Y0 = ys[0]
+let: Y1 = ys[1]
+let: Y2 = ys[2]
+let: Y3 = ys[3]
+let: Y4 = ys[4]
+let: T = h/2*(ys[0] + ys[4] + 2*(ys[1] + ys[2] + ys[3]))
+f: Trapezium rule: ∫ y dx from a to b ≈ ½h{(y₀ + yₙ) + 2(y₁ + y₂ + … + yₙ₋₁)}, where h = (b − a)/n
+q: Use the trapezium rule with 4 strips to estimate ∫ from 0 to {b} of {ft} dx. Give your answer to 4 significant figures.
+calc
+step: B1 | h = [{h}]
+step: B1 | y₀ + y₄ = [{dp(Y0 + Y4, 4)} ; 4dp]
+step: M1 | ½ × {h} × ((y₀ + y₄) + 2(y₁ + y₂ + y₃)) with 2(y₁ + y₂ + y₃) = {dp(2*(Y1 + Y2 + Y3), 4)}
+a: [{T} ; 4sf]
+x: Work out the five y-values with your calculator and put them into ½h((y₀ + y₄) + 2(y₁ + y₂ + y₃)).
+
+s: Trapezium rule with measured values
+tier: exam
+let: h = pick(1, 2)
+let: y0 = rdec(3.0, 5.0, 1)
+let: y1 = round(y0 - rdec(0.3, 0.8, 1), 1)
+let: y2 = round(y1 - rdec(0.3, 0.8, 1), 1)
+let: y3 = round(y2 - rdec(0.3, 0.8, 1), 1)
+let: y4 = round(y3 - rdec(0.3, 0.8, 1), 1)
+where: y4 > 0
+let: T = h/2*(y0 + y4 + 2*(y1 + y2 + y3))
+f: Trapezium rule: ∫ y dx from a to b ≈ ½h{(y₀ + yₙ) + 2(y₁ + y₂ + … + yₙ₋₁)}, where h = (b − a)/n
+q: Measurements of y at x = 0, {h}, {2*h}, {3*h} and {4*h} are {y0}, {y1}, {y2}, {y3} and {y4}. Use the trapezium rule to estimate the area under the graph.
+step: B1 | y₀ + y₄ = [{round(y0 + y4, 1)}]
+step: M1 | 2(y₁ + y₂ + y₃) = 2 × [{round(y1 + y2 + y3, 1)}]
+a: [{round(T, 3)}]
+x: With strip width {h}, the area is ½ × {h} × ((y₀ + y₄) + 2(y₁ + y₂ + y₃)).
+
+i: Why the trapezium rule works :: Each strip is approximated by a trapezium of width h with parallel sides yᵣ and yᵣ₊₁. Its area is ½h(yᵣ + yᵣ₊₁). Adding the strips counts each inner ordinate twice.
+d: eq ½h(y₀ + y₁) + ½h(y₁ + y₂) + … | h :: strip width | y₀ … yₙ :: ordinates | inner y values :: counted twice
+s: Area of one trapezium
+let: h = pick(0.5, 1, 2, 0.2, 0.4)
+let: s1 = rint(1, 8)
+let: s2 = rint(1, 8)
+q: A strip has width {h} and parallel sides {s1} and {s2}. Find its trapezium area.
+a: [{h*(s1 + s2)/2}]
+x: Area = ½ × {h} × ({s1} + {s2}).
+
+mc: In the trapezium rule, the first and last ordinates are multiplied by…
+* 1, with the inner ordinates multiplied by 2
+- 2, with the inner ordinates multiplied by 1
+- 1, with the inner ordinates multiplied by 4
+- ½ and the inner ordinates by 1
+tier: exam
+alt: In the trapezium rule (h/2)[y₀ + 2(y₁ + … + yₙ₋₁) + yₙ], the factor 2 applies to…
+* the inner ordinates y₁ to yₙ₋₁
+- the first and last ordinates
+- every ordinate
+- the strip width
+alt: Why are the inner ordinates counted twice in the trapezium rule?
+* each is a parallel side of two neighbouring trapeziums
+- they are always larger
+- they are measured twice
+- the rule is only exact for them
+
+i: Over- and underestimates :: The trapezium rule overestimates if the curve is concave upwards (convex) and underestimates if it's concave downwards.
+d: vs Concave upwards | trapezia above the curve | overestimate || Concave downwards | trapezia below the curve | underestimate
+mc: The trapezium rule gives an over-estimate when the curve is…
+* Concave upwards (convex)
+- Concave downwards
+- A straight line
+- Decreasing
+alt: The trapezium rule gives an under-estimate when the curve is…
+* Concave downwards
+- Concave upwards (convex)
+- A straight line
+- Increasing
+alt: For y = x² the trapezium rule estimate of ∫ y dx is…
+* an over-estimate, since the curve is concave upwards
+- an under-estimate, since the curve is concave upwards
+- exact
+- an under-estimate, since the curve is increasing
+
+s: Over- or underestimate with the trapezium rule
+tier: exam
+let: b = pick(2, 3, 4, 5)
+let: h = (b - 1)/4
+let: ys = [1/(1 + i*h) for i in range(5)]
+let: Y0 = ys[0]
+let: Y1 = ys[1]
+let: Y2 = ys[2]
+let: Y3 = ys[3]
+let: Y4 = ys[4]
+let: T = h/2*(ys[0] + ys[4] + 2*(ys[1] + ys[2] + ys[3]))
+f: Trapezium rule: ∫ y dx from a to b ≈ ½h{(y₀ + yₙ) + 2(y₁ + y₂ + … + yₙ₋₁)}, where h = (b − a)/n
+q: Use the trapezium rule with 4 strips to estimate ∫ from 1 to {b} of 1/x dx. Give your answer to 4 significant figures, and say whether it is an overestimate or an underestimate of the true value.
+calc
+step: B1 | h = [{h}]
+step: M1 | ½ × {h} × ((y₀ + y₄) + 2(y₁ + y₂ + y₃)) with y = 1/x
+step: B1 | y = 1/x is concave upwards, so the trapezia lie above the curve
+a: [{T} ; 4sf], which is an [overestimate ; choose overestimate|underestimate]
+x: The graph of 1/x curves upwards, so the chords lie above it and the rule overestimates.
+
+mc: The trapezium rule underestimates ∫ ln x dx on [1, 5] because ln x is…
+* concave downwards, so the chords lie below the curve
+- concave upwards
+- increasing
+- decreasing
+tier: exam
+alt: The trapezium rule overestimates ∫ from 0 to 2 of eˣ dx because eˣ is…
+* concave upwards, so the chords lie above the curve
+- concave downwards
+- decreasing
+- always positive
+alt: The trapezium rule underestimates the area under y = 4 − x² from 0 to 2 because the curve is…
+* concave downwards, so the chords lie below the curve
+- concave upwards
+- increasing
+- decreasing
+
+mc: For a decreasing, convex curve, the trapezium rule gives…
+* an overestimate
+- an underestimate
+- the exact area
+- a lower bound
+tier: exam
+alt: For an increasing, concave downwards curve, the trapezium rule gives…
+* an underestimate
+- an overestimate
+- the exact area
+- an upper bound
+alt: For an increasing, convex (concave upwards) curve, the trapezium rule gives…
+* an overestimate
+- an underestimate
+- the exact area
+- a lower bound
+
+i: Mixed concavity :: If y″ changes sign within the interval, trapeziums lie above the curve where it is concave upwards and below it where concave downwards. The overall error can have either sign, so no conclusion about over- or under-estimating.
+d: vs y″ > 0 | trapezium above curve | overestimates here || y″ < 0 | trapezium below curve | underestimates here
+tier: stretch
+mc: A curve has y″ > 0 on part of an interval and y″ < 0 on another part. The trapezium rule…
+* may over- or under-estimate, so no conclusion can be made
+- always overestimates
+- always underestimates
+- is exact
+tier: stretch
+alt: The curve y = x³ has y″ = 6x. For ∫ from −1 to 1 of x³ dx, the trapezium rule…
+* may over- or under-estimate on different parts, so no conclusion can be made from concavity
+- always overestimates
+- always underestimates
+- is always exact
+alt: For y = sin x on [0, 2π], which is true about the trapezium rule?
+* the curve is concave downwards then upwards, so the over/under-estimate cannot be decided from concavity alone
+- it always underestimates
+- it always overestimates
+- it is exact
+
+i: Rectangles for upper and lower bounds :: For an increasing function, rectangles whose tops touch the curve at the left end give a lower bound, and those at the right end an upper bound. For a decreasing function these swap.
+d: vs Increasing f | left-end heights | lower bound || Decreasing f | left-end heights | upper bound
+s: Lower bound with rectangles
+let: k = rint(1, 5)
+let: h = pick(0.5, 1)
+let: a = rint(0, 2)
+let: b = a + 4*h
+let: ys = [k*(a + i*h)**2 for i in range(5)]
+let: Y0 = ys[0]
+let: Y1 = ys[1]
+let: Y2 = ys[2]
+let: Y3 = ys[3]
+let: Y4 = ys[4]
+q: Use 4 rectangles of equal width, with their tops touching the curve at their left-hand ends, to find a lower bound for the area under y = {c(k)}x^2 from x = {a} to x = {b}.
+a: lower bound = [{h*(Y0 + Y1 + Y2 + Y3)}]
+x: The curve is increasing, so left-end rectangles lie below it. Area = {h} × ({Y0} + {Y1} + {Y2} + {Y3}).
+
+s: Upper bound with rectangles
+let: k = rint(1, 5)
+let: h = pick(0.5, 1)
+let: a = rint(0, 2)
+let: b = a + 4*h
+let: ys = [k*(a + i*h)**2 for i in range(5)]
+let: Y0 = ys[0]
+let: Y1 = ys[1]
+let: Y2 = ys[2]
+let: Y3 = ys[3]
+let: Y4 = ys[4]
+q: Use 4 rectangles of equal width, with their tops touching the curve at their right-hand ends, to find an upper bound for the area under y = {c(k)}x^2 from x = {a} to x = {b}.
+a: upper bound = [{h*(Y1 + Y2 + Y3 + Y4)}]
+x: The curve is increasing, so right-end rectangles lie above it. Area = {h} × ({Y1} + {Y2} + {Y3} + {Y4}).
+
+s: Upper bound for a decreasing curve
+tier: exam
+let: b = pick(2, 3, 4, 5)
+let: h = (b - 1)/4
+let: ys = [1/(1 + i*h) for i in range(4)]
+let: Y0 = ys[0]
+let: Y1 = ys[1]
+let: Y2 = ys[2]
+let: Y3 = ys[3]
+q: Use 4 rectangles of equal width, with their tops touching the curve y = 1/x at their left-hand ends, to find an upper bound for the area under the curve from x = 1 to x = {b}. Give your answer to 3 significant figures.
+calc
+step: B1 | h = [{h}]
+step: M1 | Heights: 1/1 + 1/{1 + h} + 1/{1 + 2*h} + 1/{1 + 3*h}
+step: B1 | The heights sum to [{sum(ys)} ; 3sf]
+a: upper bound = [{h*sum(ys)} ; 3sf]
+x: The curve is decreasing, so left-end rectangles lie above it. Area = h × (sum of the four heights).
+
+i: Bounding a sum by an integral :: Σ f(r) is the area of unit-width rectangles of height f(r). For decreasing f, the one on [r − 1, r] lies under the curve, so Σ (r = 2 to n) f(r) < ∫ (1 to n) f(x) dx.
+d: flow Rectangles of width 1, height 1/r | On [r − 1, r], 1/r ≤ 1/x | They lie under y = 1/x | Σ from 2 to n of 1/r < ln n
+tier: stretch
+mc: Which is true for Σ from r = 2 to n of 1/r compared with ln n?
+* It is less than ln n, from right-end rectangles under y = 1/x
+- It is greater than ln n
+- It equals ln n
+- It cannot be compared
+tier: stretch
+x: Unit-width rectangles with heights 1/2, …, 1/n lie under y = 1/x on [1, n], so their total is less than ∫ from 1 to n of dx/x = ln n.
+alt: Which is true for Σ from r = 1 to n − 1 of 1/r compared with ln n?
+* It is greater than ln n, from left-end rectangles above y = 1/x
+- It is less than ln n
+- It equals ln n
+- It cannot be compared
+x: Unit-width rectangles with heights 1, 1/2, …, 1/(n − 1) lie above y = 1/x on [1, n], so their total exceeds ∫ from 1 to n of dx/x = ln n.
+alt: Which is true for Σ from r = 2 to n of 1/r² compared with ∫ from 1 to n of (1/x²) dx?
+* It is less, since the rectangles lie under y = 1/x²
+- It is greater
+- They are equal
+- They cannot be compared
+x: On [r − 1, r], 1/r² ≤ 1/x² because 1/x² is decreasing, so the rectangles lie under the curve.
+
+i: Error in the trapezium rule :: For a smooth curve the error is roughly proportional to h², so halving the strip width cuts the error by about a factor of 4. The sign of the error depends on convexity.
+d: vs 4 strips | error E || 8 strips | error ≈ E/4
+s: How the trapezium error changes
+tier: stretch
+let: k = pick(2, 3, 4)
+let: n = pick(4, 5, 10)
+let: E = rint(1, 9)/100
+q: A trapezium rule estimate with {n} strips has an error of {E*k*k}. Roughly what is the error with {k*n} strips?
+a: [{E}]
+x: The error is roughly proportional to h², and the strip width is divided by {k}, so the error is divided by {k*k}.
+
+mc: Doubling the number of strips in the trapezium rule typically…
+* reduces the error by about a factor of 4
+- halves the error
+- doubles the accuracy of every y-value
+- leaves the error unchanged
+tier: stretch
+alt: Halving the strip width h in the trapezium rule typically…
+* reduces the error by a factor of about 4
+- halves the error
+- doubles the error
+- leaves the error unchanged
+alt: Compared with using 20 strips, using only 10 strips in the trapezium rule gives an error about…
+* 4 times as large
+- twice as large
+- the same
+- half as large

@@ -1,0 +1,826 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Statistics: Summary measures and outliers
+>> Mean, median, mode, range, IQR, variance, standard deviation, outliers, cleaning data (MD10–D14)
+
+i: Averages :: Mean x̄ = Σx/n uses every value but is affected by outliers. Median: the middle value, not affected by outliers, good for skewed data. Mode: the most common, for categorical data.
+d: grid Average ; Good for ; Outliers? | Mean ; using all values ; affected | Median ; skewed data ; resistant | Mode ; categories ; resistant
+mc: Which average is best for house prices, where a few houses are extremely expensive?
+* The median
+- The mean
+- The mode
+- The range
+alt: Which average is best for the salaries in a company where the directors earn far more than everyone else?
+* The median
+- The mean
+- The range
+- The midrange
+alt: Which measure of the centre is not pulled upwards by a few extremely high values?
+* The median
+- The mean
+- The midrange
+- The sum
+mc: Which average can be used for categorical data such as favourite colour?
+* The mode
+- The mean
+- The median
+- The midrange
+alt: Which average can be found for the data "red, blue, red, green, red"?
+* The mode
+- The mean
+- The median
+- The midrange
+alt: A shop records which make of phone each customer buys. Which average can describe this data?
+* The mode
+- The mean
+- The median
+- The range
+mc: A value much larger than the rest is added to a data set. Which measure is least affected?
+* The median
+- The mean
+- The range
+- The midrange
+tier: exam
+alt: A very small value, far below the rest, is added to a data set. Which measure is least affected?
+* The median
+- The mean
+- The range
+- The midrange
+tier: exam
+alt: A value much larger than the rest is added to a data set. Which of these is least affected?
+* The interquartile range
+- The mean
+- The range
+- The standard deviation
+tier: exam
+
+s: Finding a mean
+let: m = rint(6, 20)
+let: d = [rint(-4, 4) for _ in range(4)]
+let: d = d + [-sum(d)]
+let: xs = [m + v for v in d]
+where: max(xs) != min(xs)
+q: Find the mean of {', '.join(str(v) for v in xs)}.
+a: Mean = [{m}]
+slip: {sorted(xs)[2]} :: That is the median. Add the values and divide by how many there are.
+x: Mean = {sum(xs)} ÷ 5 = {m}.
+
+s: Finding a median
+let: v = sorted([rint(3, 25) for _ in range(6)])
+let: perm = pick((3, 0, 5, 2, 4, 1), (1, 4, 0, 5, 2, 3), (5, 2, 3, 0, 1, 4))
+let: xs = [v[i] for i in perm]
+let: med = (v[2] + v[3]) / 2
+where: v[2] != v[3]
+q: Find the median of {', '.join(str(a) for a in xs)}.
+a: Median = [{med}]
+slip: {v[2]} :: With six values the median is halfway between the 3rd and 4th values in order.
+x: In order: {', '.join(str(a) for a in v)}. The median is halfway between the 3rd and 4th: {num(med)}.
+
+i: Midrange :: The midrange is (smallest value + largest value) ÷ 2. It uses only the two extremes, so it is badly affected by outliers.
+d: eq midrange = (min + max) / 2 | min :: smallest value | max :: largest value
+
+s: Finding a midrange
+let: v = [rint(2, 40) for _ in range(4)]
+where: max(v) != min(v)
+let: mr = (min(v) + max(v)) / 2
+q: Find the midrange of {', '.join(str(a) for a in v)}.
+a: Midrange = [{mr}]
+slip: {sum(v) / 4} :: The midrange uses only the smallest and largest values: add them and halve.
+x: Midrange = ({min(v)} + {max(v)}) ÷ 2 = {num(mr)}.
+
+i: Weighted mean :: A weighted mean x̄ = Σwx ÷ Σw gives each value x a weight w. Use it when values represent groups of different sizes, e.g. populations as weights.
+d: eq x̄ = Σwx / Σw | w :: weight of each value | x :: the value
+mc: Why is the mean of the two towns' mean incomes, £27 000, not the right overall mean?
+* The towns have different populations, so a weighted mean is needed
+- Means can never be combined
+- The median should be used instead
+- Income data are categorical
+tier: exam
+alt: Year 7 (150 pupils) has mean mark 60 and Year 8 (50 pupils) has mean mark 80. Why is 70, the mean of the two means, not the overall mean?
+* The year groups have different sizes, so a weighted mean is needed
+- Means can never be combined
+- The median should be used instead
+- Marks are categorical data
+tier: exam
+alt: Which is the correct way to combine the means of two groups of different sizes?
+* Weight each group's mean by the number of items in the group
+- Add the two means and halve the result
+- Take the larger of the two means
+- Use the mode of the two means
+tier: exam
+
+s: Weighted mean of two towns
+tier: exam
+let: ka = rint(1, 4)
+let: kb = rint(1, 4)
+where: ka != kb
+let: u = pick(10000, 20000, 25000)
+let: ma = rint(20, 34) * 1000
+let: mb = rint(20, 34) * 1000
+where: ma != mb
+let: pa = ka * u
+let: pb = kb * u
+let: tot = pa * ma + pb * mb
+q: Town A has a population of {pa} and a mean income of £{ma}. Town B has a population of {pb} and a mean income of £{mb}. Find the mean income of all the people in both towns, giving your answer to 3 significant figures.
+step: B1 | Total population = [{pa + pb}]
+step: M1 | Total income = {pa} × {ma} + {pb} × {mb} = [{tot}]
+a: Mean income = £[{tot / (pa + pb)} ; 3sf]
+slip: {(ma + mb) / 2} :: The towns have different populations, so use a weighted mean.
+x: Σwx ÷ Σw = {tot} ÷ {pa + pb}.
+
+s: Mean of two classes
+tier: exam
+let: na = rint(6, 20)
+let: nb = rint(6, 20)
+where: na != nb
+let: ma = rint(50, 70)
+let: mb = rint(55, 80)
+where: ma != mb
+let: tot = na * ma + nb * mb
+q: In a class of {na} students the mean mark is {ma}. In another class of {nb} students the mean mark is {mb}. Find the mean mark of all {na + nb} students, giving your answer to 3 significant figures.
+step: M1 | Total marks = {na} × {ma} + {nb} × {mb} = [{tot}]
+a: Mean = [{tot / (na + nb)} ; 3sf]
+slip: {(ma + mb) / 2} :: The classes are different sizes, so you can't just average the two means.
+x: Total marks ÷ total students = {tot} ÷ {na + nb}.
+
+i: Mean from a frequency table :: x̄ = Σfx ÷ Σf, where f is the frequency of value x. For grouped data, use class midpoints, so the result is only an estimate.
+d: grid x ; f ; fx | 1 ; 3 ; 3 | 2 ; 5 ; 10 | 3 ; 8 ; 24 | 4 ; 6 ; 24 | 5 ; 3 ; 15
+mc: Why is a mean calculated from grouped data only an estimate?
+* The exact values in each class aren't known, so midpoints are used
+- Because frequencies are estimated
+- Because the mean is always an estimate
+- Because classes have equal width
+tier: exam
+alt: What assumption is made when the mean is estimated from a grouped frequency table?
+* Every value in a class is taken to be at the class midpoint
+- Every class has the same frequency
+- Every class has the same width
+- The frequencies are approximate
+tier: exam
+alt: Which statement about the mean of data in a grouped frequency table is correct?
+* It is only an estimate, since the original values are not known
+- It is always exactly equal to the true mean
+- It is always the midpoint of the median class
+- It cannot be calculated for continuous data
+tier: exam
+
+s: Mean from a frequency table
+let: fq = [rint(2, 12) for _ in range(5)]
+let: n = sum(fq)
+let: sfx = sum(fq[j] * (j + 1) for j in range(5))
+q: The table shows the frequency of each value of x.\nx: 1, 2, 3, 4, 5\nFrequency: {fq[0]}, {fq[1]}, {fq[2]}, {fq[3]}, {fq[4]}\nFind the mean of x, giving your answer to 3 significant figures.
+step: B1 | Σf = [{n}]
+step: M1 | Σfx = [{sfx}]
+a: Mean = [{sfx / n} ; 3sf]
+slip: {sfx / 5} :: Divide by the total frequency {n}, not by the number of values of x.
+x: Σfx ÷ Σf = {sfx} ÷ {n}.
+
+s: Estimating a mean from grouped data
+tier: exam
+let: w1 = pick(5, 10)
+let: w2 = pick(5, 10)
+let: w3 = pick(10, 20)
+let: f1 = rint(3, 15)
+let: f2 = rint(5, 25)
+let: f3 = rint(3, 15)
+let: m1 = w1 / 2
+let: m2 = w1 + w2 / 2
+let: m3 = w1 + w2 + w3 / 2
+let: n = f1 + f2 + f3
+let: sfx = f1 * m1 + f2 * m2 + f3 * m3
+q: Grouped data: 0 ≤ x < {w1} (frequency {f1}), {w1} ≤ x < {w1 + w2} (frequency {f2}), {w1 + w2} ≤ x < {w1 + w2 + w3} (frequency {f3}). Estimate the mean, giving your answer to 3 significant figures.
+step: B1 | Midpoints: [{m1}], [{m2}] and [{m3}]
+step: M1 | Σfx = {f1} × {num(m1)} + {f2} × {num(m2)} + {f3} × {num(m3)} = [{sfx}]
+step: B1 | Σf = [{n}]
+a: Estimated mean = [{sfx / n} ; 3sf]
+slip: {(m1 + m2 + m3) / 3} :: Weight each midpoint by its frequency.
+x: Σfx ÷ Σf = {num(sfx)} ÷ {n}.
+
+i: Percentiles and quartiles :: The median is the 50th percentile, the lower quartile Q₁ the 25th and the upper quartile Q₃ the 75th. The IQR = Q₃ − Q₁ and the interpercentile range, e.g. 90th − 10th, are measures of spread.
+d: scale Min | Q₁ | Median | Q₃ | Max @ smallest @ largest
+mc: What percentage of the data lies between Q₁ and Q₃?
+* 50%
+- 25%
+- 75%
+- 100%
+alt: What percentage of the data lies below the upper quartile Q₃?
+* 75%
+- 25%
+- 50%
+- 100%
+alt: What percentage of the data lies between the lower quartile Q₁ and the median?
+* 25%
+- 50%
+- 75%
+- 100%
+mc: Why is the IQR often preferred to the range as a measure of spread?
+* It is not affected by extreme values
+- It is easier to calculate
+- It uses every value in the data
+- It is always larger than the range
+x: The IQR uses only the middle 50%, so outliers don't change it. The range is determined by the two extreme values.
+alt: Which measure of spread is not affected by a single extreme value?
+* The interquartile range
+- The range
+- The standard deviation
+- The variance
+x: The IQR uses only the middle 50% of the data, so outliers do not change it.
+alt: Why is the range an unreliable measure of spread when the data contain an outlier?
+* It depends only on the two extreme values
+- It uses every value in the data
+- It is always smaller than the IQR
+- It cannot be calculated
+x: The range is determined by the largest and smallest values, so an outlier changes it greatly.
+
+s: Interquartile range
+let: q1 = rint(8, 30)
+let: iq = rint(5, 20)
+q: A data set has lower quartile {q1} and upper quartile {q1 + iq}. What is the interquartile range?
+a: IQR = [{iq}]
+slip: {(q1 + q1 + iq) / 2} :: The IQR is Q₃ − Q₁, not their mean.
+x: IQR = {q1 + iq} − {q1} = {iq}.
+
+i: Measures of spread :: The range is affected by extremes. The interquartile range IQR = Q₃ − Q₁ is the spread of the middle 50%, resistant to outliers. Standard deviation uses every value.
+d: grid Measure ; Uses ; Outliers? | Range ; largest − smallest ; affected | IQR ; Q₃ − Q₁ ; resistant | Standard deviation ; every value ; affected
+mc: A data set has one extreme outlier. Which measure of spread is affected least?
+* The IQR
+- The range
+- The standard deviation
+- The variance
+x: The IQR uses only the middle 50% of the data, so an extreme value hardly changes it.
+alt: One person in a company earns a huge salary. Which measure gives the fairest picture of how spread out the typical salaries are?
+* The IQR
+- The range
+- The variance
+- The standard deviation
+x: The IQR ignores extreme values at the ends, so the huge salary does not distort it.
+
+i: Deviations from the mean :: A deviation is how far a value is from the mean: x − x̄. Squaring each deviation and adding them gives a total that is bigger when the data are more spread out.
+d: grid x ; Deviation x − x̄ | 1 ; −2 | 3 ; 0 | 5 ; 2 | x̄ = 3 ;
+
+s: A deviation from the mean
+let: m = rint(5, 30)
+let: dv = nz(-6, 6)
+q: A data set has mean {m}. What is the deviation of the value {m + dv} from the mean?
+a: Deviation = [{dv}]
+slip: {-dv} :: The deviation is x − x̄, the value minus the mean.
+x: Deviation = {m + dv} − {m} = {dv}.
+
+i: Sxx :: Sxx is the sum of the squared deviations from the mean of n values: Sxx = Σ(x − x̄)² = Σx² − nx̄². For grouped data, use midpoints with Σfx² and Σf.
+d: grid x ; x − x̄ ; (x − x̄)² | 1 ; −2 ; 4 | 3 ; 0 ; 0 | 5 ; 2 ; 4 | x̄ = 3 ; ; Sxx = 8
+mc: Which is a correct form of Sxx?
+* Σx² − (Σx)²/n
+- Σx² − Σx
+- (Σx)² − Σx²/n
+- Σ(x − x̄)/n
+x: Σx² − nx̄² = Σx² − (Σx)²/n.
+alt: Which expression is equal to Σ(x − x̄)²?
+* Σx² − nx̄²
+- Σx² − nx̄
+- (Σx)² − nΣx²
+- Σ(x − x̄)/n
+x: Σ(x − x̄)² = Σx² − nx̄².
+alt: Which expression gives Sxx using only n, Σx and Σx²?
+* Σx² − (Σx)²/n
+- Σx² − (Σx)/n
+- (Σx²)/n − Σx
+- Σx² − nΣx
+x: Sxx = Σx² − (Σx)²/n.
+
+s: Sxx from a small data set
+let: m = rint(4, 14)
+let: d = [nz(-3, 3), nz(-3, 3), rint(-3, 3)]
+let: d = d + [-sum(d)]
+let: xs = [m + v for v in d]
+where: max(xs) != min(xs)
+let: sx2 = sum(v * v for v in xs)
+let: sxx = sum(v * v for v in d)
+q: Find Sxx for the data {', '.join(str(v) for v in xs)}.
+step: M1 | Σx² = [{sx2}]
+step: M1 | (Σx)²/n = {sum(xs)}²/4 = [{4 * m * m}]
+or: x̄ = {m}, so Sxx = Σ(x − x̄)² = {' + '.join(str(v * v) for v in d)}
+a: Sxx = [{sxx}]
+slip: {sx2} :: Subtract (Σx)²/n = {4 * m * m} from Σx².
+x: Sxx = Σx² − (Σx)²/n = {sx2} − {4 * m * m} = {sxx}.
+
+s: Sxx from five values
+tier: exam
+let: xs = [rint(2, 15) for _ in range(5)]
+where: max(xs) != min(xs)
+let: sx = sum(xs)
+let: sx2 = sum(v * v for v in xs)
+let: sxx = sx2 - sx * sx / 5
+q: For the data {', '.join(str(v) for v in xs)}, find Σx² and then Sxx.
+step: B1 | Σx = [{sx}]
+step: M1 | Σx² = [{sx2}]
+step: M1 | (Σx)²/n = {sx}²/5 = [{sx * sx / 5}]
+or: x̄ = {num(sx / 5)}, so Sxx = Σ(x − x̄)² worked out directly
+a: Sxx = [{sxx}]
+slip: {sx2} :: That's Σx². Subtract (Σx)²/n to get Sxx.
+x: Sxx = Σx² − (Σx)²/n = {sx2} − {num(sx * sx / 5)} = {num(round(sxx, 6))}.
+
+s: Sxx from summary values
+tier: exam
+let: n = pick(6, 8, 10, 12, 15, 20)
+let: m = rint(3, 12)
+let: sxx = rint(20, 150)
+let: sx = n * m
+let: sx2 = n * m * m + sxx
+q: For {n} values, Σx = {sx} and Σx² = {sx2}. Find Sxx.
+step: M1 | (Σx)²/n = {sx}²/{n} = [{n * m * m}]
+a: Sxx = [{sxx}]
+slip: {sx2 - sx} :: Use Sxx = Σx² − (Σx)²/n.
+x: Sxx = {sx2} − {sx}²/{n} = {sx2} − {n * m * m} = {sxx}.
+
+i: Sxx for frequency data :: For frequency or grouped data, Sxx = Σfx² − (Σfx)²/Σf, using class midpoints for grouped data. The result is then an estimate.
+d: eq Sxx = Σfx² − (Σfx)² / Σf | f :: frequency | x :: value or midpoint
+
+s: Sxx for a frequency table
+tier: exam
+let: fq = [rint(2, 12) for _ in range(5)]
+let: n = sum(fq)
+let: sfx = sum(fq[j] * (j + 1) for j in range(5))
+let: sfx2 = sum(fq[j] * (j + 1) ** 2 for j in range(5))
+let: sxx = sfx2 - sfx * sfx / n
+q: The values x = 1, 2, 3, 4, 5 have frequencies {fq[0]}, {fq[1]}, {fq[2]}, {fq[3]}, {fq[4]}, with Σfx = {sfx} and Σfx² = {sfx2}. Find Sxx, giving your answer to 3 significant figures.
+a: Sxx = [{sxx} ; 3sf]
+slip: {sfx2} :: Subtract (Σfx)²/Σf from Σfx².
+x: Sxx = Σfx² − (Σfx)²/Σf = {sfx2} − {sfx}²/{n} = {sf(sxx, 4)}.
+
+s: Sample variance from a frequency table
+tier: exam
+let: fq = [rint(2, 12) for _ in range(5)]
+let: n = sum(fq)
+let: sfx = sum(fq[j] * (j + 1) for j in range(5))
+let: sfx2 = sum(fq[j] * (j + 1) ** 2 for j in range(5))
+let: sxx = sfx2 - sfx * sfx / n
+let: s2 = sxx / (n - 1)
+q: The values x = 1, 2, 3, 4, 5 have frequencies {fq[0]}, {fq[1]}, {fq[2]}, {fq[3]}, {fq[4]}. Find the sample variance, giving your answer to 3 significant figures.
+step: B1 | Σf = [{n}], Σfx = [{sfx}], Σfx² = [{sfx2}]
+step: M1 | Sxx = Σfx² − (Σfx)²/Σf = [{sxx} ; 4sf]
+a: s² = [{s2} ; 3sf]
+slip: {sxx / n} :: The sample variance divides Sxx by n − 1 = {n - 1}.
+x: s² = Sxx/(n − 1) = {sf(sxx, 4)} ÷ {n - 1}.
+
+i: Variance and standard deviation :: Sample variance s² = Sxx/(n − 1), and the sample standard deviation s = √(s²). MEI uses the n − 1 divisor. Use your calculator's statistics functions for raw data.
+d: eq s = √(Sxx / (n − 1)) | s :: sample standard deviation | Sxx :: sum of squared deviations | n :: number of values
+mc: In MEI, the sample variance of n values is...
+* Sxx/(n − 1)
+- Sxx/n
+- Sxx/(n + 1)
+- Sxx/n − 1
+alt: In MEI, which divisor is used in the sample variance s² of n values?
+* n − 1
+- n
+- n + 1
+- n − 2
+alt: In MEI, the sample standard deviation s of n values is...
+* √(Sxx/(n − 1))
+- √(Sxx/n)
+- Sxx/(n − 1)
+- √Sxx/n
+mc: A calculator shows two standard deviations for the data, 3.81 and 3.41. Which should be used as the sample standard deviation s in MEI?
+* 3.81, the one using divisor n − 1
+- 3.41, the one using divisor n
+- Either, they mean the same thing
+- Neither, they're both variance
+tier: exam
+x: Calculator symbols vary (sₙ₋₁ or xσₙ₋₁ for divisor n − 1), so learn what your own model shows.
+alt: For the data 2, 4, 6, 8, a calculator shows two standard deviations, 2.24 and 2.58. Which should be used as the sample standard deviation s in MEI?
+* 2.58, the one using divisor n − 1
+- 2.24, the one using divisor n
+- Either, they mean the same thing
+- Neither, they are both variances
+tier: exam
+x: s = √(20/3) = 2.58 uses n − 1; 2.24 = √(20/4) uses n.
+alt: For the data 3, 5, 7, 9, 11, a calculator shows two standard deviations, 2.83 and 3.16. Which should be used as the sample standard deviation s in MEI?
+* 3.16, the one using divisor n − 1
+- 2.83, the one using divisor n
+- Either, they mean the same thing
+- Neither, they are both variances
+tier: exam
+x: s = √(40/4) = 3.16 uses n − 1; 2.83 = √(40/5) uses n.
+mc: Standard deviation is usually preferred to variance when describing spread because...
+* It has the same units as the data
+- It is always smaller than the variance
+- It is easier to calculate
+- It ignores outliers
+x: If the data are in cm, variance is in cm² but standard deviation is in cm.
+alt: Heights in cm have a variance of 64. Which statement is correct?
+* The standard deviation is 8 cm, in the same units as the heights
+- The standard deviation is 8 cm²
+- The standard deviation is 4096 cm
+- The standard deviation is 32 cm
+x: The variance is in cm², so the standard deviation √64 = 8 is in cm.
+alt: Masses in kg have a variance of 9. In which units is the variance, and in which is the standard deviation?
+* Variance in kg², standard deviation in kg
+- Variance in kg, standard deviation in kg²
+- Both in kg
+- Both in kg²
+x: Variance is a squared measure, so its units are squared; the standard deviation is in the original units.
+
+s: Standard deviation from Sxx
+let: n = rint(4, 15)
+let: sxx = rint(15, 120)
+q: A data set of {n} values has Sxx = {sxx}. Find the sample standard deviation, giving your answer to 3 significant figures.
+a: s = [{sqrt(sxx / (n - 1))} ; 3sf]
+slip: {sxx / (n - 1)} :: That is the variance. Take the square root.
+slip: {sqrt(sxx / n)} :: The sample variance divides by n − 1 = {n - 1}.
+x: s = √(Sxx/(n − 1)) = √({sxx}/{n - 1}).
+
+s: Standard deviation from a data set
+let: xs = [rint(2, 18) for _ in range(5)]
+where: max(xs) != min(xs)
+let: sx = sum(xs)
+let: sx2 = sum(v * v for v in xs)
+let: sxx = sx2 - sx * sx / 5
+let: s2 = sxx / 4
+q: Find the sample standard deviation of {', '.join(str(v) for v in xs)}, giving your answer to 3 significant figures.
+step: B1 | Σx = [{sx}] and Σx² = [{sx2}]
+step: M1 | Sxx = Σx² − (Σx)²/n = [{sxx}]
+step: M1 | s² = Sxx/(n − 1) = [{s2}]
+a: s = [{sqrt(s2)} ; 3sf]
+slip: {s2} :: That's the variance; take its square root.
+slip: {sqrt(sxx / 5)} :: Divide Sxx by n − 1 = 4, not by n.
+x: s² = {num(round(sxx, 6))} ÷ 4 = {num(round(s2, 6))}, so s = {sf(sqrt(s2), 4)}.
+
+s: Variance with divisor n
+tier: stretch
+let: n = rint(4, 15)
+let: sxx = rint(15, 120)
+q: A data set of {n} values has Sxx = {sxx}. Find the variance calculated with divisor n, giving your answer to 3 significant figures.
+a: Variance = [{sxx / n} ; 3sf]
+slip: {sxx / (n - 1)} :: Divide by n = {n}, not n − 1.
+x: Variance = Sxx/n = {sxx}/{n}.
+
+i: Effect of adding data :: Adding a value equal to the mean leaves the mean unchanged and Sxx unchanged but increases n, so s decreases. Adding an extreme value increases s a lot.
+d: grid Data ; n ; mean ; s | 2, 4, 6, 8 ; 4 ; 5 ; 2.58 | add 5 ; 5 ; 5 ; 2.24
+mc: Two classes have the same mean mark but class A's standard deviation is 5 and class B's is 12. What does this show?
+* Class B's marks are more spread out
+- Class A scored higher
+- Class B scored higher
+- Class A has more students
+tier: exam
+alt: Two machines fill bottles with the same mean volume, but machine X has standard deviation 0.3 ml and machine Y has 0.8 ml. What does this show?
+* Machine Y's volumes are more variable
+- Machine X fills the bottles more
+- Machine Y fills the bottles more
+- Machine X has filled more bottles
+tier: exam
+alt: Two groups have the same mean time. Group P's standard deviation is 4.5 and group Q's is 2.1. Which statement is correct?
+* Group P's times are more spread out
+- Group Q's times are more spread out
+- Group P has a higher mean
+- Group Q has more members
+tier: exam
+
+s: Adding a value equal to the mean
+tier: stretch
+let: n = rint(4, 12)
+let: m = rint(3, 20)
+let: sxx = rint(10, 120)
+q: A data set of {n} values has mean {m} and Sxx = {sxx}. A value of {m} is added to the data. What is the new value of Sxx?
+a: New Sxx = [{sxx}]
+slip: {sxx * n / (n + 1)} :: The new value is at the mean, so its deviation is 0 and Sxx doesn't change.
+x: The new value has deviation 0, so it adds 0 to Σ(x − x̄)², and the mean doesn't change.
+
+s: Standard deviation after adding a value
+tier: stretch
+let: n = rint(4, 12)
+let: m = rint(3, 20)
+let: sxx = rint(10, 120)
+q: A data set of {n} values has mean {m} and Sxx = {sxx}. A value of {m} is added, making {n + 1} values. Find the sample standard deviation of the new data, giving your answer to 3 significant figures.
+step: M1 | New Sxx = [{sxx}], so s² = {sxx}/({n + 1} − 1) = [{sxx / n} ; 4sf]
+a: s = [{sqrt(sxx / n)} ; 3sf]
+slip: {sqrt(sxx / (n - 1))} :: There are now {n + 1} values, so divide by {n + 1} − 1 = {n}.
+x: Sxx stays {sxx}, and s² = {sxx}/{n}, so s = {sf(sqrt(sxx / n), 4)}.
+
+i: Coding :: If y = a + bx then ȳ = a + bx̄ and the standard deviation s_y = |b| s_x. The range and IQR also scale by |b|. Adding a only shifts the mean; it doesn't change the spread.
+d: eq y = a + bx | ȳ :: a + bx̄ | s_y :: size of b × s_x | a :: shifts mean only | b :: scales mean and spread
+
+s: Mean after a linear code
+let: m = rint(3, 12)
+let: sd = rint(1, 6)
+let: a = pick(2, 3, 4, 5, -2, -3)
+let: b = nz(-9, 9)
+q: x has mean {m} and standard deviation {sd}. y = {poly((a, 1), (b, 0))}. Find the mean of y.
+a: Mean of y = [{a * m + b}]
+slip: {abs(a) * m + b} :: The mean of y is {a} × the mean of x, then {s(b)}.
+slip: {a * m} :: Add {b} as well: the mean follows y = {poly((a, 1), (b, 0))}.
+x: ȳ = {br(a)} × {m} {s(b)} = {a * m + b}.
+
+s: Standard deviation after a linear code
+let: m = rint(3, 12)
+let: sd = rint(2, 7)
+let: a = pick(2, 3, 4, 5, -2, -3)
+let: b = nz(-9, 9)
+q: x has mean {m} and standard deviation {sd}. y = {poly((a, 1), (b, 0))}. Find the standard deviation of y.
+a: Standard deviation of y = [{abs(a) * sd}]
+slip: {a * sd + b} :: Adding {b} doesn't change the spread: only the multiplier matters.
+slip: {a * sd} :: A standard deviation can't be negative: use |{a}|.
+x: Adding a constant doesn't change the spread, and multiplying by {a} multiplies it by |{a}|: {abs(a) * sd}.
+
+s: Variance after a linear code
+tier: exam
+let: V = pick(4, 9, 16, 25, 36, 49)
+let: k = pick(1.5, 1.8, 2, 2.5, 3, 4)
+let: cc = nz(-20, 40)
+q: The temperatures, in °C, in a town have mean {rint(5, 25)} and variance {V}. Each temperature is converted using F = {k}C {s(cc)}. Find the variance of F.
+step: M1 | The standard deviation is multiplied by {k}, so the variance is multiplied by {k}² = [{k * k}]
+a: Variance of F = [{k * k * V}]
+slip: {k * V} :: The variance is multiplied by the square of {k}.
+slip: {k * V + cc} :: Adding a constant doesn't change the variance, and the multiplier is squared.
+x: Variance of F = {k}² × {V} = {num(k * k * V)}.
+
+s: Mean from coded data
+tier: exam
+let: n = pick(4, 5, 8, 10, 20, 25)
+let: cc = pick(100, 150, 200, 250, 500)
+let: sy = rint(8, 60)
+q: A set of {n} values x is coded using y = x − {cc}. Σy = {sy}. Find the mean of x.
+step: M1 | Mean of y = {sy} ÷ {n} = [{sy / n}]
+a: Mean of x = [{sy / n + cc}]
+slip: {sy / n} :: That is the mean of y. Add {cc} back to get the mean of x.
+x: ȳ = {num(sy / n)}, and x = y + {cc}, so x̄ = {num(sy / n + cc)}.
+
+s: Standard deviation from coded data
+tier: stretch
+let: n = pick(8, 10, 12, 16, 20)
+let: cc = pick(100, 150, 200, 250, 500)
+let: sy = rint(10, 40)
+let: sy2 = sy * sy // n + 1 + rint(20, 200)
+let: sxx = sy2 - sy * sy / n
+let: s2 = sxx / (n - 1)
+where: sxx > 0
+q: A set of {n} values x is coded using y = x − {cc}. Σy = {sy} and Σy² = {sy2}. Find the sample standard deviation of x, giving your answer to 3 significant figures.
+step: M1 | Sxx = Σy² − (Σy)²/n = [{sxx} ; 4sf]
+step: M1 | s² = Sxx/(n − 1) = [{s2} ; 4sf]
+a: s = [{sqrt(s2)} ; 3sf]
+slip: {sqrt(s2) + cc} :: Subtracting {cc} doesn't change the spread, so x has the same standard deviation as y.
+x: x and y have the same standard deviation. Sxx = {sy2} − {sy}²/{n}, s² = Sxx/{n - 1}, s = {sf(sqrt(s2), 4)}.
+
+s: Mean of x from the mean of y
+tier: stretch
+let: a = pick(2, 3, 4, 5)
+let: b = nz(-9, 9)
+let: mx = rint(2, 15)
+let: sx = rint(1, 6)
+q: y = {poly((a, 1), (b, 0))}, where y has mean {a * mx + b} and standard deviation {a * sx}. Find the mean of x.
+step: M1 | {a}x̄ = {a * mx + b} {s(-b)} = [{a * mx}]
+a: Mean of x = [{mx}]
+slip: {a * mx + b} :: That is the mean of y. Undo the code: subtract {b}, then divide by {a}.
+x: ȳ = {a}x̄ {s(b)}, so x̄ = ({a * mx + b} {s(-b)}) ÷ {a} = {mx}.
+
+s: Standard deviation of x from the standard deviation of y
+tier: stretch
+let: a = pick(2, 3, 4, 5)
+let: b = nz(-9, 9)
+let: sx = rint(1, 8)
+q: y = {poly((a, 1), (b, 0))}, where y has standard deviation {a * sx}. Find the standard deviation of x.
+a: Standard deviation of x = [{sx}]
+slip: {(a * sx - b) / a} :: The constant {b} doesn't affect the spread: only divide by {a}.
+x: s_y = {a} × s_x, so s_x = {a * sx} ÷ {a} = {sx}.
+
+i: Outliers :: An outlier is unusual compared with the rest. Rules: at least 2 standard deviations from the mean, or at least 1.5 × IQR beyond the nearer quartile.
+d: flow Q₁ = 10, Q₃ = 18 | IQR = 8, 1.5 × IQR = 12 | Outliers below −2 or above 30
+mc: In the 1.5 × IQR rule, an outlier is a value at least 1.5 × IQR...
+* Beyond the nearer quartile
+- Above the median
+- From the mean
+- From the median
+x: Below Q₁ − 1.5 × IQR or above Q₃ + 1.5 × IQR.
+alt: By the 1.5 × IQR rule, a high value is an outlier if it is at least 1.5 × IQR above which quantity?
+* The upper quartile Q₃
+- The median
+- The mean
+- The maximum
+x: Above Q₃ + 1.5 × IQR (and below Q₁ − 1.5 × IQR for low values).
+alt: Which pair of limits identifies outliers by the 1.5 × IQR rule?
+* Below Q₁ − 1.5 × IQR or above Q₃ + 1.5 × IQR
+- Below Q₁ − IQR or above Q₃ + IQR
+- Below the median − 1.5 × IQR or above the median + 1.5 × IQR
+- Below the mean − 1.5 × IQR or above the mean + 1.5 × IQR
+x: The distances are measured beyond the nearer quartile.
+mc: The mean of a data set is 40 with standard deviation 5. A value of 30 is...
+* An outlier by the 2 standard deviation rule, because it is at least 2 s.d. below the mean
+- Not an outlier, because it is only 10 below the mean
+- An outlier only if it is a recording error
+- Not an outlier, because outliers must be above the mean
+tier: exam
+x: 40 − 2 × 5 = 30, so 30 is exactly 2 standard deviations from the mean, which counts ("at least").
+alt: The mean of a data set is 70 with standard deviation 8. A value of 50 is...
+* An outlier by the 2 standard deviation rule, because it is more than 2 s.d. below the mean
+- Not an outlier, because it is only 20 below the mean
+- An outlier only if it is a recording error
+- Not an outlier, because outliers must be above the mean
+tier: exam
+x: 70 − 2 × 8 = 54, and 50 is below 54, so it is an outlier.
+alt: The mean of a data set is 25 with standard deviation 4. A value of 31 is...
+* Not an outlier by the 2 standard deviation rule, because it is less than 2 s.d. from the mean
+- An outlier, because it is above the mean
+- An outlier, because it is the largest value
+- Not an outlier, because outliers must be below the mean
+tier: exam
+x: 25 + 2 × 4 = 33, and 31 is below 33, so it is not an outlier.
+mc: A value is identified as an outlier. What does the specification say an outlier is?
+* An item inconsistent with the rest of the data
+- An item that is an error
+- An item that must be deleted
+- An item above the upper quartile
+x: Outlier means inconsistent with the rest; it might be a real value or an error.
+alt: Which description of an outlier is correct?
+* A value that is inconsistent with the rest of the data
+- A value that is definitely an error
+- A value that must always be deleted
+- A value above the median
+x: An outlier may be a genuine value or an error; it must be investigated.
+alt: An unusually large value is found in a data set. Which statement is correct?
+* It could be a genuine value or an error, so it should be investigated
+- It is certainly an error
+- It must be removed before any analysis
+- It is the mode
+x: Outlier means inconsistent with the rest; whether to keep it depends on checking.
+
+s: Outliers by the 1.5 × IQR rule
+let: q1 = rint(8, 30)
+let: iq = rint(4, 20)
+let: q3 = q1 + iq
+q: A set of data has Q₁ = {q1} and Q₃ = {q3}. Using the 1.5 × IQR rule, what is the smallest value above which data would be outliers?
+step: M1 | IQR = {q3} − {q1} = [{iq}]
+a: Value = [{q3 + 1.5 * iq}]
+slip: {q1 - 1.5 * iq} :: That is the lower limit. For the upper limit add 1.5 × IQR to Q₃.
+x: Q₃ + 1.5 × IQR = {q3} + 1.5 × {iq} = {num(q3 + 1.5 * iq)}.
+
+s: Outliers by the 2 standard deviation rule
+let: m = rint(30, 80)
+let: sd = rint(3, 10)
+q: A data set has mean {m} and standard deviation {sd}. Using the rule "at least 2 standard deviations from the mean", above what value is a data value an outlier?
+a: Value = [{m + 2 * sd}]
+slip: {m + sd} :: The limit is 2 standard deviations from the mean.
+x: Mean + 2 × standard deviation = {m} + 2 × {sd} = {m + 2 * sd}.
+
+s: Lower limit by the 2 standard deviation rule
+tier: exam
+let: m = rdec(5, 20, 2)
+let: sd = rdec(1.5, 9, 2)
+q: A set of data has mean {m} and standard deviation {sd}. Using the rule "at least 2 standard deviations from the mean", find the largest value below the mean that would be an outlier, giving your answer to 3 significant figures.
+step: M1 | 2 × {sd} = [{2 * sd}]
+a: Value = [{m - 2 * sd} ; 3sf]
+slip: {m + 2 * sd} :: That is the upper limit. Subtract for the lower limit.
+x: Mean − 2 × s.d. = {m} − {num(round(2 * sd, 6))} = {num(round(m - 2 * sd, 6))}.
+
+s: Lower outlier limit by the 1.5 × IQR rule
+tier: stretch
+let: q1 = rint(14, 40)
+let: iq = rint(2, 12) * 2
+let: q3 = q1 + iq
+q: Q₁ = {q1} and Q₃ = {q3}. Using the 1.5 × IQR rule, a data value is an outlier if it is at or below what value?
+step: M1 | IQR = {q3} − {q1} = [{iq}]
+a: Value = [{q1 - 1.5 * iq}]
+slip: {q3 + 1.5 * iq} :: That is the upper limit. For the lower limit subtract 1.5 × IQR from Q₁.
+x: Q₁ − 1.5 × IQR = {q1} − 1.5 × {iq} = {num(q1 - 1.5 * iq)}.
+
+i: Effect of outliers :: Outliers affect the mean, range, standard deviation and correlation; the median and IQR are resistant. An outlier inflates the standard deviation, making the 2 s.d. rule less likely to spot it.
+d: vs Affected | mean, range, s.d., r || Resistant | median, IQR, mode
+mc: A data set is 10, 12, 13, 15, 15, 16, 17, 18. A value of 90 is added. Which statistic changes least?
+* The median
+- The mean
+- The standard deviation
+- The range
+tier: exam
+x: The median only changes from 15.5 to 15; the other measures change a lot.
+alt: A data set is 22, 24, 25, 25, 26, 27, 28, 30. A value of 5 is added. Which statistic changes least?
+* The median
+- The mean
+- The standard deviation
+- The range
+tier: exam
+x: The median only moves from 25.5 to 25; the other measures change a lot.
+alt: A data set is 40, 42, 43, 45, 45, 46, 47, 48. A value of 200 is added. Which of these is most resistant to the new value?
+* The median
+- The mean
+- The variance
+- The midrange
+tier: exam
+x: The median stays at 45; the other measures change greatly.
+mc: Why can an extreme outlier prevent itself being identified by the 2 standard deviation rule?
+* It increases the standard deviation so the limit moves further out
+- It decreases the mean
+- It doesn't change the standard deviation
+- It always becomes the median
+tier: stretch
+alt: Which outlier rule is less affected by the outlier itself?
+* The 1.5 × IQR rule, since the quartiles are hardly changed by an extreme value
+- The 2 standard deviation rule, since the mean is not affected
+- Neither rule is affected
+- Both rules are affected equally
+tier: stretch
+alt: What effect does adding a very large outlier have on the mean and standard deviation?
+* Both increase, which can hide the outlier from the 2 standard deviation rule
+- The mean increases but the standard deviation decreases
+- Neither changes
+- Both decrease
+tier: stretch
+
+i: Which way outliers pull :: A high outlier pulls the mean up and a low one pulls it down. The range and standard deviation increase either way. The median and IQR hardly move.
+d: vs Mean | pulled towards the outlier | range and s.d. increase || Median and IQR | hardly change | resistant
+mc: A very high outlier is added to a data set. What happens to the mean and the median?
+* The mean rises a lot; the median changes little
+- The median rises a lot; the mean changes little
+- Both fall
+- Neither changes
+x: The mean uses every value so it is pulled towards the outlier, but the median depends only on the middle position.
+alt: The lowest value in a data set is replaced by a much lower one. Which of these happens?
+* The mean falls and the standard deviation increases
+- The mean rises and the standard deviation increases
+- The mean falls and the standard deviation decreases
+- The mean rises and the standard deviation decreases
+x: A lower extreme value pulls the mean down and makes the data more spread out, so s increases.
+
+i: Outliers and correlation :: An outlier far from the trend pulls r towards 0, so removing it moves r further from 0. An outlier along the trend makes r look stronger, so removing it moves r towards 0.
+d: vs Far from the trend | r pulled towards 0 | removing it: r moves away from 0 || Along the trend | r looks stronger | removing it: r moves towards 0
+mc: A scatter diagram shows strong positive correlation except for one point far from the trend. That point is removed. What happens to r?
+* It moves closer to 1
+- It moves closer to 0
+- It changes sign
+- It stays the same
+x: The stray point was weakening the linear pattern, so without it r is closer to 1.
+alt: A data set has r = −0.4, mostly because of one point far off the trend. After removing it, r is most likely
+* closer to −1, such as −0.9
+- closer to 0, such as −0.1
+- positive, such as +0.4
+- exactly −0.4
+x: An off-trend point pulls r towards 0, so removing it moves r further from 0.
+
+i: Cleaning data :: Before analysing, clean the data: deal with missing values, obvious errors (a height of 17 m) and outliers. Investigate outliers, and only remove values that are errors, not genuine unusual values.
+d: vs Error | e.g. height 17 m | remove or correct || Genuine but unusual | a real extreme value | keep it
+w: A survey records a person's age as 250. Explain what should be done.
++ It must be an error (impossible value) {error | impossible | mistake | not possible | invalid}
++ Remove it / correct it if possible (cleaning the data) {remov* | delet* | correct* | exclud* | clean* | check*}
+marks: 2
+model: An age of 250 is impossible, so it must be a recording error. It should be corrected if the true value can be found, otherwise removed from the data before analysis.
+alt: A data set of the heights of adult men includes the value 18.2 m. Explain what should be done.
++ It must be an error (impossible value) {error | impossible | mistake | not possible | invalid}
++ Correct it if possible, otherwise remove it (clean the data) {remov* | delet* | correct* | exclud* | clean* | check*}
+marks: 2
+model: A height of 18.2 m is impossible, so it must be a recording error. It should be corrected if the true value is known, otherwise removed from the data before analysis.
+alt: A survey of shoe sizes includes the value −4. Explain what should be done.
++ It is impossible, so it must be an error {error | impossible | mistake | not possible | invalid}
++ Correct it if possible, or remove it (clean the data) {remov* | delet* | correct* | exclud* | clean* | check*}
+marks: 2
+model: A shoe size of −4 is impossible, so it must be a recording error. It should be corrected if the true size can be found, otherwise removed from the data before analysis.
+mc: Which is the best way of dealing with missing values in a data set?
+* Decide how to handle them (e.g. omit those records or estimate them) and state it
+- Replace them with zero
+- Ignore them and hope for the best
+- Delete the whole data set
+x: Setting missing values to zero would distort statistics, e.g. the mean.
+alt: A survey has some blank answers. Which is the best approach?
+* Decide how to treat them, such as leaving those records out, and state what was done
+- Record them all as zero
+- Pretend they were answered
+- Discard all the other data
+x: Treating missing values as zero would distort the statistics.
+alt: Why is it a bad idea to replace missing values with zero before finding the mean?
+* The zeros would drag the mean down and distort the results
+- Zero is not a number
+- It would make the data discrete
+- It would not change the mean
+x: Invented zeros affect the calculations; missing values should be handled openly.
+mc: In a data set of adults' heights, one entry is 17.2 m. This is likely...
+* A recording error, which should be corrected or removed
+- A genuine outlier that must be kept
+- A missing value
+- A sign of a Normal distribution
+alt: In a data set of the ages of pupils in a class of 11-year-olds, one entry is 140. This is likely...
+* A recording error, which should be corrected or removed
+- A genuine outlier that must be kept
+- A missing value
+- A sign of a bimodal distribution
+alt: In a data set of newborn babies' masses, one entry is 35 kg. This is likely...
+* A recording error, which should be corrected or removed
+- A genuine value that must be kept
+- A missing value
+- A sign of positive skew
+mc: An outlier is found in a sample of daily rainfall and checking shows it is a real, very wet day. What should be done?
+* Keep it, noting that it is a genuine unusual value
+- Delete it because it's an outlier
+- Change it to the mean
+- Use only the median, ignoring the whole data set
+tier: exam
+x: Genuine data should not be removed just because they're extreme. Remove only errors, and state what was done.
+alt: A record-breaking hot day is found among a sample of daily temperatures, and checking shows the reading is correct. What should be done?
+* Keep it, noting that it is a genuine unusual value
+- Delete it because it is an outlier
+- Change it to the mean
+- Ignore all the other data
+tier: exam
+x: Genuine data should not be removed just because they are extreme.
+alt: A company's data on salaries include one very high salary that has been confirmed as correct. What should be done?
+* Keep it, noting that it is a genuine unusual value
+- Delete it so the mean is lower
+- Replace it with the median
+- Stop the analysis
+tier: exam
+x: Real values should be kept; remove only errors, and say what was done.

@@ -1,0 +1,823 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Statistics: The binomial distribution and discrete distributions
+>> Binomial situations, P(X = r), mean np, expected frequencies, probability functions, discrete uniform (MR1–R7)
+
+i: Random variables :: A random variable is a number whose value depends on chance, such as the number of heads in 3 tosses. It is written as a capital letter such as X, and a particular value as x or r.
+d: term Random variable X | heads in 3 tosses | score on a die | value decided by chance
+mc: Which of these is a random variable?
+* The number of red cards in a hand of 5 cards
+- The number of days in a week
+- The number of sides on a die
+- The number 4 written on a page
+x: Its value depends on chance (which cards are dealt); the other values are fixed.
+alt: A shop owner is counting things. Which one is a random variable?
+* The number of customers arriving at a shop in an hour
+- The number of legs on a spider
+- The number of months in a year
+- The number of players in a football team
+x: The number of customers changes by chance; the other values are fixed.
+
+i: Probability distributions :: A probability distribution lists each value a random variable can take, with its probability. P(X = 1) means "the probability that X is 1". The probabilities add up to 1.
+d: grid r ; 0 ; 1 ; 2 | P(X = r) ; 0.25 ; 0.5 ; 0.25 | ; ; ; total 1
+
+s: Missing probability
+let: a = rdec(0.1, 0.5, 1)
+let: b = rdec(0.1, 0.5, 1)
+let: k = round(1 - a - b, 1)
+where: k >= 0.1
+q: X takes the values 1, 2 and 3 with P(X = 1) = {a}, P(X = 2) = {b} and P(X = 3) = k. Find k.
+a: k = [{k}]
+slip: {round(a + b, 1)} :: The probabilities add up to 1, so k = 1 − {a} − {b}.
+x: The probabilities add up to 1, so k = 1 − {a} − {b} = {k}.
+
+i: Counting successes :: Some random variables count how often something happens in a fixed number of repeated trials, such as the number of sixes in 10 rolls of a die. These can follow a binomial distribution.
+d: flow Repeat a trial n times | Count the successes | X = number of successes
+mc: A die is rolled 10 times and X is the number of sixes. Which values can X take?
+* 0, 1, 2, … , 10
+- 1, 2, … , 6
+- 1, 2, … , 10
+- 0, 1, 2, … , 6
+x: X counts successes in 10 trials, so it can be anything from 0 (no sixes) to 10 (all sixes).
+alt: A fair coin is tossed 8 times and X is the number of heads. Which values can X take?
+* 0, 1, 2, … , 8
+- 1, 2, … , 8
+- 0, 1, 2
+- 1, 2
+
+i: Binomial conditions :: X ~ B(n, p) means X is binomial: it counts successes when there is a fixed number n of trials, each with two outcomes, the same probability p of success each time, and independent trials.
+d: list Fixed number of trials, n | Two outcomes each time | Same probability p each time | Trials independent
+mc: Which is NOT a condition for a binomial model?
+* The probability of success changes from trial to trial
+- There is a fixed number of trials
+- Each trial has two outcomes
+- Trials are independent
+alt: Which of these is a condition for a binomial model?
+* The trials are independent
+- The number of trials varies
+- There are three possible outcomes for each trial
+- The probability of success depends on the previous trial
+alt: Which of these is not needed for X ~ B(n, p)?
+* p = 0.5
+- A fixed number of trials
+- The same probability of success on each trial
+- Independent trials
+w: A bag has 5 red and 5 blue counters. Four are taken without replacement and the number of reds is counted. Explain why a binomial model isn't suitable.
++ Without replacement, the probability of red changes after each draw {change* | not constant | different | not the same}
++ So the trials aren't independent / p isn't constant {independent | constant}
+marks: 2
+model: Because the counters are not replaced, the probability of picking a red changes after each draw, so the trials aren't independent and p isn't constant — the conditions for a binomial model aren't met.
+alt: A box has 6 white and 4 black balls. Three are taken without replacement and the number of white balls is counted. Explain why a binomial model is not suitable.
++ Without replacement, the probability of white changes after each draw {change* | not constant | different | not the same}
++ So the trials are not independent and p is not constant {independent | constant}
+marks: 2
+model: Because the balls are not replaced, the probability of picking a white ball changes after each draw, so the trials are not independent and p is not constant, so the conditions for a binomial model are not met.
+alt: Five cards are dealt from a pack without replacement and the number of hearts is counted. Explain why a binomial model is not suitable.
++ Without replacement, the probability of a heart changes after each card {change* | not constant | different | not the same}
++ So the trials are not independent and p is not constant {independent | constant}
+marks: 2
+model: The cards are not replaced, so the probability of a heart changes after each card is dealt. The trials are not independent and p is not constant, so the conditions for a binomial model are not met.
+mc: A fair die is rolled 20 times and X is the number of sixes. What is the distribution of X?
+* B(20, 1/6)
+- B(6, 1/20)
+- B(20, 1/2)
+- B(1/6, 20)
+x: There are n = 20 trials, each with probability of success p = 1/6.
+alt: A fair coin is tossed 15 times and X is the number of heads. What is the distribution of X?
+* B(15, 1/2)
+- B(1/2, 15)
+- B(2, 1/15)
+- B(15, 1/6)
+x: There are n = 15 trials, each with probability of success p = 1/2.
+alt: A fair die is rolled 12 times and X is the number of times the score is 1 or 2. What is the distribution of X?
+* B(12, 1/3)
+- B(12, 1/6)
+- B(2, 1/12)
+- B(12, 2)
+x: There are n = 12 trials, each with probability of success p = 2/6 = 1/3.
+mc: The number of defective bulbs in a random sample of 15 from a very large batch, 4% defective, is modelled as...
+* B(15, 0.04)
+- B(15, 0.96)
+- B(0.04, 15)
+- B(100, 0.04)
+alt: The number of seeds that germinate in a random sample of 25 from a very large batch, 80% of which germinate, is modelled as...
+* B(25, 0.8)
+- B(25, 0.2)
+- B(0.8, 25)
+- B(100, 0.8)
+alt: The number of left-handed people in a random sample of 30 from a large population, 10% of whom are left-handed, is modelled as...
+* B(30, 0.1)
+- B(30, 0.9)
+- B(0.1, 30)
+- B(10, 0.3)
+mc: The random variable X is the number of successes in n independent trials. Which of these must also be true for X ~ B(n, p)?
+* Each trial has the same probability p of success
+- p = 0.5
+- n is large
+- The trials have three or more possible outcomes
+tier: exam
+alt: X counts the successes in n independent trials. Which of these must also be true for X ~ B(n, p)?
+* Each trial has exactly two possible outcomes
+- p is less than 0.5
+- n is at least 30
+- The probability of success changes in each trial
+tier: exam
+alt: Which statement must be true for a binomial model X ~ B(n, p)?
+* The number of trials n is fixed in advance
+- The trials continue until the first success
+- Each trial has a different value of p
+- The probability of success is always 0.5
+tier: exam
+w: Pupils in a school are surveyed in a class, and X counts those who walk to school. Give one reason why a binomial model may not be suitable for the number of walkers in a class of friends.
++ Trials may not be independent (friends live near each other) {independent* | influence* | friends | similar}
++ The probability of walking may not be the same for each pupil {same probability | constant | different probabilit* | vary*}
+marks: 1
+tier: stretch
+model: Friends often live near each other and travel together, so the pupils' choices aren't independent, and the probability of walking may differ between pupils.
+alt: X counts the members of a family of four who catch a cold during a winter. Give one reason why a binomial model may not be suitable.
++ The trials may not be independent (colds spread between family members) {independent* | spread* | infect* | catch* | influence* | family}
++ The probability of catching a cold may not be the same for each member {same probability | constant | different probabilit* | vary* | age}
+marks: 1
+tier: stretch
+model: Colds spread within a family, so whether one member catches a cold affects the others (the trials are not independent), and the probability may differ between members, for example by age.
+alt: X is the number of rainy days in the 31 days of July. Give one reason why a binomial model may not be suitable.
++ Days are not independent (wet weather tends to last for several days) {independent* | runs | persist* | last* | dependent | linked | clusters}
++ The probability of rain may not be the same on each day {same probability | constant | different probabilit* | vary* | changes}
+marks: 1
+tier: stretch
+model: Wet weather tends to last for several days, so one day's rain affects the next (the trials are not independent), and the probability of rain may vary through the month.
+
+i: Notation for distributions :: X is the random variable and x (or r) a value it takes. P(X = r) is a probability, P(X ≤ r) a cumulative probability. q = 1 − p, and "~" means "has the distribution".
+d: grid Symbol ; Meaning | X ~ B(n, p) ; X has a binomial distribution | P(X = r) ; probability of exactly r | P(X ≤ r) ; probability of at most r | q ; 1 − p
+mc: What does X ~ B(12, 0.3) say?
+* X is the number of successes in 12 independent trials, each with probability 0.3
+- X is 12 times 0.3
+- X is 30% of 12 trials exactly
+- X is the probability of 12 successes
+alt: What does X ~ B(8, 0.6) say?
+* X is the number of successes in 8 independent trials, each with probability 0.6
+- X is 8 times 0.6
+- X is 60% of 8 trials exactly
+- X is the probability of 8 successes
+alt: Which statement is described by Y ~ B(20, 0.05)?
+* Y is the number of successes in 20 independent trials, each with probability 0.05
+- Y is the number of trials needed to get 20 successes
+- Y is 5% of 20 trials exactly
+- Y is the probability of 20 successes
+
+s: The value of q
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.35, 0.4, 0.6, 0.65, 0.7, 0.75, 0.8, 0.9)
+let: n = rint(6, 30)
+q: X ~ B({n}, {p}). Write down the value of q.
+a: q = [{round(1 - p, 2)}]
+slip: {p} :: q = 1 − p.
+x: q = 1 − p = {round(1 - p, 2)}.
+
+i: Building a binomial probability :: For exactly 2 heads in 3 tosses, the heads can come in ³C₂ = 3 orders (HHT, HTH, THH). Each order has probability 0.5 × 0.5 × 0.5 = 0.125, so the total is 3 × 0.125 = 0.375.
+d: grid Order ; Probability | HHT ; 0.125 | HTH ; 0.125 | THH ; 0.125 | Total ; 0.375
+
+s: Counting orders
+let: n = rint(4, 9)
+let: r = rint(2, n - 2)
+q: In how many different orders can exactly {r} successes occur in {n} trials?
+a: [{comb(n, r)}]
+slip: {factorial(r)} :: Use the number of ways of choosing {r} places from {n}, ⁿCᵣ.
+x: The number of orders is ⁿCᵣ = {comb(n, r)}.
+
+i: Binomial probabilities :: For X ~ B(n, p), P(X = r) = ⁿCᵣ pʳ(1 − p)ⁿ⁻ʳ: ⁿCᵣ orders, each with r successes and n − r failures. Use your calculator's binomial functions for this and for P(X ≤ r).
+d: bars X = 0 :: 0.0625 | 1 :: 0.25 | 2 :: 0.375 | 3 :: 0.25 | 4 :: 0.0625 @ B(4, ½)
+mc: Which expression gives P(X = 2) for X ~ B(6, 0.25)?
+* ⁶C₂ × 0.25² × 0.75⁴
+- ⁶C₂ × 0.25⁴ × 0.75²
+- 0.25² × 0.75⁴
+- ⁶C₄ × 0.25² × 0.75²
+tier: exam
+x: The coefficient counts the ways of arranging 2 successes among 6 trials; the powers are 2 successes and 4 failures.
+alt: Which expression gives P(X = 3) for X ~ B(7, 0.4)?
+* ⁷C₃ × 0.4³ × 0.6⁴
+- ⁷C₃ × 0.4⁴ × 0.6³
+- 0.4³ × 0.6⁴
+- ⁷C₄ × 0.4³ × 0.6³
+tier: exam
+x: The coefficient counts the ways of arranging 3 successes among 7 trials; the powers are 3 successes and 4 failures.
+alt: Which expression gives P(X = 1) for X ~ B(5, 0.2)?
+* ⁵C₁ × 0.2 × 0.8⁴
+- ⁵C₁ × 0.2⁴ × 0.8
+- 0.2 × 0.8⁴
+- ⁵C₂ × 0.2 × 0.8
+tier: exam
+x: The coefficient counts the ways of placing 1 success among 5 trials; the powers are 1 success and 4 failures.
+
+s: P(X = r) on the calculator
+let: n = rint(5, 15)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.75, 0.8)
+let: r = rint(1, n - 1)
+let: v = binom_pdf(n, p, r)
+where: v > 0.02
+q: X ~ B({n}, {p}). Find P(X = {r}). Give your answer to 4 decimal places.
+a: P(X = {r}) = [{v} ; 4dp]
+slip: {binom_cdf(n, p, r)} :: That is P(X ≤ {r}). You need P(X = {r}) only.
+x: Use the binomial probability function with n = {n}, p = {p} and x = {r}: P(X = {r}) = {dp(v, 4)}.
+
+s: P(X = r) from the formula
+let: n = rint(4, 10)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8)
+let: r = rint(1, n - 1)
+let: q = round(1 - p, 2)
+let: v = binom_pdf(n, p, r)
+let: nCr = ''.join('⁰¹²³⁴⁵⁶⁷⁸⁹'[int(d)] for d in str(n)) + 'C' + ''.join('₀₁₂₃₄₅₆₇₈₉'[int(d)] for d in str(r))
+where: v > 0.02
+q: X ~ B({n}, {p}). Find P(X = {r}). Give your answer to 3 significant figures.
+f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
+step: M1 | P(X = {r}) = {nCr} × {p}^{r} × {q}^{n - r}
+or: P(X = {r}) = binompdf(n = {n}, p = {p}, x = {r})
+a: P(X = {r}) = [{v} ; 3sf]
+slip: {p**r * q**(n - r)} :: Multiply by the number of ways, ⁿCᵣ = {comb(n, r)}.
+slip: {comb(n, r) * p**(n - r) * q**r} :: The probability of success {p} goes with the {r} successes, and {q} with the {n - r} failures.
+x: P(X = {r}) = {nCr} × {p}^{r} × {q}^{n - r} = {sf(v, 3)}.
+
+s: P(X = 0)
+let: n = rint(5, 20)
+let: p = pick(0.05, 0.1, 0.15, 0.2, 0.25, 0.3)
+let: v = (1 - p) ** n
+where: v > 0.02
+q: X ~ B({n}, {p}). Find P(X = 0). Give your answer to 4 decimal places.
+a: P(X = 0) = [{v} ; 4dp]
+slip: {1 - v} :: That is P(X ≥ 1). For P(X = 0), every trial is a failure.
+x: With no successes every trial is a failure: P(X = 0) = {round(1 - p, 2)}^{n} = {dp(v, 4)}.
+
+s: Exactly r in context
+tier: exam
+let: n = rint(8, 20)
+let: p = pick(0.1, 0.15, 0.2, 0.25, 0.3, 0.35, 0.4)
+let: r = rint(2, 7)
+let: v = binom_pdf(n, p, r)
+where: v > 0.05 and r < n
+q: Each of {n} seeds, planted independently, germinates with probability {p}. Find the probability that exactly {r} seeds germinate. Give your answer to 3 significant figures.
+step: B1 | X ~ B([{n}], [{p}]), where X is the number that germinate
+a: P(X = {r}) = [{v} ; 3sf]
+slip: {binom_cdf(n, p, r)} :: Exactly {r} is P(X = {r}), not P(X ≤ {r}).
+x: Model the number germinating as X ~ B({n}, {p}). Then P(X = {r}) = {sf(v, 3)}.
+
+s: Two different probabilities
+tier: exam
+let: n = rint(8, 16)
+let: p = pick(0.2, 0.25, 0.3, 0.4, 0.5)
+let: r = rint(3, 6)
+let: v = binom_pdf(n, p, r)
+let: w = binom_pdf(n, p, r + 1)
+where: v > 0.05 and w > 0.05
+q: X ~ B({n}, {p}). Find P(X = {r}) and P(X = {r + 1}). Give each answer to 4 decimal places.
+step: M1 | P(X = {r}) = binompdf(n = {n}, p = {p}, x = {r})
+or: {comb(n, r)} × {p}^{r} × {round(1 - p, 2)}^{n - r}
+step: M1 | P(X = {r + 1}) = binompdf(n = {n}, p = {p}, x = {r + 1})
+or: {comb(n, r + 1)} × {p}^{r + 1} × {round(1 - p, 2)}^{n - r - 1}
+a: P(X = {r}) = [{v} ; 4dp] and P(X = {r + 1}) = [{w} ; 4dp]
+
+i: Cumulative probability :: A cumulative probability adds up everything up to a value: P(X ≤ r) is the probability of r successes or fewer. Your calculator's cumulative binomial function finds it directly.
+d: eq P(X ≤ r) = P(X = 0) + P(X = 1) + … + P(X = r) | P(X ≤ r) :: r or fewer successes
+
+s: P(X ≤ r) on the calculator
+let: n = rint(8, 20)
+let: p = pick(0.1, 0.2, 0.3, 0.4, 0.5)
+let: r = rint(1, 6)
+let: v = binom_cdf(n, p, r)
+where: 0.03 < v < 0.97
+q: X ~ B({n}, {p}). Find P(X ≤ {r}). Give your answer to 4 decimal places.
+a: P(X ≤ {r}) = [{v} ; 4dp]
+slip: {binom_pdf(n, p, r)} :: That is P(X = {r}). P(X ≤ {r}) includes every value from 0 to {r}.
+x: Use the cumulative binomial function with n = {n}, p = {p} and x = {r}: P(X ≤ {r}) = {dp(v, 4)}.
+
+s: P(X ≤ 2) by adding
+let: n = rint(5, 12)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4, 0.5)
+let: a0 = binom_pdf(n, p, 0)
+let: a1 = binom_pdf(n, p, 1)
+let: a2 = binom_pdf(n, p, 2)
+let: v = a0 + a1 + a2
+where: 0.05 < v < 0.95
+q: X ~ B({n}, {p}). Find P(X ≤ 2) by adding probabilities. Give your answer to 4 decimal places.
+step: M1 | P(X ≤ 2) = P(X = 0) + P(X = 1) + P(X = 2)
+or: Cumulative binomial function with n = {n}, p = {p}, x = 2
+step: A1 | = [{dp(a0, 4)}] + [{dp(a1, 4)}] + [{dp(a2, 4)}]
+a: P(X ≤ 2) = [{v} ; 4dp]
+
+i: Strict inequalities and "at least" :: X is a whole number, so P(X < k) = P(X ≤ k − 1). "At least k" is everything except "k − 1 or fewer": P(X ≥ k) = 1 − P(X ≤ k − 1). Watch strict inequalities.
+d: grid Wanted ; Using P(X ≤ …) | P(X < 5) ; P(X ≤ 4) | P(X ≥ 5) ; 1 − P(X ≤ 4) | P(X > 5) ; 1 − P(X ≤ 5)
+mc: P(X ≥ 4) is equal to...
+* 1 − P(X ≤ 3)
+- 1 − P(X ≤ 4)
+- P(X ≤ 3)
+- 1 − P(X < 3)
+x: "At least 4" excludes 0 to 3, so subtract P(X ≤ 3).
+alt: P(X ≥ 6) is equal to...
+* 1 − P(X ≤ 5)
+- 1 − P(X ≤ 6)
+- P(X ≤ 5)
+- 1 − P(X < 5)
+x: "At least 6" excludes 0 to 5, so subtract P(X ≤ 5).
+alt: P(X < 7) is equal to...
+* P(X ≤ 6)
+- P(X ≤ 7)
+- 1 − P(X ≤ 6)
+- 1 − P(X ≥ 7)
+x: For a discrete variable, "less than 7" means 6 or fewer.
+mc: A student writes P(X > 5) = 1 − P(X ≤ 4) for a binomial X. What is the error?
+* It should be 1 − P(X ≤ 5), since "> 5" excludes 5 as well
+- No error
+- It should be 1 − P(X < 5), the same thing
+- It should be P(X ≤ 5)
+tier: exam
+x: P(X > 5) = P(X ≥ 6) = 1 − P(X ≤ 5).
+alt: A student writes P(X ≥ 3) = 1 − P(X ≤ 3) for a binomial X. What is the error?
+* It should be 1 − P(X ≤ 2), since "≥ 3" includes 3
+- No error
+- It should be 1 − P(X < 3), the same thing
+- It should be P(X ≤ 3)
+tier: exam
+x: P(X ≥ 3) = 1 − P(X ≤ 2).
+alt: A student writes P(X < 6) = P(X ≤ 6) for a binomial X. What is the error?
+* It should be P(X ≤ 5), since "< 6" excludes 6
+- No error
+- It should be P(X ≤ 7)
+- It should be 1 − P(X ≤ 6)
+tier: exam
+x: For a discrete variable, P(X < 6) = P(X ≤ 5).
+
+s: P(X < k)
+let: n = rint(8, 20)
+let: p = pick(0.1, 0.2, 0.3, 0.4, 0.5)
+let: k = rint(2, 6)
+let: v = binom_cdf(n, p, k - 1)
+where: 0.03 < v < 0.97
+q: X ~ B({n}, {p}). Find P(X < {k}). Give your answer to 4 decimal places.
+a: P(X < {k}) = [{v} ; 4dp]
+slip: {binom_cdf(n, p, k)} :: X is a whole number, so P(X < {k}) = P(X ≤ {k - 1}).
+x: P(X < {k}) = P(X ≤ {k - 1}) = {dp(v, 4)}.
+
+s: P(X ≥ k)
+tier: exam
+let: n = rint(10, 25)
+let: p = pick(0.1, 0.2, 0.3, 0.4, 0.5)
+let: k = rint(2, 9)
+let: v = 1 - binom_cdf(n, p, k - 1)
+where: 0.03 < v < 0.97
+q: X ~ B({n}, {p}). Find P(X ≥ {k}). Give your answer to 4 decimal places.
+step: M1 | P(X ≥ {k}) = 1 − P(X ≤ [{k - 1}])
+a: P(X ≥ {k}) = [{v} ; 4dp]
+slip: {1 - binom_cdf(n, p, k)} :: "At least {k}" includes {k}, so subtract P(X ≤ {k - 1}).
+x: P(X ≥ {k}) = 1 − P(X ≤ {k - 1}) = {dp(v, 4)}.
+
+s: More than k in context
+tier: exam
+let: n = rint(10, 25)
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4)
+let: k = rint(2, 8)
+let: v = 1 - binom_cdf(n, p, k)
+where: 0.03 < v < 0.97
+q: A machine makes {n} items, each independently faulty with probability {p}. Find the probability that more than {k} of the items are faulty. Give your answer to 4 decimal places.
+step: B1 | X ~ B([{n}], [{p}]), where X is the number of faulty items
+step: M1 | P(X > {k}) = 1 − P(X ≤ [{k}])
+a: P(X > {k}) = [{v} ; 4dp]
+slip: {1 - binom_cdf(n, p, k - 1)} :: "More than {k}" does not include {k}: subtract P(X ≤ {k}).
+x: P(X > {k}) = 1 − P(X ≤ {k}) = {dp(v, 4)}.
+
+i: Between two values :: P(a ≤ X ≤ b) = P(X ≤ b) − P(X ≤ a − 1): take everything up to b, then subtract everything below a.
+d: grid Wanted ; Using P(X ≤ …) | P(3 ≤ X ≤ 6) ; P(X ≤ 6) − P(X ≤ 2) | P(4 ≤ X ≤ 7) ; P(X ≤ 7) − P(X ≤ 3)
+
+s: Between two values
+tier: exam
+let: n = rint(10, 25)
+let: p = pick(0.2, 0.3, 0.4, 0.5)
+let: a = rint(2, 6)
+let: b = a + rint(2, 4)
+let: v = binom_cdf(n, p, b) - binom_cdf(n, p, a - 1)
+where: 0.1 < v < 0.95
+q: X ~ B({n}, {p}). Find P({a} ≤ X ≤ {b}). Give your answer to 4 decimal places.
+step: M1 | P({a} ≤ X ≤ {b}) = P(X ≤ {b}) − P(X ≤ [{a - 1}])
+or: P(X ≤ {b}) − P(X < {a})
+step: A1 | = [{dp(binom_cdf(n, p, b), 4)}] − [{dp(binom_cdf(n, p, a - 1), 4)}]
+a: P({a} ≤ X ≤ {b}) = [{v} ; 4dp]
+slip: {binom_cdf(n, p, b) - binom_cdf(n, p, a)} :: The value {a} is included, so subtract P(X ≤ {a - 1}).
+
+i: Shape of the binomial distribution :: B(n, p) is symmetrical when p = 0.5, positively skewed when p is small and negatively skewed when p is large. The most likely value is near np.
+d: bars 0 :: 0.5905 | 1 :: 0.3281 | 2 :: 0.0729 | 3 :: 0.0081 | 4 :: 0.0005 @ B(5, 0.1)
+mc: Which distribution is symmetrical?
+* B(10, 0.5)
+- B(10, 0.1)
+- B(10, 0.9)
+- B(5, 0.1)
+alt: Which of these distributions is symmetrical?
+* B(14, 0.5)
+- B(14, 0.2)
+- B(14, 0.8)
+- B(3, 0.05)
+alt: A binomial distribution Y ~ B(30, p) is symmetrical. What is the value of p?
+* 0.5
+- 0.1
+- 0.9
+- 0.3
+mc: X ~ B(5, 0.1). What is the shape of its distribution?
+* Positively skewed, with most probability at 0 and 1
+- Symmetrical
+- Negatively skewed
+- Uniform
+tier: exam
+alt: X ~ B(12, 0.9). What is the shape of its distribution?
+* Negatively skewed, with most probability at the high values
+- Symmetrical
+- Positively skewed
+- Uniform
+tier: exam
+alt: X ~ B(20, 0.05). What is the shape of its distribution?
+* Positively skewed, with most probability at the low values
+- Symmetrical
+- Negatively skewed
+- Uniform
+tier: exam
+
+s: The most likely value
+tier: stretch
+let: p = pick(0.1, 0.2, 0.25, 0.4, 0.5)
+let: m = rint(2, 10)
+let: n = int(round(m / p))
+q: X ~ B({n}, {p}). What is the most likely value of X?
+a: X = [{m}]
+x: The mean np = {n} × {p} = {m} is a whole number, and it is the most likely value.
+
+i: Mean of a binomial :: If X ~ B(n, p) then E(X) = np. This is the expected number of successes, and the expected frequency in N repeats of the experiment is N × np.
+d: eq E(X) = np | n :: number of trials | p :: probability of success
+mc: X ~ B(30, 0.1) has mean 3. What does it mean?
+* In the long run the number of successes averages 3, but any one run can differ
+- Exactly 3 successes occur each time
+- P(X = 3) = 1
+- At least 3 successes occur each time
+tier: exam
+alt: X ~ B(40, 0.25) has mean 10. What does it mean?
+* In the long run the number of successes averages 10, but any one run can differ
+- Exactly 10 successes occur each time
+- P(X = 10) = 1
+- At least 10 successes occur each time
+tier: exam
+alt: The expected number of sixes in 60 rolls of a fair die is 10. Which statement is correct?
+* Over many sets of 60 rolls the average number of sixes is 10, but any one set can differ
+- Every set of 60 rolls gives exactly 10 sixes
+- No set of 60 rolls can give fewer than 10 sixes
+- The probability of exactly 10 sixes is 1
+tier: exam
+
+s: Mean of a binomial
+let: p = pick(0.1, 0.2, 0.25, 0.4, 0.5)
+let: n = 20 * rint(1, 12)
+q: X ~ B({n}, {p}). Find E(X).
+f: Mean of X ~ B(n, p) is np
+a: E(X) = [{round(n * p, 2)}]
+slip: {round(n * (1 - p), 2)} :: E(X) = np, with p = {p}, the probability of success.
+x: E(X) = np = {n} × {p} = {round(n * p, 2)}.
+
+s: Expected number in a sample
+let: p = pick(0.02, 0.05, 0.1, 0.2, 0.25)
+let: n = 20 * rint(2, 15)
+q: Each of {n} bulbs is faulty with probability {p}, independently. How many faulty bulbs would you expect?
+f: Mean of X ~ B(n, p) is np
+a: [{round(n * p, 2)}]
+x: The expected number is np = {n} × {p} = {round(n * p, 2)}.
+
+s: Expected total over many batches
+tier: exam
+let: n = rint(5, 12)
+let: p = pick(0.05, 0.1, 0.2, 0.25)
+let: N = 20 * rint(2, 10)
+q: Each batch has {n} items and each item is faulty with probability {p}. In {N} batches, how many faulty items would you expect in total?
+f: Mean of X ~ B(n, p) is np
+step: M1 | Expected number per batch = {n} × {p} = [{round(n * p, 2)}]
+or: Treat the {N} batches as {n * N} items: {n * N} × {p}
+a: [{round(n * p * N, 2)}]
+x: Each batch has mean {round(n * p, 2)} faulty items, so {N} batches give {N} × {round(n * p, 2)} = {round(n * p * N, 2)}.
+
+s: Finding n from the mean
+tier: stretch
+let: p = pick(0.1, 0.2, 0.25, 0.4)
+let: r = rint(2, 6)
+let: n = int(round(r / p))
+let: v = binom_pdf(n, p, r)
+let: nCr = ''.join('⁰¹²³⁴⁵⁶⁷⁸⁹'[int(d)] for d in str(n)) + 'C' + ''.join('₀₁₂₃₄₅₆₇₈₉'[int(d)] for d in str(r))
+where: v > 0.05
+q: X ~ B(n, {p}) has mean {r}. Find P(X = {r}). Give your answer to 3 significant figures.
+f: Mean of X ~ B(n, p) is np
+f: If X ~ B(n, p) then P(X = r) = ⁿCᵣ pʳ qⁿ⁻ʳ where q = 1 − p
+step: M1 | np = {r} so n = {r} ÷ {p} = [{n}]
+step: M1 | P(X = {r}) = binompdf(n = {n}, p = {p}, x = {r})
+or: {nCr} × {p}^{r} × {round(1 - p, 2)}^{n - r}
+a: P(X = {r}) = [{v} ; 3sf]
+
+i: Changing n or p :: Increasing either n or p raises the mean np, so the distribution moves to the right. Increasing n also makes the distribution wider.
+d: vs Larger p | mean np rises | distribution moves right || Larger n | mean np rises | moves right and widens
+mc: X ~ B(20, 0.3). Then p is changed to 0.6 with n unchanged. The most likely value of X
+* increases, as the mean rises from 6 to 12
+- decreases, as the mean falls from 6 to 3
+- stays near 6, as the mean depends only on n
+- increases, as the mean rises from 6 to 9
+x: The mean np goes from 20 × 0.3 = 6 to 20 × 0.6 = 12, so the distribution moves right.
+alt: X ~ B(10, 0.4). Then n is increased to 30 with p unchanged. The mean of X
+* rises from 4 to 12
+- falls from 4 to 3
+- stays at 4, as it depends only on p
+- rises from 4 to 6
+x: The mean np goes from 10 × 0.4 = 4 to 30 × 0.4 = 12.
+
+i: Finding n for a probability :: To find the smallest n with P(X ≥ 1) > a, use P(X ≥ 1) = 1 − (1 − p)ⁿ. Solve 1 − (1 − p)ⁿ > a by trial with a calculator, or logs.
+d: flow 1 − (1 − p)ⁿ > a | (1 − p)ⁿ < 1 − a | Try values of n | Smallest n that works
+
+s: Smallest n for at least one success
+tier: stretch
+let: p = pick(0.1, 0.2, 0.25, 0.3, 0.4)
+let: a = pick(0.9, 0.95, 0.99)
+let: t = ln(1 - a) / ln(1 - p)
+let: n = int(math.floor(t)) + 1
+where: abs(t - round(t)) > 0.05
+q: Each trial has probability {round(p, 3)} of success. Find the smallest n for which the probability of at least one success is greater than {a}.
+step: M1 | 1 − (1 − {round(p, 3)})^n > {a}, so {round(1 - p, 3)}^n < [{round(1 - a, 3)}]
+or: Trial and improvement: P(X ≥ 1) = 1 − {round(1 - p, 3)}^n for different n
+step: M1 | n > ln {round(1 - a, 3)} ÷ ln {round(1 - p, 3)} = [{sf(t, 3)}]
+or: n = {n - 1} gives {round(1 - (1 - p) ** (n - 1), 4)} and n = {n} gives {round(1 - (1 - p) ** n, 4)}
+a: n = [{n}]
+slip: {n - 1} :: n must be a whole number with probability above {a}: {n - 1} is not enough.
+x: P(X ≥ 1) = 1 − {round(1 - p, 3)}^n > {a} gives n > {sf(t, 3)}, so the smallest whole number is {n}.
+
+s: Tossing a coin until a head is likely
+tier: stretch
+let: a = pick(0.9, 0.99, 0.999, 0.9999)
+let: t = ln(1 - a) / ln(0.5)
+let: n = int(math.floor(t)) + 1
+where: abs(t - round(t)) > 0.05
+q: A fair coin is tossed n times. Find the least n for which the probability of at least one head exceeds {a}.
+step: M1 | 1 − 0.5^n > {a}, so 0.5^n < [{round(1 - a, 4)}]
+a: n = [{n}]
+x: 0.5^n < {round(1 - a, 4)} gives n > {sf(t, 3)}, so n = {n}.
+
+i: The binomial as a model for data :: The binomial distribution models the number of successes in a fixed number of trials. In context, check each condition, and critique the model: independence or constant p may fail, and consider how more realistic assumptions would change results.
+d: list Fixed n | Two outcomes | Constant p | Independent trials | Compare with data
+mc: Which situation is least suitable for a binomial model?
+* Counting defective items when faults come in runs
+- Number of sixes in 10 rolls of a fair die
+- Number of heads in 20 tosses of a coin
+- Number of seeds germinating, each independently with probability 0.8
+x: Runs of defects mean the trials are not independent, so the binomial model fails.
+alt: Which breaks a binomial model for the number of rainy days in a week?
+* The weather on one day affects the next, so the days are not independent
+- There are only two outcomes each day
+- The number of days is fixed at 7
+- Each day is a separate trial
+x: Independent trials are needed, but wet weather tends to last.
+w: Defective items from a machine come in runs when it overheats. Explain why a binomial model for the number of defective items in a batch may not be appropriate.
++ The trials are not independent (defects come in runs) {independent* | runs | cluster* | dependent | linked}
++ The probability of a defect isn't constant (changes with temperature) {constant | same | changes | vary* | different}
+marks: 2
+tier: exam
+model: The defects come in runs when the machine overheats, so whether an item is defective depends on the previous ones (not independent), and the probability of a defect changes with the machine's temperature (not constant).
+alt: The number of days in a particular week on which it rains in a town is modelled as binomial. Explain why this model may not be appropriate.
++ The days are not independent (wet weather tends to last) {independent* | runs | persist* | last* | cluster* | dependent | linked}
++ The probability of rain isn't constant (it varies with the season or weather) {constant | same | changes | vary* | different}
+marks: 2
+tier: exam
+model: Wet weather tends to last for several days, so whether it rains on one day depends on the previous day (not independent), and the probability of rain varies with the weather and season (not constant).
+alt: The number of students in a class of 20 who catch flu during an outbreak is modelled as binomial. Explain why this model may not be appropriate.
++ The trials are not independent (flu spreads between students) {independent* | spread* | infect* | catch* | dependent | linked | contact}
++ The probability of catching flu isn't constant (it depends on exposure or immunity) {constant | same | changes | vary* | different}
+marks: 2
+tier: exam
+model: Flu spreads from student to student, so whether one student catches it affects the others (not independent), and the probability of catching it differs between students, for example with exposure or immunity (not constant).
+
+i: When binomial assumptions fail :: If trials are not independent, such as defects coming in runs, very high and very low counts happen more often than the binomial predicts, so the real spread is larger.
+d: flow Trials linked | Extreme counts more common than B(n, p) | Real spread larger
+mc: Faulty items come in runs. Compared with a binomial model, the real number of faulty items in a batch is
+* more spread out, with extreme counts more common
+- less spread out, with extreme counts rarer
+- unchanged, as n and p are the same
+- always equal to np
+x: Runs mean one fault makes another more likely, so very low and very high counts are more common than B(n, p) predicts.
+alt: Pupils in a class catch flu from each other. Compared with a binomial model, the real number ill is
+* more spread out, with extreme counts more common
+- less spread out, with extreme counts rarer
+- unchanged, as n and p are the same
+- always equal to np
+x: Catching it from each other makes the pupils dependent, so extreme counts are more common than the binomial predicts.
+
+i: Binomial shape and the Normal :: A binomial B(n, p) whose distribution is symmetrical and bell-shaped can be modelled by a Normal distribution. You only need to recognise this from the shape: B(10, 0.5) suits it, but a skewed B(5, 0.1) does not.
+d: vs Bell-shaped | B(10, 0.5) | symmetrical | Normal model suits || Skewed | B(5, 0.1) | most probability at 0 and 1 | Normal model poor
+tier: stretch
+mc: Why is the Normal distribution sometimes a good approximation to a binomial distribution B(n, p)?
+* When n is large and p is not near 0 or 1, the shape is symmetrical and bell-shaped
+- When p is very small
+- When n = 1
+- When the trials are not independent
+tier: stretch
+x: Recognising when the binomial is symmetrical and bell-shaped is what the specification asks. The skewed B(n, p) for small p has a different shape.
+alt: For which of these binomial distributions would a Normal distribution be a suitable model?
+* B(40, 0.5)
+- B(5, 0.1)
+- B(3, 0.9)
+- B(2, 0.05)
+tier: stretch
+x: B(40, 0.5) is symmetrical and bell-shaped. The others are skewed or have too few values.
+alt: Why would a Normal distribution not be a good model for X ~ B(6, 0.05)?
+* The binomial is strongly skewed, not symmetrical and bell-shaped
+- Binomial distributions are never symmetrical
+- Normal distributions only model discrete data
+- p is too close to 0.5
+tier: stretch
+x: Recognising whether the binomial shape is symmetrical and bell-shaped is what is needed.
+
+i: Discrete random variables :: A discrete random variable takes countable values, each with a probability, and the probabilities add up to 1. They're given as a formula or a table.
+d: grid r ; 1 ; 2 ; 3 | P(X = r) ; 0.2 ; 0.5 ; 0.3 | ; ; ; total 1
+mc: Which could be a probability distribution for X taking values 1, 2, 3?
+* P(X = 1) = 0.2, P(X = 2) = 0.5, P(X = 3) = 0.3
+- 0.3, 0.5, 0.3
+- 0.5, 0.5, 0.5
+- −0.1, 0.6, 0.5
+x: Probabilities must be between 0 and 1 and sum to 1. The second set sums to 1.1, the third to 1.5, the fourth includes a negative.
+alt: Which could be a probability distribution for X taking values 0, 1, 2, 3?
+* P(X = 0) = 0.1, P(X = 1) = 0.4, P(X = 2) = 0.3, P(X = 3) = 0.2
+- 0.2, 0.4, 0.3, 0.2
+- 0.25, 0.25, 0.25, 0.5
+- −0.1, 0.5, 0.4, 0.2
+x: Probabilities must be between 0 and 1 and sum to 1. The first set sums to 1; the others sum to 1.1, 1.25 and 1.0 but include a negative.
+alt: Which set of probabilities could be the distribution of X taking values 1, 2, 3, 4?
+* 0.15, 0.35, 0.3, 0.2
+- 0.15, 0.35, 0.3, 0.3
+- 0.4, 0.4, 0.4, −0.2
+- 0.2, 0.2, 0.2, 0.2
+x: Probabilities must be between 0 and 1 and sum to 1. Only the first set does.
+mc: The probability function is P(X = x) = k(5 − x) for x = 1, 2, 3, 4. Which equation finds k?
+* k(4 + 3 + 2 + 1) = 1
+- k(5 − 1) = 1
+- 4k = 1
+- k(1 + 2 + 3 + 4 + 5) = 1
+tier: exam
+alt: The probability function is P(X = x) = k(6 − x) for x = 1, 2, 3. Which equation finds k?
+* k(5 + 4 + 3) = 1
+- k(6 − 1) = 1
+- 3k = 1
+- k(1 + 2 + 3) = 1
+tier: exam
+alt: The probability function is P(X = x) = kx² for x = 1, 2, 3. Which equation finds k?
+* k(1 + 4 + 9) = 1
+- k(1 + 2 + 3) = 1
+- 3k² = 1
+- k × 9 = 1
+tier: exam
+mc: Which is a discrete random variable?
+* The number of heads in 10 tosses
+- The mass of a bag of flour
+- The time to run a mile
+- The height of a plant
+tier: exam
+x: A discrete random variable takes separate, countable values. "Simple finite" distributions are tested; E(X) and Var(X) calculations are excluded from this specification.
+alt: Which one of these is a discrete random variable?
+* The number of goals scored in a match
+- The mass of a person
+- The time taken to boil a kettle
+- The length of a leaf
+tier: exam
+x: A discrete random variable takes separate, countable values.
+alt: Which of these random variables is discrete?
+* The number of students absent from a class
+- The temperature of a room
+- The distance a ball is thrown
+- The age of a tree, measured exactly
+tier: exam
+x: A discrete random variable takes separate, countable values.
+
+s: Probabilities in terms of k
+let: m = rint(4, 8)
+let: T = m * (m + 1) // 2
+q: P(X = r) = kr for r = 1, 2, …, {m}. Find k, giving your answer as a fraction.
+step: M1 | The probabilities add up to 1: k × (1 + 2 + … + {m}) = k × [{T}] = 1
+a: k = [{F(1, T)}]
+slip: {F(1, m)} :: Add up all the values of r: 1 + 2 + … + {m} = {T}.
+x: k(1 + 2 + … + {m}) = {T}k = 1, so k = 1/{T}.
+
+s: The missing probability in a table
+let: a = rdec(0.05, 0.4, 2)
+let: b = rdec(0.05, 0.4, 2)
+let: c0 = rdec(0.05, 0.4, 2)
+let: k = round(1 - a - b - c0, 2)
+where: k >= 0.05
+q: X takes the values 1, 2, 3 and 4 with probabilities {a}, {b}, k and {c0}. Find k.
+a: k = [{k}]
+slip: {round(a + b + c0, 2)} :: The probabilities add up to 1, so k = 1 − {a} − {b} − {c0}.
+x: k = 1 − {a} − {b} − {c0} = {k}.
+
+s: P(X ≥ x) from a table
+let: a = rdec(0.1, 0.3, 1)
+let: b = rdec(0.1, 0.4, 1)
+let: c0 = round(1 - a - b, 1)
+where: c0 >= 0.1
+let: lo = pick(2, 3)
+let: v = round(b + c0 if lo == 2 else c0, 1)
+q: X takes the values 1, 2 and 3 with probabilities {a}, {b} and {c0}. Find P(X ≥ {lo}).
+a: P(X ≥ {lo}) = [{v}]
+slip: {round(1 - v, 1)} :: "At least {lo}" includes {lo}: add the probabilities of {lo} and above.
+x: P(X ≥ {lo}) = {v}.
+
+s: Probability from a formula
+tier: exam
+let: m = rint(3, 6)
+let: T = m * (m + 1) // 2
+let: c0 = rint(1, m - 2)
+let: v = F(sum(range(c0 + 1, m + 1)), T)
+q: P(X = x) = x/{T} for x = 1, 2, …, {m}. Find P(X > {c0}), giving your answer as a fraction.
+step: M1 | P(X > {c0}) = P(X = {c0 + 1}) + … + P(X = {m})
+or: 1 − P(X ≤ {c0}) = 1 − ({sum(range(1, c0 + 1))}/{T})
+a: P(X > {c0}) = [{v}]
+slip: {F(sum(range(c0, m + 1)), T)} :: "More than {c0}" does not include {c0}.
+
+s: Finding k for a linear probability function
+tier: exam
+let: m = rint(3, 5)
+let: s0 = rint(1, 2)
+let: T = sum(r + s0 for r in range(0, m + 1))
+q: P(X = r) = k(r + {s0}) for r = 0, 1, …, {m}. Find k, giving your answer as a fraction.
+step: M1 | k × [{s0}] + k × [{s0 + 1}] + … + k × [{m + s0}] = 1
+a: k = [{F(1, T)}]
+x: The probabilities add up to 1: {T}k = 1, so k = 1/{T}.
+
+i: Discrete uniform distribution :: A discrete uniform distribution gives every value the same probability, like a fair die.
+d: bars 1 :: 1 | 2 :: 1 | 3 :: 1 | 4 :: 1 | 5 :: 1 | 6 :: 1 @ /6
+mc: The random variable X has P(X = x) = 1/10 for x = 1, 2, …, 10. This is...
+* A discrete uniform distribution
+- A binomial distribution
+- A Normal distribution
+- Not a valid distribution
+alt: The random variable Y has P(Y = y) = 1/6 for y = 1, 2, …, 6. This is...
+* A discrete uniform distribution
+- A binomial distribution
+- A Normal distribution
+- Not a valid distribution
+alt: A number is chosen at random from the whole numbers 1 to 20, each equally likely. The number chosen follows...
+* A discrete uniform distribution
+- A binomial distribution
+- A Normal distribution
+- A distribution that is not valid
+mc: A fair die is rolled. Which describes X, the score?
+* Uniform on 1 to 6, with P(X = x) = 1/6
+- B(6, 1/6)
+- Uniform on 0 to 6
+- B(1, 1/6)
+tier: exam
+x: Each score is equally likely. B(1, 1/6) would count only the number of sixes in one roll.
+alt: A fair 8-sided die is rolled. Which describes X, the score?
+* Uniform on 1 to 8, with P(X = x) = 1/8
+- B(8, 1/8)
+- Uniform on 0 to 8
+- B(1, 1/8)
+tier: exam
+x: Each score is equally likely. B(1, 1/8) would count only the number of 8s in one roll.
+alt: A fair spinner with 5 equal sectors numbered 1 to 5 is spun once. Which describes X, the number shown?
+* Uniform on 1 to 5, with P(X = x) = 1/5
+- B(5, 1/5)
+- Uniform on 0 to 5
+- B(1, 1/5)
+tier: exam
+x: Each number is equally likely. B(5, 1/5) would count successes in five trials.
+mc: Rolling a pair of fair dice and adding the scores gives X. Why is X not a discrete uniform distribution?
+* The totals are not all equally likely (e.g. 7 is more likely than 2)
+- The totals are not discrete
+- The dice are not fair
+- The values are not whole numbers
+tier: stretch
+x: P(X = 7) = 6/36 but P(X = 2) = 1/36.
+alt: Two fair spinners, each numbered 1 to 4, are spun and the scores added to give X. Why is X not a discrete uniform distribution?
+* The totals are not all equally likely (for example 5 is more likely than 2)
+- The totals are not discrete
+- The spinners are not fair
+- The values are not whole numbers
+tier: stretch
+x: P(X = 5) = 4/16 but P(X = 2) = 1/16.
+alt: X is the number of heads when 3 fair coins are tossed. Why is X not a discrete uniform distribution?
+* The values are not all equally likely (for example 1 head is more likely than 0 heads)
+- The values are not discrete
+- The coins are not fair
+- The number of heads is not a whole number
+tier: stretch
+x: P(X = 1) = 3/8 but P(X = 0) = 1/8.
+
+s: Fair die probability
+let: n = pick(6, 8, 10, 12, 20)
+let: r = rint(1, n)
+q: A fair {n}-sided die is rolled. Find P(X = {r}), giving your answer as a fraction.
+a: P(X = {r}) = [{F(1, n)}]
+slip: {F(r, n)} :: Every score is equally likely, so each has probability 1/{n}.
+x: There are {n} equally likely scores, so P(X = {r}) = 1/{n}.
+
+s: Uniform probability of a range
+let: n = rint(5, 12)
+let: k = rint(2, n - 1)
+let: v = F(n - k + 1, n)
+q: X is uniform on 1, 2, …, {n}. Find P(X ≥ {k}), giving your answer as a fraction.
+step: M1 | The values {k}, …, {n}: there are [{n - k + 1}] of them, each with probability 1/{n}
+a: P(X ≥ {k}) = [{v}]
+slip: {F(n - k, n)} :: The value {k} is included, so there are {n - k + 1} values.
+x: {n - k + 1} of the {n} equally likely values are at least {k}.

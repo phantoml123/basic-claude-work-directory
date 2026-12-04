@@ -1,0 +1,1066 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Pure: Vectors
+>> Vector language, adding and scaling, magnitude and direction, position vectors, distances, problems including forces, 3D vectors (Mv1–v7)
+
+i: Scalars and vectors :: A scalar has size only, like mass or speed. A vector has size and direction, like velocity or force, and is drawn as an arrow. Printed vectors are bold (a); handwritten ones are underlined.
+d: vs Scalar | size only | mass, speed, time || Vector | size and direction | force, velocity, displacement
+mc: Which of these is a scalar?
+* the speed of a car
+- the velocity of a car
+- the displacement of a car
+- the force on a car
+alt: Which of these is a vector quantity?
+* the displacement of a ball
+- the mass of a ball
+- the temperature of a ball
+- the time of flight
+x: A vector has magnitude and direction; displacement does, the others have magnitude only.
+alt: Which one of the following is a scalar quantity?
+* the mass of a car
+- the weight (force) of a car
+- the acceleration of a car
+- the displacement of a car
+x: Mass has magnitude only.
+
+i: Writing a vector as ai + bj :: ai + bj means a steps right and b steps up (i is one step right, j one step up). So 3i + 2j is 3 right, 2 up. A column vector lists the same numbers, 3 above 2.
+d: eq v = ai + bj | a :: steps right | b :: steps up | i, j :: one-step vectors right and up
+mc: The vector 4i − 3j means…
+* 4 steps right and 3 steps down
+- 4 steps right and 3 steps up
+- 4 steps left and 3 steps down
+- 3 steps right and 4 steps down
+x: The i-part 4 is 4 steps right and the j-part −3 is 3 steps down.
+alt: The vector −2i + 5j means…
+* 2 steps left and 5 steps up
+- 2 steps right and 5 steps up
+- 2 steps left and 5 steps down
+- 5 steps left and 2 steps up
+x: The i-part −2 is 2 steps left and the j-part 5 is 5 steps up.
+
+i: The modulus of a vector :: The modulus |a| is the magnitude (length) of the vector a. For 3i + 4j it is √(3² + 4²) = 5, by Pythagoras.
+d: eq ∣3i + 4j∣ = √(3² + 4²) = 5 | ∣a∣ :: the length of a | 3, 4 :: the components
+s: The modulus of a vector
+let: t = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10), (9, 12, 15), (7, 24, 25))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: a = pick(-1, 1)*t0
+let: b = pick(-1, 1)*t1
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+q: Find |a|, where a = {v1}.
+dg: space -{t1+2} {t1+2} -{t1+2} {t1+2}; vector 0 0 {a} {b} "a"
+a: |a| = [{t2}]
+x: |a| = √({br(a)}² + {br(b)}²) = √{a*a + b*b} = {t2}.
+
+i: Equal vectors :: Equal vectors have the same magnitude and direction, so the same components: if ai + bj = pi + qj then a = p and b = q.
+d: eq ai + bj = pi + qj ⇔ a = p and b = q | a, p :: the i-components | b, q :: the j-components | equal :: same components
+mc: Two vectors are equal when they have…
+* the same magnitude and direction
+- the same magnitude only
+- the same starting point
+- the same direction only
+alt: Vectors a and b have the same magnitude. Which is true?
+* They are equal only if they also have the same direction
+- They are always equal
+- They are always parallel
+- They must start at the same point
+x: Equal vectors need the same magnitude and the same direction.
+alt: Which pair of vectors are equal?
+* 2i + 3j drawn from (0, 0) and 2i + 3j drawn from (4, 1)
+- 2i + 3j and 3i + 2j
+- 2i + 3j and −2i − 3j
+- 2i + 3j and 4i + 6j
+x: Equal vectors have the same components; where they start does not matter.
+
+s: Equal vectors
+tier: exam
+let: a = nz(-4, 6)
+let: b = nz(-4, 6)
+let: p = rint(1, 5)
+let: d = rint(1, 5)
+let: X = a + p
+let: Y = b - d
+where: X != 0 and Y != 0
+q: ({'a'} + {p})i + (b - {d})j = {X}i {s(Y)}j. Find a + b.
+step: M1 | Equate the i and j parts: a + {p} = [{X}] and b − {d} = [{Y}]
+a: a + b = [{a + b}]
+x: a = {X} − {p} = {a} and b = {Y} + {d} = {b}.
+
+i: Adding and subtracting vectors :: Add or subtract vectors component by component: (2i + j) + (i + 3j) = 3i + 4j. Subtracting takes away each component in the same way.
+d: flow (2i + j) + (i + 3j) | 3i + 4j
+s: Adding vectors
+let: a = nz(-6, 6)
+let: b = nz(-6, 6)
+let: c1 = nz(-6, 6)
+let: d = nz(-6, 6)
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+let: v2 = str(c1) + 'i ' + s(d) + 'j'
+q: Find ({v1}) + ({v2}), giving your answer in the form ai + bj.
+a: [{a + c1}i {s(b + d)}j]
+x: Add the i-parts and the j-parts separately.
+
+i: Multiplying by a scalar :: Multiplying a vector by a scalar multiplies every component: 2(3i − j) = 6i − 2j. A negative scalar reverses the direction.
+d: eq λ(ai + bj) = λai + λbj | λ :: a scalar, a number | λ > 0 :: same direction | λ < 0 :: reversed
+s: Combining vectors and finding the magnitude
+tier: exam
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+let: c1 = nz(-4, 4)
+let: d = nz(-4, 4)
+let: m = rint(2, 4)
+let: x1 = m*a - c1
+let: y1 = m*b - d
+where: (x1, y1) != (0, 0)
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+let: v2 = str(c1) + 'i ' + s(d) + 'j'
+q: Find the magnitude of {m}({v1}) - ({v2}), giving your answer to 3 significant figures.
+calc
+step: M1 | {m}({v1}) − ({v2}) = [{x1}]i + [{y1}]j
+step: M1 | Magnitude = √({br(x1)}² + {br(y1)}²) = √[{x1*x1 + y1*y1}]
+a: [{sqrt(x1*x1 + y1*y1)} ; 3sf]
+x: Multiply out and combine to get {x1}i {s(y1)}j, then find its magnitude.
+
+i: Unit vectors :: A unit vector has magnitude 1. i, j and k are the unit vectors along the x, y and z axes (k is used in 3D).
+d: list Unit vector :: magnitude 1 | i :: along the x-axis | j :: along the y-axis | k :: along the z-axis
+mc: Which of these is a unit vector?
+* j
+- 2i
+- i + j
+- 3i + 4j
+x: j has magnitude 1; the others have magnitudes 2, √2 and 5.
+alt: Which of these has magnitude 1?
+* k
+- 2k
+- i + k
+- 3j
+x: k has magnitude 1; the others have magnitudes 2, √2 and 3.
+
+i: Unit vector in a direction :: The unit vector in the direction of a is a/|a|: divide the vector by its magnitude.
+d: eq â = a / ∣a∣ | a :: any non-zero vector | ∣a∣ :: its magnitude | â :: unit vector, magnitude 1
+s: The unit vector in the direction of a vector
+let: t = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: a = pick(-1, 1)*t0
+let: b = pick(-1, 1)*t1
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+q: Find the i-component of the unit vector in the direction of {v1}. Give your answer as a fraction.
+a: [{F(a, t2)} ; exact]
+x: |{v1}| = {t2}, so the unit vector is ({v1})/{t2}.
+
+s: A unit vector in two dimensions
+tier: exam
+let: t = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (7, 24, 25), (6, 8, 10))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: a = pick(-1, 1)*t0
+let: b = pick(-1, 1)*t1
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+q: Find the unit vector in the direction of {v1}. Give the components as fractions.
+a: ( [{F(a, t2)} ; exact] , [{F(b, t2)} ; exact] )
+x: Divide each component by the magnitude {t2}.
+
+s: A component of a unit vector in three dimensions
+tier: exam
+let: t = pick((2, 3, 6, 7), (1, 2, 2, 3), (2, 6, 9, 11), (4, 4, 7, 9), (1, 4, 8, 9), (6, 6, 7, 11))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: a = pick(-1, 1)*t0
+let: b = pick(-1, 1)*t1
+let: g = pick(-1, 1)*t2
+let: v1 = str(a) + 'i ' + s(b) + 'j ' + s(g) + 'k'
+q: Find the j-component of the unit vector in the direction of {v1}. Give your answer to 3 significant figures.
+calc
+step: M1 | Magnitude = √({br(a)}² + {br(b)}² + {br(g)}²) = [{t3}]
+a: [{b/t3} ; 3sf]
+x: Divide the j-component {b} by the magnitude {t3}.
+
+s: A unit vector in three dimensions
+tier: exam
+let: t = pick((2, 3, 6, 7), (1, 2, 2, 3), (2, 6, 9, 11), (4, 4, 7, 9), (1, 4, 8, 9), (6, 6, 7, 11))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: a = pick(-1, 1)*t0
+let: b = pick(-1, 1)*t1
+let: g = pick(-1, 1)*t2
+let: v1 = str(a) + 'i ' + s(b) + 'j ' + s(g) + 'k'
+q: Find the unit vector in the direction of {v1}. Give the components as fractions.
+step: M1 | Magnitude = √({br(a)}² + {br(b)}² + {br(g)}²) = [{t3}]
+step: A1 | Divide each component by {t3}
+a: ( [{F(a, t3)} ; exact] , [{F(b, t3)} ; exact] , [{F(g, t3)} ; exact] )
+x: The magnitude is {t3}, so divide each component by {t3}.
+
+i: The vector AB :: AB means the vector from point A to point B, drawn as an arrow with its tail at A and its head at B.
+d: flow A :: the start | AB :: arrow from A to B | B :: the end
+mc: The vector AB is drawn as an arrow. Where is its head?
+* at B
+- at A
+- at the origin
+- halfway between A and B
+x: AB goes from A to B, so the tail is at A and the head is at B.
+alt: The arrow for the vector PQ has its tail at…
+* P
+- Q
+- the origin
+- the midpoint of PQ
+x: PQ goes from P to Q, so the tail is at P.
+
+i: Adding vectors head to tail :: Vectors add head to tail (triangle law): AB + BC = AC. The resultant is the single vector with the same effect as the whole sum.
+d: flow A to B :: AB | B to C :: BC | A to C :: AC = AB + BC
+mc: In triangle ABC, AB + BC =…
+* AC
+- CA
+- BA + CB
+- AB − BC
+alt: In triangle PQR, PQ + QR =…
+* PR
+- RP
+- QP + RQ
+- PQ − QR
+alt: In triangle ABC, AC + CB =…
+* AB
+- BA
+- CA
+- AC − CB
+x: Head to tail: A to C then C to B gives A to B.
+
+mc: ABCD is a parallelogram with AB = a and AD = b. The vector AC is…
+* a + b
+- a − b
+- b − a
+- 2a + b
+tier: exam
+x: AC = AB + BC and BC = AD = b, so AC = a + b.
+alt: PQRS is a parallelogram with PQ = p and PS = s. The vector PR is…
+* p + s
+- p − s
+- s − p
+- 2p + s
+x: PR = PQ + QR and QR = PS = s.
+alt: ABCD is a parallelogram with AB = a and AD = b. The vector DC is…
+* a
+- b
+- a + b
+- a − b
+x: DC is parallel and equal to AB.
+
+i: Reversing a vector :: BA = −AB: reversing the direction gives the negative vector. So AB + BA = 0.
+d: eq BA = −AB | AB :: from A to B | BA :: from B back to A | AB + BA :: equals 0
+mc: ABCD is a parallelogram with AB = a and AD = b. The vector BD is…
+* b − a
+- a − b
+- a + b
+- −a − b
+tier: exam
+x: BD = BA + AD = −a + b.
+alt: ABCD is a parallelogram with AB = a and AD = b. The vector DB is…
+* a − b
+- b − a
+- a + b
+- −a − b
+x: DB = DA + AB = −b + a.
+alt: OABC is a parallelogram with OA = a and OC = c. The vector AC is…
+* c − a
+- a − c
+- a + c
+- −a − c
+x: AC = AO + OC = −a + c.
+
+i: Expressing vectors as combinations :: Any 2D vector can be written as λp + μq (λ and μ are numbers) for two non-parallel vectors p and q. To find λ and μ, equate the i- and j-components to give simultaneous equations.
+d: flow 7i + 11j = λ(2i + j) + μ(i + 3j) | 2λ + μ = 7 | λ + 3μ = 11 | λ = 2, μ = 3
+s: Writing a vector as a combination of two vectors
+tier: exam
+let: lam = nz(-3, 4)
+let: mu = nz(-3, 4)
+let: a1 = rint(1, 3)
+let: a2 = rint(1, 3)
+let: b1 = rint(1, 3)
+let: b2 = rint(1, 4)
+let: det = a1*b2 - a2*b1
+where: det != 0
+let: X = lam*a1 + mu*b1
+let: Y = lam*a2 + mu*b2
+let: v1 = str(X) + 'i ' + s(Y) + 'j'
+q: {v1} = λ({a1}i + {a2}j) + μ({b1}i + {b2}j). Find λ and μ.
+step: M1 | Compare i and j parts: {a1}λ + {b1}μ = [{X}] and {a2}λ + {b2}μ = [{Y}]
+step: M1 | Eliminate μ: [{det}]λ = [{X*b2 - Y*b1}]
+or: Eliminate λ: [{-det}]μ = [{X*a2 - Y*a1}]
+step: A1 | λ = [{lam}]
+a: λ = [{lam}], μ = [{mu}]
+x: Compare the i-parts and the j-parts to get two simultaneous equations, then solve them.
+
+mc: Which pair of vectors cannot be used to express every 2D vector?
+* 2i + 4j and i + 2j
+- 2i and 3j
+- i + j and i − j
+- 3i + j and i + 2j
+tier: stretch
+x: 2i + 4j = 2(i + 2j) are parallel, so they only reach vectors in one direction.
+alt: Which one of these pairs cannot be used to write every 2D vector as a combination?
+* 3i − 6j and −i + 2j
+- 3i and 2j
+- i + 2j and i − 2j
+- 2i + j and i + 3j
+x: 3i − 6j = −3(−i + 2j) are parallel, so they only reach vectors in one direction.
+alt: Which pair of vectors can be used to express every 2D vector?
+* 2i + j and i + 3j
+- 4i + 6j and 2i + 3j
+- i − 2j and −2i + 4j
+- 3i and −i
+x: The others are parallel pairs. 2i + j and i + 3j are not multiples of one another.
+
+i: Position vectors :: A position vector OA is the vector from the origin O to a point A. It has the same numbers as the coordinates: A(2, 1) has OA = 2i + j.
+d: eq OA = 2i + j | O :: the origin | A :: the point (2, 1) | OA :: arrow from O to A
+mc: Point A is (4, 7). Its position vector OA is…
+* 4i + 7j
+- 7i + 4j
+- 4i − 7j
+- i + 7j
+x: A position vector has the same numbers as the coordinates: 4i + 7j.
+alt: Point B is (−3, 2). Its position vector OB is…
+* −3i + 2j
+- 3i + 2j
+- 2i − 3j
+- −3i − 2j
+x: A position vector has the same numbers as the coordinates: −3i + 2j.
+
+i: Subtracting vectors :: a − b is a + (−b). Geometrically, if a and b are position vectors, a − b is the vector from the point B to the point A. So AB = b − a goes from A to B.
+d: flow AB = AO + OB | = −a + b | = b − a | from A to B
+mc: If OA = a and OB = b, the vector BA is…
+* a − b
+- b − a
+- a + b
+- −a − b
+x: BA = BO + OA = −b + a.
+alt: If OA = a and OB = b, the vector AB is…
+* b − a
+- a − b
+- a + b
+- −a − b
+x: AB = AO + OB = −a + b.
+alt: If OP = p and OQ = q, the vector QP is…
+* p − q
+- q − p
+- p + q
+- −p − q
+x: QP = QO + OP = −q + p.
+
+i: Magnitude of a vector :: The magnitude of ai + bj + ck is √(a² + b² + c²), from Pythagoras (leave out c in 2D).
+d: eq ∣ai + bj + ck∣ = √(a² + b² + c²) | a, b, c :: the components | θ :: in 2D, tan θ = b/a
+s: The magnitude of a vector (two dimensions)
+let: a = nz(-9, 9)
+let: b = nz(-9, 9)
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+where: abs(a) != abs(b)
+q: Find the magnitude of {v1}. Give your answer to 3 significant figures.
+calc
+a: [{sqrt(a*a + b*b)} ; 3sf]
+x: Magnitude = √({br(a)}² + {br(b)}²) = √{a*a + b*b}.
+
+s: The magnitude of a vector (three dimensions)
+let: a = nz(-6, 6)
+let: b = nz(-6, 6)
+let: g = nz(-6, 6)
+let: v1 = str(a) + 'i ' + s(b) + 'j ' + s(g) + 'k'
+q: Find the magnitude of {v1}. Give your answer to 3 significant figures.
+calc
+a: [{sqrt(a*a + b*b + g*g)} ; 3sf]
+x: Magnitude = √({br(a)}² + {br(b)}² + {br(g)}²) = √{a*a + b*b + g*g}.
+
+i: Direction of a 2D vector :: The angle θ that ai + bj makes with the positive x-axis has tan θ = b/a. Use the signs of a and b to check which quadrant θ is in.
+d: flow Vector ai + bj | tan θ = b/a | Check the quadrant | θ from the positive x-axis
+s: The angle of a vector
+let: a = rint(1, 7)
+let: b = rint(1, 7)
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+q: Find the angle that {v1} makes with the positive x-axis. Give your answer in degrees to 3 significant figures.
+dg: space -1 9 -1 9; vector 0 0 {a} {b} "{v1}"; line 0 0 8 0 dash
+calc
+step: M1 | tan θ = {b}/{a}
+a: θ = [{degrees(atan2(b, a))} ; 3sf]°
+slip: {degrees(atan2(a, b))} :: tan θ = (j-part) ÷ (i-part), the other way round.
+x: tan θ = b/a = {b}/{a}, so θ = arctan({b}/{a}).
+
+s: The direction of a vector in any quadrant
+tier: exam
+let: a = nz(-6, 6)
+let: b = nz(-6, 6)
+where: a < 0 or b < 0
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+let: th = degrees(atan2(b, a)) % 360
+let: ref = degrees(atan(abs(b/a)))
+q: Find the angle that {v1} makes with the positive x-axis, measured anticlockwise. Give your answer in degrees, between 0° and 360°, to 3 significant figures.
+dg: space -8 8 -8 8; vector 0 0 {a} {b} "{v1}"
+calc
+step: M1 | Acute angle: arctan({abs(b)}/{abs(a)}) = [{ref} ; 3sf]°
+step: M1 | The vector is in the {'second' if (a < 0 and b > 0) else ('third' if (a < 0 and b < 0) else 'fourth')} quadrant
+a: θ = [{th} ; 3sf]°
+x: Find the acute angle, then use the quadrant to measure anticlockwise from the positive x-axis.
+
+i: Magnitude-direction form :: Magnitude r at angle θ anticlockwise from the positive x-axis has components r cos θ i + r sin θ j. Conversely r = √(a² + b²) and tan θ = b/a, with θ in the correct quadrant.
+d: eq r(cos θ i + sin θ j) | r :: magnitude | θ :: angle from the positive x-axis | tan θ :: b/a, check the quadrant
+s: Components from magnitude and direction
+let: r = rint(2, 12)
+let: th = pick(20, 25, 30, 35, 40, 50, 55, 60, 70)
+q: A vector has magnitude {r} and makes an angle of {th}° with the positive x-axis. Write it in the form ai + bj, giving a and b to 3 significant figures.
+calc
+a: a = [{r*cos(radians(th))} ; 3sf], b = [{r*sin(radians(th))} ; 3sf]
+x: i-component = r cos θ and j-component = r sin θ.
+
+s: The i-component from magnitude and direction
+tier: exam
+let: r = rint(3, 12)
+let: th = pick(30, 40, 50, 60, 70, 110, 120, 130, 150, 210, 240, 300)
+q: A vector has magnitude {r} and makes an angle of {th}° with the positive x-axis. Find its i-component, giving your answer to 3 significant figures.
+calc
+a: [{r*cos(radians(th))} ; 3sf]
+x: i-component = {r} cos {th}°.
+
+s: Magnitude and direction from components
+tier: exam
+let: a = nz(-8, 8)
+let: b = nz(-8, 8)
+where: a < 0
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+let: r = sqrt(a*a + b*b)
+let: th = degrees(atan2(b, a)) % 360
+let: ref = degrees(atan(abs(b/a)))
+q: Express {v1} in the form r at angle θ, with r > 0 and θ measured anticlockwise from the positive x-axis, 0° ≤ θ < 360°. Give r and θ to 3 significant figures.
+calc
+step: M1 | r = √({br(a)}² + {br(b)}²) = [{r} ; 3sf]
+step: M1 | Acute angle = arctan({abs(b)}/{abs(a)}) = [{ref} ; 3sf]°
+step: A1 | The vector is in the {'second' if b > 0 else 'third'} quadrant
+a: r = [{r} ; 3sf], θ = [{th} ; 3sf]°
+x: Find the magnitude and the acute angle, then use the quadrant for the angle anticlockwise from the positive x-axis.
+
+mc: A vector 4i − 4j makes what angle with the positive x-axis, measured anticlockwise?
+* 315° (or −45°)
+- 45°
+- 135°
+- 225°
+tier: exam
+alt: A vector −2i + 2j makes what angle with the positive x-axis, measured anticlockwise?
+* 135°
+- 45°
+- 225°
+- 315°
+alt: A vector −3i − 3j makes what angle with the positive x-axis, measured anticlockwise?
+* 225° (or −135°)
+- 45°
+- 135°
+- 315°
+
+i: Vectors in three dimensions :: In 3D, a = a₁i + a₂j + a₃k, with |a| = √(a₁² + a₂² + a₃²). Addition, subtraction and scalar multiplication work component by component, and parallel vectors are scalar multiples as in 2D.
+d: eq a = xi + yj + zk | ∣a∣ :: √(x² + y² + z²) | i, j, k :: unit vectors on the x, y, z axes | 3D :: add component by component
+s: The magnitude of a three-dimensional vector
+let: t = pick((2, 3, 6, 7), (1, 2, 2, 3), (2, 6, 9, 11), (4, 4, 7, 9), (1, 4, 8, 9), (6, 6, 7, 11))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: a = pick(-1, 1)*t0
+let: b = pick(-1, 1)*t1
+let: g = pick(-1, 1)*t2
+let: v1 = str(a) + 'i ' + s(b) + 'j ' + s(g) + 'k'
+q: Find the magnitude of {v1}.
+a: [{t3}]
+x: √({br(a)}² + {br(b)}² + {br(g)}²) = √{t3**2} = {t3}.
+
+mc: Which vector is parallel to 2i − j + 4k?
+* −6i + 3j − 12k
+- 4i − 2j + 4k
+- 2i + j − 4k
+- 2i − j + 8k
+tier: exam
+x: −6i + 3j − 12k = −3(2i − j + 4k).
+alt: Which vector is parallel to i − 2j + 3k?
+* −2i + 4j − 6k
+- 2i + 4j − 6k
+- 2i − 4j + 3k
+- i + 2j + 3k
+x: −2i + 4j − 6k = −2(i − 2j + 3k).
+alt: Which vector is parallel to 4i + 2j − 6k?
+* 2i + j − 3k
+- 2i + j + 3k
+- 4i − 2j − 6k
+- 2i + 2j − 3k
+x: 2i + j − 3k = ½(4i + 2j − 6k).
+
+s: Finding an unknown component from a magnitude
+tier: exam
+let: t = pick((2, 3, 6, 7), (1, 2, 2, 3), (2, 6, 9, 11), (4, 4, 7, 9), (1, 4, 8, 9), (6, 6, 7, 11))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: a = pick(-1, 1)*t0
+let: g = pick(-1, 1)*t2
+let: v1 = str(a) + 'i + pj ' + s(g) + 'k'
+q: The magnitude of {v1} is {t3}, where p > 0. Find p.
+a: p = [{t1}]
+x: p² = {t3**2} − {a*a} − {g*g} = {t1**2}, so p = {t1}.
+
+i: Vector and distance between two points :: AB = OB − OA: end position minus start position. The distance AB is the magnitude of OB − OA.
+d: eq AB = OB − OA | OA :: position vector of A | OB :: position vector of B
+s: The vector AB from position vectors
+let: a1 = rint(-5, 6)
+let: a2 = nz(-5, 6)
+let: b1 = rint(-5, 6)
+let: b2 = nz(-5, 6)
+where: (a1, a2) != (b1, b2)
+let: va = str(a1) + 'i ' + s(a2) + 'j'
+let: vb = str(b1) + 'i ' + s(b2) + 'j'
+q: A has position vector {va} and B has position vector {vb}. Find AB as a column vector.
+dg: graph -7 8 -7 8 grid; point {a1} {a2} "A"; point {b1} {b2} "B"; vector {a1} {a2} {b1} {b2} "AB"
+a: AB = ( [{b1 - a1}] , [{b2 - a2}] )
+x: AB = OB − OA = ({b1}, {b2}) − ({a1}, {a2}).
+
+s: Distance between two points in three dimensions
+let: t = pick((2, 3, 6, 7), (1, 2, 2, 3), (2, 6, 9, 11), (4, 4, 7, 9), (1, 4, 8, 9), (3, 4, 12, 13))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: x1 = rint(-3, 4)
+let: y1 = rint(-3, 4)
+let: z1 = rint(-3, 4)
+let: x2 = x1 + pick(-1, 1)*t0
+let: y2 = y1 + pick(-1, 1)*t1
+let: z2 = z1 + pick(-1, 1)*t2
+q: Find the distance between ({x1}, {y1}, {z1}) and ({x2}, {y2}, {z2}).
+a: [{t3}]
+x: Distance = √(({x2 - x1})² + ({y2 - y1})² + ({z2 - z1})²) = {t3}.
+
+mc: A has position vector 2i + j and B has position vector 5i + 5j. What is AB?
+* 3i + 4j
+- 7i + 6j
+- −3i − 4j
+- 3i + 6j
+alt: A has position vector 3i + 2j and B has position vector i + 6j. What is AB?
+* −2i + 4j
+- 4i + 8j
+- 2i − 4j
+- 3i + 6j
+x: AB = OB − OA = (i + 6j) − (3i + 2j).
+alt: A has position vector 4i + j and B has position vector i − 2j. What is AB?
+* −3i − 3j
+- 5i − j
+- 3i + 3j
+- 4i − 2j
+x: AB = OB − OA = (i − 2j) − (4i + j).
+
+s: Distance between two points given as vectors
+tier: exam
+let: a = nz(-4, 4)
+let: b = nz(-4, 4)
+let: g = nz(-4, 4)
+let: a2 = nz(-4, 4)
+let: b2 = nz(-4, 4)
+let: g2 = nz(-4, 4)
+where: (a, b, g) != (a2, b2, g2)
+let: vp = str(a) + 'i ' + s(b) + 'j ' + s(g) + 'k'
+let: vq = str(a2) + 'i ' + s(b2) + 'j ' + s(g2) + 'k'
+q: P has position vector {vp} and Q has position vector {vq}. Find the distance PQ, giving your answer to 3 significant figures.
+calc
+step: M1 | PQ = [{a2 - a}]i + [{b2 - b}]j + [{g2 - g}]k
+a: [{sqrt((a2 - a)**2 + (b2 - b)**2 + (g2 - g)**2)} ; 3sf]
+x: PQ = OQ − OP, and its magnitude is the distance.
+
+s: Finding a position vector from AB
+tier: exam
+let: a = nz(-4, 5)
+let: b = nz(-4, 5)
+let: p = nz(-5, 6)
+let: d = nz(-5, 6)
+let: va = str(a) + 'i ' + s(b) + 'j'
+let: vab = str(p) + 'i ' + s(d) + 'j'
+q: AB = {vab} and A has position vector {va}. Find the position vector of B.
+a: [{a + p}i {s(b + d)}j]
+x: OB = OA + AB.
+
+i: Midpoint of AB :: If A and B have position vectors a and b, the midpoint of AB has position vector ½(a + b).
+d: eq OM = ½(a + b) | a, b :: position vectors of A, B | M :: midpoint of AB
+s: The midpoint of two points
+let: x1 = rint(-5, 6)
+let: y1 = rint(-5, 6)
+let: z1 = rint(-5, 6)
+let: x2 = x1 + 2*rint(-4, 4)
+let: y2 = y1 + 2*rint(-4, 4)
+let: z2 = z1 + 2*rint(-4, 4)
+q: A is ({x1}, {y1}, {z1}) and B is ({x2}, {y2}, {z2}). Find the coordinates of the midpoint of AB.
+a: ( [{(x1 + x2)//2}] , [{(y1 + y2)//2}] , [{(z1 + z2)//2}] )
+x: Midpoint = ½(a + b): add the coordinates and halve.
+
+i: Dividing a line in a ratio :: P on AB with AP : PB = m : n has position vector (na + mb)/(m + n), where a and b are the position vectors of A and B.
+d: eq OP = (na + mb)/(m + n) | AP : PB :: m : n | a, b :: position vectors of A, B | P :: the dividing point
+s: Dividing a line in a ratio
+tier: exam
+let: m = rint(1, 3)
+let: n = rint(1, 3)
+let: x1 = rint(-4, 4)
+let: y1 = rint(-4, 4)
+let: dx = (m + n)*rint(-2, 2)
+let: dy = (m + n)*rint(-2, 2)
+where: (dx, dy) != (0, 0)
+let: x2 = x1 + dx
+let: y2 = y1 + dy
+q: A is ({x1}, {y1}) and B is ({x2}, {y2}). P lies on AB with AP : PB = {m} : {n}. Find the coordinates of P.
+step: M1 | AB = ( [{dx}] , [{dy}] )
+step: M1 | AP = {m}/{m + n} of AB, so OP = OA + {m}/{m + n} AB
+or: OP = ({n}a + {m}b)/{m + n} with a = ({x1}, {y1}) and b = ({x2}, {y2})
+a: P = ( [{x1 + m*dx//(m + n)}] , [{y1 + m*dy//(m + n)}] )
+x: P is {m}/{m + n} of the way from A to B.
+
+mc: P divides AB with AP : PB = 2 : 1. Then OP is…
+* (a + 2b)/3
+- (2a + b)/3
+- (a + b)/3
+- (2a − b)
+tier: exam
+x: P is closer to B, so b has the larger weight: OP = (1a + 2b)/3.
+alt: P divides AB with AP : PB = 1 : 3. Then OP is…
+* (3a + b)/4
+- (a + 3b)/4
+- (a + b)/4
+- (3a − b)
+x: P is closer to A, so a has the larger weight: OP = (3a + 1b)/4.
+alt: P divides AB with AP : PB = 3 : 2. Then OP is…
+* (2a + 3b)/5
+- (3a + 2b)/5
+- (a + b)/5
+- (3b − 2a)
+x: P is closer to B, so b has the larger weight: OP = (2a + 3b)/5.
+
+i: Displacement and position vectors :: A position vector is relative to the origin O. A displacement vector, like AB, is between two points and does not depend on the origin. The distance between A and B is |AB| = √(Δx² + Δy² + Δz²).
+d: vs Position vector OA | measured from O | depends on origin || Displacement AB | from A to B | OB − OA
+s: The distance between two points
+let: t = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10), (9, 12, 15))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: x1 = rint(-4, 4)
+let: y1 = rint(-4, 4)
+let: x2 = x1 + pick(-1, 1)*t0
+let: y2 = y1 + pick(-1, 1)*t1
+q: A is ({x1}, {y1}) and B is ({x2}, {y2}). Find the distance AB.
+a: [{t2}]
+x: AB = √(({x2 - x1})² + ({y2 - y1})²) = {t2}.
+
+mc: A displacement vector between two points…
+* is the same wherever the origin is placed
+- depends on the origin
+- always starts at the origin
+- always has magnitude 1
+tier: exam
+alt: Which of these depends on where the origin is placed?
+* the position vector of a point A
+- the vector AB between two points
+- the length AB
+- the direction from A to B
+x: A position vector is measured from the origin; displacements between points are not.
+alt: If the origin is moved, which vector stays the same?
+* the displacement vector AB
+- the position vector of A
+- the position vector of B
+- none of them
+x: AB = OB − OA is unchanged because both position vectors change by the same amount.
+
+i: Parallel vectors :: Two vectors are parallel if one is a scalar multiple of the other, e.g. 6i − 3j = 3(2i − j).
+d: eq 6i − 3j = 3(2i − j) | 3 :: the scalar multiple | 2i − j :: the shared direction
+s: Parallel vectors
+let: a = nz(-4, 4)
+let: b = nz(-6, 6)
+let: m = pick(2, 3, -1, -2, -3)
+let: c1 = m*a
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+q: Find k so that {v1} is parallel to {c1}i + kj.
+a: k = [{m*b}]
+x: Parallel vectors are scalar multiples of each other: ({c1}i + kj) = {m}({v1}).
+
+i: Collinear points :: If AB and BC are parallel and share the point B, then A, B and C lie on one straight line: they are collinear.
+d: flow AB = 2i − j | BC = 6i − 3j = 3(2i − j) | Parallel, common point B | A, B, C collinear
+w: Show that the points A(1, 2), B(3, 5) and C(7, 11) are collinear, using vectors.
+marks: 3
++ AB = 2i + 3j {2i + 3j | 2i+3j | (2, 3)}
++ BC = 4i + 6j = 2 × AB (or AC = 6i + 9j = 3 × AB) {4i + 6j | 4i+6j | 6i + 9j | 6i+9j | multiple}
++ They are parallel with a common point B, so A, B, C are collinear {parallel | common point | shared point | collinear}
+model: AB = 2i + 3j and BC = 4i + 6j = 2AB, so AB and BC are parallel. Since they share the point B, A, B and C lie on a straight line.
+alt: Show that the points A(1, 1), B(4, 3) and C(10, 7) are collinear, using vectors.
+marks: 3
++ AB = 3i + 2j {3i + 2j | 3i+2j | (3, 2)}
++ BC = 6i + 4j = 2 × AB (or AC = 9i + 6j = 3 × AB) {6i + 4j | 6i+4j | 9i + 6j | 9i+6j | multiple}
++ They are parallel with a common point B, so A, B, C are collinear {parallel | common point | shared point | collinear}
+model: AB = 3i + 2j and BC = 6i + 4j = 2AB, so AB and BC are parallel. Since they share the point B, A, B and C lie on a straight line.
+alt: Use vectors to show that A(0, 5), B(2, 1) and C(5, −5) lie on a straight line.
+marks: 3
++ AB = 2i − 4j {2i − 4j | 2i−4j | (2, −4)}
++ BC = 3i − 6j = 1.5 × AB (or AC = 5i − 10j = 2.5 × AB) {3i − 6j | 3i−6j | 5i − 10j | 5i−10j | multiple | 1.5}
++ They are parallel with a common point B, so A, B, C are collinear {parallel | common point | shared point | collinear}
+model: AB = 2i − 4j and BC = 3i − 6j = 1.5AB, so AB and BC are parallel. Since they share the point B, A, B and C are collinear.
+
+mc: AB = 2a + 3b and AC = 6a + 9b. This shows that…
+* A, B and C are collinear
+- AB and AC are perpendicular
+- AB = AC
+- B is the midpoint of AC
+tier: exam
+x: AC = 3AB, so the vectors are parallel and share A.
+alt: AB = a − 2b and AC = 3a − 6b. This shows that…
+* A, B and C are collinear
+- AB and AC are perpendicular
+- AB = AC
+- B is the midpoint of AC
+x: AC = 3AB, so the vectors are parallel and share A.
+alt: AB = 3a − b and BC = 6a − 2b. This shows that…
+* A, B and C are collinear
+- AB and BC are perpendicular
+- AB = BC
+- B is the midpoint of AC
+x: BC = 2AB, so the vectors are parallel and share B. B is not the midpoint since BC = 2AB.
+
+s: Collinear points
+tier: exam
+let: d1 = rint(1, 3)
+let: d2 = nz(-3, 4)
+let: d3 = rint(1, 4)
+let: m = pick(2, 3)
+let: x1 = rint(-3, 3)
+let: y1 = nz(-3, 3)
+let: z1 = rint(-3, 3)
+let: xb = x1 + d1
+let: yb = y1 + d2
+let: zb = z1 + d3
+let: xc = x1 + m*d1
+let: yc = y1 + m*d2
+let: zc = z1 + m*d3
+q: A({x1}, {y1}, {z1}), B({xb}, {yb}, {zb}) and C({xc}, p, {zc}) are collinear. Find p.
+step: M1 | AB = [{d1}]i {s(d2)}j + [{d3}]k and AC = [{m*d1}]i + (p {s(-y1)})j + [{m*d3}]k
+step: M1 | AC = [{m}]AB (from the i-parts), so p {s(-y1)} = {m} × {br(d2)}
+a: p = [{yc}]
+x: For A, B and C to be collinear AC must be a multiple of AB.
+
+i: Comparing coefficients :: If a and b are not parallel and λa + μb = pa + qb, then λ = p and μ = q. So λa + μb is parallel to ma + nb only if λ/m = μ/n.
+d: flow a, b not parallel | λa + μb = pa + qb | Compare coefficients | λ = p and μ = q
+tier: stretch
+mc: AB = a + 2b and BC = 2a + 3b, where a and b are not parallel. A, B, C are…
+* not collinear, since the vectors aren't multiples
+- collinear
+- collinear with B the midpoint
+- the vertices of a right angle
+tier: stretch
+x: 2a + 3b = λ(a + 2b) needs λ = 2 from a and λ = 3/2 from b, so no single λ works.
+alt: AB = a + b and BC = 3a + 2b, where a and b are not parallel. A, B, C are…
+* not collinear, since the vectors aren't multiples
+- collinear
+- collinear with B the midpoint
+- the vertices of a right angle
+x: 3a + 2b = λ(a + b) needs λ = 3 and λ = 2, so no single λ works.
+alt: AB = a + 3b and BC = 2a + 5b, where a and b are not parallel. A, B, C are…
+* not collinear, since the vectors aren't multiples
+- collinear
+- collinear with B the midpoint
+- the vertices of a right angle
+x: 2a + 5b = λ(a + 3b) needs λ = 2 and λ = 5/3, so no single λ works.
+
+i: Geometric proofs with vectors :: To prove a geometric result: define position vectors or two edge vectors, express the other vectors in terms of them, and show relationships like parallel (multiples), equal length or a midpoint with the same position vector.
+d: flow Choose a = OA, c = OC | Express B, midpoints, diagonals | Compare vectors | Conclude in words
+mc: To prove ABCD is a parallelogram using vectors, it is enough to show…
+* AB = DC (equal vectors)
+- |AB| = |DC| only
+- AB is parallel to DC only
+- AC = BD
+tier: exam
+alt: To prove PQRS is a parallelogram using vectors, it is enough to show…
+* PQ = SR (equal vectors)
+- |PQ| = |SR| only
+- PQ is perpendicular to SR
+- PR = QS
+alt: Which vector condition shows that ABCD is a parallelogram?
+* AD = BC
+- |AD| = |BC| only
+- AC = BD
+- AB is perpendicular to AD
+
+w: OABC is a parallelogram with OA = a and OC = c. Show that its diagonals OB and AC bisect each other.
+marks: 4
++ OB = a + c {a + c | OB = a + c}
++ Midpoint of OB is ½(a + c) {½(a + c) | half | midpoint of OB}
++ AC = c − a, so midpoint of AC is a + ½(c − a) = ½(a + c) {AC = c − a | c − a | ½(a + c)}
++ Same midpoint, so the diagonals bisect each other {same point | same midpoint | bisect}
+model: OB = a + c, so its midpoint is ½(a + c). AC = c − a, so the midpoint of AC is a + ½(c − a) = ½(a + c). Both diagonals share the same midpoint, so they bisect each other.
+tier: stretch
+alt: ABCD is a parallelogram with AB = b and AD = d. Show that its diagonals AC and BD bisect each other.
+marks: 4
++ AC = b + d {b + d | AC = b + d}
++ Midpoint of AC is ½(b + d) from A {½(b + d) | half | midpoint of AC}
++ BD = d − b, so midpoint of BD is b + ½(d − b) = ½(b + d) {BD = d − b | d − b | ½(b + d)}
++ Same midpoint, so the diagonals bisect each other {same point | same midpoint | bisect}
+model: AC = b + d, so its midpoint is ½(b + d) from A. BD = d − b, so the midpoint of BD is b + ½(d − b) = ½(b + d). Both diagonals share the same midpoint, so they bisect each other.
+alt: PQRS is a parallelogram with PQ = p and PS = s. Show that the diagonals PR and QS meet at their midpoints.
+marks: 4
++ PR = p + s {p + s | PR = p + s}
++ Midpoint of PR is ½(p + s) from P {½(p + s) | half | midpoint of PR}
++ QS = s − p, so midpoint of QS is p + ½(s − p) = ½(p + s) {QS = s − p | s − p | ½(p + s)}
++ Same midpoint, so the diagonals bisect each other {same point | same midpoint | bisect}
+model: PR = p + s, so its midpoint is ½(p + s) from P. QS = s − p, so the midpoint of QS is p + ½(s − p) = ½(p + s). The midpoints coincide, so the diagonals bisect each other.
+
+w: In triangle OAB, M and N are the midpoints of OA and OB. Show that MN is parallel to AB, and half its length.
+marks: 3
++ OM = ½a and ON = ½b {½a | ½b | half}
++ MN = ½b − ½a = ½(b − a) = ½AB {½(b − a) | ½AB | half}
++ A multiple of AB so parallel, and half the length {parallel | multiple | scalar}
+model: OM = ½a and ON = ½b, so MN = ON − OM = ½(b − a). Since AB = b − a, MN = ½AB, so MN is parallel to AB and half its length.
+tier: stretch
+alt: In triangle OAB, P and Q are the midpoints of OA and AB. Show that PQ is parallel to OB, and half its length.
+marks: 3
++ OP = ½a and OQ = ½(a + b) {½a | ½(a + b) | half}
++ PQ = OQ − OP = ½b = ½OB {½b | ½OB | half}
++ A multiple of OB so parallel, and half the length {parallel | multiple | scalar}
+model: OP = ½a and OQ = OA + ½AB = a + ½(b − a) = ½(a + b). So PQ = OQ − OP = ½b = ½OB, so PQ is parallel to OB and half its length.
+alt: In triangle ABC, D and E are the midpoints of AB and AC, with AB = b and AC = c. Show that DE is parallel to BC, and half its length.
+marks: 3
++ AD = ½b and AE = ½c {½b | ½c | half}
++ DE = ½c − ½b = ½(c − b) = ½BC {½(c − b) | ½BC | half}
++ A multiple of BC so parallel, and half the length {parallel | multiple | scalar}
+model: AD = ½b and AE = ½c, so DE = AE − AD = ½(c − b). Since BC = c − b, DE = ½BC, so DE is parallel to BC and half its length.
+
+i: Forces as vectors :: Forces are vectors, so the resultant (the single force with the same effect) is the vector sum of the forces.
+d: flow Force F₁ :: a vector | Force F₂ :: a vector | Resultant :: F₁ + F₂
+s: The resultant of two forces
+let: a = nz(-5, 6)
+let: b = nz(-5, 6)
+let: c1 = nz(-5, 6)
+let: d = nz(-5, 6)
+where: (a + c1, b + d) != (0, 0)
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+let: v2 = str(c1) + 'i ' + s(d) + 'j'
+q: Forces of ({v1}) N and ({v2}) N act on a particle. Find the magnitude of their resultant, giving your answer to 3 significant figures.
+calc
+step: M1 | Resultant = [{a + c1}]i + [{b + d}]j
+a: [{sqrt((a + c1)**2 + (b + d)**2)} ; 3sf] N
+x: Add the forces, then find the magnitude of the resultant.
+
+i: Equilibrium :: A body is in equilibrium when the resultant force is zero: all the force vectors add up to 0.
+d: flow Add all the forces | Resultant = 0 | Body in equilibrium
+s: Forces in equilibrium
+tier: exam
+let: t = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: a = nz(-5, 6)
+let: b = nz(-5, 6)
+let: c1 = pick(-1, 1)*t0 - a
+let: d = pick(-1, 1)*t1 - b
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+let: v2 = str(c1) + 'i ' + s(d) + 'j'
+q: Forces of ({v1}) N and ({v2}) N act on a particle that is in equilibrium with a third force F. Find the magnitude of F.
+step: M1 | The resultant of the two forces is [{a + c1}]i + [{b + d}]j
+step: M1 | F = −(resultant), so |F| = √(({a + c1})² + ({b + d})²)
+step: A1 | |F|² = [{(a + c1)**2 + (b + d)**2}]
+a: |F| = [{t2}] N
+x: In equilibrium all three forces sum to zero, so F is the negative of the resultant of the other two.
+
+i: Newton's second law :: Newton's second law F = ma: the resultant force F gives a body of mass m an acceleration a in the direction of that resultant.
+d: eq F = ma | F :: resultant force, N | m :: mass, kg | a :: acceleration, m s⁻²
+s: Newton's second law with vectors
+tier: exam
+let: t = pick((3, 4, 5), (5, 12, 13), (8, 15, 17))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: m = rint(2, 5)
+let: fx = m*t0*pick(-1, 1)
+let: fy = m*t1
+let: v1 = str(fx) + 'i ' + s(fy) + 'j'
+q: A resultant force of ({v1}) N acts on a particle of mass {m} kg. Find the magnitude of its acceleration.
+step: M1 | a = F/m = [{fx//m}]i + [{fy//m}]j
+a: [{t2}] m s⁻²
+x: Divide the force by the mass: a = F/m, then find its magnitude.
+
+i: Force, mass and acceleration :: For the same resultant force, doubling the mass halves the acceleration. For the same mass, doubling the resultant force doubles the acceleration: a = F/m.
+d: vs Larger mass | same force | smaller acceleration || Larger force | same mass | larger acceleration
+s: Force, mass and acceleration
+let: k = pick(2, 3, 4)
+let: n = rint(1, 4)
+let: m = rint(2, 6)
+q: A resultant force of {m*k*n} N gives a trolley an acceleration of {k*n} m s⁻². The same force acts on a trolley of {k} times the mass. Find its acceleration.
+a: [{n}] m s⁻²
+x: For the same force, {k} times the mass gives 1/{k} of the acceleration.
+
+i: Velocity and speed :: A velocity is a vector. Its magnitude |v| is the speed, so 3i + 4j m s⁻¹ is a speed of 5 m s⁻¹. In time t the distance moved is |v|t.
+d: eq speed = ∣v∣ | v :: velocity vector | ∣v∣ :: its magnitude, never negative | distance :: ∣v∣ × t
+s: Speed from a velocity
+let: t = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10), (7, 24, 25))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: a = pick(-1, 1)*t0
+let: b = pick(-1, 1)*t1
+let: v1 = str(a) + 'i ' + s(b) + 'j'
+q: A boat has velocity ({v1}) m s⁻¹. Find its speed.
+a: [{t2}] m s⁻¹
+x: Speed = |v| = √({br(a)}² + {br(b)}²).
+
+i: Position at time t :: A particle starting at position r₀ with constant velocity v has position r = r₀ + vt after time t.
+d: eq r = r₀ + vt | r₀ :: initial position | v :: velocity | ∣v∣ :: speed
+s: Position at time t
+tier: exam
+let: a = nz(-4, 5)
+let: b = nz(-4, 5)
+let: p = nz(-4, 4)
+let: d = nz(-4, 4)
+let: t = rint(2, 5)
+let: xr = a + p*t
+let: yr = b + d*t
+where: (xr, yr) != (0, 0)
+let: v0 = str(a) + 'i ' + s(b) + 'j'
+let: vv = str(p) + 'i ' + s(d) + 'j'
+q: A particle starts at {v0} and has constant velocity {vv} (in metres and seconds). Find its distance from the origin after {t} s, giving your answer to 3 significant figures.
+calc
+step: M1 | r = {v0} + {t}({vv}) = [{xr}]i + [{yr}]j
+step: M1 | Distance = |r| = √({br(xr)}² + {br(yr)}²)
+step: A1 | |r|² = [{xr*xr + yr*yr}]
+a: [{sqrt(xr*xr + yr*yr)} ; 3sf] m
+x: r = r₀ + vt, and its magnitude is the distance from the origin.
+
+i: Triangle inequality :: For any vectors, |a + b| ≤ |a| + |b|, with equality only if a and b are parallel in the same direction. So the resultant of two forces has magnitude at most the sum of their magnitudes.
+d: vs ∣a + b∣ ≤ ∣a∣ + |b| | the sum can be shorter || Equality | a, b parallel | same direction
+mc: Vectors a and b have |a| = 5 and |b| = 2. The greatest possible value of |a + b| is…
+* 7
+- 3
+- 10
+- √29
+tier: exam
+x: |a + b| ≤ |a| + |b| = 7, with equality when a and b point in the same direction.
+alt: Vectors a and b have |a| = 6 and |b| = 3. The greatest possible value of |a + b| is…
+* 9
+- 3
+- 18
+- √45
+x: |a + b| ≤ 6 + 3 = 9, with equality when they point in the same direction.
+alt: Vectors a and b have |a| = 4 and |b| = 7. The greatest possible value of |a + b| is…
+* 11
+- 3
+- 28
+- √65
+x: |a + b| ≤ 4 + 7 = 11, with equality when they point in the same direction.
+
+i: Reverse triangle inequality :: |a + b| ≥ ||a| − |b||, with equality when a and b point in opposite directions. Forces of 3 N and 4 N have a resultant anywhere from 1 N to 7 N, depending on the angle.
+d: vs Same direction | resultant = sum of magnitudes | 4 + 3 = 7 N || Opposite directions | resultant = difference of magnitudes | 4 − 3 = 1 N
+tier: stretch
+mc: Two forces with magnitudes 3 N and 4 N act on a particle. The magnitude of the resultant could be…
+* any value from 1 N to 7 N
+- exactly 7 N only
+- exactly 5 N only
+- any value from 0 N to 7 N
+tier: stretch
+x: Between |4 − 3| = 1 (opposite) and 4 + 3 = 7 (same direction). It is 5 only if they are perpendicular.
+alt: Two forces with magnitudes 5 N and 8 N act on a particle. The magnitude of the resultant could be…
+* any value from 3 N to 13 N
+- exactly 13 N only
+- exactly √89 N only
+- any value from 0 N to 13 N
+x: Between |8 − 5| = 3 (opposite) and 8 + 5 = 13 (same direction).
+alt: Two forces with magnitudes 2 N and 6 N act on a particle. The magnitude of the resultant could be…
+* any value from 4 N to 8 N
+- exactly 8 N only
+- any value from 0 N to 8 N
+- exactly √40 N only
+x: Between |6 − 2| = 4 (opposite) and 6 + 2 = 8 (same direction).
+
+i: Using magnitudes to classify shapes :: To show a triangle is isosceles, show two edge vectors have equal magnitude. For a right angle, show the Pythagorean relation on the three magnitudes. Use magnitudes of AB, AC and BC.
+d: flow A(0, 0, 0) B(2, 1, 2) C(1, 2, 2) | AB = 3 and AC = 3 | Two equal sides | Isosceles
+s: The distance between two points in three dimensions
+let: x1 = rint(-3, 4)
+let: y1 = rint(-3, 4)
+let: z1 = rint(-3, 4)
+let: x2 = rint(-3, 4)
+let: y2 = rint(-3, 4)
+let: z2 = rint(-3, 4)
+where: (x1, y1, z1) != (x2, y2, z2)
+q: B is ({x1}, {y1}, {z1}) and C is ({x2}, {y2}, {z2}). Find |BC|, giving your answer to 3 significant figures.
+calc
+step: M1 | BC = [{x2 - x1}]i + [{y2 - y1}]j + [{z2 - z1}]k
+a: [{sqrt((x2 - x1)**2 + (y2 - y1)**2 + (z2 - z1)**2)} ; 3sf]
+x: |BC| = √(({x2 - x1})² + ({y2 - y1})² + ({z2 - z1})²).
+
+s: Perimeter of a triangle from coordinates
+tier: exam
+let: t = pick((3, 4, 5), (5, 12, 13), (8, 15, 17), (6, 8, 10))
+let: t0 = t[0] if len(t) > 0 else 0
+let: t1 = t[1] if len(t) > 1 else 0
+let: t2 = t[2] if len(t) > 2 else 0
+let: t3 = t[3] if len(t) > 3 else 0
+let: u = pick((3, 4, 5), (5, 12, 13), (6, 8, 10))
+let: u0 = u[0] if len(u) > 0 else 0
+let: u1 = u[1] if len(u) > 1 else 0
+let: u2 = u[2] if len(u) > 2 else 0
+let: u3 = u[3] if len(u) > 3 else 0
+let: x1 = rint(-3, 3)
+let: y1 = rint(-3, 3)
+let: xb = x1 + t0
+let: yb = y1 + t1
+let: xc = x1 + u1
+let: yc = y1 - u0
+q: The points A({x1}, {y1}), B({xb}, {yb}) and C({xc}, {yc}) form a triangle. Find |AB| + |AC|.
+step: M1 | AB = [{t0}]i {s(t1)}j and AC = [{u1}]i {s(-u0)}j
+a: [{t2 + u2}]
+x: |AB| = {t2} and |AC| = {u2}.
+
+i: Resultant velocity :: Velocities add as vectors. For a plane flying at velocity p relative to the air in a wind w, the velocity relative to the ground is p + w. The ground speed is the magnitude of this vector.
+d: eq ground velocity = p + w | p :: velocity relative to the air | w :: wind velocity | ∣p + w∣ :: ground speed
+s: Resultant velocity
+let: a = rint(100, 300)
+let: w = rint(20, 80)
+q: A plane has air velocity {a}j km h⁻¹ and the wind blows with velocity {w}i km h⁻¹. Find the plane's ground speed, giving your answer to 4 significant figures.
+calc
+step: M1 | Velocity over the ground = [{w}]i + [{a}]j
+a: [{sqrt(a*a + w*w)} ; 4sf] km h⁻¹
+x: Add the velocities, then find the magnitude: √({br(w)}² + {br(a)}²).
+
+s: Velocity relative to the bank
+tier: exam
+let: a = rint(2, 5)
+let: b = rint(1, 3)
+q: A swimmer's velocity relative to the water is {a}i m s⁻¹ and the current has velocity {b}j m s⁻¹. Find the swimmer's velocity relative to the bank.
+a: [{a}i {s(b)}j] m s⁻¹
+x: Velocity relative to the bank = velocity relative to the water + velocity of the current.
+
+i: Points on a line AB :: Any point P on line AB has OP = (1 − t)a + tb, with a = OA and b = OB. The coefficients add to 1, and AP : PB = t : (1 − t).
+d: eq OP = (1 − t)a + tb | t = 0 :: P is A | t = 1 :: P is B | coefficients :: add to 1
+tier: stretch
+mc: OP = ⅓a + ⅔b, where OA = a and OB = b. Then P lies on AB with…
+* AP : PB = 2 : 1
+- AP : PB = 1 : 2
+- AP : PB = 1 : 1
+- P is not on AB
+tier: stretch
+x: P = a + ⅔(b − a) = a + ⅔AB, so P is two-thirds of the way from A to B. The coefficients sum to 1, so P is on line AB.
+alt: OP = ¾a + ¼b, where OA = a and OB = b. Then P lies on AB with…
+* AP : PB = 1 : 3
+- AP : PB = 3 : 1
+- AP : PB = 1 : 1
+- P is not on AB
+x: P = a + ¼(b − a) = a + ¼AB, so P is a quarter of the way from A to B.
+alt: OP = ⅖a + ⅗b, where OA = a and OB = b. Then P lies on AB with…
+* AP : PB = 3 : 2
+- AP : PB = 2 : 3
+- AP : PB = 1 : 1
+- P is not on AB
+x: P = a + ⅗(b − a), so P is three-fifths of the way from A to B.

@@ -1,0 +1,898 @@
+@subject Maths B MEI (H640)
+@id h640
+
+== Statistics: Hypothesis tests for a mean and for correlation
+>> Distribution of the sample mean, Normal tests for a mean, critical regions, correlation coefficients and tests (MH7–H11)
+
+i: Sample means vary less :: Single values vary a lot, but the mean of a random sample varies less, because high and low values cancel out. X̄ is the mean of a sample; the bigger the sample, the less X̄ varies.
+d: vs One value X | varies a lot | can be far from μ || Sample mean X̄ | varies less | closer to μ
+mc: Compared with a single value X, the mean X̄ of a random sample of 25 values is…
+* likely to be closer to μ
+- equally likely to be far from μ
+- more variable than X
+- always equal to μ
+x: High and low values in a sample cancel out, so X̄ varies less than a single X.
+alt: Which of these varies least from one random sample to the next?
+* The mean of 100 values
+- The mean of 4 values
+- A single value
+- The mean of 10 values
+x: The bigger the sample, the less its mean X̄ varies.
+
+i: The sample mean :: If X ~ N(μ, σ²), the mean of a random sample of size n is X̄ ~ N(μ, σ²/n). It's less variable than single values, and its standard deviation σ/√n shrinks as n grows.
+d: graph exp(-x^2/2) :: individual values ; 2*exp(-2*x^2) :: sample means, n = 4 @ -3.5 3.5 0 2.2 @ x @ density
+mc: As the sample size increases, the distribution of the sample mean…
+* Becomes narrower (less spread)
+- Becomes wider
+- Moves to a larger mean
+- Stops being Normal
+alt: As the sample size is reduced, the standard deviation of the sample mean...
+* Increases, so the sample mean is more variable
+- Decreases
+- Stays the same
+- Becomes zero
+alt: Compared with a single observation from a Normal population, the mean of a random sample of 10 is...
+* Less variable, with a smaller standard deviation
+- More variable
+- Equally variable
+- Not Normal
+mc: Which gives the distribution of the mean X̄ of a random sample of size n from X ~ N(μ, σ²)?
+* N(μ, σ²/n)
+- N(μ, σ²)
+- N(nμ, σ²)
+- N(μ, σ/√n)
+x: The variance is σ²/n; the standard deviation is σ/√n. The last option puts a standard deviation in the variance's place.
+tier: exam
+alt: X ~ N(40, 25). Which gives the distribution of the mean X̄ of a random sample of size 10?
+* N(40, 2.5)
+- N(40, 25)
+- N(40, 0.5)
+- N(400, 25)
+tier: exam
+x: The variance is σ²/n = 25/10 = 2.5. Option N(40, 0.5) wrongly uses σ/n.
+alt: Which gives the standard deviation of the sample mean X̄ for a random sample of size n from X ~ N(μ, σ²)?
+* σ/√n
+- σ/n
+- σ²/n
+- σ√n
+tier: exam
+x: The variance of X̄ is σ²/n, so its standard deviation is σ/√n.
+
+s: Standard deviation of the sample mean
+let: rt = pick(2, 3, 4, 5)
+let: n = rt * rt
+let: sd = rint(2, 9) * rt
+let: m = rint(40, 200)
+q: X ~ N({m}, {sd*sd}). A random sample of size {n} is taken. Find the standard deviation of the sample mean X̄.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+a: [{sd // rt}]
+slip: {F(sd * sd, n)} :: That is the variance, σ²/n. The standard deviation is σ/√n.
+slip: {F(sd, n)} :: Divide σ by √n = {rt}, not by n.
+x: The standard deviation of X̄ is σ/√n = {sd}/{rt} = {sd // rt}.
+
+s: Variance of the sample mean
+let: n = pick(4, 5, 8, 10, 20, 25)
+let: sd = rint(2, 6) * 2
+let: m = rint(40, 200)
+q: X ~ N({m}, {sd*sd}). The mean X̄ of a random sample of {n} is found. What is the variance of X̄?
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+a: [{round(sd * sd / n, 3)}]
+slip: {sd * sd * n} :: The variance of X̄ is σ²/n.
+x: Var(X̄) = σ²/n = {sd*sd}/{n}.
+
+s: Probability for a sample mean
+tier: exam
+let: rt = pick(2, 3, 4, 5)
+let: n = rt * rt
+let: se = pick(1, 2, 3)
+let: sd = se * rt
+let: m = rint(50, 200)
+let: a = m + rint(1, 3) * se
+let: v = 1 - norm_cdf(a, m, se)
+q: X ~ N({m}, {sd*sd}). A random sample of size {n} is taken. Find P(X̄ > {a}). Give your answer to 3 significant figures.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+step: M1 | X̄ ~ N({m}, {sd*sd}/{n}) = N({m}, [{se*se}])
+step: M1 | z = ({a} − {m})/{se} = [{F(a - m, se)}]
+or: Normal distribution on the calculator: lower {a}, upper 1E99, μ = {m}, σ = {se}
+a: P(X̄ > {a}) = [{v} ; 3sf]
+slip: {1 - norm_cdf(a, m, sd)} :: This is for a single value. The sample mean has standard deviation σ/√n = {se}.
+
+s: Probability for a single value
+tier: exam
+let: m = rint(50, 200)
+let: sd = rint(3, 12)
+let: a = m + rint(1, 2) * sd
+let: v = 1 - norm_cdf(a, m, sd)
+q: X ~ N({m}, {sd*sd}). Find P(X > {a}) for a single value of X. Give your answer to 3 significant figures.
+a: P(X > {a}) = [{v} ; 3sf]
+x: Use the Normal distribution with μ = {m} and σ = {sd}: P(X > {a}) = {sf(v, 3)}.
+
+i: Notation for means :: X̄ is the random variable "sample mean", x̄ a particular value of it, and μ the population mean. The sample mean of a Normal population is Normal for any n.
+d: grid Symbol ; Meaning | μ ; population mean | X̄ ; sample mean (random variable) | x̄ ; particular sample mean value
+mc: In a hypothesis test for a mean, which statement describes x̄ = 52?
+* The mean of the particular sample that was taken
+- The population mean
+- The sample size
+- The null hypothesis value
+alt: In a hypothesis test for a mean, which statement describes μ₀ = 50 in H₀: μ = 50?
+* The value of the population mean that is being assumed
+- The mean of the sample that was taken
+- The sample size
+- The test statistic
+alt: In a test for a mean, what does the notation X̄ represent?
+* The random variable for the mean of a sample of size n
+- The population mean
+- The mean of one particular sample
+- The standard deviation
+
+i: Testing a Normal mean :: H₀: μ = μ₀ against H₁ (σ known). Under H₀, X̄ ~ N(μ₀, σ²/n). Work out z = (x̄ − μ₀)/(σ/√n), or find the p-value.
+d: eq z = (x̄ − μ₀) / (σ / √n) | x̄ :: sample mean | μ₀ :: mean under H₀ | σ :: known standard deviation | n :: sample size
+mc: A sample of 25 gives mean 497 for H₀: μ = 500 against H₁: μ < 500 (σ = 8), with p-value 0.0304. At the 1% level the conclusion is...
+* Insufficient evidence to suggest the mean is less than 500
+- Sufficient evidence to suggest it is less than 500
+- The mean is exactly 500
+- H₁ is true
+tier: exam
+x: 0.0304 > 0.01, so H₀ is not rejected at 1% (although it would be rejected at 5%).
+alt: A sample of 36 gives mean 104 for H₀: μ = 100 against H₁: μ > 100 (σ = 15), with p-value 0.0548. At the 5% level the conclusion is...
+* Insufficient evidence to suggest the mean is greater than 100
+- Sufficient evidence to suggest it is greater than 100
+- The mean is exactly 100
+- H₁ is true
+tier: exam
+x: 0.0548 > 0.05, so H₀ is not rejected at 5%.
+alt: A sample of 49 gives mean 104 for H₀: μ = 100 against H₁: μ > 100 (σ = 15), with p-value 0.0310. At the 5% level the conclusion is...
+* Sufficient evidence to suggest the mean is greater than 100
+- Insufficient evidence to suggest it is greater than 100
+- The mean is exactly 100
+- H₀ is true
+tier: exam
+x: 0.0310 < 0.05, so H₀ is rejected at 5%.
+mc: In a test of H₀: μ = μ₀ using a sample of size n, why is σ/√n used in z?
+* The test statistic is the sample mean, whose standard deviation is σ/√n
+- Because σ is unknown
+- Because the sample is non-random
+- To make z smaller
+x: X̄ ~ N(μ₀, σ²/n) under H₀, so standardise with its standard deviation σ/√n.
+alt: In the test statistic z = (x̄ − μ₀)/(σ/√n), what is σ/√n?
+* The standard deviation of the sample mean X̄
+- The standard deviation of a single observation
+- The variance of the sample mean
+- The sample size
+x: Under H₀, X̄ ~ N(μ₀, σ²/n), so its standard deviation is σ/√n.
+alt: Under H₀: μ = μ₀, the sample mean X̄ of a random sample of size n from a Normal population with standard deviation σ has standard deviation...
+* σ/√n
+- σ
+- σ/n
+- σ²/n
+x: X̄ ~ N(μ₀, σ²/n), so the standard deviation is σ/√n.
+
+s: The test statistic
+let: rt = pick(2, 4, 6)
+let: n = rt * rt
+let: se = pick(1, 2, 3)
+let: sg = se * rt
+let: m0 = rint(40, 300)
+let: z = pick(-2.5, -2, -1.5, -1, 1, 1.5, 2, 2.5)
+let: xb = m0 + z * se
+q: In a test of H₀: μ = {m0}, the population standard deviation is σ = {sg}. A random sample of size {n} has mean {xb}. Find the test statistic z.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+a: z = [{z}]
+slip: {(xb - m0) / sg} :: The standard deviation of the sample mean is σ/√n = {sg}/{rt} = {se}.
+x: z = ({xb} − {m0})/({sg}/√{n}) = {z}.
+
+s: The test statistic to 3 decimal places
+tier: exam
+let: sg = rint(3, 15)
+let: n = pick(10, 12, 15, 20, 25, 30)
+let: m0 = rint(40, 500)
+let: xb = m0 + rdec(-6, 6, 1)
+let: z = (xb - m0) / (sg / sqrt(n))
+where: xb != m0
+q: In a test of H₀: μ = {m0}, σ = {sg} and a random sample of size {n} has mean {xb}. Find the test statistic z, to 3 decimal places.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+step: M1 | z = ({xb} − {m0})/({sg}/√{n})
+a: z = [{z} ; 3dp]
+x: The standard error is {sg}/√{n} = {dp(sg / sqrt(n), 4)}, so z = {dp(z, 3)}.
+
+s: One-tailed p-value for a mean
+tier: exam
+let: rt = pick(2, 4, 6)
+let: n = rt * rt
+let: se = pick(1, 2, 3)
+let: sg = se * rt
+let: m0 = rint(40, 300)
+let: z = pick(-2.5, -2, -1.5, -1.25, 1.25, 1.5, 2, 2.5)
+let: xb = m0 + z * se
+let: v = norm_cdf(z) if z < 0 else 1 - norm_cdf(z)
+q: A random sample of size {n} is taken from a Normal population with σ = {sg}. The sample mean is {xb}. Test H₀: μ = {m0} against H₁: μ {'<' if z < 0 else '>'} {m0}. Find the p-value, to 3 significant figures.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+step: M1 | z = ({xb} − {m0})/({sg}/√{n}) = [{z}]
+or: X̄ ~ N({m0}, {se * se}): use the calculator with σ = {se}
+a: p-value = [{v} ; 3sf]
+slip: {1 - v} :: The alternative hypothesis is in the {'lower' if z < 0 else 'upper'} tail.
+
+s: Testing a mean using the p-value
+tier: exam
+let: rt = pick(2, 4, 6)
+let: n = rt * rt
+let: se = pick(1, 2, 3)
+let: sg = se * rt
+let: m0 = rint(40, 300)
+let: al = pick(0.05, 0.01)
+let: z = pick(-2.5, -2.2, -2, -1.8, -1.5, -1.2)
+let: xb = m0 + z * se
+let: v = norm_cdf(z)
+q: A random sample of size {n} is taken from a Normal population with σ = {sg}. The sample mean is {xb}. Test H₀: μ = {m0} against H₁: μ < {m0} at the {round(al * 100)}% significance level.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+step: M1 | Under H₀, X̄ ~ N({m0}, {se * se}), so z = ({xb} − {m0})/{se} = [{z}]
+step: M1 | p-value = P(Z < {z})
+step: A1 | p-value = [{dp(v, 4)}], compared with {al}
+a: Conclusion: [{'Reject' if v <= al else 'Do not reject'} ; choose Reject|Do not reject] H₀
+
+i: Two-tailed test for a mean :: For H₁: μ ≠ μ₀, compare the p-value of one tail with α/2 (or double it and compare with α); equivalently compare |z| with the two-tailed critical value, e.g. 1.96 at 5%.
+d: vs One-tailed 5% | critical z = 1.645 | p-value vs 0.05 || Two-tailed 5% | critical z = ±1.96 | one tail vs 0.025
+mc: A two-tailed test at 5% has z = 1.8. What is the conclusion?
+* Not significant, since 1.8 < 1.96
+- Significant, since 1.8 > 1.645
+- Significant, since 1.8 > 0.05
+- Not significant, since 1.8 > 1.645
+tier: exam
+x: A two-tailed test uses the critical value 1.96, not the one-tailed 1.645.
+vf: p = 5%: z = 1.960
+alt: A two-tailed test at 5% has z = 2.1. What is the conclusion?
+* Significant, since 2.1 > 1.96
+- Not significant, since 2.1 > 1.645
+- Not significant, since 2.1 > 0.05
+- Significant, since 2.1 < 2.576
+tier: exam
+x: A two-tailed test at 5% uses the critical value 1.96.
+vf: p = 5%: z = 1.960
+alt: A two-tailed test at 1% has z = −2.3. What is the conclusion?
+* Not significant, since 2.3 < 2.576
+- Significant, since 2.3 > 1.96
+- Significant, since −2.3 < 0
+- Not significant, since 2.3 > 2.326
+tier: exam
+x: A two-tailed test at 1% uses the critical value 2.576, and |z| = 2.3 is smaller.
+vf: p = 1%: z = 2.576
+
+s: z for a two-tailed test
+let: rt = pick(2, 4, 6)
+let: n = rt * rt
+let: se = pick(1, 2, 3)
+let: sg = se * rt
+let: m0 = rint(40, 300)
+let: z = pick(-2.5, -2, -1.5, 1, 1.5, 2, 2.5)
+let: xb = m0 + z * se
+q: H₀: μ = {m0}, σ = {sg} and n = {n}. The sample mean is {xb}. Find z.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+a: z = [{z}]
+x: z = ({xb} − {m0})/({sg}/√{n}) = {z}.
+
+s: Two-tailed p-value
+tier: exam
+let: rt = pick(2, 4, 6)
+let: n = rt * rt
+let: se = pick(1, 2, 3)
+let: sg = se * rt
+let: m0 = rint(40, 300)
+let: z = pick(-2.5, -2.2, -2, -1.8, 1.7, 1.8, 2, 2.4)
+let: xb = m0 + z * se
+let: v = 2 * (1 - norm_cdf(abs(z)))
+q: A random sample of size {n} is taken from a Normal population with σ = {sg}. The sample mean is {xb}. Test H₀: μ = {m0} against H₁: μ ≠ {m0}. Find the p-value, to 3 significant figures.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+step: M1 | z = ({xb} − {m0})/({sg}/√{n}) = [{z}]
+step: M1 | p-value = 2 × P(Z {'<' if z < 0 else '>'} {z})
+or: Compare the one-tailed probability {sf(v / 2, 3)} with half the significance level, then double it
+a: p-value = [{v} ; 3sf]
+slip: {v / 2} :: The test is two-tailed, so double the tail probability.
+
+i: Critical values :: Compare z with the critical value: 1.645 for a 1-tailed 5% test, 1.96 for a 2-tailed 5% test. Find the critical region for x̄ and interpret the result in context.
+d: grid Test at 5% ; Critical z | 1-tailed ; 1.645 | 2-tailed ; 1.96
+mc: For a 1-tailed test at 5% with H₁: μ > μ₀, the critical value of z is…
+* 1.645
+- 1.96
+- 2.326
+- 0.05
+alt: For a 2-tailed test at 5%, the critical values of z are...
+* ±1.96
+- ±1.645
+- ±2.326
+- ±2.576
+alt: For a 1-tailed test at 1% with H₁: μ > μ₀, the critical value of z is...
+* 2.326
+- 1.645
+- 1.96
+- 2.576
+w: The test statistic is z = 2.0 and the critical value is 1.645 (H₁: μ > 50). State the conclusion.
++ 2.0 > 1.645 so it's in the critical region / reject H₀ {2.0 > 1.645 | 2 > 1.645 | greater than 1.645 | critical region | reject*}
++ Sufficient evidence to suggest the population mean is greater than 50 {sufficient evidence | enough evidence | evidence to suggest | greater than 50 | more than 50 | increased}
+marks: 2
+model: 2.0 > 1.645, so the result lies in the critical region and H₀ is rejected. There is sufficient evidence to suggest that the population mean is greater than 50.
+alt: The test statistic is z = 2.4 and the critical values are ±1.96 (H₁: μ ≠ 30). State the conclusion.
++ 2.4 > 1.96 so it is in the critical region / reject H₀ {2.4 > 1.96 | greater than 1.96 | critical region | reject*}
++ Sufficient evidence to suggest the population mean is not 30 {sufficient evidence | enough evidence | evidence to suggest | not 30 | different | changed}
+marks: 2
+model: 2.4 > 1.96, so the result lies in the critical region and H₀ is rejected. There is sufficient evidence to suggest that the population mean is not 30.
+alt: The test statistic is z = −1.2 and the critical value is −1.645 (H₁: μ < 80). State the conclusion.
++ −1.2 > −1.645 so it is not in the critical region / do not reject H₀ {−1.2 | -1.2 | not in the critical region | not reject* | do not reject | not significant}
++ Insufficient evidence to suggest the population mean is less than 80 {insufficient | not enough | no evidence | not sufficient}
+marks: 2
+model: −1.2 > −1.645, so the result is not in the critical region and H₀ is not rejected. There is insufficient evidence to suggest that the population mean is less than 80.
+mc: The critical region for a sample mean in a one-tailed test at 5% for H₁: μ < μ₀ is...
+* x̄ < μ₀ − 1.645σ/√n
+- x̄ < μ₀ + 1.645σ/√n
+- x̄ < μ₀ − 1.96σ/√n
+- x̄ < μ₀ − 1.645σ
+tier: exam
+x: The lower tail uses a negative z. The standard deviation of X̄ is σ/√n, not σ.
+alt: The critical region for a sample mean in a one-tailed test at 5% for H₁: μ > μ₀ is...
+* x̄ > μ₀ + 1.645σ/√n
+- x̄ > μ₀ − 1.645σ/√n
+- x̄ > μ₀ + 1.96σ/√n
+- x̄ > μ₀ + 1.645σ
+tier: exam
+x: The upper tail uses a positive z. The standard deviation of X̄ is σ/√n, not σ.
+alt: The critical region for a sample mean in a two-tailed test at 5% is...
+* x̄ < μ₀ − 1.96σ/√n or x̄ > μ₀ + 1.96σ/√n
+- x̄ < μ₀ − 1.645σ/√n or x̄ > μ₀ + 1.645σ/√n
+- x̄ > μ₀ + 1.96σ/√n only
+- x̄ < μ₀ − 1.96σ or x̄ > μ₀ + 1.96σ
+tier: exam
+x: Each tail has 2.5%, so z = ±1.96, and the standard deviation of X̄ is σ/√n.
+
+s: Two-tailed critical value
+tier: exam
+let: lv = pick(10, 5, 2, 1)
+let: zc = {10: 1.645, 5: 1.96, 2: 2.326, 1: 2.576}[lv]
+let: zo = {10: 1.282, 5: 1.645, 2: 2.054, 1: 2.326}[lv]
+q: A two-tailed test for a Normal mean is carried out at the {lv}% significance level. Write down the positive critical value of z.
+a: z = [{zc} ; 3sf]
+slip: {zo} :: That is the one-tailed critical value. For two tails use {lv/2}% in each tail.
+x: With {lv/2}% in each tail, the critical value is {zc}.
+
+s: Least sample mean in the critical region
+tier: exam
+let: rt = pick(2, 3, 4, 5)
+let: n = rt * rt
+let: se = pick(1, 2, 3)
+let: sd = se * rt
+let: m0 = rint(40, 300)
+let: k = m0 + 1.645 * se
+q: X ~ N(μ, {sd*sd}) and H₀: μ = {m0}, with a random sample of size {n}. Using H₁: μ > {m0} at the 5% level, find the least sample mean that is in the critical region. Give your answer to 3 significant figures.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+step: B1 | Critical value z = [1.645]
+step: M1 | x̄ = {m0} + 1.645 × {sd}/√{n}
+a: [x̄ ≥ {k} ; inequality, 3sf]
+slip: {m0 + 1.96 * se} :: This is a one-tailed test at 5%, so use z = 1.645.
+slip: {m0 + 1.645 * sd} :: The standard deviation of the sample mean is σ/√n = {se}.
+
+i: Critical region for a sample mean :: With σ known, reject H₀: μ = μ₀ if x̄ ≥ μ₀ + zσ/√n (H₁: μ > μ₀) or x̄ ≤ μ₀ − zσ/√n (H₁: μ < μ₀). At 5%, z = 1.645 one-tailed; two-tailed use ±1.96.
+d: eq x̄ critical = μ₀ ± zσ/√n | z :: 1.645 one-tailed 5%, 1.96 two-tailed 5% | μ₀ :: mean under H₀ | σ/√n :: s.d. of X̄
+
+s: Acceptance region for a sample mean
+tier: stretch
+let: rt = pick(2, 3, 4, 5)
+let: n = rt * rt
+let: se = pick(1, 2, 3)
+let: sd = se * rt
+let: m0 = rint(40, 300)
+q: H₀: μ = {m0}, σ = {sd} and n = {n}. For a two-tailed test at the 5% level, find the acceptance region for the sample mean x̄, to 3 significant figures.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+step: B1 | Critical value z = [1.96]
+step: M1 | Standard deviation of X̄: {sd}/√{n} = [{se}]
+step: A1 | Limits: {m0} ± 1.96 × {se}
+a: [{m0 - 1.96 * se} ; 3sf] < x̄ < [{m0 + 1.96 * se} ; 3sf]
+
+s: Greatest sample mean in a lower critical region
+tier: stretch
+let: n = pick(10, 16, 20, 25, 36)
+let: sd = rint(3, 12)
+let: m0 = rint(40, 300)
+let: al = pick(5, 1)
+let: zc = {5: 1.645, 1: 2.326}[al]
+let: k = m0 - zc * sd / sqrt(n)
+q: H₀: μ = {m0}, σ = {sd} and n = {n}. Using H₁: μ < {m0} at the {al}% level, find the greatest sample mean that lies in the critical region. Give your answer to 3 significant figures.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+step: B1 | Critical value z = [−{zc}]
+step: M1 | x̄ = {m0} − {zc} × {sd}/√{n}
+a: [x̄ ≤ {k} ; inequality, 3sf]
+
+i: Unknown population variance :: When the population variance σ² is unknown but the sample is large, the sample standard deviation s is used as an estimate of σ in the test.
+d: eq z = (x̄ − μ₀) / (s / √n) | x̄ :: sample mean | s :: sample standard deviation | n :: large sample size
+mc: Which condition on the sample is needed to use the sample standard deviation in place of σ in a Normal test for a mean?
+* The sample is large
+- The sample has mean zero
+- The population is skewed
+- The sample size is 1
+tier: exam
+alt: When can the sample standard deviation s be used as an estimate of σ in a Normal test for a mean?
+* When the sample is large
+- When the sample has a mean of zero
+- When the population is skewed
+- When the sample size is 1
+tier: exam
+alt: A test for a mean uses s because σ is unknown. When is this reasonable?
+* When n is large
+- When n is small
+- When s is zero
+- When the sample is biased
+tier: exam
+mc: Why can the sample size affect how likely a given sample mean is to give a significant result?
+* A larger n gives a smaller σ/√n, so the same difference gives a larger z
+- A larger n gives a larger mean
+- A smaller n always rejects H₀
+- n has no effect
+tier: stretch
+x: The spread of the sample mean shrinks as n grows, so small differences become easier to detect.
+alt: Two samples both have a mean 2 above μ₀, with the same σ. One has n = 9 and the other n = 100. Which is more likely to give a significant result, and why?
+* The one with n = 100, because σ/√n is smaller so z is larger
+- The one with n = 9, because σ/√n is larger
+- Both are equally likely, since the means are the same
+- The one with n = 9, because small samples are more reliable
+tier: stretch
+x: A larger n gives a smaller standard deviation for X̄, so the same difference gives a larger z.
+alt: For a fixed difference x̄ − μ₀, what happens to |z| as the sample size n increases?
+* It increases
+- It decreases
+- It stays the same
+- It becomes zero
+tier: stretch
+x: z = (x̄ − μ₀)/(σ/√n), and σ/√n falls as n rises.
+
+s: Test statistic using s
+tier: exam
+let: rt = pick(8, 9, 10, 12)
+let: n = rt * rt
+let: s0 = pick(4, 5, 6, 8)
+let: m0 = rint(20, 100)
+let: z = pick(-2, -1.5, 1.5, 2, 2.5)
+let: xb = m0 + z * s0 / rt
+q: H₀: μ = {m0}. A random sample of n = {n} has x̄ = {xb} and s = {s0}. Use s as an estimate of σ to find z.
+a: z = [{z}]
+x: z = ({xb} − {m0})/({s0}/√{n}) = {z}.
+
+i: Procedure for a mean test :: State H₀: μ = μ₀ and H₁; say X̄ ~ N(μ₀, σ²/n) under H₀; find z, the p-value or the critical region for x̄; compare with the significance level; conclude in context.
+d: flow H₀: μ = μ₀ | X̄ ~ N(μ₀, σ²/n) | z or p-value or critical region | Compare with α | Conclusion in context
+mc: In a mean test, the distribution of the sample mean under H₀ has mean...
+* μ₀
+- The sample mean x̄
+- 0
+- σ
+x: Assume H₀ is true, so the mean is the value μ₀ in the null hypothesis.
+alt: In a test of H₀: μ = 40 with σ = 3 and n = 9, which distribution does X̄ follow under H₀?
+* N(40, 1)
+- N(40, 9)
+- N(40, 3)
+- N(0, 1)
+x: The mean is μ₀ = 40 and the variance is σ²/n = 9/9 = 1.
+alt: In a mean test, the distribution of the sample mean under H₀ has standard deviation...
+* σ/√n
+- σ
+- σ²/n
+- x̄
+x: Under H₀, X̄ ~ N(μ₀, σ²/n).
+w: The mean mass of chocolate bars is claimed to be 100 g with σ = 4 g. A sample of 36 has mean 98.8 g. Test at 5% whether the mean mass is lower (z = −1.8, critical value −1.645).
+marks: 3
++ H₀: μ = 100, H₁: μ < 100 (μ = population mean mass) {h0 | h₀ | μ = 100 | μ < 100 | mean}
++ −1.8 < −1.645 (in critical region), so reject H₀ {−1.8 | -1.8 | critical region | reject* | less than}
++ Sufficient evidence to suggest the mean mass is less than 100 g {sufficient evidence | enough evidence | evidence | less than 100 | lower}
+tier: exam
+model: H₀: μ = 100, H₁: μ < 100, where μ is the population mean mass. z = (98.8 − 100)/(4/6) = −1.8 < −1.645, so reject H₀. There is sufficient evidence to suggest that the mean mass of the bars is less than 100 g.
+alt: The mean volume of bottles is claimed to be 500 ml with σ = 6 ml. A sample of 36 has mean 497.6 ml. Test at 5% whether the mean volume is lower (z = −2.4, critical value −1.645).
+marks: 3
+tier: exam
++ H₀: μ = 500, H₁: μ < 500 (μ = population mean volume) {h0 | h₀ | μ = 500 | μ < 500 | mean}
++ −2.4 < −1.645 (in critical region), so reject H₀ {−2.4 | -2.4 | critical region | reject* | less than}
++ Sufficient evidence to suggest the mean volume is less than 500 ml {sufficient evidence | enough evidence | evidence | less than 500 | lower}
+model: H₀: μ = 500, H₁: μ < 500, where μ is the population mean volume. z = (497.6 − 500)/(6/6) = −2.4 < −1.645, so reject H₀. There is sufficient evidence to suggest that the mean volume of the bottles is less than 500 ml.
+alt: The mean life of a type of battery is claimed to be 20 hours with σ = 3 hours. A sample of 25 has mean 20.9 hours. Test at 5% whether the mean life is longer (z = 1.5, critical value 1.645).
+marks: 3
+tier: exam
++ H₀: μ = 20, H₁: μ > 20 (μ = population mean life) {h0 | h₀ | μ = 20 | μ > 20 | mean}
++ 1.5 < 1.645 (not in critical region), so do not reject H₀ {1.5 | critical region | not reject* | do not reject | not significant | less than 1.645}
++ Insufficient evidence to suggest the mean life is longer than 20 hours {insufficient | not enough | no evidence | not sufficient}
+model: H₀: μ = 20, H₁: μ > 20, where μ is the population mean life. z = (20.9 − 20)/(3/5) = 1.5 < 1.645, so do not reject H₀. There is insufficient evidence to suggest that the mean life of the batteries is longer than 20 hours.
+
+s: A full test for a mean
+tier: exam
+let: rt = pick(2, 3, 4, 5, 6)
+let: n = rt * rt
+let: sg = rint(2, 4) * rt
+let: m0 = rint(40, 300)
+let: se = sg / rt
+let: z = pick(-2.5, -2, -1.8, -1.2, -0.8)
+let: xb = m0 + z * se
+let: zc = -1.645
+q: The mean of a Normal population is claimed to be {m0}, with σ = {sg}. A random sample of {n} has mean {xb}. Test, at the 5% level, whether the mean is lower, using the critical value of z.
+f: If X ~ N(μ, σ²) then X̄ ~ N(μ, σ²/n) and (X̄ − μ)/(σ/√n) ~ N(0, 1)
+step: M1 | z = ({xb} − {m0})/({sg}/√{n}) = [{z}]
+step: B1 | Critical value for H₁: μ < {m0} at 5%: [−1.645]
+step: A1 | {z} compared with −1.645
+a: Conclusion: [{'Reject' if z <= zc else 'Do not reject'} ; choose Reject|Do not reject] H₀
+
+i: Testing against the large data set :: When testing with the large data set, treat it as the population, so its known mean is the population value μ₀. Take your own random sample and test whether its mean is consistent with μ₀.
+d: flow LDS is the population | Known mean μ₀ from the LDS | Take your own random sample | Test the sample against μ₀
+tier: stretch
+mc: A student uses the large data set as the population to test a hypothesis, taking a random sample from it. What does the LDS provide?
+* The known population against which the hypothesis based on their sample is tested
+- A sample of unknown bias
+- The test statistic
+- The significance level
+tier: stretch
+alt: A student tests whether the mean of a random sample from the LDS is consistent with the LDS mean. What is the LDS mean in the test?
+* The known population mean, μ₀
+- The sample mean
+- The test statistic
+- The significance level
+tier: stretch
+alt: When the LDS is used as the population in a test for a mean, what does the LDS supply?
+* The population values, so the population mean is known
+- A sample of unknown bias
+- The p-value
+- The critical value
+tier: stretch
+
+i: Product moment correlation :: The product moment correlation coefficient (pmcc), r, measures how close points lie to a straight line. It runs from −1 (perfect negative) to 1 (perfect positive), and is near 0 for no linear relationship.
+d: eq −1 ≤ r ≤ 1 | r :: pmcc | −1 :: perfect negative | 1 :: perfect positive
+mc: What does a correlation coefficient of −0.95 suggest?
+* A strong negative linear relationship
+- A weak negative linear relationship
+- A strong positive linear relationship
+- No relationship at all
+alt: What does a correlation coefficient of 0.08 suggest?
+* Little or no linear relationship
+- A strong positive linear relationship
+- A strong negative linear relationship
+- A perfect linear relationship
+alt: What does a correlation coefficient of 0.92 suggest?
+* A strong positive linear relationship
+- A weak positive linear relationship
+- A strong negative linear relationship
+- No relationship at all
+mc: Values of r lie between...
+* −1 and 1
+- 0 and 1
+- −100 and 100
+- 0 and 100
+x: r = 1 and r = −1 are perfect linear correlation.
+alt: Which of these cannot be a value of a correlation coefficient r?
+* 1.3
+- −0.8
+- 0
+- 1
+x: r always lies between −1 and 1.
+alt: A perfect negative linear relationship has a correlation coefficient of...
+* −1
+- 0
+- 1
+- −100
+x: r = −1 means the points lie exactly on a straight line with negative gradient.
+
+i: Spearman's rank coefficient :: Spearman's coefficient uses ranks (positions in order: 1st, 2nd, …) instead of values. It suits ranked data, or a relationship that is non-linear but always increasing (or always decreasing).
+d: vs pmcc, r | linear relationship | −1 to 1 || Spearman's | ranks | monotonic relationship
+mc: Which coefficient is more appropriate when the relationship is non-linear but always increasing?
+* Spearman's rank correlation coefficient
+- The pmcc
+- The mean
+- The standard deviation
+alt: Which coefficient is suited to data that are ranks, such as the positions given by two judges?
+* Spearman's rank correlation coefficient
+- The pmcc
+- The mean
+- The standard deviation
+alt: Which coefficient measures the strength of a linear relationship between two variables?
+* The product moment correlation coefficient (pmcc)
+- Spearman's rank correlation coefficient
+- The median
+- The interquartile range
+mc: Which feature is true of a rank correlation coefficient?
+* It measures the correlation between ranks of the data, not the data values
+- It can only be positive
+- It needs the data to be Normal
+- It is the same as the mean
+tier: exam
+x: Ranks measure order only, so it can pick up a monotonic non-linear relationship.
+alt: Spearman's rank correlation coefficient is calculated from...
+* The ranks of the data values
+- The data values themselves, which must be Normal
+- The means of the two variables only
+- The residuals of a regression line
+tier: exam
+x: Ranks measure order only, so it can pick up a monotonic non-linear relationship.
+alt: For which data would a rank correlation coefficient be suitable?
+* Two judges' orders of merit for ten performers
+- The means of two samples
+- A single sample of heights
+- Time series with fixed intervals
+tier: exam
+x: Rank data, or data with a monotonic relationship, suit a rank coefficient.
+
+i: What each coefficient measures :: The pmcc r is ±1 only when the points lie exactly on a straight line. Spearman's coefficient is ±1 for any perfectly monotonic relationship, linear or not. A coefficient near 0 shows no such trend, not no association.
+d: vs pmcc r | ±1 only if exactly linear | measures linear correlation || Spearman's | ±1 if perfectly monotonic | uses ranks
+tier: stretch
+mc: A scatter diagram shows a perfect U-shape and r = 0.02. What can be concluded?
+* There is no linear correlation, but there may be another (non-linear) association
+- No association at all
+- Strong positive correlation
+- A causal relationship
+tier: stretch
+alt: A scatter diagram shows points forming a perfect arch (∩) shape and r = −0.03. What can be concluded?
+* There is no linear correlation, but there may be another (non-linear) association
+- No association at all
+- Strong negative correlation
+- A causal relationship
+tier: stretch
+alt: A scatter diagram shows points lying exactly on a circle, and r is close to 0. What can be concluded?
+* There is no linear correlation, but there is clearly an association between the variables
+- There is no association at all
+- There is strong positive correlation
+- The variables are independent
+tier: stretch
+mc: A set of 12 data points follows a clear curve that always rises. The pmcc is 0.88 and the rank coefficient is 1. Why is the rank coefficient higher?
+* The relationship is perfectly increasing in order, but not linear
+- The data are discrete
+- Ranking removes all errors
+- Rank coefficients always exceed the pmcc
+tier: stretch
+x: Every increase in x gives an increase in y, so the ranks match exactly; the points don't lie on a straight line, so r < 1.
+alt: The data points follow y = x³ for x = 1, 2, ..., 10. The pmcc is 0.93 and Spearman's coefficient is 1. Why is Spearman's coefficient higher?
+* y always increases with x, so the ranks match exactly, but the points are not on a straight line
+- The data are discrete
+- Ranking removes all errors
+- Spearman's coefficient is always larger than the pmcc
+tier: stretch
+x: Each increase in x gives an increase in y, so the ranks agree exactly; the points are not on a straight line, so r < 1.
+alt: For 15 data points that always fall along a curve, the pmcc is −0.85 and the rank coefficient is −1. Why is the rank coefficient further from zero?
+* y always decreases as x increases, so the ranks are exactly reversed, but the points are not on a straight line
+- The data are continuous
+- Ranking changes the sign
+- Rank coefficients are always negative
+tier: stretch
+x: Each increase in x gives a decrease in y, so the ranks are exactly reversed; the points are not linear, so |r| < 1.
+
+i: Correlation measures and data conditions :: Correlation coefficients are used where both variables are random, not for time series with one variable at set intervals. Outliers or distinct sections can distort the coefficient.
+d: list Both variables random | Not for time series | Outliers change r | Distinct groups mislead
+mc: Which data should NOT be used to calculate and test a correlation coefficient?
+* Monthly sales plotted against month number 1 to 24 (a time series)
+- Heights and masses of 30 randomly chosen adults
+- Marks in two tests for a random sample of pupils
+- Rainfall and temperature on 40 randomly chosen days
+tier: exam
+x: One variable (month number) occurs at set intervals and is not random.
+alt: Which of these should NOT be used to calculate and test a correlation coefficient?
+* Daily temperature plotted against day number 1 to 30 (a time series)
+- The heights and arm spans of 30 randomly chosen adults
+- Marks in maths and physics for a random sample of pupils
+- Rainfall and sunshine hours on 40 randomly chosen days
+tier: exam
+x: One variable (day number) occurs at set intervals and is not random.
+alt: For which data would calculating a correlation coefficient be inappropriate?
+* The annual rainfall in each year from 2000 to 2020, plotted against the year
+- The masses and heights of a random sample of 25 plants
+- The scores of 20 randomly chosen students in two exams
+- The ages and heights of a random sample of children
+tier: exam
+x: The year is not a random variable; the data are a time series at set intervals.
+mc: A scatter diagram has two clusters, each with no correlation within it but one in the top right and one in the bottom left. What happens to r when they're analysed together?
+* r is high, wrongly suggesting a linear relationship overall
+- r is zero
+- r is negative
+- r can't be calculated
+tier: stretch
+x: Combining distinct sections can create apparent correlation that isn't present within either group.
+alt: Twenty points show a strong positive correlation, but one extra point lies far from the others in the top left. What effect does the extra point have on r?
+* r is reduced, so the correlation looks weaker than it really is for the other points
+- r is increased to exactly 1
+- r is unchanged
+- r becomes positive
+tier: stretch
+x: A single outlier can distort r, here making it weaker.
+alt: A scatter diagram has two separate groups, each with no correlation within it, one group in the lower left and the other in the upper right. What does r suggest when all points are used together?
+* A strong positive linear correlation, which is misleading
+- No correlation
+- A strong negative correlation
+- That r cannot be calculated
+tier: stretch
+x: Combining distinct sections can create apparent correlation that is not present within either group.
+
+i: Sample and population correlation :: Points can show correlation just by chance. A test asks whether the sample coefficient r is strong enough to suggest correlation in the whole population, whose coefficient is written ρ ("rho").
+d: eq r from the sample, ρ for the population | r :: sample coefficient | ρ :: population coefficient
+mc: Which symbol is the correlation coefficient of the whole population?
+* ρ
+- r
+- σ
+- x̄
+x: ρ ("rho") is the population coefficient; r is calculated from a sample.
+alt: The PMCC is calculated from 12 randomly chosen students. Which symbol is it written with?
+* r
+- ρ
+- μ
+- s
+x: A coefficient from a sample is written r; ρ is for the population.
+
+i: Testing correlation :: H₀: ρ = 0 (no correlation in the population) against H₁: ρ > 0, ρ < 0 or ρ ≠ 0. Compare the sample coefficient with the critical value. Outliers or separate groups can distort it.
+d: flow H₀: ρ = 0 | Sample coefficient | Bigger than critical value? | Evidence of correlation
+w: A sample of 12 gives r = 0.62. The 5% critical value for a 1-tail test is 0.4973. Test for positive correlation.
+marks: 3
++ H₀: ρ = 0, H₁: ρ > 0 (ρ = population pmcc) {ρ = 0 | rho = 0 | h0 | h₀ | ρ > 0}
++ 0.62 > 0.4973, so reject H₀ {0.62 > 0.4973 | greater than | reject* | significant}
++ Sufficient evidence to suggest positive correlation in the population {sufficient evidence | enough evidence | evidence to suggest | positive correlation}
+model: H₀: ρ = 0, H₁: ρ > 0, where ρ is the population pmcc. Since 0.62 > 0.4973, the result is significant, so H₀ is rejected: there is sufficient evidence to suggest positive correlation in the population.
+alt: A sample of 15 gives r = 0.55. The 5% critical value for a 1-tail test is 0.4409. Test for positive correlation.
+marks: 3
++ H₀: ρ = 0, H₁: ρ > 0 (ρ = population pmcc) {ρ = 0 | rho = 0 | h0 | h₀ | ρ > 0}
++ 0.55 > 0.4409, so reject H₀ {0.55 > 0.4409 | greater than | reject* | significant}
++ Sufficient evidence to suggest positive correlation in the population {sufficient evidence | enough evidence | evidence to suggest | positive correlation}
+model: H₀: ρ = 0, H₁: ρ > 0, where ρ is the population pmcc. Since 0.55 > 0.4409, the result is significant, so H₀ is rejected: there is sufficient evidence to suggest positive correlation in the population.
+alt: A sample of 8 gives r = −0.45. The 5% critical value for a 1-tail test is 0.6215. Test for negative correlation.
+marks: 3
++ H₀: ρ = 0, H₁: ρ < 0 (ρ = population pmcc) {ρ = 0 | rho = 0 | h0 | h₀ | ρ < 0}
++ 0.45 < 0.6215, so do not reject H₀ {0.45 < 0.6215 | less than | not reject* | do not reject | not significant}
++ Insufficient evidence to suggest negative correlation in the population {insufficient | not enough | no evidence | not sufficient}
+model: H₀: ρ = 0, H₁: ρ < 0, where ρ is the population pmcc. Since |r| = 0.45 < 0.6215, the result is not significant, so do not reject H₀: there is insufficient evidence to suggest negative correlation in the population.
+mc: A software test of correlation gives p = 0.012. At the 5% level, the conclusion is...
+* Reject H₀: sufficient evidence of correlation (or association) in the population
+- Do not reject H₀
+- Correlation proven
+- The sample correlation is 0.012
+tier: exam
+alt: A software test of correlation gives p = 0.08. At the 5% level, the conclusion is...
+* Do not reject H₀: insufficient evidence of correlation in the population
+- Reject H₀: sufficient evidence of correlation
+- Correlation is disproved
+- The sample correlation is 0.08
+tier: exam
+alt: A software test of correlation gives p = 0.004. At the 1% level, the conclusion is...
+* Reject H₀: sufficient evidence of correlation (or association) in the population
+- Do not reject H₀
+- Correlation is proven
+- The sample correlation is 0.004
+tier: exam
+mc: Which is the null hypothesis for a test of association using a rank correlation coefficient?
+* There is no association between the variables in the population
+- There is perfect association
+- The sample ranks are equal
+- There is a causal link
+tier: exam
+x: The (often implicit) null hypothesis is no correlation, or no association, in the population.
+alt: Which is the null hypothesis for a test using the pmcc?
+* ρ = 0, so there is no correlation in the population
+- r = 0 for the sample
+- ρ = 1
+- There is a causal link
+tier: exam
+x: The null hypothesis is no correlation in the population (ρ is the population coefficient).
+alt: In a test using a rank correlation coefficient, what does H₀ state?
+* There is no association between the two variables in the population
+- There is a perfect association between the variables
+- The two samples have equal ranks
+- One variable causes the other
+tier: exam
+x: The (often implicit) null hypothesis is no association in the population.
+mc: A sample of 8 has r = 0.55 with 5% one-tailed critical value 0.6215. Which conclusion is worded correctly?
+* There is not sufficient evidence to suggest positive correlation in the population
+- There is no correlation in the population
+- Positive correlation is disproved
+- H₀ is proved
+tier: exam
+x: Non-rejection means insufficient evidence, not that H₀ is true.
+alt: A sample of 10 has r = 0.50 with 5% one-tailed critical value 0.5494. Which conclusion is worded correctly?
+* There is not sufficient evidence to suggest positive correlation in the population
+- There is definitely no correlation in the population
+- Positive correlation is disproved
+- H₀ is proved true
+tier: exam
+x: Non-rejection means insufficient evidence, not that H₀ is true.
+alt: A sample of 12 has r = 0.45 with 5% one-tailed critical value 0.4973. Which conclusion is worded correctly?
+* There is insufficient evidence to suggest positive correlation in the population
+- There is no correlation in the population
+- Zero correlation is proved
+- H₁ is false
+tier: exam
+x: Non-rejection means insufficient evidence, not that H₀ is proved.
+
+s: Two-tailed test for correlation
+tier: exam
+let: n = pick(8, 10, 12, 15, 20)
+let: cv = {8: 0.7067, 10: 0.6319, 12: 0.5760, 15: 0.5140, 20: 0.4438}[n]
+let: mag = round(cv + pick(-1, 1) * rdec(0.03, 0.15, 2), 2)
+let: r = mag * pick(-1, 1)
+where: mag < 0.99 and abs(abs(r) - cv) > 0.005
+q: A sample of {n} pairs of values gives r = {r}. The 5% two-tailed critical value for n = {n} is {cv}. Test H₀: ρ = 0 against H₁: ρ ≠ 0.
+a: [{'Reject' if abs(r) > cv else 'Do not reject'} ; choose Reject|Do not reject] H₀
+slip: {'Do not reject' if abs(r) > cv else 'Reject'} :: Reject H₀ if |r| is greater than the critical value.
+x: |r| = {abs(r)} is {'greater' if abs(r) > cv else 'smaller'} than {cv}, so H₀ is {'rejected' if abs(r) > cv else 'not rejected'}.
+
+s: One-tailed test for positive correlation
+tier: exam
+let: n = pick(8, 10, 12, 15, 20)
+let: cv = {8: 0.6215, 10: 0.5494, 12: 0.4973, 15: 0.4409, 20: 0.3783}[n]
+let: r = round(cv + pick(-1, 1) * rdec(0.03, 0.2, 2), 2)
+where: r < 0.99 and abs(r - cv) > 0.005
+q: A sample of {n} pairs gives r = {r}. The 5% one-tailed critical value is {cv}. Test H₀: ρ = 0 against H₁: ρ > 0.
+a: [{'Reject' if r > cv else 'Do not reject'} ; choose Reject|Do not reject] H₀
+x: {r} is {'greater' if r > cv else 'smaller'} than {cv}, so H₀ is {'rejected' if r > cv else 'not rejected'}.
+
+i: Critical values and sample size :: The critical value of r depends on n and falls as n increases. With a larger sample a smaller sample coefficient is enough for significant evidence, while a small sample needs r closer to ±1.
+d: grid n ; 5% one-tailed critical r | 8 ; 0.6215 | 10 ; 0.5494 | 12 ; 0.4973 | 20 ; 0.3783
+tier: stretch
+mc: Why is a given sample correlation of 0.4 more convincing with n = 100 than with n = 10?
+* The critical value falls as the sample size rises, so 0.4 is more significant
+- The correlation is larger when n is large
+- The test is two-tailed
+- Samples of 10 are non-random
+tier: stretch
+x: For a larger sample, a smaller value of r is enough to be unlikely under H₀, so the critical value is lower.
+alt: Why might r = 0.5 be significant with n = 30 but not with n = 6?
+* The critical value falls as the sample size rises, so a smaller sample for the same r gives weaker evidence
+- The correlation is always larger with a bigger n
+- The test is two-tailed for small n
+- Samples of 6 are non-random
+tier: stretch
+x: For a larger sample, a smaller value of r is enough to be unlikely under H₀, so the critical value is lower.
+alt: How does the critical value of r for a correlation test change as the sample size n increases?
+* It decreases
+- It increases
+- It stays the same
+- It becomes negative
+tier: stretch
+x: With more data, a smaller r is enough to be significant evidence.
+mc: A student tests for correlation between two variables from the LDS and finds r is large for the whole data but r is small within each distinct subgroup. What should they conclude?
+* The overall correlation may be due to differences between the subgroups, so be cautious
+- The subgroups must be wrong
+- The correlation is definitely causal
+- The sample is too large
+tier: stretch
+alt: A student finds that r is large for the whole of a data set but the high value is caused by one extreme point; without it, r is small. What should they do?
+* Investigate the extreme point and be cautious about the overall correlation
+- Ignore the extreme point without checking
+- Conclude that the correlation is definitely causal
+- Conclude that the sample is too large
+tier: stretch
+alt: A scatter diagram of two variables for men and women combined shows strong correlation, but within each sex the correlation is weak. What should be concluded?
+* The overall correlation may be due to differences between the groups, so be cautious
+- The groups must have been measured wrongly
+- The variables are definitely causally linked
+- The sample is too large
+tier: stretch
+
+i: Conclusions about correlation :: Conclude in context and non-assertively, e.g. "there is sufficient evidence to suggest positive correlation between X and Y in the population". A significant correlation doesn't show that one variable causes the other.
+d: vs Say | "sufficient evidence to suggest positive correlation between…" || Don't say | "this proves X causes Y"
+mc: Which is the best conclusion if the result is significant for H₁: ρ > 0 with variables "height" and "arm span"?
+* There is sufficient evidence to suggest positive correlation between height and arm span
+- Height causes arm span
+- This proves they're perfectly correlated
+- The null hypothesis is true
+tier: exam
+alt: Which is the best conclusion if the result is significant for H₁: ρ < 0 with variables "age of a car" and "its value"?
+* There is sufficient evidence to suggest negative correlation between the age of a car and its value
+- Age causes the value to fall
+- This proves the value is perfectly related to age
+- The null hypothesis is true
+tier: exam
+alt: Which is the best conclusion if the result is significant for H₁: ρ > 0 with variables "shoe size" and "height"?
+* There is sufficient evidence to suggest positive correlation between shoe size and height
+- Large feet cause greater height
+- This proves shoe size and height are perfectly correlated
+- The null hypothesis is true
+tier: exam
+w: In a test on a random sample of 20 students, r between hours of revision and test mark is 0.52 and the critical value at the 5% level (1-tail) is 0.3783. Write down a suitable conclusion.
+marks: 2
++ 0.52 > 0.3783 so reject H₀ (significant) {0.52 > 0.3783 | greater than | reject* | significant}
++ Sufficient evidence to suggest positive correlation between revision time and marks {sufficient evidence | enough evidence | evidence | positive correlation | correlation}
+tier: exam
+model: 0.52 > 0.3783, so the result is significant and H₀ is rejected. There is sufficient evidence to suggest positive correlation between hours of revision and test marks in the population.
+alt: In a test on a random sample of 25 adults, r between hours of exercise and resting heart rate is 0.30 and the critical value at the 5% level (1-tail) is 0.3365. Write down a suitable conclusion for H₁: ρ > 0.
+marks: 2
++ 0.30 < 0.3365 so do not reject H₀ (not significant) {0.30 < 0.3365 | less than | not reject* | do not reject | not significant}
++ Insufficient evidence to suggest positive correlation between hours of exercise and resting heart rate {insufficient | not enough | no evidence | not sufficient}
+tier: exam
+model: 0.30 < 0.3365, so the result is not significant and H₀ is not rejected. There is insufficient evidence to suggest positive correlation between hours of exercise and resting heart rate in the population.
+alt: In a test on a random sample of 15 cars, r between engine size and fuel used per 100 km is 0.60 and the critical value at the 5% level (1-tail) is 0.4409. Write down a suitable conclusion for H₁: ρ > 0.
+marks: 2
++ 0.60 > 0.4409 so reject H₀ (significant) {0.60 > 0.4409 | greater than | reject* | significant}
++ Sufficient evidence to suggest positive correlation between engine size and fuel used {sufficient evidence | enough evidence | evidence | positive correlation | correlation}
+tier: exam
+model: 0.60 > 0.4409, so the result is significant and H₀ is rejected. There is sufficient evidence to suggest positive correlation between engine size and fuel used in the population.
